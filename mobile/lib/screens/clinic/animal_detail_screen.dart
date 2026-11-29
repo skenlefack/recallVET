@@ -1,0 +1,136 @@
+import 'package:flutter/material.dart';
+import '../../services/api_service.dart';
+import '../../config/theme.dart';
+import '../../widgets/form_widgets.dart';
+import '../../widgets/api_list_screen.dart';
+import 'animal_form_screen.dart';
+import 'appointment_form_screen.dart';
+import 'vaccination_form_screen.dart';
+import 'appointments_screen.dart' show appointmentStatusLabel, appointmentStatusColor;
+
+/// Animal file: identity, vaccinations, appointments. Pops with true when something changed.
+class AnimalDetailScreen extends StatefulWidget {
+  final int animalId;
+  const AnimalDetailScreen({super.key, required this.animalId});
+
+  @override
+  State<AnimalDetailScreen> createState() => _AnimalDetailScreenState();
+}
+
+class _AnimalDetailScreenState extends State<AnimalDetailScreen> {
+  final _api = ApiService();
+  Map<String, dynamic>? _animal;
+  List<dynamic> _vaccinations = [];
+  List<dynamic> _appointments = [];
+  String? _error;
+  bool _changed = false;
+
+  @override
+  void initState() { super.initState(); _load(); }
+
+  Future<void> _load() async {
+    final id = widget.animalId;
+    final results = await Future.wait([
+      _api.get('/v1/clinic/animals/$id'),
+      _api.get('/v1/clinic/vaccinations?animal_id=$id&limit=20'),
+      _api.get('/v1/clinic/appointments?animal_id=$id&limit=20'),
+    ]);
+    if (!mounted) return;
+    setState(() {
+      if (results[0]['success'] == true) { _animal = results[0]['data']; _error = null; }
+      else { _error = apiError(results[0]); }
+      _vaccinations = results[1]['success'] == true ? (results[1]['data'] ?? []) : [];
+      _appointments = results[2]['success'] == true ? (results[2]['data'] ?? []) : [];
+    });
+  }
+
+  Future<void> _open(Widget screen) async {
+    final result = await Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
+    if (result != null && result != false) { _changed = true; _load(); }
+  }
+
+  String? _age(String? birth) {
+    final d = birth != null ? DateTime.tryParse(birth) : null;
+    if (d == null) return null;
+    final months = (DateTime.now().difference(d).inDays / 30.44).floor();
+    return months < 24 ? '$months mois' : '${months ~/ 12} ans';
+  }
+
+  Widget _title(String text) => Padding(
+        padding: const EdgeInsets.only(top: 16, bottom: 8),
+        child: Text(text, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final a = _animal;
+    final owner = a == null ? null : {'id': a['owner_party_id'], 'display_name': a['owner_name'], 'phone_primary': a['owner_phone']};
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) { if (!didPop) Navigator.pop(context, _changed); },
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(a?['name'] ?? a?['animal_code'] ?? 'Animal'),
+          actions: [
+            if (a != null) IconButton(icon: const Icon(Icons.edit_outlined), tooltip: 'Modifier', onPressed: () => _open(AnimalFormScreen(animal: a))),
+          ],
+        ),
+        body: a == null
+            ? Center(child: _error != null ? Text(_error!, style: const TextStyle(color: AppTheme.danger)) : const CircularProgressIndicator())
+            : RefreshIndicator(
+                onRefresh: _load,
+                child: ListView(padding: const EdgeInsets.all(12), children: [
+                  FormSection(title: 'Identité', children: [
+                    Column(children: [
+                      InfoRow('Code', a['animal_code']),
+                      InfoRow('Espèce', a['species_name']),
+                      InfoRow('Race', a['breed_name']),
+                      InfoRow('Sexe', animalSexLabels[a['sex']]),
+                      InfoRow('Naissance', a['date_of_birth'] != null ? '${frDate(a['date_of_birth'])} (${_age(a['date_of_birth'])})' : null),
+                      InfoRow('Poids', a['weight_kg'] != null ? '${a['weight_kg']} kg' : null),
+                      InfoRow('Robe', a['color_markings']),
+                      InfoRow('N° de puce', a['microchip_number']),
+                      InfoRow('Allergies', a['allergies']),
+                      InfoRow('Propriétaire', [a['owner_name'], a['owner_phone']].where((s) => s != null && '$s'.isNotEmpty).join(' — ')),
+                    ]),
+                  ]),
+                  Row(children: [
+                    Expanded(child: OutlinedButton.icon(
+                      icon: const Icon(Icons.vaccines), label: const Text('Vaccination'),
+                      onPressed: () => _open(VaccinationFormScreen(animal: a)),
+                    )),
+                    const SizedBox(width: 8),
+                    Expanded(child: OutlinedButton.icon(
+                      icon: const Icon(Icons.event), label: const Text('Rendez-vous'),
+                      onPressed: () => _open(AppointmentFormScreen(animal: a, party: owner)),
+                    )),
+                  ]),
+                  _title('Vaccinations (${_vaccinations.length})'),
+                  if (_vaccinations.isEmpty) Text('Aucune vaccination enregistrée', style: TextStyle(color: Colors.grey[500])),
+                  ..._vaccinations.map((v) {
+                    final due = v['next_due_date'] != null ? DateTime.tryParse(v['next_due_date']) : null;
+                    final overdue = due != null && due.isBefore(DateTime.now());
+                    return ItemCard(
+                      icon: Icons.vaccines,
+                      color: AppTheme.success,
+                      title: v['product_name'] ?? 'Vaccin',
+                      subtitle: 'Le ${frDate(v['vaccination_date'])}${due != null ? ' — rappel ${frDate(v['next_due_date'])}' : ''}',
+                      trailingWidget: due != null ? StatusBadge(label: overdue ? 'Rappel dépassé' : 'À jour', color: overdue ? AppTheme.danger : AppTheme.success) : null,
+                    );
+                  }),
+                  _title('Rendez-vous (${_appointments.length})'),
+                  if (_appointments.isEmpty) Text('Aucun rendez-vous', style: TextStyle(color: Colors.grey[500])),
+                  ..._appointments.map((ap) => ItemCard(
+                        icon: Icons.event,
+                        color: appointmentStatusColor(ap['status']),
+                        title: '${frDate(ap['scheduled_date'])}${ap['start_time'] != null ? ' à ${'${ap['start_time']}'.substring(0, 5)}' : ''}',
+                        subtitle: [ap['reason'], ap['vet_name']].where((s) => s != null && '$s'.trim().isNotEmpty).join(' — '),
+                        trailingWidget: StatusBadge(label: appointmentStatusLabel(ap['status']), color: appointmentStatusColor(ap['status'])),
+                      )),
+                  const SizedBox(height: 24),
+                ]),
+              ),
+      ),
+    );
+  }
+}

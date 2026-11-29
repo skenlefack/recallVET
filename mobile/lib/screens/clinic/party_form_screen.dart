@@ -1,0 +1,152 @@
+import 'package:flutter/material.dart';
+import '../../services/api_service.dart';
+import '../../services/refresh_bus.dart';
+import '../../widgets/form_widgets.dart';
+
+const partyTypeLabels = {
+  'individual': 'Particulier',
+  'organization': 'Entreprise / ferme',
+  'institution': 'Institution',
+  'association': 'Association',
+};
+
+/// Creates a client, or edits it when [party] is given. Pops with the saved record.
+class PartyFormScreen extends StatefulWidget {
+  final Map<String, dynamic>? party;
+  const PartyFormScreen({super.key, this.party});
+
+  @override
+  State<PartyFormScreen> createState() => _PartyFormScreenState();
+}
+
+class _PartyFormScreenState extends State<PartyFormScreen> {
+  final _api = ApiService();
+  final _formKey = GlobalKey<FormState>();
+  late String _type;
+  late final TextEditingController _first, _last, _name, _phone, _whatsapp, _email, _city, _notes;
+  String _channel = 'sms';
+  bool _consent = true;
+  bool _busy = false;
+
+  bool get _editing => widget.party != null;
+
+  @override
+  void initState() {
+    super.initState();
+    final p = widget.party ?? const <String, dynamic>{};
+    String v(String k) => (p[k] ?? '').toString();
+    _type = partyTypeLabels.containsKey(p['party_type']) ? p['party_type'] : 'individual';
+    _first = TextEditingController(text: v('first_name'));
+    _last = TextEditingController(text: v('last_name'));
+    _name = TextEditingController(text: v('display_name'));
+    _phone = TextEditingController(text: v('phone_primary'));
+    _whatsapp = TextEditingController(text: v('whatsapp_number'));
+    _email = TextEditingController(text: v('email'));
+    _city = TextEditingController(text: v('city'));
+    _notes = TextEditingController(text: v('notes'));
+    if (['sms', 'whatsapp', 'email', 'phone'].contains(p['preferred_channel'])) _channel = p['preferred_channel'];
+    if (p['data_processing_consent'] != null) _consent = p['data_processing_consent'] == 1 || p['data_processing_consent'] == true;
+  }
+
+  @override
+  void dispose() {
+    for (final c in [_first, _last, _name, _phone, _whatsapp, _email, _city, _notes]) { c.dispose(); }
+    super.dispose();
+  }
+
+  String get _displayName {
+    if (_type != 'individual') return _name.text.trim();
+    final n = '${_first.text.trim()} ${_last.text.trim()}'.trim();
+    return n.isNotEmpty ? n : _name.text.trim();
+  }
+
+  Future<void> _save() async {
+    if (!_formKey.currentState!.validate()) return;
+    setState(() => _busy = true);
+    final body = <String, dynamic>{
+      'party_type': _type,
+      'display_name': _displayName,
+      'first_name': _type == 'individual' ? _first.text.trim() : null,
+      'last_name': _type == 'individual' ? _last.text.trim() : null,
+      'phone_primary': _phone.text.trim(),
+      'whatsapp_number': _whatsapp.text.trim(),
+      'email': _email.text.trim(),
+      'city': _city.text.trim(),
+      'preferred_channel': _channel,
+      'data_processing_consent': _consent,
+      'notes': _notes.text.trim(),
+    };
+    final res = _editing
+        ? await _api.put('/v1/clinic/parties/${widget.party!['id']}', body)
+        : await _api.post('/v1/clinic/parties', body);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (res['success'] == true) {
+      RefreshBus.notify();
+      showSnack(context, _editing ? 'Client modifié' : 'Client créé');
+      final saved = res['data'] is Map<String, dynamic> ? res['data'] as Map<String, dynamic> : <String, dynamic>{};
+      Navigator.pop(context, {...?widget.party, ...body, ...saved});
+    } else {
+      showSnack(context, apiError(res), error: true);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final individual = _type == 'individual';
+    String? requiredText(String? v) => (v == null || v.trim().isEmpty) ? 'Obligatoire' : null;
+    return Scaffold(
+      appBar: AppBar(title: Text(_editing ? 'Modifier le client' : 'Nouveau client')),
+      body: Form(
+        key: _formKey,
+        child: ListView(padding: const EdgeInsets.all(12), children: [
+          FormSection(title: 'Identité', children: [
+            DropdownButtonFormField<String>(
+              value: _type,
+              decoration: fieldDecoration('Type de client', required: true),
+              items: partyTypeLabels.entries.map((e) => DropdownMenuItem(value: e.key, child: Text(e.value))).toList(),
+              onChanged: (v) => setState(() => _type = v ?? 'individual'),
+            ),
+            if (individual) ...[
+              TextFormField(controller: _first, decoration: fieldDecoration('Prénom'), textCapitalization: TextCapitalization.words),
+              TextFormField(controller: _last, decoration: fieldDecoration('Nom', required: true), textCapitalization: TextCapitalization.words,
+                  validator: (v) => _displayName.isEmpty ? 'Obligatoire' : null),
+            ] else
+              TextFormField(controller: _name, decoration: fieldDecoration('Raison sociale', required: true), validator: requiredText),
+          ]),
+          FormSection(title: 'Contact', children: [
+            TextFormField(controller: _phone, decoration: fieldDecoration('Téléphone', icon: Icons.phone), keyboardType: TextInputType.phone),
+            TextFormField(controller: _whatsapp, decoration: fieldDecoration('WhatsApp', icon: Icons.chat), keyboardType: TextInputType.phone),
+            TextFormField(
+              controller: _email, decoration: fieldDecoration('E-mail', icon: Icons.email_outlined), keyboardType: TextInputType.emailAddress,
+              validator: (v) => v != null && v.trim().isNotEmpty && !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(v.trim()) ? 'E-mail invalide' : null,
+            ),
+            TextFormField(controller: _city, decoration: fieldDecoration('Ville', icon: Icons.location_city)),
+            DropdownButtonFormField<String>(
+              value: _channel,
+              decoration: fieldDecoration('Canal des rappels'),
+              items: const [
+                DropdownMenuItem(value: 'sms', child: Text('SMS')),
+                DropdownMenuItem(value: 'whatsapp', child: Text('WhatsApp')),
+                DropdownMenuItem(value: 'email', child: Text('E-mail')),
+                DropdownMenuItem(value: 'phone', child: Text('Appel')),
+              ],
+              onChanged: (v) => setState(() => _channel = v ?? 'sms'),
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Accepte de recevoir des rappels'),
+              value: _consent,
+              onChanged: (v) => setState(() => _consent = v),
+            ),
+          ]),
+          FormSection(title: 'Notes', children: [
+            TextFormField(controller: _notes, decoration: fieldDecoration('Notes'), maxLines: 3),
+          ]),
+          SubmitButton(label: 'Enregistrer', busy: _busy, onPressed: _save),
+          const SizedBox(height: 24),
+        ]),
+      ),
+    );
+  }
+}

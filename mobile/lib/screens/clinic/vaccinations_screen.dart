@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../widgets/api_list_screen.dart';
+import '../../widgets/form_widgets.dart';
 import '../../config/theme.dart';
+import 'vaccination_form_screen.dart';
+import 'animal_detail_screen.dart';
 
 class VaccinationsScreen extends StatelessWidget {
   const VaccinationsScreen({super.key});
@@ -12,12 +15,15 @@ class VaccinationsScreen extends StatelessWidget {
       title: 'Vaccinations',
       emptyIcon: Icons.vaccines,
       emptyText: 'Aucune vaccination',
+      fabLabel: 'Vacciner',
+      onFabPressed: () => Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => const VaccinationFormScreen())),
+      onItemTap: (item) => Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => AnimalDetailScreen(animalId: item['animal_id']))),
       itemBuilder: (item) => ItemCard(
         icon: Icons.vaccines,
         color: AppTheme.success,
-        title: item['animal_name'] ?? 'Vaccination #${item['id']}',
-        subtitle: '${item['vaccine_name'] ?? item['vaccine_type_name'] ?? ''} — ${item['vaccination_date'] ?? ''}',
-        trailing: item['next_due_date'],
+        title: '${item['animal_name'] ?? item['animal_code'] ?? 'Animal'} — ${item['product_name'] ?? ''}',
+        subtitle: 'Le ${frDate(item['vaccination_date'])}${item['vet_name'] != null ? ' par ${item['vet_name']}' : ''}',
+        trailing: item['next_due_date'] != null ? 'Rappel ${frDate(item['next_due_date'])}' : null,
       ),
     );
   }

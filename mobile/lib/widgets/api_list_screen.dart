@@ -11,8 +11,11 @@ class ApiListScreen extends StatefulWidget {
   final String emptyText;
   final bool searchable;
   final Widget Function(Map<String, dynamic> item) itemBuilder;
-  final VoidCallback? onFabPressed;
+  /// Opens the create screen; the list reloads when it returns true.
+  final Future<bool?> Function()? onFabPressed;
   final String? fabLabel;
+  /// Opens an item; the list reloads when it returns true (item changed).
+  final Future<bool?> Function(Map<String, dynamic> item)? onItemTap;
 
   const ApiListScreen({
     super.key,
@@ -24,6 +27,7 @@ class ApiListScreen extends StatefulWidget {
     this.searchable = false,
     this.onFabPressed,
     this.fabLabel,
+    this.onItemTap,
   });
 
   @override
@@ -45,9 +49,11 @@ class _ApiListScreenState extends State<ApiListScreen> {
 
   Future<void> _load([String? search]) async {
     setState(() => _loading = true);
-    String url = '${widget.endpoint}?limit=50';
-    if (search != null && search.isNotEmpty) url += '&search=$search';
+    final sep = widget.endpoint.contains('?') ? '&' : '?';
+    String url = '${widget.endpoint}${sep}limit=50';
+    if (search != null && search.isNotEmpty) url += '&search=${Uri.encodeQueryComponent(search)}';
     final res = await _api.get(url);
+    if (!mounted) return;
     if (res['success'] == true) {
       setState(() {
         _items = res['data'] ?? [];
@@ -110,14 +116,24 @@ class _ApiListScreenState extends State<ApiListScreen> {
                       child: ListView.builder(
                         padding: const EdgeInsets.symmetric(horizontal: 12),
                         itemCount: _items.length,
-                        itemBuilder: (ctx, i) => widget.itemBuilder(_items[i] as Map<String, dynamic>),
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        itemBuilder: (ctx, i) {
+                          final item = _items[i] as Map<String, dynamic>;
+                          final card = widget.itemBuilder(item);
+                          if (widget.onItemTap == null) return card;
+                          return GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () async { if (await widget.onItemTap!(item) == true) _load(_searchCtrl.text); },
+                            child: card,
+                          );
+                        },
                       ),
                     ),
         ),
       ]),
       floatingActionButton: widget.onFabPressed != null
           ? FloatingActionButton.extended(
-              onPressed: widget.onFabPressed,
+              onPressed: () async { if (await widget.onFabPressed!() == true) _load(_searchCtrl.text); },
               icon: const Icon(Icons.add),
               label: Text(widget.fabLabel ?? 'Ajouter'),
             )

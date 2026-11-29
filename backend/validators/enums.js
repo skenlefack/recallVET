@@ -12,6 +12,8 @@ module.exports = {
   // 005_encounters.sql
   APPOINTMENT_TYPE: ['consultation', 'vaccination', 'surgery', 'follow_up', 'grooming', 'other'],
   URGENCY_LEVEL: ['normal', 'urgent', 'emergency'],
+  BOOKING_CHANNEL: ['phone', 'whatsapp', 'walk_in', 'web', 'referral'],
+  REMINDER_CHANNEL: ['sms', 'whatsapp', 'email'],
   APPOINTMENT_STATUS: ['scheduled', 'confirmed', 'checked_in', 'in_progress', 'completed', 'cancelled', 'no_show'],
   ENCOUNTER_TYPE: ['consultation', 'follow_up', 'emergency', 'vaccination', 'surgery'],
   CASE_STATUS: ['open', 'monitoring', 'resolved', 'referred', 'deceased'],

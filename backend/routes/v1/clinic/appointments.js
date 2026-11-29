@@ -56,7 +56,7 @@ const { createAppointment, updateAppointment } = require('../../../validators/cl
  */
 router.get('/', asyncHandler(async (req, res) => {
   const tenantId = req.tenant.id;
-  const { date, site_id, vet_user_id, status, page = 1, limit: rawLimit = 25 } = req.query;
+  const { date, date_from, date_to, site_id, vet_user_id, animal_id, party_id, status, order, page = 1, limit: rawLimit = 25 } = req.query;
   const limit = Math.min(parseInt(rawLimit) || 25, 100);
   const offset = (page - 1) * limit;
   let where = 'WHERE ap.tenant_id = ?';
@@ -64,7 +64,13 @@ router.get('/', asyncHandler(async (req, res) => {
   if (date) { where += ' AND ap.scheduled_date = ?'; params.push(date); }
   if (site_id) { where += ' AND ap.site_id = ?'; params.push(site_id); }
   if (vet_user_id) { where += ' AND ap.vet_user_id = ?'; params.push(vet_user_id); }
-  if (status) { where += ' AND ap.status = ?'; params.push(status); }
+  if (animal_id) { where += ' AND ap.animal_id = ?'; params.push(animal_id); }
+  if (party_id) { where += ' AND ap.party_id = ?'; params.push(party_id); }
+  if (date_from) { where += ' AND ap.scheduled_date >= ?'; params.push(date_from); }
+  if (date_to) { where += ' AND ap.scheduled_date <= ?'; params.push(date_to); }
+  if (status) { where += ' AND ap.status IN (?)'; params.push(String(status).split(',')); }
+  // order=asc lists upcoming appointments first (agenda view)
+  const sort = order === 'asc' ? 'ap.scheduled_date ASC, ap.start_time ASC' : 'ap.scheduled_date DESC, ap.start_time ASC';
 
   const [[{ total }]] = await db.query(`SELECT COUNT(*) as total FROM rv_appointment ap ${where}`, params);
   const [rows] = await db.query(
@@ -75,7 +81,7 @@ router.get('/', asyncHandler(async (req, res) => {
      LEFT JOIN rv_species s ON a.species_id = s.id
      LEFT JOIN rv_party p ON ap.party_id = p.id
      LEFT JOIN rv_users u ON ap.vet_user_id = u.id
-     ${where} ORDER BY ap.scheduled_date DESC, ap.start_time ASC LIMIT ? OFFSET ?`,
+     ${where} ORDER BY ${sort} LIMIT ? OFFSET ?`,
     [...params, limit, parseInt(offset)]
   );
   res.json({ success: true, data: rows, pagination: { total, page: parseInt(page), limit, totalPages: Math.ceil(total / limit) } });

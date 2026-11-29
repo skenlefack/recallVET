@@ -13,6 +13,11 @@ import 'clinic/hospitalizations_screen.dart';
 import 'clinic/surgeries_screen.dart';
 import 'clinic/prescriptions_screen.dart';
 import 'clinic/invoices_screen.dart';
+import 'clinic/party_form_screen.dart';
+import 'clinic/party_detail_screen.dart';
+import 'clinic/animal_form_screen.dart';
+import 'clinic/appointment_form_screen.dart';
+import 'clinic/vaccination_form_screen.dart';
 import 'farm/farms_screen.dart';
 import 'farm/herds_screen.dart';
 import 'farm/visits_screen.dart';
@@ -84,10 +89,43 @@ class _MainShellState extends State<MainShell> {
         ),
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () => _navigateTo(context, const EncountersScreen()),
-        tooltip: 'Nouvelle consultation',
+        onPressed: () => _quickActions(context),
+        tooltip: 'Nouveau',
         child: const Icon(Icons.add_rounded),
       ),
+    );
+  }
+
+  void _quickActions(BuildContext context) {
+    Future<void> open(BuildContext sheet, Widget screen) async {
+      Navigator.pop(sheet);
+      final saved = await Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
+      // A new client opens straight on its file, to add an animal right away
+      if (saved is Map && saved['id'] != null && screen is PartyFormScreen && context.mounted) {
+        Navigator.push(context, MaterialPageRoute(builder: (_) => PartyDetailScreen(partyId: saved['id'])));
+      }
+    }
+
+    showModalBottomSheet(
+      context: context,
+      useSafeArea: true,
+      builder: (sheet) => Column(mainAxisSize: MainAxisSize.min, children: [
+        const Padding(
+          padding: EdgeInsets.all(16),
+          child: Align(alignment: Alignment.centerLeft, child: Text('Nouveau', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700))),
+        ),
+        ListTile(leading: const Icon(Icons.event, color: AppTheme.primary), title: const Text('Rendez-vous'),
+            onTap: () => open(sheet, const AppointmentFormScreen())),
+        ListTile(leading: const Icon(Icons.person_add_alt_1_outlined, color: AppTheme.primary), title: const Text('Client'),
+            onTap: () => open(sheet, const PartyFormScreen())),
+        ListTile(leading: const Icon(Icons.pets, color: AppTheme.primary), title: const Text('Animal'),
+            onTap: () => open(sheet, const AnimalFormScreen())),
+        ListTile(leading: const Icon(Icons.vaccines, color: AppTheme.success), title: const Text('Vaccination'),
+            onTap: () => open(sheet, const VaccinationFormScreen())),
+        ListTile(leading: const Icon(Icons.medical_services_outlined, color: AppTheme.primary), title: const Text('Consultations'),
+            onTap: () { Navigator.pop(sheet); Navigator.push(context, MaterialPageRoute(builder: (_) => const EncountersScreen())); }),
+        const SizedBox(height: 8),
+      ]),
     );
   }
 

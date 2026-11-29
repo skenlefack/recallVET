@@ -63,6 +63,8 @@ const createAppointment = [
   body('site_id').optional({ values: 'falsy' }).isInt({ min: 1 }),
   body('appointment_type').optional({ values: 'falsy' }).isIn(E.APPOINTMENT_TYPE),
   body('urgency_level').optional({ values: 'falsy' }).isIn(E.URGENCY_LEVEL),
+  body('booking_channel').optional({ values: 'falsy' }).isIn(E.BOOKING_CHANNEL),
+  body('reminder_channel').optional({ values: 'falsy' }).isIn(E.REMINDER_CHANNEL),
   body('start_time').optional({ values: 'falsy' }).matches(/^\d{2}:\d{2}(:\d{2})?$/).withMessage('start_time must be HH:MM or HH:MM:SS.')
 ];
 

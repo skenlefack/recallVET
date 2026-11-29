@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../widgets/api_list_screen.dart';
+import '../../widgets/form_widgets.dart';
 import '../../config/theme.dart';
+import 'invoice_detail_screen.dart';
 
 class InvoicesScreen extends StatelessWidget {
   const InvoicesScreen({super.key});
@@ -12,20 +14,18 @@ class InvoicesScreen extends StatelessWidget {
       title: 'Factures',
       emptyIcon: Icons.receipt_long_outlined,
       emptyText: 'Aucune facture',
-      searchable: true,
+      onItemTap: (item) => Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => InvoiceDetailScreen(invoiceId: item['id']))),
       itemBuilder: (item) {
         final status = item['status'] ?? 'draft';
-        final statusMap = {'draft': 'Brouillon', 'sent': 'Envoyée', 'paid': 'Payée', 'overdue': 'En retard', 'cancelled': 'Annulée'};
-        final colorMap = {'draft': Colors.grey, 'sent': AppTheme.primary, 'paid': AppTheme.success, 'overdue': AppTheme.danger, 'cancelled': Colors.grey};
         return ItemCard(
           icon: Icons.receipt_long_outlined,
           color: AppTheme.warning,
           title: item['invoice_number'] ?? 'Facture #${item['id']}',
-          subtitle: '${item['party_name'] ?? ''} — ${item['invoice_date'] ?? ''}',
+          subtitle: '${item['party_name'] ?? ''} — ${frDate(item['invoice_date'])}',
           trailingWidget: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            Text('${item['total_amount'] ?? 0} XAF', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: AppTheme.primary)),
+            Text(money(item['total_amount'], item['currency'] ?? 'XAF'), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: AppTheme.primary)),
             const SizedBox(height: 4),
-            StatusBadge(label: statusMap[status] ?? status, color: colorMap[status] ?? AppTheme.primary),
+            StatusBadge(label: invoiceStatusLabels[status] ?? status, color: invoiceStatusColor(status)),
           ]),
         );
       },

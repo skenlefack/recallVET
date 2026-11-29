@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../services/api_service.dart';
 import '../../config/theme.dart';
+import '../../services/refresh_bus.dart';
+import 'animal_detail_screen.dart';
 
 class AnimalsScreen extends StatefulWidget {
   const AnimalsScreen({super.key});
@@ -16,15 +18,18 @@ class _AnimalsScreenState extends State<AnimalsScreen> {
   bool _loading = true;
 
   @override
-  void initState() { super.initState(); _load(); }
+  void initState() { super.initState(); _load(); RefreshBus.version.addListener(_reload); }
 
   @override
-  void dispose() { _searchCtrl.dispose(); super.dispose(); }
+  void dispose() { RefreshBus.version.removeListener(_reload); _searchCtrl.dispose(); super.dispose(); }
+
+  void _reload() => _load(_searchCtrl.text);
 
   Future<void> _load([String? search]) async {
     setState(() => _loading = true);
-    final q = search != null && search.isNotEmpty ? '&search=$search' : '';
+    final q = search != null && search.isNotEmpty ? '&search=${Uri.encodeQueryComponent(search)}' : '';
     final res = await _api.get('/v1/clinic/animals?limit=50$q');
+    if (!mounted) return;
     if (res['success'] == true) {
       setState(() { _animals = res['data'] ?? []; _loading = false; });
     } else {
@@ -69,11 +74,15 @@ class _AnimalsScreenState extends State<AnimalsScreen> {
                 : RefreshIndicator(
                     onRefresh: () => _load(_searchCtrl.text), color: AppTheme.primary,
                     child: ListView.builder(
+                      physics: const AlwaysScrollableScrollPhysics(),
                       padding: const EdgeInsets.symmetric(horizontal: 12),
                       itemCount: _animals.length,
                       itemBuilder: (ctx, i) {
                         final a = _animals[i];
-                        return Container(
+                        return GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () => Navigator.push(ctx, MaterialPageRoute(builder: (_) => AnimalDetailScreen(animalId: a['id']))),
+                          child: Container(
                           margin: const EdgeInsets.only(bottom: 8),
                           padding: const EdgeInsets.all(14),
                           decoration: BoxDecoration(
@@ -98,7 +107,7 @@ class _AnimalsScreenState extends State<AnimalsScreen> {
                             ])),
                             Text(a['animal_code'] ?? '', style: TextStyle(color: Colors.grey[400], fontSize: 11)),
                           ]),
-                        );
+                        ));
                       },
                     ),
                   ),
