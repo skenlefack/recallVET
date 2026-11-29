@@ -5,6 +5,7 @@ const { logAudit } = require('../../../services/auditService');
 const validate = require('../../../middleware/validate');
 const asyncHandler = require('../../../utils/asyncHandler');
 const { createProduct, updateProduct, createCategory } = require('../../../validators/pharmacy');
+const { can } = require('../../../middleware/permissions');
 
 // GET /categories
 router.get('/categories', asyncHandler(async (req, res) => {
@@ -12,7 +13,7 @@ router.get('/categories', asyncHandler(async (req, res) => {
   res.json({ success: true, data: rows });
 }));
 
-router.post('/categories', createCategory, validate, asyncHandler(async (req, res) => {
+router.post('/categories', can('manageStock'), createCategory, validate, asyncHandler(async (req, res) => {
   const { name_fr, name_en, parent_id } = req.body;
   const [result] = await db.query('INSERT INTO rv_product_category (tenant_id, name_fr, name_en, parent_id) VALUES (?, ?, ?, ?)',
     [req.tenant.id, name_fr, name_en || null, parent_id || null]);
@@ -51,7 +52,7 @@ router.get('/:id', asyncHandler(async (req, res) => {
   res.json({ success: true, data: { ...rows[0], suppliers } });
 }));
 
-router.post('/', createProduct, validate, asyncHandler(async (req, res) => {
+router.post('/', can('manageStock'), createProduct, validate, asyncHandler(async (req, res) => {
   const b = req.body;
   const [result] = await db.query(
     `INSERT INTO rv_product (tenant_id, category_id, sku, barcode, name, generic_name, description, unit, unit_price, currency, vat_rate, is_prescription_only, is_vaccine, species_applicable, storage_conditions, reorder_level)
@@ -66,10 +67,10 @@ router.post('/', createProduct, validate, asyncHandler(async (req, res) => {
   res.status(201).json({ success: true, data: { id: result.insertId } });
 }));
 
-router.put('/:id', updateProduct, validate, asyncHandler(async (req, res) => {
+router.put('/:id', can('manageStock'), updateProduct, validate, asyncHandler(async (req, res) => {
   const fields = ['category_id', 'sku', 'barcode', 'name', 'generic_name', 'description', 'unit', 'unit_price', 'currency', 'vat_rate', 'is_prescription_only', 'is_vaccine', 'storage_conditions', 'reorder_level', 'is_active'];
   const updates = []; const values = [];
-  for (const f of fields) { if (req.body[f] !== undefined) { updates.push(`${f} = ?`); values.push(req.body[f]); } }
+  for (const f of fields) { if (req.body[f] !== undefined) { updates.push(`${f} = ?`); values.push(req.body[f] === '' ? null : req.body[f]); } }
   if (req.body.species_applicable !== undefined) { updates.push('species_applicable = ?'); values.push(JSON.stringify(req.body.species_applicable)); }
   if (!updates.length) return res.json({ success: true });
   values.push(req.params.id, req.tenant.id);

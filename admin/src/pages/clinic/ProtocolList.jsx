@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { api, getToken } from '../../services/api';
 import Pagination from '../../components/Pagination';
+import ConfirmModal, { apiErrorMessage } from '../../components/ConfirmModal';
 
 const ProtocolList = () => {
     const token = getToken();
@@ -77,15 +78,21 @@ const ProtocolList = () => {
         setSaving(false);
     };
 
-    const handleDelete = async (id) => {
-        if (!window.confirm('Supprimer ce protocole ?')) return;
-        const res = await api.delete(`/v1/clinic/protocols/${id}`, token);
-        if (res.success) {
-            setToast({ type: 'success', message: 'Protocole supprimé' });
-            fetchProtocols();
-        } else {
-            setToast({ type: 'danger', message: res.message || 'Erreur' });
-        }
+    const [deleteId, setDeleteId] = useState(null);
+    const [deleting, setDeleting] = useState(false);
+    const [deleteError, setDeleteError] = useState(null);
+
+    const handleDelete = (id) => { setDeleteError(null); setDeleteId(id); };
+
+    const confirmDelete = async () => {
+        setDeleting(true);
+        setDeleteError(null);
+        const res = await api.delete(`/v1/clinic/protocols/${deleteId}`, token);
+        setDeleting(false);
+        if (!res.success) { setDeleteError(apiErrorMessage(res, 'Suppression impossible')); return; }
+        setDeleteId(null);
+        setToast({ type: 'success', message: 'Protocole supprimé' });
+        fetchProtocols();
     };
 
     return (
@@ -224,6 +231,16 @@ const ProtocolList = () => {
                     </div>
                 </div>
             )}
+            <ConfirmModal
+                show={!!deleteId}
+                title="Supprimer le protocole"
+                message="Supprimer définitivement ce protocole ? Cette action est irréversible."
+                confirmLabel="Supprimer"
+                busy={deleting}
+                error={deleteError}
+                onConfirm={confirmDelete}
+                onCancel={() => setDeleteId(null)}
+            />
         </div>
     );
 };

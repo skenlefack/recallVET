@@ -15,14 +15,19 @@ const VALID_ROLES = ['user', 'admin', 'vet', 'assistant', 'receptionist', 'pharm
  * GET /v1/team - List team members for current tenant
  */
 router.get('/', asyncHandler(async (req, res) => {
+  // Optional filter: ?role=vet,owner
+  const roles = req.query.role ? String(req.query.role).split(',').map(r => r.trim()).filter(Boolean) : [];
+  const roleFilter = roles.length ? ' AND ut.role IN (?)' : '';
+  const params = roles.length ? [req.tenant.id, roles] : [req.tenant.id];
+
   const [members] = await db.query(
     `SELECT u.id, u.email, u.first_name, u.last_name, u.avatar_url, u.last_login_at,
             ut.role, ut.is_active, ut.created_at as joined_at
      FROM rv_user_tenant ut
      JOIN rv_users u ON ut.user_id = u.id
-     WHERE ut.tenant_id = ? AND ut.is_active = 1
+     WHERE ut.tenant_id = ? AND ut.is_active = 1${roleFilter}
      ORDER BY ut.created_at ASC`,
-    [req.tenant.id]
+    params
   );
 
   res.json({ success: true, data: members });

@@ -22,12 +22,14 @@ const menuSections = [
       { title: 'Calendrier', icon: 'fas fa-calendar-alt', to: '/clinic/calendar' },
       { title: 'Consultations', icon: 'fas fa-stethoscope', to: '/clinic/encounters' },
       { title: 'Vaccinations', icon: 'fas fa-syringe', to: '/clinic/vaccinations' },
+      { title: 'Rappels', icon: 'fas fa-bell', to: '/clinic/reminders' },
       { title: 'Laboratoire', icon: 'fas fa-flask', to: '/clinic/lab' },
       { title: 'Protocoles', icon: 'fas fa-clipboard-list', to: '/clinic/protocols' },
       { title: 'Hospitalisations', icon: 'fas fa-procedures', to: '/clinic/hospitalizations' },
       { title: 'Chirurgies', icon: 'fas fa-cut', to: '/clinic/surgeries' },
       { title: 'Ordonnances', icon: 'fas fa-prescription', to: '/clinic/prescriptions' },
-      { title: 'Factures', icon: 'fas fa-file-invoice-dollar', to: '/clinic/invoices' }
+      { title: 'Factures', icon: 'fas fa-file-invoice-dollar', to: '/clinic/invoices' },
+      { title: 'Paiements Mobile Money', icon: 'fas fa-mobile-alt', to: '/clinic/payments' }
     ]
   },
   {
@@ -45,6 +47,7 @@ const menuSections = [
       { title: 'Produits', icon: 'fas fa-pills', to: '/pharmacy/products' },
       { title: 'Fournisseurs', icon: 'fas fa-truck', to: '/pharmacy/suppliers' },
       { title: 'Bons de commande', icon: 'fas fa-shopping-cart', to: '/pharmacy/purchase-orders' },
+      { title: 'Réceptions', icon: 'fas fa-truck-loading', to: '/pharmacy/goods-receipts' },
       { title: 'Stock', icon: 'fas fa-boxes', to: '/pharmacy/stock' },
       { title: 'Mouvements stock', icon: 'fas fa-exchange-alt', to: '/pharmacy/stock/movements' },
       { title: 'Dispensation', icon: 'fas fa-prescription-bottle-alt', to: '/pharmacy/dispensing' },
@@ -58,7 +61,9 @@ const menuSections = [
       { title: 'Etablissement', icon: 'fas fa-building', to: '/settings/tenant' },
       { title: 'Données référence', icon: 'fas fa-database', to: '/settings/reference' },
       { title: 'Utilisateurs', icon: 'fas fa-user-friends', to: '/settings/team' },
-      { title: 'Abonnement', icon: 'fas fa-crown', to: '/settings/subscription' }
+      { title: 'Abonnement', icon: 'fas fa-crown', to: '/settings/subscription' },
+      { title: 'Facturation', icon: 'fas fa-file-invoice-dollar', to: '/settings/billing' },
+      { title: 'Intégrations', icon: 'fas fa-plug', to: '/settings/integrations' }
     ]
   }
 ]
@@ -72,7 +77,8 @@ const superadminSection = {
     { title: 'Utilisateurs', icon: 'fas fa-users-cog', to: '/superadmin/users' },
     { title: 'Demandes demo', icon: 'fas fa-envelope-open-text', to: '/superadmin/demo-requests' },
     { title: 'Messages', icon: 'fas fa-inbox', to: '/superadmin/contacts' },
-    { title: 'Journal d\'audit', icon: 'fas fa-history', to: '/superadmin/audit-log' }
+    { title: 'Journal d\'audit', icon: 'fas fa-history', to: '/superadmin/audit-log' },
+    { title: 'Intégrations', icon: 'fas fa-plug', to: '/superadmin/integrations' }
   ]
 }
 

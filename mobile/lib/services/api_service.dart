@@ -50,90 +50,60 @@ class ApiService {
     if (_tenantId != null) 'X-Tenant-Id': _tenantId!,
   };
 
-  Future<Map<String, dynamic>> get(String endpoint) async {
-    try {
-      final res = await http.get(
-        Uri.parse('${ApiConfig.baseUrl}$endpoint'),
-        headers: _headers,
-      ).timeout(ApiConfig.timeout);
+  Future<Map<String, dynamic>> get(String endpoint) =>
+      _send(() => http.get(_uri(endpoint), headers: _headers));
 
-      if (res.statusCode == 401) {
-        final refreshed = await _refreshAccessToken();
-        if (refreshed) return get(endpoint);
+  Future<Map<String, dynamic>> post(String endpoint, Map<String, dynamic> data) =>
+      _send(() => http.post(_uri(endpoint), headers: _headers, body: jsonEncode(data)));
+
+  Future<Map<String, dynamic>> put(String endpoint, Map<String, dynamic> data) =>
+      _send(() => http.put(_uri(endpoint), headers: _headers, body: jsonEncode(data)));
+
+  Future<Map<String, dynamic>> delete(String endpoint, {Map<String, dynamic>? data}) =>
+      _send(() => http.delete(_uri(endpoint), headers: _headers, body: data == null ? null : jsonEncode(data)));
+
+  Uri _uri(String endpoint) => Uri.parse('${ApiConfig.baseUrl}$endpoint');
+
+  /// Sends a request; on 401 refreshes the access token once and replays it.
+  /// The request is passed as a closure so the replay picks up the new token in [_headers].
+  Future<Map<String, dynamic>> _send(Future<http.Response> Function() request) async {
+    try {
+      var res = await request().timeout(ApiConfig.timeout);
+      if (res.statusCode == 401 && await _refreshAccessToken()) {
+        res = await request().timeout(ApiConfig.timeout);
       }
-
       return _parseResponse(res);
     } catch (e) {
       return {'success': false, 'message': e.toString()};
     }
   }
 
-  Future<Map<String, dynamic>> post(String endpoint, Map<String, dynamic> data) async {
-    try {
-      final res = await http.post(
-        Uri.parse('${ApiConfig.baseUrl}$endpoint'),
-        headers: _headers,
-        body: jsonEncode(data),
-      ).timeout(ApiConfig.timeout);
+  // Refresh tokens are single-use (rotated by the backend): concurrent 401s must share one refresh call.
+  Future<bool>? _pendingRefresh;
 
-      if (res.statusCode == 401) {
-        final refreshed = await _refreshAccessToken();
-        if (refreshed) return post(endpoint, data);
-      }
-
-      return _parseResponse(res);
-    } catch (e) {
-      return {'success': false, 'message': e.toString()};
-    }
+  Future<bool> _refreshAccessToken() {
+    return _pendingRefresh ??= _doRefresh().whenComplete(() => _pendingRefresh = null);
   }
 
-  Future<Map<String, dynamic>> put(String endpoint, Map<String, dynamic> data) async {
-    try {
-      final res = await http.put(
-        Uri.parse('${ApiConfig.baseUrl}$endpoint'),
-        headers: _headers,
-        body: jsonEncode(data),
-      ).timeout(ApiConfig.timeout);
-
-      if (res.statusCode == 401) {
-        final refreshed = await _refreshAccessToken();
-        if (refreshed) return put(endpoint, data);
-      }
-
-      return _parseResponse(res);
-    } catch (e) {
-      return {'success': false, 'message': e.toString()};
-    }
-  }
-
-  Future<Map<String, dynamic>> delete(String endpoint) async {
-    try {
-      final res = await http.delete(
-        Uri.parse('${ApiConfig.baseUrl}$endpoint'),
-        headers: _headers,
-      ).timeout(ApiConfig.timeout);
-
-      return _parseResponse(res);
-    } catch (e) {
-      return {'success': false, 'message': e.toString()};
-    }
-  }
-
-  Future<bool> _refreshAccessToken() async {
+  Future<bool> _doRefresh() async {
     if (_refreshToken == null) return false;
     try {
       final res = await http.post(
-        Uri.parse('${ApiConfig.baseUrl}/auth/refresh'),
+        _uri('/auth/refresh'),
         headers: ApiConfig.defaultHeaders,
         body: jsonEncode({'refreshToken': _refreshToken}),
-      );
-      final data = _parseResponse(res);
-      if (data['token'] != null) {
-        await saveTokens(data['token'], data['refreshToken'] ?? _refreshToken!);
+      ).timeout(ApiConfig.timeout);
+      final body = _parseResponse(res);
+      final data = body['data'] is Map ? body['data'] as Map<String, dynamic> : const <String, dynamic>{};
+      if (body['success'] == true && data['token'] != null) {
+        await saveTokens(data['token'] as String, (data['refreshToken'] as String?) ?? _refreshToken!);
         return true;
       }
-    } catch (_) {}
-    await clearTokens();
+      // The refresh token was rejected: the session is really over
+      if (res.statusCode == 401 || res.statusCode == 403) await clearTokens();
+    } catch (_) {
+      // Network error: keep the tokens so the user is not logged out on a flaky connection
+    }
     return false;
   }
 

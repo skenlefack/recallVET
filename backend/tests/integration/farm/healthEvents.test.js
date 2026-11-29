@@ -76,7 +76,7 @@ describe('Farm - Health Events routes', () => {
         .send({
           farm_id: 1,
           event_date: '2026-02-10T10:00:00Z',
-          event_type: 'disease',
+          event_type: 'disease_outbreak',
           disease_suspected: 'Fièvre aphteuse',
           animals_affected: 5,
           animals_dead: 1

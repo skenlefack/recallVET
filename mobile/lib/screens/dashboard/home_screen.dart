@@ -3,6 +3,10 @@ import 'package:provider/provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/api_service.dart';
 import '../../config/theme.dart';
+import '../clinic/animals_screen.dart';
+import '../clinic/appointments_screen.dart';
+import '../clinic/encounters_screen.dart';
+import '../clinic/invoices_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -145,12 +149,17 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  void _open(BuildContext context, Widget screen) {
+    Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
+  }
+
   Widget _buildQuickActions(BuildContext context) {
     final actions = [
-      _Action('Consultation', Icons.add_circle, AppTheme.primary, () => Navigator.pushNamed(context, '/encounters/new')),
-      _Action('RDV', Icons.calendar_today, AppTheme.accent, () => Navigator.pushNamed(context, '/appointments/new')),
-      _Action('Animal', Icons.pets, AppTheme.success, () => Navigator.pushNamed(context, '/animals/new')),
-      _Action('Facture', Icons.receipt_long, AppTheme.warning, () => Navigator.pushNamed(context, '/invoices/new')),
+      // Creation forms come with the full mobile module (phase 7); open the lists meanwhile
+      _Action('Consultations', Icons.add_circle, AppTheme.primary, () => _open(context, const EncountersScreen())),
+      _Action('RDV', Icons.calendar_today, AppTheme.accent, () => _open(context, const AppointmentsScreen())),
+      _Action('Animaux', Icons.pets, AppTheme.success, () => _open(context, const AnimalsScreen())),
+      _Action('Factures', Icons.receipt_long, AppTheme.warning, () => _open(context, const InvoicesScreen())),
     ];
 
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

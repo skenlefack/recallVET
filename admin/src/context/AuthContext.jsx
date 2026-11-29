@@ -80,13 +80,24 @@ export function AuthProvider({ children }) {
     return res
   }
 
+  // Revoke the refresh token server-side, then clear local state.
+  // The request is sent with the stored tokens before they are removed; local cleanup does not
+  // wait for the response so the UI logs out instantly (and also works offline).
   function logout() {
+    let serverCall = Promise.resolve()
+    try {
+      const stored = JSON.parse(localStorage.getItem('rv_user') || 'null')
+      if (stored && (stored.token || stored.refreshToken) && typeof api.logout === 'function') {
+        serverCall = Promise.resolve(api.logout(stored.token, stored.refreshToken)).catch(() => {})
+      }
+    } catch { /* ignore malformed storage */ }
     setUser(null)
     setToken(null)
     setTenants([])
     localStorage.removeItem('rv_user')
     localStorage.removeItem('rv_tenant')
     clearOfflineData().catch(() => {})
+    return serverCall
   }
 
   return (

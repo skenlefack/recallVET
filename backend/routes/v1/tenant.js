@@ -8,6 +8,7 @@ const validate = require('../../middleware/validate');
 const asyncHandler = require('../../utils/asyncHandler');
 const db = require('../../config/db');
 const { checkPlanLimit } = require('../../middleware/planLimits');
+const { can } = require('../../middleware/permissions');
 
 // Multer config for logo uploads
 const storage = multer.diskStorage({
@@ -52,7 +53,7 @@ router.get('/', asyncHandler(async (req, res) => {
 }));
 
 // PUT /api/v1/tenant — Update tenant settings (owner/admin only)
-router.put('/', [
+router.put('/', can('manageTenant'), [
   body('name').optional().trim().isLength({ min: 1, max: 255 }).withMessage('Name must be between 1 and 255 characters'),
   body('phone').optional({ nullable: true }).trim().isLength({ max: 30 }).withMessage('Phone must be at most 30 characters'),
   body('address_line').optional({ nullable: true }).trim().isLength({ max: 255 }).withMessage('Address must be at most 255 characters'),
@@ -98,7 +99,7 @@ router.put('/', [
 }));
 
 // POST /api/v1/tenant/logo — Upload tenant logo (owner/admin only)
-router.post('/logo', (req, res, next) => {
+router.post('/logo', can('manageTenant'), (req, res, next) => {
   if (!['owner', 'admin'].includes(req.rvRole)) {
     return res.status(403).json({ success: false, message: 'Only owner or admin can upload the logo.' });
   }
@@ -139,7 +140,7 @@ router.get('/structures', asyncHandler(async (req, res) => {
 }));
 
 // POST /api/v1/tenant/structures
-router.post('/structures', checkPlanLimit('structures'), [
+router.post('/structures', can('manageTenant'), checkPlanLimit('structures'), [
   body('name').trim().notEmpty().withMessage('Structure name is required.'),
   body('type').optional().isIn(['clinic', 'pharmacy', 'farm_practice', 'mixed']),
   body('address').optional({ nullable: true }).trim(),
@@ -159,7 +160,7 @@ router.post('/structures', checkPlanLimit('structures'), [
 }));
 
 // PUT /api/v1/tenant/structures/:id
-router.put('/structures/:id', [
+router.put('/structures/:id', can('manageTenant'), [
   body('name').optional().trim().notEmpty(),
   body('type').optional().isIn(['clinic', 'pharmacy', 'farm_practice', 'mixed']),
   body('address').optional({ nullable: true }).trim(),
@@ -210,7 +211,7 @@ router.get('/sites', asyncHandler(async (req, res) => {
 }));
 
 // POST /api/v1/tenant/sites
-router.post('/sites', [
+router.post('/sites', can('manageTenant'), [
   body('name').trim().notEmpty().withMessage('Site name is required.'),
   body('structure_id').isInt({ min: 1 }).withMessage('structure_id is required.'),
   body('address').optional({ nullable: true }).trim(),
@@ -237,7 +238,7 @@ router.post('/sites', [
 }));
 
 // PUT /api/v1/tenant/sites/:id
-router.put('/sites/:id', [
+router.put('/sites/:id', can('manageTenant'), [
   body('name').optional().trim().notEmpty(),
   body('address').optional({ nullable: true }).trim(),
   body('phone').optional({ nullable: true }).trim().isLength({ max: 30 }),

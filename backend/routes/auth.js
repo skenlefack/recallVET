@@ -493,6 +493,28 @@ router.post('/logout', auth, asyncHandler(async (req, res) => {
 }));
 
 /**
+ * POST /auth/validate-invite - Check an invitation token before showing the signup form
+ */
+router.post('/validate-invite', [
+  require('express-validator').body('token').notEmpty().withMessage('Invitation token is required.')
+], validate, asyncHandler(async (req, res) => {
+  const invitation = await getInvitationByToken(req.body.token);
+  if (!invitation) {
+    return res.status(400).json({ success: false, message: 'Invalid or expired invitation.' });
+  }
+
+  res.json({
+    success: true,
+    data: {
+      email: invitation.email,
+      role: invitation.role,
+      tenant_name: invitation.tenant_name,
+      expires_at: invitation.expires_at
+    }
+  });
+}));
+
+/**
  * POST /auth/accept-invite - Accept a team invitation
  */
 router.post('/accept-invite', [

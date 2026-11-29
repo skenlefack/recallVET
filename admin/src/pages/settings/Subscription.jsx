@@ -1,10 +1,17 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { api, getToken } from '../../services/api'
+import { openBillingPortal, cancelSubscription } from '../../services/billing'
+import ConfirmModal from '../../components/ConfirmModal'
+import Toast from '../../components/Toast'
 
 export default function Subscription() {
   const [sub, setSub] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [busy, setBusy] = useState(null)
+  const [message, setMessage] = useState(null)
+  const [showCancel, setShowCancel] = useState(false)
+  const [cancelError, setCancelError] = useState(null)
 
   useEffect(() => {
     loadSubscription()
@@ -21,6 +28,30 @@ export default function Subscription() {
     const labels = { trialing: 'Essai', active: 'Actif', past_due: 'Impayé', cancelled: 'Annulé', expired: 'Expiré' }
     return <span className={`badge bg-${colors[status] || 'secondary'}`}>{labels[status] || status}</span>
   }
+
+  const handlePortal = async () => {
+    setBusy('portal')
+    setMessage(null)
+    const r = await openBillingPortal()
+    // On success the browser is redirected to Stripe
+    if (r && !r.ok) {
+      setBusy(null)
+      setMessage({ type: r.notConfigured ? 'info' : 'danger', text: r.message })
+    }
+  }
+
+  const handleCancel = async () => {
+    setBusy('cancel')
+    setCancelError(null)
+    const r = await cancelSubscription()
+    setBusy(null)
+    if (!r.ok) { setCancelError(r.message); return }
+    setShowCancel(false)
+    setMessage({ type: 'success', text: 'Votre abonnement sera résilié à la fin de la période en cours.', toast: true })
+    loadSubscription()
+  }
+
+  const cancelScheduled = sub && !!Number(sub.cancel_at_period_end)
 
   const isStarterOrTrial = sub && (sub.status === 'trialing' || sub.plan_code === 'starter' || sub.plan_code === 'free')
 
@@ -61,13 +92,36 @@ export default function Subscription() {
                     <tr><td className="text-muted">Animaux max</td><td>{sub.max_animals === null ? 'Illimité' : sub.max_animals}</td></tr>
                   </tbody>
                 </table>
-                {isStarterOrTrial && (
-                  <div className="text-center mt-3">
+                {cancelScheduled && (
+                  <div className="alert alert-warning py-2">
+                    <i className="fas fa-hourglass-end me-2" />Résiliation programmée en fin de période.
+                  </div>
+                )}
+                {message && !message.toast && (
+                  <div className={`alert alert-${message.type} py-2`}>{message.text}</div>
+                )}
+                <div className="d-flex justify-content-center gap-2 flex-wrap mt-3">
+                  {isStarterOrTrial ? (
                     <Link to="/settings/billing" className="btn btn-rv-primary">
                       <i className="fas fa-arrow-up me-2"></i>Passer au plan supérieur
                     </Link>
-                  </div>
-                )}
+                  ) : (
+                    <Link to="/settings/billing" className="btn btn-outline-primary">
+                      <i className="fas fa-exchange-alt me-2"></i>Changer de plan
+                    </Link>
+                  )}
+                  {sub.status === 'active' && (
+                    <button className="btn btn-outline-secondary" onClick={handlePortal} disabled={!!busy}>
+                      {busy === 'portal' ? <span className="spinner-border spinner-border-sm me-2" /> : <i className="fas fa-credit-card me-2"></i>}
+                      Gérer le paiement
+                    </button>
+                  )}
+                  {sub.status === 'active' && !cancelScheduled && (
+                    <button className="btn btn-outline-danger" onClick={() => { setCancelError(null); setShowCancel(true) }} disabled={!!busy}>
+                      <i className="fas fa-ban me-2"></i>Résilier
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
           </div>
@@ -101,6 +155,17 @@ export default function Subscription() {
           </div>
         </div>
       )}
+      <ConfirmModal
+        show={showCancel}
+        title="Résilier l'abonnement"
+        message="Votre abonnement restera actif jusqu'à la fin de la période payée, puis ne sera pas renouvelé."
+        confirmLabel="Confirmer la résiliation"
+        busy={busy === 'cancel'}
+        error={cancelError}
+        onConfirm={handleCancel}
+        onCancel={() => setShowCancel(false)}
+      />
+      {message?.toast && <Toast type={message.type} message={message.text} onClose={() => setMessage(null)} />}
     </div>
   )
 }

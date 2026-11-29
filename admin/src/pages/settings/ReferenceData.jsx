@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { api, getToken } from '../../services/api'
 import Pagination from '../../components/Pagination'
+import ConfirmModal, { apiErrorMessage } from '../../components/ConfirmModal'
 
 const TABS = [
   { key: 'species', label: 'Espèces', icon: 'fas fa-dna', endpoint: '/v1/reference/species' },
@@ -45,16 +46,23 @@ export default function ReferenceData() {
     setLoading(prev => ({ ...prev, [tab]: false }))
   }
 
-  const handleDelete = async (tab, id) => {
-    if (!window.confirm('Supprimer cet élément ?')) return
+  const [pendingDelete, setPendingDelete] = useState(null) // { tab, id }
+  const [deleting, setDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState(null)
+
+  const handleDelete = (tab, id) => { setDeleteError(null); setPendingDelete({ tab, id }) }
+
+  const confirmDelete = async () => {
+    const { tab, id } = pendingDelete
     const tabDef = TABS.find(t => t.key === tab)
+    setDeleting(true)
+    setDeleteError(null)
     const res = await api.delete(`${tabDef.endpoint}/${id}`, token)
-    if (res.success) {
-      setToast({ type: 'success', msg: 'Supprimé' })
-      loadTab(tab)
-    } else {
-      setToast({ type: 'danger', msg: res.message || 'Erreur' })
-    }
+    setDeleting(false)
+    if (!res.success) { setDeleteError(apiErrorMessage(res, 'Suppression impossible')); return }
+    setPendingDelete(null)
+    setToast({ type: 'success', msg: 'Supprimé' })
+    loadTab(tab)
   }
 
   const handleSave = async (tab, formData) => {
@@ -196,6 +204,16 @@ export default function ReferenceData() {
           </div>
         )}
       </div>
+      <ConfirmModal
+        show={!!pendingDelete}
+        title="Supprimer l'élément"
+        message="Supprimer cet élément du référentiel ? Il ne sera plus proposé dans les formulaires."
+        confirmLabel="Supprimer"
+        busy={deleting}
+        error={deleteError}
+        onConfirm={confirmDelete}
+        onCancel={() => setPendingDelete(null)}
+      />
     </div>
   )
 }

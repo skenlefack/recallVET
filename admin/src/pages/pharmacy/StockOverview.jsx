@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { api, getToken } from '../../services/api';
+import DownloadButton from '../../components/DownloadButton';
 
 const LOCATION_TYPES = [
     { value: 'main_store', label: 'Magasin principal' },
@@ -105,8 +106,15 @@ const StockOverview = () => {
             </div>
             <div className="page-title-bar">
                 <h4><i className="fas fa-warehouse" />Stock <span className="badge bg-light text-dark ms-2" style={{fontSize:'0.75rem'}}>{levels.length}</span></h4>
-                <div>
-                    <Link to="/pharmacy/goods-receipts/new" className="btn btn-rv-primary me-2">
+                <div className="d-flex gap-2 align-items-center">
+                    <DownloadButton endpoint={`/v1/exports/stock`} filename="stock.csv"
+                       className="btn btn-outline-secondary btn-sm">
+                        <i className="fas fa-download me-1" />Exporter
+                    </DownloadButton>
+                    <Link to="/pharmacy/goods-receipts" className="btn btn-outline-primary">
+                        <i className="fas fa-truck-loading me-1"></i>Réceptions
+                    </Link>
+                    <Link to="/pharmacy/goods-receipts/new" className="btn btn-rv-primary">
                         <i className="fas fa-box-open me-1"></i>Réception
                     </Link>
                     <Link to="/pharmacy/stock/movement" className="btn btn-outline-primary">

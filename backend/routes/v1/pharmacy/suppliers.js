@@ -5,6 +5,7 @@ const { logAudit } = require('../../../services/auditService');
 const validate = require('../../../middleware/validate');
 const asyncHandler = require('../../../utils/asyncHandler');
 const { createSupplier, updateSupplier } = require('../../../validators/pharmacy');
+const { can } = require('../../../middleware/permissions');
 
 router.get('/', asyncHandler(async (req, res) => {
   const { search, page = 1, limit: rawLimit = 25 } = req.query;
@@ -24,7 +25,7 @@ router.get('/:id', asyncHandler(async (req, res) => {
   res.json({ success: true, data: rows[0] });
 }));
 
-router.post('/', createSupplier, validate, asyncHandler(async (req, res) => {
+router.post('/', can('manageStock'), createSupplier, validate, asyncHandler(async (req, res) => {
   const b = req.body;
   const [result] = await db.query(
     `INSERT INTO rv_supplier (tenant_id, name, contact_person, email, phone, address_line, city, country_code, tax_id, payment_terms_days, notes)
@@ -36,10 +37,10 @@ router.post('/', createSupplier, validate, asyncHandler(async (req, res) => {
   res.status(201).json({ success: true, data: { id: result.insertId } });
 }));
 
-router.put('/:id', updateSupplier, validate, asyncHandler(async (req, res) => {
+router.put('/:id', can('manageStock'), updateSupplier, validate, asyncHandler(async (req, res) => {
   const fields = ['name', 'contact_person', 'email', 'phone', 'address_line', 'city', 'country_code', 'tax_id', 'payment_terms_days', 'notes', 'is_active'];
   const updates = []; const values = [];
-  for (const f of fields) { if (req.body[f] !== undefined) { updates.push(`${f} = ?`); values.push(req.body[f]); } }
+  for (const f of fields) { if (req.body[f] !== undefined) { updates.push(`${f} = ?`); values.push(req.body[f] === '' ? null : req.body[f]); } }
   if (!updates.length) return res.json({ success: true });
   values.push(req.params.id, req.tenant.id);
   await db.query(`UPDATE rv_supplier SET ${updates.join(', ')} WHERE id = ? AND tenant_id = ?`, values);

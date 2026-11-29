@@ -176,7 +176,7 @@ router.post('/', createAppointment, validate, asyncHandler(async (req, res) => {
 router.put('/:id', updateAppointment, validate, asyncHandler(async (req, res) => {
   const fields = ['site_id', 'animal_id', 'party_id', 'vet_user_id', 'appointment_type', 'scheduled_date', 'start_time', 'end_time', 'urgency_level', 'booking_channel', 'reason', 'special_instructions', 'send_reminder', 'reminder_channel', 'status', 'notes'];
   const updates = []; const values = [];
-  for (const f of fields) { if (req.body[f] !== undefined) { updates.push(`${f} = ?`); values.push(req.body[f]); } }
+  for (const f of fields) { if (req.body[f] !== undefined) { updates.push(`${f} = ?`); values.push(req.body[f] === '' ? null : req.body[f]); } }
   if (!updates.length) return res.status(400).json({ success: false, message: 'No fields to update' });
   values.push(req.params.id, req.tenant.id);
   const [result] = await db.query(`UPDATE rv_appointment SET ${updates.join(', ')} WHERE id = ? AND tenant_id = ?`, values);

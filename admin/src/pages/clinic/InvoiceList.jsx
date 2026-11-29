@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { api, getToken } from '../../services/api';
+import DownloadButton from '../../components/DownloadButton';
 import Pagination from '../../components/Pagination';
 import DetailOffcanvas from '../../components/DetailOffcanvas';
 
@@ -49,10 +50,10 @@ const InvoiceList = () => {
             <div className="page-title-bar">
                 <h4><i className="fas fa-file-invoice" />Factures <span className="badge bg-light text-dark ms-2" style={{fontSize:'0.75rem'}}>{totalItems}</span></h4>
                 <div className="d-flex gap-2">
-                    <a href={`${import.meta.env.VITE_API_URL || '/api'}/v1/exports/invoices`}
-                       className="btn btn-outline-secondary btn-sm" target="_blank" rel="noreferrer">
+                    <DownloadButton endpoint={`/v1/exports/invoices`} filename="factures.csv"
+                       className="btn btn-outline-secondary btn-sm">
                         <i className="fas fa-download me-1" />Exporter
-                    </a>
+                    </DownloadButton>
                     <Link to="/clinic/invoices/new" className="btn btn-rv-primary">
                         <i className="fas fa-plus me-1"></i>Nouvelle facture
                     </Link>

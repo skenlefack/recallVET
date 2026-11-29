@@ -3,6 +3,9 @@ const router = express.Router();
 const db = require('../../../config/db');
 const { logAudit } = require('../../../services/auditService');
 const asyncHandler = require('../../../utils/asyncHandler');
+const validate = require('../../../middleware/validate');
+const { assertOwned, assertMember } = require('../../../utils/tenantGuard');
+const { createLabRequest, updateLabRequest, createLabResults } = require('../../../validators/clinic');
 
 // GET /api/v1/clinic/lab/requests
 router.get('/requests', asyncHandler(async (req, res) => {
@@ -49,11 +52,13 @@ router.get('/requests/:id', asyncHandler(async (req, res) => {
 }));
 
 // POST /api/v1/clinic/lab/requests
-router.post('/requests', asyncHandler(async (req, res) => {
+router.post('/requests', createLabRequest, validate, asyncHandler(async (req, res) => {
   const b = req.body;
   if (!b.animal_id || !b.test_type || !b.test_name) {
     return res.status(400).json({ success: false, message: 'animal_id, test_type et test_name sont requis' });
   }
+  await assertOwned(db, 'rv_animal', b.animal_id, req.tenant.id);
+  await assertOwned(db, 'rv_encounter', b.encounter_id, req.tenant.id);
   const [result] = await db.query(
     `INSERT INTO rv_lab_request (tenant_id, encounter_id, animal_id, test_type, test_name, priority, notes, requested_by)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
@@ -65,10 +70,10 @@ router.post('/requests', asyncHandler(async (req, res) => {
 }));
 
 // PUT /api/v1/clinic/lab/requests/:id
-router.put('/requests/:id', asyncHandler(async (req, res) => {
+router.put('/requests/:id', updateLabRequest, validate, asyncHandler(async (req, res) => {
   const fields = ['test_type', 'test_name', 'priority', 'notes', 'status'];
   const updates = []; const values = [];
-  for (const f of fields) { if (req.body[f] !== undefined) { updates.push(`${f} = ?`); values.push(req.body[f]); } }
+  for (const f of fields) { if (req.body[f] !== undefined) { updates.push(`${f} = ?`); values.push(req.body[f] === '' ? null : req.body[f]); } }
   if (!updates.length) return res.status(400).json({ success: false, message: 'No fields' });
   values.push(req.params.id, req.tenant.id);
   const [result] = await db.query(`UPDATE rv_lab_request SET ${updates.join(', ')} WHERE id = ? AND tenant_id = ?`, values);
@@ -78,7 +83,7 @@ router.put('/requests/:id', asyncHandler(async (req, res) => {
 }));
 
 // POST /api/v1/clinic/lab/requests/:id/results
-router.post('/requests/:id/results', asyncHandler(async (req, res) => {
+router.post('/requests/:id/results', createLabResults, validate, asyncHandler(async (req, res) => {
   const { results } = req.body;
   if (!Array.isArray(results) || results.length === 0) {
     return res.status(400).json({ success: false, message: 'results array is required' });

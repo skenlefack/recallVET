@@ -95,9 +95,6 @@ const DispenseList = () => {
                                                 <button className="btn btn-sm btn-outline-info" title="Voir" onClick={() => setDetailId(d.id)}>
                                                     <i className="fas fa-eye"></i>
                                                 </button>
-                                                <Link to={`/pharmacy/dispensing/${d.id}`} className="btn btn-sm btn-outline-primary" title="Modifier">
-                                                    <i className="fas fa-edit"></i>
-                                                </Link>
                                                 </div>
                                             </td>
                                         </tr>
@@ -121,7 +118,7 @@ const DispenseList = () => {
                 onClose={() => setDetailId(null)}
                 entityType="dispense"
                 entityId={detailId}
-                editUrl={detailId ? `/pharmacy/dispensing/${detailId}` : null}
+                editUrl={null}
             />
         </div>
     );

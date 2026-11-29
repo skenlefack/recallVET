@@ -89,7 +89,7 @@ router.post('/', createFarm, validate, asyncHandler(async (req, res) => {
 router.put('/:id', updateFarm, validate, asyncHandler(async (req, res) => {
   const fields = ['owner_party_id', 'name', 'farm_type', 'total_area_ha', 'gps_lat', 'gps_lng', 'address_line', 'city', 'region', 'country_code', 'registration_number', 'notes', 'is_active'];
   const updates = []; const values = [];
-  for (const f of fields) { if (req.body[f] !== undefined) { updates.push(`${f} = ?`); values.push(req.body[f]); } }
+  for (const f of fields) { if (req.body[f] !== undefined) { updates.push(`${f} = ?`); values.push(req.body[f] === '' ? null : req.body[f]); } }
   if (!updates.length) return res.json({ success: true });
   values.push(req.params.id, req.tenant.id);
   const [result] = await db.query(`UPDATE rv_farm SET ${updates.join(', ')} WHERE id = ? AND tenant_id = ?`, values);

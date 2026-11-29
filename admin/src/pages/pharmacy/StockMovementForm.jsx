@@ -7,17 +7,19 @@ const StockMovementForm = () => {
     const token = getToken();
 
     const [form, setForm] = useState({
-        movement_type: 'adjustment', product_id: '', lot_id: '',
-        from_location: '', to_location: '', quantity: 1, reason: ''
+        movement_type: 'adjustment_out', product_id: '', lot_id: '',
+        to_location_id: '', quantity: 1, reason: ''
     });
     const [products, setProducts] = useState([]);
+    const [locations, setLocations] = useState([]);
     const [lots, setLots] = useState([]);
     const [saving, setSaving] = useState(false);
     const [toast, setToast] = useState(null);
 
     useEffect(() => {
         fetchProducts();
-    }, []);
+        api.get('/v1/pharmacy/stock/locations', token).then(res => { if (res.success) setLocations(res.data || []); });
+    }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
     useEffect(() => {
         if (form.product_id) fetchLots(form.product_id);
@@ -41,8 +43,27 @@ const StockMovementForm = () => {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        // Without a lot the backend records the movement but cannot change any quantity
+        if (!form.lot_id) {
+            setToast({ type: 'danger', message: 'Sélectionnez le lot concerné' });
+            return;
+        }
+        if (form.movement_type === 'transfer' && !form.to_location_id) {
+            setToast({ type: 'danger', message: 'Sélectionnez l\'emplacement de destination' });
+            return;
+        }
+        const lot = lots.find(l => String(l.id) === String(form.lot_id));
+        const payload = {
+            movement_type: form.movement_type,
+            product_id: form.product_id,
+            lot_id: form.lot_id,
+            quantity: Number(form.quantity),
+            reason: form.reason,
+            from_location_id: lot?.location_id || null,
+            to_location_id: form.movement_type === 'transfer' ? form.to_location_id : null
+        };
         setSaving(true);
-        const res = await api.post('/v1/pharmacy/stock/movements', form, token);
+        const res = await api.post('/v1/pharmacy/stock/movements', payload, token);
         if (res.success) {
             setToast({ type: 'success', message: 'Mouvement enregistré' });
             setTimeout(() => navigate('/pharmacy/stock'), 1000);
@@ -86,9 +107,10 @@ const StockMovementForm = () => {
                             <div className="col-md-4">
                                 <label className="form-label">Type de mouvement *</label>
                                 <select className="form-select" name="movement_type" value={form.movement_type} onChange={handleChange} required>
-                                    <option value="adjustment">Ajustement</option>
+                                    <option value="adjustment_out">Ajustement (sortie)</option>
+                                    <option value="adjustment_in">Ajustement (entrée)</option>
                                     <option value="transfer">Transfert</option>
-                                    <option value="damage">Dommage / Perte</option>
+                                    <option value="damaged">Dommage / Perte</option>
                                     <option value="return">Retour</option>
                                     <option value="expired">Périmé</option>
                                 </select>
@@ -101,12 +123,12 @@ const StockMovementForm = () => {
                                 </select>
                             </div>
                             <div className="col-md-4">
-                                <label className="form-label">Lot</label>
-                                <select className="form-select" name="lot_id" value={form.lot_id} onChange={handleChange}>
+                                <label className="form-label">Lot *</label>
+                                <select className="form-select" name="lot_id" value={form.lot_id} onChange={handleChange} required>
                                     <option value="">-- Sélectionner --</option>
                                     {lots.map(l => (
                                         <option key={l.id} value={l.id}>
-                                            {l.lot_number || 'N/A'} - Qté: {l.quantity} {l.expiry_date ? `- Exp: ${new Date(l.expiry_date).toLocaleDateString('fr-FR')}` : ''}
+                                            {l.lot_number || 'N/A'} ({l.location_name || '-'}) - Qté: {l.quantity_on_hand} {l.expiry_date ? `- Exp: ${new Date(l.expiry_date).toLocaleDateString('fr-FR')}` : ''}
                                         </option>
                                     ))}
                                 </select>
@@ -114,12 +136,11 @@ const StockMovementForm = () => {
                             {form.movement_type === 'transfer' && (
                                 <>
                                     <div className="col-md-4">
-                                        <label className="form-label">Emplacement source</label>
-                                        <input type="text" className="form-control" name="from_location" value={form.from_location} onChange={handleChange} />
-                                    </div>
-                                    <div className="col-md-4">
-                                        <label className="form-label">Emplacement destination</label>
-                                        <input type="text" className="form-control" name="to_location" value={form.to_location} onChange={handleChange} />
+                                        <label className="form-label">Emplacement destination *</label>
+                                        <select className="form-select" name="to_location_id" value={form.to_location_id} onChange={handleChange} required>
+                                            <option value="">-- Sélectionner --</option>
+                                            {locations.map(loc => <option key={loc.id} value={loc.id}>{loc.name}</option>)}
+                                        </select>
                                     </div>
                                 </>
                             )}

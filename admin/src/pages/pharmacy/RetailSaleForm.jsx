@@ -40,7 +40,7 @@ const RetailSaleForm = () => {
         if (res.success) {
             setLotsMap(prev => ({ ...prev, [productId]: res.data || [] }));
             // Auto-select first lot with stock
-            const availableLot = (res.data || []).find(l => l.quantity > 0);
+            const availableLot = (res.data || []).find(l => Number(l.quantity_on_hand) > 0);
             return availableLot ? availableLot.id : '';
         }
         return '';
@@ -188,7 +188,7 @@ const RetailSaleForm = () => {
                                                     onChange={e => handleLineChange(idx, 'lot_id', e.target.value)}>
                                                     <option value="">Lot auto</option>
                                                     {(lotsMap[line.product_id] || []).map(lot => (
-                                                        <option key={lot.id} value={lot.id}>{lot.lot_number || 'N/A'} ({lot.quantity})</option>
+                                                        <option key={lot.id} value={lot.id}>{lot.lot_number || 'N/A'} ({lot.quantity_on_hand})</option>
                                                     ))}
                                                 </select>
                                             </div>
@@ -249,7 +249,7 @@ const RetailSaleForm = () => {
                                     <option value="cash">Espèces</option>
                                     <option value="mobile_money">Mobile Money</option>
                                     <option value="card">Carte</option>
-                                    <option value="transfer">Virement</option>
+                                    <option value="cheque">Chèque</option>
                                     <option value="credit">Crédit</option>
                                 </select>
                                 <div className="text-center">

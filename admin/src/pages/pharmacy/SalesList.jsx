@@ -1,8 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { api, getToken } from '../../services/api';
+import DownloadButton from '../../components/DownloadButton';
 import Pagination from '../../components/Pagination';
 import DetailOffcanvas from '../../components/DetailOffcanvas';
+import ConfirmModal, { apiErrorMessage } from '../../components/ConfirmModal';
+import Toast from '../../components/Toast';
 
 const SalesList = () => {
     const token = getToken();
@@ -14,6 +17,10 @@ const SalesList = () => {
     const [itemsPerPage, setItemsPerPage] = useState(10);
     const [totalItems, setTotalItems] = useState(0);
     const [detailId, setDetailId] = useState(null);
+    const [voidTarget, setVoidTarget] = useState(null);
+    const [voiding, setVoiding] = useState(false);
+    const [voidError, setVoidError] = useState(null);
+    const [toast, setToast] = useState(null);
 
     const statusColors = { completed: 'success', voided: 'danger', pending: 'warning' };
     const statusLabels = { completed: 'Complétée', voided: 'Annulée', pending: 'En attente' };
@@ -37,11 +44,19 @@ const SalesList = () => {
         setLoading(false);
     };
 
-    const voidSale = async (id) => {
-        if (!window.confirm('Annuler cette vente ?')) return;
-        const res = await api.put(`/v1/pharmacy/sales/${id}/void`, {}, token);
-        if (res.success) fetchSales();
+    const voidSale = async () => {
+        setVoiding(true);
+        setVoidError(null);
+        const res = await api.post(`/v1/pharmacy/sales/${voidTarget.id}/void`, {}, token);
+        setVoiding(false);
+        if (!res.success) { setVoidError(apiErrorMessage(res, "Impossible d'annuler la vente")); return; }
+        setVoidTarget(null);
+        setToast({ type: 'success', message: 'Vente annulée, stock réintégré' });
+        fetchSales();
     };
+
+    // The CSV export honours the same date filters as the list
+    const exportQuery = [dateFrom && `date_from=${dateFrom}`, dateTo && `date_to=${dateTo}`].filter(Boolean).join('&');
 
     return (
         <div className="container-fluid">
@@ -55,14 +70,14 @@ const SalesList = () => {
             <div className="page-title-bar">
                 <h4><i className="fas fa-receipt" />Ventes <span className="badge bg-light text-dark ms-2" style={{fontSize:'0.75rem'}}>{totalItems}</span></h4>
                 <div className="d-flex gap-2">
-                    <a href={`${import.meta.env.VITE_API_URL || '/api'}/v1/exports/sales`}
-                       className="btn btn-outline-secondary btn-sm" target="_blank" rel="noreferrer">
+                    <DownloadButton endpoint={`/v1/exports/sales${exportQuery ? `?${exportQuery}` : ''}`} filename="ventes.csv"
+                       className="btn btn-outline-secondary btn-sm">
                         <i className="fas fa-download me-1" />Exporter
-                    </a>
-                    <Link to="/pharmacy/dispense" className="btn btn-outline-primary">
+                    </DownloadButton>
+                    <Link to="/pharmacy/dispensing/new" className="btn btn-outline-primary">
                         <i className="fas fa-prescription-bottle-alt me-1"></i>Délivrance
                     </Link>
-                    <Link to="/pharmacy/retail-sale" className="btn btn-rv-primary">
+                    <Link to="/pharmacy/sales/new" className="btn btn-rv-primary">
                         <i className="fas fa-cash-register me-1"></i>Vente comptoir
                     </Link>
                 </div>
@@ -89,7 +104,7 @@ const SalesList = () => {
                         <div className="empty-state">
                             <i className="fas fa-receipt empty-icon" />
                             <p>Aucune vente trouvée</p>
-                            <Link to="/pharmacy/retail-sale" className="btn btn-rv-primary btn-sm">
+                            <Link to="/pharmacy/sales/new" className="btn btn-rv-primary btn-sm">
                                 <i className="fas fa-plus me-1" />Créer le premier
                             </Link>
                         </div>
@@ -128,7 +143,7 @@ const SalesList = () => {
                                                     <i className="fas fa-eye"></i>
                                                 </button>
                                                 {s.status === 'completed' && (
-                                                    <button className="btn btn-sm btn-outline-danger" onClick={() => voidSale(s.id)} title="Annuler">
+                                                    <button className="btn btn-sm btn-outline-danger" onClick={() => { setVoidError(null); setVoidTarget(s); }} title="Annuler">
                                                         <i className="fas fa-ban"></i>
                                                     </button>
                                                 )}
@@ -157,6 +172,19 @@ const SalesList = () => {
                 entityId={detailId}
                 editUrl={detailId ? `/pharmacy/sales/${detailId}` : null}
             />
+            <ConfirmModal
+                show={!!voidTarget}
+                title="Annuler la vente"
+                message={voidTarget ? `Annuler la vente ${voidTarget.sale_number || '#' + voidTarget.id} de ${formatAmount(voidTarget.total_amount)} XAF ? Les quantités seront réintégrées au stock.` : ''}
+                confirmLabel="Annuler la vente"
+                cancelLabel="Retour"
+                icon="fas fa-ban"
+                busy={voiding}
+                error={voidError}
+                onConfirm={voidSale}
+                onCancel={() => setVoidTarget(null)}
+            />
+            {toast && <Toast type={toast.type} message={toast.message} onClose={() => setToast(null)} />}
         </div>
     );
 };

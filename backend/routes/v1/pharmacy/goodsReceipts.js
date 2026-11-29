@@ -4,18 +4,32 @@ const db = require('../../../config/db');
 const { logAudit } = require('../../../services/auditService');
 const validate = require('../../../middleware/validate');
 const asyncHandler = require('../../../utils/asyncHandler');
+const { assertOwned } = require('../../../utils/tenantGuard');
 const { createGoodsReceipt } = require('../../../validators/pharmacy');
+const { can } = require('../../../middleware/permissions');
 
 router.get('/', asyncHandler(async (req, res) => {
-  const { page = 1, limit: rawLimit = 25 } = req.query;
+  const { page = 1, limit: rawLimit = 25, supplier_id, date_from, date_to, search } = req.query;
   const limit = Math.min(parseInt(rawLimit) || 25, 100);
   const offset = (page - 1) * limit;
-  const [[{ total }]] = await db.query('SELECT COUNT(*) as total FROM rv_goods_receipt WHERE tenant_id = ?', [req.tenant.id]);
+
+  // Optional filters (all tenant-scoped)
+  let where = 'WHERE gr.tenant_id = ?';
+  const params = [req.tenant.id];
+  if (supplier_id) { where += ' AND gr.supplier_id = ?'; params.push(supplier_id); }
+  if (date_from) { where += ' AND gr.receipt_date >= ?'; params.push(date_from); }
+  if (date_to) { where += ' AND gr.receipt_date <= ?'; params.push(date_to); }
+  if (search) { where += ' AND (gr.receipt_number LIKE ? OR po.po_number LIKE ?)'; params.push(`%${search}%`, `%${search}%`); }
+
+  const [[{ total }]] = await db.query(
+    `SELECT COUNT(*) as total FROM rv_goods_receipt gr LEFT JOIN rv_purchase_order po ON gr.po_id = po.id ${where}`, params);
   const [rows] = await db.query(
-    `SELECT gr.*, s.name as supplier_name, po.po_number
+    `SELECT gr.*, s.name as supplier_name, po.po_number,
+            (SELECT COUNT(*) FROM rv_goods_receipt_line l WHERE l.receipt_id = gr.id) as line_count,
+            (SELECT COALESCE(SUM(l.quantity_received * l.unit_cost), 0) FROM rv_goods_receipt_line l WHERE l.receipt_id = gr.id) as total_cost
      FROM rv_goods_receipt gr LEFT JOIN rv_supplier s ON gr.supplier_id = s.id LEFT JOIN rv_purchase_order po ON gr.po_id = po.id
-     WHERE gr.tenant_id = ? ORDER BY gr.receipt_date DESC LIMIT ? OFFSET ?`,
-    [req.tenant.id, limit, parseInt(offset)]);
+     ${where} ORDER BY gr.receipt_date DESC, gr.id DESC LIMIT ? OFFSET ?`,
+    [...params, limit, parseInt(offset)]);
   res.json({ success: true, data: rows, pagination: { total, page: parseInt(page), limit, totalPages: Math.ceil(total / limit) } });
 }));
 
@@ -30,11 +44,26 @@ router.get('/:id', asyncHandler(async (req, res) => {
 }));
 
 // POST / — create receipt, auto-create stock lots and movements
-router.post('/', createGoodsReceipt, validate, asyncHandler(async (req, res) => {
+router.post('/', can('manageStock'), createGoodsReceipt, validate, asyncHandler(async (req, res) => {
   const conn = await db.getConnection();
   try {
     await conn.beginTransaction();
     const b = req.body;
+
+    // Every referenced record must belong to the current tenant
+    await assertOwned(conn, 'rv_purchase_order', b.po_id, req.tenant.id);
+    await assertOwned(conn, 'rv_supplier', b.supplier_id, req.tenant.id);
+    for (const l of b.lines || []) {
+      await assertOwned(conn, 'rv_product', l.product_id, req.tenant.id);
+      await assertOwned(conn, 'rv_stock_location', l.location_id, req.tenant.id);
+      const poLine = await assertOwned(conn, 'rv_purchase_order_line', l.po_line_id, req.tenant.id);
+      if (poLine && poLine.po_id !== Number(b.po_id)) {
+        const err = new Error('Purchase order line does not belong to this purchase order.');
+        err.statusCode = 400;
+        throw err;
+      }
+    }
+
     const [[{ cnt }]] = await conn.query('SELECT COUNT(*) as cnt FROM rv_goods_receipt WHERE tenant_id = ?', [req.tenant.id]);
     const receipt_number = `GR-${String(cnt + 1).padStart(5, '0')}`;
 
@@ -79,7 +108,7 @@ router.post('/', createGoodsReceipt, validate, asyncHandler(async (req, res) => 
         const allReceived = poLines.every(pl => pl.quantity_received >= pl.quantity_ordered);
         const anyReceived = poLines.some(pl => pl.quantity_received > 0);
         const newStatus = allReceived ? 'received' : anyReceived ? 'partially_received' : 'submitted';
-        await conn.query('UPDATE rv_purchase_order SET status = ? WHERE id = ?', [newStatus, b.po_id]);
+        await conn.query('UPDATE rv_purchase_order SET status = ? WHERE id = ? AND tenant_id = ?', [newStatus, b.po_id, req.tenant.id]);
       }
     }
 

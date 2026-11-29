@@ -50,7 +50,7 @@ router.post('/', createHerd, validate, asyncHandler(async (req, res) => {
 router.put('/:id', updateHerd, validate, asyncHandler(async (req, res) => {
   const fields = ['name', 'species_id', 'breed_id', 'purpose', 'head_count', 'avg_age_months', 'housing_type', 'identification_method', 'notes', 'is_active'];
   const updates = []; const values = [];
-  for (const f of fields) { if (req.body[f] !== undefined) { updates.push(`${f} = ?`); values.push(req.body[f]); } }
+  for (const f of fields) { if (req.body[f] !== undefined) { updates.push(`${f} = ?`); values.push(req.body[f] === '' ? null : req.body[f]); } }
   if (!updates.length) return res.json({ success: true });
   values.push(req.params.id, req.tenant.id);
   await db.query(`UPDATE rv_herd_lot SET ${updates.join(', ')} WHERE id = ? AND tenant_id = ?`, values);
@@ -58,9 +58,14 @@ router.put('/:id', updateHerd, validate, asyncHandler(async (req, res) => {
 }));
 
 router.post('/:id/adjust-headcount', adjustHeadcount, validate, asyncHandler(async (req, res) => {
-  const { head_count } = req.body;
+  const { head_count, reason } = req.body;
+  const [rows] = await db.query('SELECT head_count FROM rv_herd_lot WHERE id = ? AND tenant_id = ?', [req.params.id, req.tenant.id]);
+  if (!rows.length) return res.status(404).json({ success: false, message: 'Herd not found' });
   await db.query('UPDATE rv_herd_lot SET head_count = ? WHERE id = ? AND tenant_id = ?', [head_count, req.params.id, req.tenant.id]);
-  res.json({ success: true, message: 'Head count updated' });
+  // No headcount history table: the audit log keeps the before/after values and the reason
+  await logAudit(req.tenant.id, req.user.id, 'herd_lot', req.params.id, 'adjust_headcount',
+    { head_count: rows[0].head_count }, { head_count: Number(head_count), reason: reason || null }, req.ip);
+  res.json({ success: true, message: 'Head count updated', data: { previous: rows[0].head_count, head_count: Number(head_count) } });
 }));
 
 module.exports = router;

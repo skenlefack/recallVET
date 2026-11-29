@@ -9,8 +9,8 @@ const SupplierForm = () => {
     const isEdit = !!id;
 
     const [form, setForm] = useState({
-        name: '', contact_person: '', email: '', phone: '', address: '',
-        city: '', country: 'Cameroun', tax_id: '', payment_terms_days: 30, notes: ''
+        name: '', contact_person: '', email: '', phone: '', address_line: '',
+        city: '', country_code: 'CM', tax_id: '', payment_terms_days: 30, notes: ''
     });
     const [loading, setLoading] = useState(false);
     const [saving, setSaving] = useState(false);
@@ -100,15 +100,15 @@ const SupplierForm = () => {
                             </div>
                             <div className="col-md-12">
                                 <label className="form-label">Adresse</label>
-                                <input type="text" className="form-control" name="address" value={form.address} onChange={handleChange} />
+                                <input type="text" className="form-control" name="address_line" value={form.address_line} onChange={handleChange} />
                             </div>
                             <div className="col-md-4">
                                 <label className="form-label">Ville</label>
                                 <input type="text" className="form-control" name="city" value={form.city} onChange={handleChange} />
                             </div>
                             <div className="col-md-4">
-                                <label className="form-label">Pays</label>
-                                <input type="text" className="form-control" name="country" value={form.country} onChange={handleChange} />
+                                <label className="form-label">Pays (code ISO)</label>
+                                <input type="text" className="form-control" name="country_code" value={form.country_code} onChange={e => handleChange({ target: { name: 'country_code', value: e.target.value.toUpperCase().slice(0, 2) } })} maxLength={2} placeholder="CM" />
                             </div>
                             <div className="col-md-4">
                                 <label className="form-label">Délai de paiement (jours)</label>

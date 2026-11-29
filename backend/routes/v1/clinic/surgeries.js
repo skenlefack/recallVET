@@ -3,6 +3,9 @@ const router = express.Router();
 const db = require('../../../config/db');
 const { logAudit } = require('../../../services/auditService');
 const asyncHandler = require('../../../utils/asyncHandler');
+const validate = require('../../../middleware/validate');
+const { assertOwned, assertMember } = require('../../../utils/tenantGuard');
+const { createSurgery, updateSurgery } = require('../../../validators/clinic');
 
 const toMysqlDatetime = (v) => v ? new Date(v).toISOString().slice(0, 19).replace('T', ' ') : null;
 
@@ -26,7 +29,7 @@ router.get('/', asyncHandler(async (req, res) => {
             CONCAT(u2.first_name, ' ', u2.last_name) as assistant_name
      FROM rv_surgery s
      LEFT JOIN rv_animal a ON s.animal_id = a.id
-     LEFT JOIN rv_party p ON a.owner_id = p.id
+     LEFT JOIN rv_party p ON a.owner_party_id = p.id
      LEFT JOIN rv_users u ON s.surgeon_id = u.id
      LEFT JOIN rv_users u2 ON s.assistant_id = u2.id
      ${where} ORDER BY s.scheduled_date DESC LIMIT ? OFFSET ?`,
@@ -45,7 +48,7 @@ router.get('/:id', asyncHandler(async (req, res) => {
             CONCAT(u2.first_name, ' ', u2.last_name) as assistant_name
      FROM rv_surgery s
      LEFT JOIN rv_animal a ON s.animal_id = a.id LEFT JOIN rv_species sp ON a.species_id = sp.id
-     LEFT JOIN rv_party p ON a.owner_id = p.id
+     LEFT JOIN rv_party p ON a.owner_party_id = p.id
      LEFT JOIN rv_users u ON s.surgeon_id = u.id
      LEFT JOIN rv_users u2 ON s.assistant_id = u2.id
      WHERE s.id = ? AND s.tenant_id = ?`, [req.params.id, req.tenant.id]);
@@ -54,11 +57,15 @@ router.get('/:id', asyncHandler(async (req, res) => {
 }));
 
 // POST /api/v1/clinic/surgeries
-router.post('/', asyncHandler(async (req, res) => {
+router.post('/', createSurgery, validate, asyncHandler(async (req, res) => {
   const tenantId = req.tenant.id;
   const b = req.body;
   if (!b.animal_id) return res.status(400).json({ success: false, message: 'animal_id est requis' });
   if (!b.procedure_name) return res.status(400).json({ success: false, message: 'procedure_name est requis' });
+  await assertOwned(db, 'rv_animal', b.animal_id, tenantId);
+  await assertOwned(db, 'rv_encounter', b.encounter_id, tenantId);
+  await assertMember(db, b.surgeon_id, tenantId);
+  await assertMember(db, b.assistant_id, tenantId);
 
   const [result] = await db.query(
     `INSERT INTO rv_surgery (tenant_id, encounter_id, animal_id, procedure_name, anesthesia_type,
@@ -76,11 +83,14 @@ router.post('/', asyncHandler(async (req, res) => {
 }));
 
 // PUT /api/v1/clinic/surgeries/:id
-router.put('/:id', asyncHandler(async (req, res) => {
+router.put('/:id', updateSurgery, validate, asyncHandler(async (req, res) => {
+  await assertOwned(db, 'rv_encounter', req.body.encounter_id, req.tenant.id);
+  await assertMember(db, req.body.surgeon_id, req.tenant.id);
+  await assertMember(db, req.body.assistant_id, req.tenant.id);
   const fields = ['encounter_id', 'procedure_name', 'anesthesia_type', 'pre_op_notes',
     'post_op_notes', 'complications', 'surgeon_id', 'assistant_id', 'status'];
   const updates = []; const values = [];
-  for (const f of fields) { if (req.body[f] !== undefined) { updates.push(`${f} = ?`); values.push(req.body[f]); } }
+  for (const f of fields) { if (req.body[f] !== undefined) { updates.push(`${f} = ?`); values.push(req.body[f] === '' ? null : req.body[f]); } }
   for (const f of ['scheduled_date', 'start_time', 'end_time']) {
     if (req.body[f] !== undefined) { updates.push(`${f} = ?`); values.push(toMysqlDatetime(req.body[f])); }
   }

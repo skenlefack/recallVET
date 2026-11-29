@@ -11,9 +11,9 @@ const PartyForm = () => {
 
     const [form, setForm] = useState({
         party_type: 'individual', display_name: '', first_name: '', last_name: '', legal_name: '',
-        phone_primary: '', phone_secondary: '', whatsapp: '', email: '',
+        phone_primary: '', phone_secondary: '', whatsapp_number: '', email: '',
         country_code: 'CM', region: '', city: '',
-        customer_segment: '', preferred_currency: 'XAF', credit_limit: 0,
+        customer_segment: 'private', preferred_currency: 'XAF', credit_limit: 0,
         data_processing_consent: false
     });
     const [loading, setLoading] = useState(false);
@@ -100,9 +100,9 @@ const PartyForm = () => {
                                 <label className="form-label">Type de client *</label>
                                 <select className="form-select" name="party_type" value={form.party_type} onChange={handleChange} required>
                                     <option value="individual">Individu</option>
-                                    <option value="company">Entreprise</option>
-                                    <option value="organization">Organisation</option>
-                                    <option value="government">Gouvernement</option>
+                                    <option value="organization">Entreprise / Organisation</option>
+                                    <option value="institution">Institution</option>
+                                    <option value="association">Association / Coopérative</option>
                                 </select>
                             </div>
                             <div className="col-md-8">
@@ -147,7 +147,7 @@ const PartyForm = () => {
                             </div>
                             <div className="col-md-4">
                                 <label className="form-label">WhatsApp</label>
-                                <input type="text" className="form-control" name="whatsapp" value={form.whatsapp} onChange={handleChange} />
+                                <input type="text" className="form-control" name="whatsapp_number" value={form.whatsapp_number} onChange={handleChange} />
                             </div>
                             <div className="col-md-6">
                                 <label className="form-label">Email</label>
@@ -187,11 +187,10 @@ const PartyForm = () => {
                             <div className="col-md-4">
                                 <label className="form-label">Segment client</label>
                                 <select className="form-select" name="customer_segment" value={form.customer_segment} onChange={handleChange}>
-                                    <option value="">-- Sélectionner --</option>
-                                    <option value="standard">Standard</option>
-                                    <option value="premium">Premium</option>
-                                    <option value="vip">VIP</option>
-                                    <option value="wholesale">Grossiste</option>
+                                    <option value="private">Particulier</option>
+                                    <option value="farm">Éleveur / Ferme</option>
+                                    <option value="institution">Institution</option>
+                                    <option value="association">Association</option>
                                 </select>
                             </div>
                             <div className="col-md-4">

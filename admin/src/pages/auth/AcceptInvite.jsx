@@ -35,9 +35,9 @@ export default function AcceptInvite() {
       if (res.success && res.data) {
         setInvitation(res.data)
         setForm(prev => ({ ...prev, email: res.data.email }))
+      } else {
+        setError(t('team.invalidToken'))
       }
-      // Even if validation endpoint doesn't exist, allow the form
-      // The email from the invitation will be validated on submit
       setLoading(false)
     }).catch(() => {
       setLoading(false)

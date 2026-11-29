@@ -8,31 +8,74 @@ const validate = require('../../middleware/validate');
 const asyncHandler = require('../../utils/asyncHandler');
 const db = require('../../config/db');
 
-// Multer config for file attachments
+const crypto = require('crypto');
+
+const UPLOADS_ROOT = path.resolve(__dirname, '../../uploads');
+
+const ALLOWED_ENTITY_TYPES = [
+  'animal', 'party', 'appointment', 'encounter', 'hospitalization', 'surgery',
+  'lab_request', 'invoice', 'prescription', 'vaccination',
+  'farm', 'herd', 'visit', 'healthEvent',
+  'dispense', 'product', 'general'
+];
+
+// Extension is derived from the validated MIME type, never from the client filename
+const ALLOWED_MIME_TYPES = {
+  'application/pdf': '.pdf',
+  'image/jpeg': '.jpg',
+  'image/png': '.png',
+  'image/webp': '.webp',
+  'text/csv': '.csv',
+  'application/msword': '.doc',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': '.docx',
+  'application/vnd.ms-excel': '.xls',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': '.xlsx'
+};
+
+// Multer config for file attachments — files are NOT publicly served, only via GET /file/:id
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    const tenantId = req.tenant.id;
-    const entityType = req.body.entity_type || 'general';
-    const dir = path.join(__dirname, '../../uploads', String(tenantId), entityType);
+    const dir = path.join(UPLOADS_ROOT, 'attachments', String(req.tenant.id));
     if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
     cb(null, dir);
   },
   filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname);
-    const uniqueName = `${Date.now()}_${Math.random().toString(36).substring(2, 8)}${ext}`;
-    cb(null, uniqueName);
+    cb(null, `${crypto.randomUUID()}${ALLOWED_MIME_TYPES[file.mimetype]}`);
   }
 });
 
 const upload = multer({
   storage,
-  limits: { fileSize: 5 * 1024 * 1024 } // 5MB
+  limits: { fileSize: 5 * 1024 * 1024 }, // 5MB
+  fileFilter: (req, file, cb) => {
+    if (ALLOWED_MIME_TYPES[file.mimetype]) {
+      cb(null, true);
+    } else {
+      cb(new multer.MulterError('LIMIT_UNEXPECTED_FILE', 'file'));
+    }
+  }
 });
+
+// Resolve a stored path and make sure it stays inside the uploads directory
+function resolveStoragePath(storagePath) {
+  const filePath = path.resolve(__dirname, '../../', storagePath);
+  if (!filePath.startsWith(UPLOADS_ROOT + path.sep)) return null;
+  return filePath;
+}
+
+function removeUploadedFile(file) {
+  if (file && fs.existsSync(file.path)) fs.unlinkSync(file.path);
+}
 
 // POST /api/v1/uploads — Upload a file attachment
 router.post('/', upload.single('file'), [
-  body('entity_type').trim().notEmpty().withMessage('entity_type is required'),
+  body('entity_type').trim().isIn(ALLOWED_ENTITY_TYPES).withMessage('Invalid entity_type'),
   body('entity_id').isInt({ min: 1 }).withMessage('entity_id must be a positive integer'),
+  (req, res, next) => {
+    // Drop the stored file if validation fails
+    res.on('finish', () => { if (res.statusCode >= 400) removeUploadedFile(req.file); });
+    next();
+  },
   validate
 ], asyncHandler(async (req, res) => {
   if (!req.file) {
@@ -40,7 +83,7 @@ router.post('/', upload.single('file'), [
   }
 
   const { entity_type, entity_id } = req.body;
-  const storagePath = `uploads/${req.tenant.id}/${entity_type}/${req.file.filename}`;
+  const storagePath = `uploads/attachments/${req.tenant.id}/${req.file.filename}`;
 
   const [result] = await db.query(
     `INSERT INTO rv_attachment (tenant_id, entity_type, entity_id, original_name, filename, mime_type, size_bytes, storage_path, uploaded_by)
@@ -106,14 +149,19 @@ router.get('/file/:id', [
   }
 
   const attachment = rows[0];
-  const filePath = path.join(__dirname, '../../', attachment.storage_path);
+  const filePath = resolveStoragePath(attachment.storage_path);
 
-  if (!fs.existsSync(filePath)) {
+  if (!filePath || !fs.existsSync(filePath)) {
     return res.status(404).json({ success: false, message: 'File not found on disk.' });
   }
 
+  // Inline display only for safe types (PDF / images); everything else is forced to download
+  const inlineTypes = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
+  const disposition = inlineTypes.includes(attachment.mime_type) ? 'inline' : 'attachment';
   res.setHeader('Content-Type', attachment.mime_type);
-  res.setHeader('Content-Disposition', `inline; filename="${attachment.original_name}"`);
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Content-Security-Policy', "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox");
+  res.setHeader('Content-Disposition', `${disposition}; filename*=UTF-8''${encodeURIComponent(attachment.original_name)}`);
   res.sendFile(filePath);
 }));
 
@@ -132,10 +180,10 @@ router.delete('/:id', [
   }
 
   const attachment = rows[0];
-  const filePath = path.join(__dirname, '../../', attachment.storage_path);
+  const filePath = resolveStoragePath(attachment.storage_path);
 
   // Remove file from disk
-  if (fs.existsSync(filePath)) {
+  if (filePath && fs.existsSync(filePath)) {
     fs.unlinkSync(filePath);
   }
 
@@ -150,6 +198,9 @@ router.use((err, req, res, next) => {
   if (err instanceof multer.MulterError) {
     if (err.code === 'LIMIT_FILE_SIZE') {
       return res.status(400).json({ success: false, message: 'File too large. Maximum size is 5MB.' });
+    }
+    if (err.code === 'LIMIT_UNEXPECTED_FILE') {
+      return res.status(400).json({ success: false, message: 'File type not allowed. Accepted: PDF, JPEG, PNG, WebP, CSV, Word, Excel.' });
     }
     return res.status(400).json({ success: false, message: err.message });
   }

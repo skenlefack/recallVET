@@ -7,6 +7,10 @@ if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
 }
 
 const JWT_SECRET = process.env.JWT_SECRET;
+if (!process.env.JWT_REFRESH_SECRET || process.env.JWT_REFRESH_SECRET.length < 32) {
+  // Kept as a warning (not fatal) so existing deployments relying on the fallback keep working
+  console.warn('WARNING: JWT_REFRESH_SECRET is not set (min 32 characters) — falling back to a value derived from JWT_SECRET.');
+}
 const JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET || JWT_SECRET + '_refresh';
 
 // Generate access token (short-lived)

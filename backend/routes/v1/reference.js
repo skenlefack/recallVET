@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const db = require('../../config/db');
 const asyncHandler = require('../../utils/asyncHandler');
+const { can } = require('../../middleware/permissions');
 
 // ============================================================
 // SPECIES
@@ -17,7 +18,7 @@ router.get('/species', asyncHandler(async (req, res) => {
 }));
 
 // POST /species — create tenant-specific
-router.post('/species', asyncHandler(async (req, res) => {
+router.post('/species', can('editReference'), asyncHandler(async (req, res) => {
   const { code, name_fr, name_en, category } = req.body;
   const [result] = await db.query(
     'INSERT INTO rv_species (tenant_id, code, name_fr, name_en, category) VALUES (?, ?, ?, ?, ?)',
@@ -27,7 +28,7 @@ router.post('/species', asyncHandler(async (req, res) => {
 }));
 
 // PUT /species/:id — update only tenant-owned
-router.put('/species/:id', asyncHandler(async (req, res) => {
+router.put('/species/:id', can('editReference'), asyncHandler(async (req, res) => {
   const [existing] = await db.query('SELECT * FROM rv_species WHERE id = ?', [req.params.id]);
   if (!existing.length) return res.status(404).json({ success: false, message: 'Not found' });
   if (existing[0].tenant_id === null) return res.status(403).json({ success: false, message: 'Cannot edit global reference data' });
@@ -42,7 +43,7 @@ router.put('/species/:id', asyncHandler(async (req, res) => {
 }));
 
 // DELETE /species/:id — delete only tenant-owned
-router.delete('/species/:id', asyncHandler(async (req, res) => {
+router.delete('/species/:id', can('editReference'), asyncHandler(async (req, res) => {
   const [result] = await db.query('DELETE FROM rv_species WHERE id = ? AND tenant_id = ?', [req.params.id, req.tenant.id]);
   if (!result.affectedRows) return res.status(403).json({ success: false, message: 'Cannot delete global data or not found' });
   res.json({ success: true, message: 'Deleted' });
@@ -66,7 +67,7 @@ router.get('/breeds', asyncHandler(async (req, res) => {
 }));
 
 // POST /breeds — create tenant-specific
-router.post('/breeds', asyncHandler(async (req, res) => {
+router.post('/breeds', can('editReference'), asyncHandler(async (req, res) => {
   const { species_id, code, name_fr, name_en } = req.body;
   const [result] = await db.query(
     'INSERT INTO rv_breed (tenant_id, species_id, code, name_fr, name_en) VALUES (?, ?, ?, ?, ?)',
@@ -76,7 +77,7 @@ router.post('/breeds', asyncHandler(async (req, res) => {
 }));
 
 // PUT /breeds/:id — update only tenant-owned
-router.put('/breeds/:id', asyncHandler(async (req, res) => {
+router.put('/breeds/:id', can('editReference'), asyncHandler(async (req, res) => {
   const [existing] = await db.query('SELECT * FROM rv_breed WHERE id = ?', [req.params.id]);
   if (!existing.length) return res.status(404).json({ success: false, message: 'Not found' });
   if (existing[0].tenant_id === null) return res.status(403).json({ success: false, message: 'Cannot edit global reference data' });
@@ -91,7 +92,7 @@ router.put('/breeds/:id', asyncHandler(async (req, res) => {
 }));
 
 // DELETE /breeds/:id — delete only tenant-owned
-router.delete('/breeds/:id', asyncHandler(async (req, res) => {
+router.delete('/breeds/:id', can('editReference'), asyncHandler(async (req, res) => {
   const [result] = await db.query('DELETE FROM rv_breed WHERE id = ? AND tenant_id = ?', [req.params.id, req.tenant.id]);
   if (!result.affectedRows) return res.status(403).json({ success: false, message: 'Cannot delete global data or not found' });
   res.json({ success: true, message: 'Deleted' });
@@ -119,7 +120,7 @@ router.get('/diseases', asyncHandler(async (req, res) => {
 }));
 
 // POST /diseases — create tenant-specific
-router.post('/diseases', asyncHandler(async (req, res) => {
+router.post('/diseases', can('editReference'), asyncHandler(async (req, res) => {
   const { code, name_fr, name_en, category, species_applicable, is_notifiable } = req.body;
   const [result] = await db.query(
     'INSERT INTO rv_disease (tenant_id, code, name_fr, name_en, category, species_applicable, is_notifiable) VALUES (?, ?, ?, ?, ?, ?, ?)',
@@ -129,7 +130,7 @@ router.post('/diseases', asyncHandler(async (req, res) => {
 }));
 
 // PUT /diseases/:id — update only tenant-owned
-router.put('/diseases/:id', asyncHandler(async (req, res) => {
+router.put('/diseases/:id', can('editReference'), asyncHandler(async (req, res) => {
   const [existing] = await db.query('SELECT * FROM rv_disease WHERE id = ?', [req.params.id]);
   if (!existing.length) return res.status(404).json({ success: false, message: 'Not found' });
   if (existing[0].tenant_id === null) return res.status(403).json({ success: false, message: 'Cannot edit global reference data' });
@@ -144,7 +145,7 @@ router.put('/diseases/:id', asyncHandler(async (req, res) => {
 }));
 
 // DELETE /diseases/:id — delete only tenant-owned
-router.delete('/diseases/:id', asyncHandler(async (req, res) => {
+router.delete('/diseases/:id', can('editReference'), asyncHandler(async (req, res) => {
   const [result] = await db.query('DELETE FROM rv_disease WHERE id = ? AND tenant_id = ?', [req.params.id, req.tenant.id]);
   if (!result.affectedRows) return res.status(403).json({ success: false, message: 'Cannot delete global data or not found' });
   res.json({ success: true, message: 'Deleted' });
@@ -168,7 +169,7 @@ router.get('/clinical-signs', asyncHandler(async (req, res) => {
 }));
 
 // POST /clinical-signs — create tenant-specific
-router.post('/clinical-signs', asyncHandler(async (req, res) => {
+router.post('/clinical-signs', can('editReference'), asyncHandler(async (req, res) => {
   const { name_fr, name_en, category } = req.body;
   const [result] = await db.query(
     'INSERT INTO rv_clinical_sign (tenant_id, name_fr, name_en, category) VALUES (?, ?, ?, ?)',
@@ -178,7 +179,7 @@ router.post('/clinical-signs', asyncHandler(async (req, res) => {
 }));
 
 // PUT /clinical-signs/:id — update only tenant-owned
-router.put('/clinical-signs/:id', asyncHandler(async (req, res) => {
+router.put('/clinical-signs/:id', can('editReference'), asyncHandler(async (req, res) => {
   const [existing] = await db.query('SELECT * FROM rv_clinical_sign WHERE id = ?', [req.params.id]);
   if (!existing.length) return res.status(404).json({ success: false, message: 'Not found' });
   if (existing[0].tenant_id === null) return res.status(403).json({ success: false, message: 'Cannot edit global reference data' });
@@ -193,7 +194,7 @@ router.put('/clinical-signs/:id', asyncHandler(async (req, res) => {
 }));
 
 // DELETE /clinical-signs/:id — delete only tenant-owned
-router.delete('/clinical-signs/:id', asyncHandler(async (req, res) => {
+router.delete('/clinical-signs/:id', can('editReference'), asyncHandler(async (req, res) => {
   const [result] = await db.query('DELETE FROM rv_clinical_sign WHERE id = ? AND tenant_id = ?', [req.params.id, req.tenant.id]);
   if (!result.affectedRows) return res.status(403).json({ success: false, message: 'Cannot delete global data or not found' });
   res.json({ success: true, message: 'Deleted' });
@@ -213,7 +214,7 @@ router.get('/vaccine-types', asyncHandler(async (req, res) => {
 }));
 
 // POST /vaccine-types — create tenant-specific
-router.post('/vaccine-types', asyncHandler(async (req, res) => {
+router.post('/vaccine-types', can('editReference'), asyncHandler(async (req, res) => {
   const { name_fr, name_en, species_applicable, protocol } = req.body;
   const [result] = await db.query(
     'INSERT INTO rv_vaccine_type (tenant_id, name_fr, name_en, species_applicable, protocol) VALUES (?, ?, ?, ?, ?)',
@@ -223,7 +224,7 @@ router.post('/vaccine-types', asyncHandler(async (req, res) => {
 }));
 
 // PUT /vaccine-types/:id — update only tenant-owned
-router.put('/vaccine-types/:id', asyncHandler(async (req, res) => {
+router.put('/vaccine-types/:id', can('editReference'), asyncHandler(async (req, res) => {
   const [existing] = await db.query('SELECT * FROM rv_vaccine_type WHERE id = ?', [req.params.id]);
   if (!existing.length) return res.status(404).json({ success: false, message: 'Not found' });
   if (existing[0].tenant_id === null) return res.status(403).json({ success: false, message: 'Cannot edit global reference data' });
@@ -238,7 +239,7 @@ router.put('/vaccine-types/:id', asyncHandler(async (req, res) => {
 }));
 
 // DELETE /vaccine-types/:id — delete only tenant-owned
-router.delete('/vaccine-types/:id', asyncHandler(async (req, res) => {
+router.delete('/vaccine-types/:id', can('editReference'), asyncHandler(async (req, res) => {
   const [result] = await db.query('DELETE FROM rv_vaccine_type WHERE id = ? AND tenant_id = ?', [req.params.id, req.tenant.id]);
   if (!result.affectedRows) return res.status(403).json({ success: false, message: 'Cannot delete global data or not found' });
   res.json({ success: true, message: 'Deleted' });
@@ -262,7 +263,7 @@ router.get('/diagnosis-codes', asyncHandler(async (req, res) => {
 }));
 
 // POST /diagnosis-codes — create tenant-specific
-router.post('/diagnosis-codes', asyncHandler(async (req, res) => {
+router.post('/diagnosis-codes', can('editReference'), asyncHandler(async (req, res) => {
   const { code, name_fr, name_en, category } = req.body;
   const [result] = await db.query(
     'INSERT INTO rv_diagnosis_code (tenant_id, code, name_fr, name_en, category) VALUES (?, ?, ?, ?, ?)',
@@ -272,7 +273,7 @@ router.post('/diagnosis-codes', asyncHandler(async (req, res) => {
 }));
 
 // PUT /diagnosis-codes/:id — update only tenant-owned
-router.put('/diagnosis-codes/:id', asyncHandler(async (req, res) => {
+router.put('/diagnosis-codes/:id', can('editReference'), asyncHandler(async (req, res) => {
   const [existing] = await db.query('SELECT * FROM rv_diagnosis_code WHERE id = ?', [req.params.id]);
   if (!existing.length) return res.status(404).json({ success: false, message: 'Not found' });
   if (existing[0].tenant_id === null) return res.status(403).json({ success: false, message: 'Cannot edit global reference data' });
@@ -287,7 +288,7 @@ router.put('/diagnosis-codes/:id', asyncHandler(async (req, res) => {
 }));
 
 // DELETE /diagnosis-codes/:id — delete only tenant-owned
-router.delete('/diagnosis-codes/:id', asyncHandler(async (req, res) => {
+router.delete('/diagnosis-codes/:id', can('editReference'), asyncHandler(async (req, res) => {
   const [result] = await db.query('DELETE FROM rv_diagnosis_code WHERE id = ? AND tenant_id = ?', [req.params.id, req.tenant.id]);
   if (!result.affectedRows) return res.status(403).json({ success: false, message: 'Cannot delete global data or not found' });
   res.json({ success: true, message: 'Deleted' });
@@ -311,7 +312,7 @@ router.get('/units', asyncHandler(async (req, res) => {
 }));
 
 // POST /units — create tenant-specific
-router.post('/units', asyncHandler(async (req, res) => {
+router.post('/units', can('editReference'), asyncHandler(async (req, res) => {
   const { code, name_fr, name_en, category } = req.body;
   const [result] = await db.query(
     'INSERT INTO rv_unit (tenant_id, code, name_fr, name_en, category) VALUES (?, ?, ?, ?, ?)',
@@ -321,7 +322,7 @@ router.post('/units', asyncHandler(async (req, res) => {
 }));
 
 // PUT /units/:id — update only tenant-owned
-router.put('/units/:id', asyncHandler(async (req, res) => {
+router.put('/units/:id', can('editReference'), asyncHandler(async (req, res) => {
   const [existing] = await db.query('SELECT * FROM rv_unit WHERE id = ?', [req.params.id]);
   if (!existing.length) return res.status(404).json({ success: false, message: 'Not found' });
   if (existing[0].tenant_id === null) return res.status(403).json({ success: false, message: 'Cannot edit global reference data' });
@@ -336,7 +337,7 @@ router.put('/units/:id', asyncHandler(async (req, res) => {
 }));
 
 // DELETE /units/:id — delete only tenant-owned
-router.delete('/units/:id', asyncHandler(async (req, res) => {
+router.delete('/units/:id', can('editReference'), asyncHandler(async (req, res) => {
   const [result] = await db.query('DELETE FROM rv_unit WHERE id = ? AND tenant_id = ?', [req.params.id, req.tenant.id]);
   if (!result.affectedRows) return res.status(403).json({ success: false, message: 'Cannot delete global data or not found' });
   res.json({ success: true, message: 'Deleted' });
@@ -351,18 +352,42 @@ router.get('/diseases/:id/signs', asyncHandler(async (req, res) => {
   const [rows] = await db.query(
     `SELECT cs.* FROM rv_clinical_sign cs
      JOIN rv_disease_sign ds ON cs.id = ds.clinical_sign_id
-     WHERE ds.disease_id = ?`,
-    [req.params.id]
+     JOIN rv_disease d ON d.id = ds.disease_id
+     WHERE ds.disease_id = ?
+       AND (d.tenant_id IS NULL OR d.tenant_id = ?)
+       AND (cs.tenant_id IS NULL OR cs.tenant_id = ?)`,
+    [req.params.id, req.tenant.id, req.tenant.id]
   );
   res.json({ success: true, data: rows });
 }));
 
 // POST /diseases/:id/signs — link signs to a disease (body: { sign_ids: [1,2,3] })
-router.post('/diseases/:id/signs', asyncHandler(async (req, res) => {
+router.post('/diseases/:id/signs', can('editReference'), asyncHandler(async (req, res) => {
   const diseaseId = req.params.id;
   const { sign_ids } = req.body;
   if (!Array.isArray(sign_ids)) {
     return res.status(400).json({ success: false, message: 'sign_ids must be an array' });
+  }
+
+  // Global diseases are shared by all tenants: only a superadmin may remap them
+  const [disease] = await db.query('SELECT tenant_id FROM rv_disease WHERE id = ?', [diseaseId]);
+  if (!disease.length) return res.status(404).json({ success: false, message: 'Not found' });
+  if (disease[0].tenant_id === null && req.user.role !== 'superadmin') {
+    return res.status(403).json({ success: false, message: 'Cannot edit global reference data' });
+  }
+  if (disease[0].tenant_id !== null && disease[0].tenant_id !== req.tenant.id) {
+    return res.status(403).json({ success: false, message: 'Access denied' });
+  }
+
+  // Only signs visible to this tenant (global or own) may be linked
+  if (sign_ids.length > 0) {
+    const [visible] = await db.query(
+      'SELECT id FROM rv_clinical_sign WHERE id IN (?) AND (tenant_id IS NULL OR tenant_id = ?)',
+      [sign_ids, req.tenant.id]
+    );
+    if (visible.length !== new Set(sign_ids.map(Number)).size) {
+      return res.status(400).json({ success: false, message: 'Invalid sign_ids' });
+    }
   }
 
   await db.query('DELETE FROM rv_disease_sign WHERE disease_id = ?', [diseaseId]);

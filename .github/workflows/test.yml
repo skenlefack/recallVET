@@ -37,6 +37,8 @@ jobs:
       - run: cd backend && npm ci
       - run: cd backend && npm run migrate
       - run: cd backend && npm test
+      - name: Check admin API calls match backend routes
+        run: cd backend && npm run check:endpoints
 
   admin-tests:
     runs-on: ubuntu-latest

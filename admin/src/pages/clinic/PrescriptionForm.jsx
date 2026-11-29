@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, getToken } from '../../services/api';
+import DownloadButton from '../../components/DownloadButton';
 import AttachmentPanel from '../../components/AttachmentPanel';
 
-const emptyLine = () => ({ product_name: '', dosage: '', frequency: '', duration_days: '', quantity: '', route: 'oral', instructions: '' });
+const emptyLine = () => ({ product_name: '', product_id: null, dosage: '', frequency: '', duration_days: '', quantity: '', route: 'oral', instructions: '' });
 
 const PrescriptionForm = () => {
     const { id } = useParams();
@@ -23,10 +24,22 @@ const PrescriptionForm = () => {
     const [loading, setLoading] = useState(false);
     const [saving, setSaving] = useState(false);
     const [toast, setToast] = useState(null);
+    const [products, setProducts] = useState([]);
 
     useEffect(() => {
+        // Pharmacy catalogue (if the plan includes it): linking a product lets the pharmacy dispense from stock
+        api.get('/v1/pharmacy/products?limit=100', token).then(res => { if (res.success) setProducts(res.data || []); });
         if (isEdit) loadPrescription();
     }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+    const handleProductName = (index, value) => {
+        const match = products.find(p => p.name.toLowerCase() === value.trim().toLowerCase());
+        setForm(prev => {
+            const lines = [...prev.lines];
+            lines[index] = { ...lines[index], product_name: value, product_id: match ? match.id : null };
+            return { ...prev, lines };
+        });
+    };
 
     const loadPrescription = async () => {
         setLoading(true);
@@ -123,10 +136,10 @@ const PrescriptionForm = () => {
                 <h4><i className="fas fa-prescription me-2" />{isEdit ? 'Modifier l\'ordonnance' : 'Nouvelle ordonnance'}</h4>
                 <div className="d-flex gap-2">
                     {isEdit && (
-                        <a href={`/api/v1/clinic/exports/prescriptions/${id}/pdf`}
-                           className="btn btn-outline-secondary btn-sm" target="_blank" rel="noreferrer">
+                        <DownloadButton endpoint={`/v1/clinic/exports/prescriptions/${id}/pdf`} inline
+                           className="btn btn-outline-secondary btn-sm">
                             <i className="fas fa-file-pdf me-1" />PDF
-                        </a>
+                        </DownloadButton>
                     )}
                     <Link to="/clinic/prescriptions" className="btn btn-outline-secondary btn-sm">
                         <i className="fas fa-arrow-left me-1" />Retour à la liste
@@ -187,10 +200,18 @@ const PrescriptionForm = () => {
                                         </button>
                                     )}
                                 </div>
+                                <datalist id="rx-products">
+                                    {products.map(p => <option key={p.id} value={p.name} />)}
+                                </datalist>
                                 <div className="row g-2">
                                     <div className="col-md-4">
-                                        <input type="text" className="form-control" placeholder="Produit *" value={line.product_name}
-                                            onChange={e => handleLineChange(idx, 'product_name', e.target.value)} required />
+                                        <div className="input-group">
+                                            <input type="text" className="form-control" placeholder="Produit *" value={line.product_name}
+                                                list="rx-products" onChange={e => handleProductName(idx, e.target.value)} required />
+                                            {line.product_id && (
+                                                <span className="input-group-text text-success" title="Lié au stock pharmacie"><i className="fas fa-link" /></span>
+                                            )}
+                                        </div>
                                     </div>
                                     <div className="col-md-2">
                                         <input type="text" className="form-control" placeholder="Dosage" value={line.dosage}

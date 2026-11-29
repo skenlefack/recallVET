@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   db:
     image: mysql:8.0
@@ -43,6 +41,34 @@ services:
       SMTP_PASS: ${SMTP_PASS}
       SMTP_FROM: ${SMTP_FROM}
       ENABLE_CRONS: "true"
+      # Billing (Stripe)
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      STRIPE_PUBLISHABLE_KEY: ${STRIPE_PUBLISHABLE_KEY:-}
+      # Configurable connectors (Mobile Money, SMS) — see .env.example
+      INTEGRATIONS_ENCRYPTION_KEY: ${INTEGRATIONS_ENCRYPTION_KEY:-}
+      PUBLIC_API_URL: ${PUBLIC_API_URL:-https://api.recallvet.com}
+      PAYMENT_TX_EXPIRE_MINUTES: ${PAYMENT_TX_EXPIRE_MINUTES:-60}
+      # Messaging (SMS / WhatsApp)
+      SMS_PROVIDER: ${SMS_PROVIDER:-}
+      SMS_API_KEY: ${SMS_API_KEY:-}
+      SMS_API_SECRET: ${SMS_API_SECRET:-}
+      SMS_SENDER_ID: ${SMS_SENDER_ID:-}
+      SMS_DEFAULT_COUNTRY_CODE: ${SMS_DEFAULT_COUNTRY_CODE:-237}
+      SMS_WEBHOOK_SECRET: ${SMS_WEBHOOK_SECRET:-}
+      WHATSAPP_API_URL: ${WHATSAPP_API_URL:-}
+      WHATSAPP_API_TOKEN: ${WHATSAPP_API_TOKEN:-}
+      WHATSAPP_PHONE_NUMBER_ID: ${WHATSAPP_PHONE_NUMBER_ID:-}
+      WHATSAPP_VERIFY_TOKEN: ${WHATSAPP_VERIFY_TOKEN:-}
+      WHATSAPP_APP_SECRET: ${WHATSAPP_APP_SECRET:-}
+      WHATSAPP_TEMPLATE_VACCINE_REMINDER: ${WHATSAPP_TEMPLATE_VACCINE_REMINDER:-}
+      WHATSAPP_TEMPLATE_APPOINTMENT_REMINDER: ${WHATSAPP_TEMPLATE_APPOINTMENT_REMINDER:-}
+      # Push notifications (Firebase)
+      FIREBASE_SERVICE_ACCOUNT: ${FIREBASE_SERVICE_ACCOUNT:-}
+      CRON_TIMEZONE: ${CRON_TIMEZONE:-Africa/Douala}
+    volumes:
+      # Persist attachments, avatars and logos across redeploys
+      - uploads_data:/app/uploads
     depends_on:
       db:
         condition: service_healthy
@@ -102,6 +128,7 @@ services:
 
 volumes:
   mysql_data:
+  uploads_data:
   certbot_data:
 
 networks:

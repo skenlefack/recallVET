@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, getToken } from '../../services/api';
+import DownloadButton from '../../components/DownloadButton';
+import MobileMoneyPayment from '../../components/MobileMoneyPayment';
 
 const emptyLine = () => ({ description: '', quantity: 1, unit_price: 0, discount_percent: 0, tax_rate: 19.25 });
 
@@ -23,6 +25,9 @@ const InvoiceForm = () => {
     const [loading, setLoading] = useState(false);
     const [saving, setSaving] = useState(false);
     const [toast, setToast] = useState(null);
+    const [invoiceMeta, setInvoiceMeta] = useState({ total_amount: 0, status: '', payments: [] });
+    const [payment, setPayment] = useState(null); // { amount, payment_method, payment_reference } while the payment panel is open
+    const [mobileMoney, setMobileMoney] = useState(false);
 
     useEffect(() => {
         if (isEdit) loadInvoice();
@@ -40,6 +45,7 @@ const InvoiceForm = () => {
                 currency: d.currency || 'XAF', notes: d.notes || '',
                 lines: d.lines && d.lines.length > 0 ? d.lines : [emptyLine()]
             });
+            setInvoiceMeta({ total_amount: Number(d.total_amount) || 0, status: d.status, payments: d.payments || [], phone: d.phone_primary || '' });
             if (d.party_name) {
                 setSelectedParty({ id: d.party_id, display_name: d.party_name });
                 setPartySearch(d.party_name);
@@ -105,9 +111,13 @@ const InvoiceForm = () => {
     const handleSubmit = async (e) => {
         e.preventDefault();
         setSaving(true);
+        // Lines are frozen once the invoice has left the draft state
+        const payload = isEdit && invoiceMeta.status && invoiceMeta.status !== 'draft'
+            ? { due_date: form.due_date, notes: form.notes }
+            : form;
         const res = isEdit
-            ? await api.put(`/v1/clinic/invoices/${id}`, form, token)
-            : await api.post('/v1/clinic/invoices', form, token);
+            ? await api.put(`/v1/clinic/invoices/${id}`, payload, token)
+            : await api.post('/v1/clinic/invoices', payload, token);
         if (res.success) {
             setToast({ type: 'success', message: isEdit ? 'Facture mise à jour' : 'Facture créée' });
             setTimeout(() => navigate('/clinic/invoices'), 1000);
@@ -117,12 +127,23 @@ const InvoiceForm = () => {
         setSaving(false);
     };
 
+    const totalPaid = invoiceMeta.payments.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+    const balanceDue = Math.max(invoiceMeta.total_amount - totalPaid, 0);
+
+    const openPayment = () => setPayment({ amount: balanceDue || '', payment_method: 'cash', payment_reference: '' });
+
     const handlePay = async () => {
-        if (!id) return;
-        const res = await api.put(`/v1/clinic/invoices/${id}/pay`, {}, token);
+        if (!id || !payment) return;
+        const amount = parseFloat(payment.amount);
+        if (!amount || amount <= 0) {
+            setToast({ type: 'danger', message: 'Montant invalide' });
+            return;
+        }
+        const res = await api.post(`/v1/clinic/invoices/${id}/pay`, { ...payment, amount }, token);
         if (res.success) {
-            setToast({ type: 'success', message: 'Paiement enregistré' });
-            setTimeout(() => navigate('/clinic/invoices'), 1000);
+            setToast({ type: 'success', message: res.data?.status === 'paid' ? 'Facture soldée' : 'Paiement partiel enregistré' });
+            setPayment(null);
+            loadInvoice();
         } else {
             setToast({ type: 'danger', message: res.message || 'Erreur' });
         }
@@ -151,10 +172,10 @@ const InvoiceForm = () => {
                 <h4><i className="fas fa-file-invoice me-2" />{isEdit ? 'Modifier la facture' : 'Nouvelle facture'}</h4>
                 <div className="d-flex gap-2">
                     {isEdit && (
-                        <a href={`/api/v1/clinic/exports/invoices/${id}/pdf`}
-                           className="btn btn-outline-secondary btn-sm" target="_blank" rel="noreferrer">
+                        <DownloadButton endpoint={`/v1/clinic/exports/invoices/${id}/pdf`} inline
+                           className="btn btn-outline-secondary btn-sm">
                             <i className="fas fa-file-pdf me-1" />PDF
-                        </a>
+                        </DownloadButton>
                     )}
                     <Link to="/clinic/invoices" className="btn btn-outline-secondary btn-sm">
                         <i className="fas fa-arrow-left me-1" />Retour à la liste
@@ -271,13 +292,87 @@ const InvoiceForm = () => {
                     <button type="submit" className="btn btn-rv-primary" disabled={saving}>
                         {saving ? <><span className="spinner-border spinner-border-sm me-1"></span>Enregistrement...</> : <><i className="fas fa-save me-1"></i>Enregistrer</>}
                     </button>
-                    {isEdit && (
-                        <button type="button" className="btn btn-success" onClick={handlePay}>
-                            <i className="fas fa-money-bill-wave me-1"></i>Marquer payée
-                        </button>
+                    {isEdit && !['paid', 'cancelled', 'refunded'].includes(invoiceMeta.status) && !payment && !mobileMoney && (
+                        <>
+                            <button type="button" className="btn btn-success" onClick={openPayment}>
+                                <i className="fas fa-money-bill-wave me-1"></i>Enregistrer un paiement
+                            </button>
+                            <button type="button" className="btn btn-warning" onClick={() => setMobileMoney(true)} disabled={balanceDue <= 0}>
+                                <i className="fas fa-mobile-alt me-1"></i>Mobile Money
+                            </button>
+                        </>
                     )}
                     <Link to="/clinic/invoices" className="btn btn-outline-secondary">Annuler</Link>
                 </div>
+
+                {isEdit && mobileMoney && (
+                    <MobileMoneyPayment
+                        invoiceId={id}
+                        balanceDue={balanceDue}
+                        currency={form.currency}
+                        defaultPhone={invoiceMeta.phone}
+                        onClose={() => setMobileMoney(false)}
+                        onPaid={() => { setToast({ type: 'success', message: 'Paiement Mobile Money reçu et enregistré' }); setMobileMoney(false); loadInvoice(); }}
+                    />
+                )}
+
+                {isEdit && payment && (
+                    <div className="card form-card mt-3">
+                        <div className="card-header"><h6 className="mb-0"><i className="fas fa-money-bill-wave me-2"></i>Paiement (reste à payer : {balanceDue.toLocaleString('fr-FR')} {form.currency})</h6></div>
+                        <div className="card-body">
+                            <div className="row g-3 align-items-end">
+                                <div className="col-md-3">
+                                    <label className="form-label">Montant *</label>
+                                    <input type="number" min="0" step="any" className="form-control" value={payment.amount}
+                                        onChange={e => setPayment(prev => ({ ...prev, amount: e.target.value }))} />
+                                </div>
+                                <div className="col-md-3">
+                                    <label className="form-label">Mode de paiement</label>
+                                    <select className="form-select" value={payment.payment_method}
+                                        onChange={e => setPayment(prev => ({ ...prev, payment_method: e.target.value }))}>
+                                        <option value="cash">Espèces</option>
+                                        <option value="mobile_money">Mobile Money</option>
+                                        <option value="card">Carte</option>
+                                        <option value="bank_transfer">Virement</option>
+                                        <option value="cheque">Chèque</option>
+                                        <option value="credit">Crédit</option>
+                                    </select>
+                                </div>
+                                <div className="col-md-3">
+                                    <label className="form-label">Référence</label>
+                                    <input type="text" className="form-control" value={payment.payment_reference}
+                                        onChange={e => setPayment(prev => ({ ...prev, payment_reference: e.target.value }))}
+                                        placeholder="N° transaction..." />
+                                </div>
+                                <div className="col-md-3 d-flex gap-2">
+                                    <button type="button" className="btn btn-success" onClick={handlePay}><i className="fas fa-check me-1"></i>Valider</button>
+                                    <button type="button" className="btn btn-outline-secondary" onClick={() => setPayment(null)}>Fermer</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {isEdit && invoiceMeta.payments.length > 0 && (
+                    <div className="card form-card mt-3">
+                        <div className="card-header"><h6 className="mb-0"><i className="fas fa-receipt me-2"></i>Paiements reçus ({totalPaid.toLocaleString('fr-FR')} {form.currency})</h6></div>
+                        <div className="card-body p-0">
+                            <table className="table table-sm mb-0">
+                                <thead><tr><th>Date</th><th>Mode</th><th>Référence</th><th className="text-end">Montant</th></tr></thead>
+                                <tbody>
+                                    {invoiceMeta.payments.map(p => (
+                                        <tr key={p.id}>
+                                            <td>{p.payment_date ? new Date(p.payment_date).toLocaleDateString('fr-FR') : '-'}</td>
+                                            <td>{p.payment_method}</td>
+                                            <td>{p.payment_reference || '-'}</td>
+                                            <td className="text-end">{Number(p.amount).toLocaleString('fr-FR')}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                )}
             </form>
         </div>
     );

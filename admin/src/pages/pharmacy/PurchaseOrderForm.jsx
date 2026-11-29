@@ -19,6 +19,7 @@ const PurchaseOrderForm = () => {
     const [loading, setLoading] = useState(false);
     const [saving, setSaving] = useState(false);
     const [toast, setToast] = useState(null);
+    const [poStatus, setPoStatus] = useState('draft');
 
     useEffect(() => {
         fetchSuppliers();
@@ -43,9 +44,13 @@ const PurchaseOrderForm = () => {
             const d = res.data;
             setForm({
                 supplier_id: d.supplier_id || '', order_date: d.order_date ? d.order_date.substring(0, 10) : '',
-                expected_date: d.expected_date ? d.expected_date.substring(0, 10) : '',
-                notes: d.notes || '', lines: d.lines && d.lines.length > 0 ? d.lines : [emptyLine()]
+                expected_date: d.expected_delivery_date ? d.expected_delivery_date.substring(0, 10) : '',
+                notes: d.notes || '',
+                lines: d.lines && d.lines.length > 0
+                    ? d.lines.map(l => ({ product_id: l.product_id, product_name: l.product_name || '', quantity: Number(l.quantity_ordered) || 0, unit_cost: Number(l.unit_cost) || 0 }))
+                    : [emptyLine()]
             });
+            setPoStatus(d.status || 'draft');
         }
         setLoading(false);
     };
@@ -80,9 +85,19 @@ const PurchaseOrderForm = () => {
     const handleSubmit = async (e) => {
         e.preventDefault();
         setSaving(true);
+        // Map form state to the API contract
+        const payload = {
+            supplier_id: form.supplier_id,
+            order_date: form.order_date || undefined,
+            expected_delivery_date: form.expected_date || null,
+            notes: form.notes,
+            lines: form.lines
+                .filter(l => l.product_id)
+                .map(l => ({ product_id: l.product_id, quantity_ordered: Number(l.quantity), unit_cost: Number(l.unit_cost) || 0 }))
+        };
         const res = isEdit
-            ? await api.put(`/v1/pharmacy/purchase-orders/${id}`, form, token)
-            : await api.post('/v1/pharmacy/purchase-orders', form, token);
+            ? await api.put(`/v1/pharmacy/purchase-orders/${id}`, payload, token)
+            : await api.post('/v1/pharmacy/purchase-orders', payload, token);
         if (res.success) {
             setToast({ type: 'success', message: isEdit ? 'BC mis à jour' : 'BC créé' });
             setTimeout(() => navigate('/pharmacy/purchase-orders'), 1000);
@@ -94,9 +109,20 @@ const PurchaseOrderForm = () => {
 
     const handleApprove = async () => {
         if (!id) return;
-        const res = await api.put(`/v1/pharmacy/purchase-orders/${id}/approve`, {}, token);
+        const res = await api.post(`/v1/pharmacy/purchase-orders/${id}/submit`, {}, token);
         if (res.success) {
-            setToast({ type: 'success', message: 'BC approuvé' });
+            setToast({ type: 'success', message: 'BC envoyé au fournisseur' });
+            setTimeout(() => navigate('/pharmacy/purchase-orders'), 1000);
+        } else {
+            setToast({ type: 'danger', message: res.message || 'Erreur' });
+        }
+    };
+
+    const handleCancelPo = async () => {
+        if (!id || !window.confirm('Annuler ce bon de commande ?')) return;
+        const res = await api.post(`/v1/pharmacy/purchase-orders/${id}/cancel`, {}, token);
+        if (res.success) {
+            setToast({ type: 'success', message: 'BC annulé' });
             setTimeout(() => navigate('/pharmacy/purchase-orders'), 1000);
         } else {
             setToast({ type: 'danger', message: res.message || 'Erreur' });
@@ -214,10 +240,20 @@ const PurchaseOrderForm = () => {
                     <button type="submit" className="btn btn-rv-primary" disabled={saving}>
                         {saving ? <><span className="spinner-border spinner-border-sm me-1"></span>Enregistrement...</> : <><i className="fas fa-save me-1"></i>Enregistrer</>}
                     </button>
-                    {isEdit && (
+                    {isEdit && poStatus === 'draft' && (
                         <button type="button" className="btn btn-success" onClick={handleApprove}>
-                            <i className="fas fa-check me-1"></i>Approuver
+                            <i className="fas fa-paper-plane me-1"></i>Valider et envoyer
                         </button>
+                    )}
+                    {isEdit && (poStatus === 'draft' || poStatus === 'submitted') && (
+                        <button type="button" className="btn btn-outline-danger" onClick={handleCancelPo}>
+                            <i className="fas fa-ban me-1"></i>Annuler le BC
+                        </button>
+                    )}
+                    {isEdit && (poStatus === 'submitted' || poStatus === 'partially_received') && (
+                        <Link to={`/pharmacy/goods-receipts/new?po_id=${id}`} className="btn btn-outline-primary">
+                            <i className="fas fa-truck-loading me-1"></i>Réceptionner
+                        </Link>
                     )}
                     <Link to="/pharmacy/purchase-orders" className="btn btn-outline-secondary">Annuler</Link>
                 </div>

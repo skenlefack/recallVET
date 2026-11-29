@@ -4,7 +4,7 @@ const db = require('../../../config/db');
 const { logAudit } = require('../../../services/auditService');
 const validate = require('../../../middleware/validate');
 const asyncHandler = require('../../../utils/asyncHandler');
-const { createVisit, updateVisit } = require('../../../validators/farm');
+const { createVisit, updateVisit, closeVisit } = require('../../../validators/farm');
 
 router.get('/', asyncHandler(async (req, res) => {
   const { farm_id, status, date_from, date_to, page = 1, limit: rawLimit = 25 } = req.query;
@@ -52,7 +52,7 @@ router.post('/', createVisit, validate, asyncHandler(async (req, res) => {
 router.put('/:id', updateVisit, validate, asyncHandler(async (req, res) => {
   const fields = ['visit_date', 'visit_type', 'general_findings', 'recommendations', 'follow_up_date', 'follow_up_notes', 'status'];
   const updates = []; const values = [];
-  for (const f of fields) { if (req.body[f] !== undefined) { updates.push(`${f} = ?`); values.push(req.body[f]); } }
+  for (const f of fields) { if (req.body[f] !== undefined) { updates.push(`${f} = ?`); values.push(req.body[f] === '' ? null : req.body[f]); } }
   if (req.body.herds_inspected !== undefined) { updates.push('herds_inspected = ?'); values.push(JSON.stringify(req.body.herds_inspected)); }
   if (!updates.length) return res.json({ success: true });
   values.push(req.params.id, req.tenant.id);
@@ -60,8 +60,21 @@ router.put('/:id', updateVisit, validate, asyncHandler(async (req, res) => {
   res.json({ success: true, message: 'Updated' });
 }));
 
-router.post('/:id/close', asyncHandler(async (req, res) => {
-  await db.query("UPDATE rv_farm_visit SET status = 'completed' WHERE id = ? AND tenant_id = ?", [req.params.id, req.tenant.id]);
+// POST /:id/close — mark the visit completed, optionally saving the final findings in the same call
+router.post('/:id/close', closeVisit, validate, asyncHandler(async (req, res) => {
+  const [rows] = await db.query('SELECT status FROM rv_farm_visit WHERE id = ? AND tenant_id = ?', [req.params.id, req.tenant.id]);
+  if (!rows.length) return res.status(404).json({ success: false, message: 'Visit not found' });
+  if (['completed', 'report_sent'].includes(rows[0].status)) {
+    return res.status(409).json({ success: false, message: 'Visit is already closed' });
+  }
+  const sets = ["status = 'completed'"];
+  const values = [];
+  for (const f of ['general_findings', 'recommendations', 'follow_up_date', 'follow_up_notes']) {
+    if (req.body[f] !== undefined) { sets.push(`${f} = ?`); values.push(req.body[f] === '' ? null : req.body[f]); }
+  }
+  values.push(req.params.id, req.tenant.id);
+  await db.query(`UPDATE rv_farm_visit SET ${sets.join(', ')} WHERE id = ? AND tenant_id = ?`, values);
+  await logAudit(req.tenant.id, req.user.id, 'farm_visit', req.params.id, 'close', { status: rows[0].status }, { status: 'completed' }, req.ip);
   res.json({ success: true, message: 'Visit closed' });
 }));
 

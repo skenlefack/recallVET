@@ -3,6 +3,11 @@ import { Link } from 'react-router-dom';
 import { api, getToken } from '../../services/api';
 import Pagination from '../../components/Pagination';
 import DetailOffcanvas from '../../components/DetailOffcanvas';
+import Toast from '../../components/Toast';
+import HeadcountModal from './HeadcountModal';
+
+// HERD_PURPOSE enum (backend/validators/enums.js)
+const PURPOSE_LABELS = { breeding: 'Reproduction', fattening: 'Engraissement', dairy: 'Lait', layer: 'Ponte', mixed: 'Mixte', other: 'Autre' };
 
 const HerdList = () => {
     const token = getToken();
@@ -15,6 +20,8 @@ const HerdList = () => {
     const [itemsPerPage, setItemsPerPage] = useState(10);
     const [totalItems, setTotalItems] = useState(0);
     const [detailId, setDetailId] = useState(null);
+    const [adjustHerd, setAdjustHerd] = useState(null);
+    const [toast, setToast] = useState(null);
 
     useEffect(() => {
         fetchFarms();
@@ -107,7 +114,7 @@ const HerdList = () => {
                                             <td>{h.species_name || h.species || '-'}</td>
                                             <td>{h.breed_name || h.breed || '-'}</td>
                                             <td><span className="badge bg-light text-dark">{h.head_count || 0}</span></td>
-                                            <td>{h.purpose || '-'}</td>
+                                            <td>{PURPOSE_LABELS[h.purpose] || h.purpose || '-'}</td>
                                             <td>
                                                 <div className="btn-group-actions">
                                                 <button className="btn btn-sm btn-outline-info" title="Voir" onClick={() => setDetailId(h.id)}>
@@ -116,6 +123,9 @@ const HerdList = () => {
                                                 <Link to={`/farm/herds/${h.id}`} className="btn btn-sm btn-outline-primary" title="Modifier">
                                                     <i className="fas fa-edit"></i>
                                                 </Link>
+                                                <button className="btn btn-sm btn-outline-success" title="Ajuster l'effectif" onClick={() => setAdjustHerd(h)}>
+                                                    <i className="fas fa-sort-numeric-up"></i>
+                                                </button>
                                                 </div>
                                             </td>
                                         </tr>
@@ -141,6 +151,16 @@ const HerdList = () => {
                 entityId={detailId}
                 editUrl={detailId ? `/farm/herds/${detailId}` : null}
             />
+            <HeadcountModal
+                herd={adjustHerd}
+                onClose={() => setAdjustHerd(null)}
+                onSaved={(count) => {
+                    setHerds(prev => prev.map(h => h.id === adjustHerd.id ? { ...h, head_count: count } : h));
+                    setAdjustHerd(null);
+                    setToast({ type: 'success', message: `Effectif mis à jour : ${count}` });
+                }}
+            />
+            {toast && <Toast type={toast.type} message={toast.message} onClose={() => setToast(null)} />}
         </div>
     );
 };

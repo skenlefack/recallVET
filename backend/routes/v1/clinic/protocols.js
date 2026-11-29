@@ -3,6 +3,9 @@ const router = express.Router();
 const db = require('../../../config/db');
 const { logAudit } = require('../../../services/auditService');
 const asyncHandler = require('../../../utils/asyncHandler');
+const validate = require('../../../middleware/validate');
+const { assertOwned, assertMember } = require('../../../utils/tenantGuard');
+const { createProtocol, updateProtocol } = require('../../../validators/clinic');
 
 // GET /api/v1/clinic/protocols
 router.get('/', asyncHandler(async (req, res) => {
@@ -25,7 +28,7 @@ router.get('/', asyncHandler(async (req, res) => {
 }));
 
 // POST /api/v1/clinic/protocols
-router.post('/', asyncHandler(async (req, res) => {
+router.post('/', createProtocol, validate, asyncHandler(async (req, res) => {
   const b = req.body;
   if (!b.name) return res.status(400).json({ success: false, message: 'name is required' });
   const [result] = await db.query(
@@ -39,10 +42,10 @@ router.post('/', asyncHandler(async (req, res) => {
 }));
 
 // PUT /api/v1/clinic/protocols/:id
-router.put('/:id', asyncHandler(async (req, res) => {
+router.put('/:id', updateProtocol, validate, asyncHandler(async (req, res) => {
   const fields = ['name', 'species_id', 'vaccine_type_id', 'dose_number', 'interval_days', 'age_start_weeks', 'notes'];
   const updates = []; const values = [];
-  for (const f of fields) { if (req.body[f] !== undefined) { updates.push(`${f} = ?`); values.push(req.body[f]); } }
+  for (const f of fields) { if (req.body[f] !== undefined) { updates.push(`${f} = ?`); values.push(req.body[f] === '' ? null : req.body[f]); } }
   if (!updates.length) return res.status(400).json({ success: false, message: 'No fields' });
   values.push(req.params.id, req.tenant.id);
   const [result] = await db.query(`UPDATE rv_vaccination_protocol SET ${updates.join(', ')} WHERE id = ? AND tenant_id = ? AND is_active = 1`, values);

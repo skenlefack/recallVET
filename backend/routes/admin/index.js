@@ -9,6 +9,9 @@ const asyncHandler = require('../../utils/asyncHandler');
 router.use(auth);
 router.use(authorize('superadmin'));
 
+// Platform connectors (default SMS gateway for all clinics)
+router.use('/integrations', require('../shared/integrations').createIntegrationRouter('platform'));
+
 // GET /admin/dashboard - Platform stats
 router.get('/dashboard', asyncHandler(async (req, res) => {
   const [[{ totalTenants }]] = await db.query('SELECT COUNT(*) as totalTenants FROM rv_tenant WHERE is_active = 1');

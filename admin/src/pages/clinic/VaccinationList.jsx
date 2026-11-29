@@ -88,7 +88,7 @@ const VaccinationList = () => {
                                             <td><strong>{v.animal_name || '-'}</strong></td>
                                             <td>{v.product_name || '-'}</td>
                                             <td><code>{v.lot_number || '-'}</code></td>
-                                            <td>{v.dose || '-'}</td>
+                                            <td>{v.dose_administered ?? '-'}</td>
                                             <td>
                                                 {v.next_due_date ? (
                                                     <span className={new Date(v.next_due_date) < new Date() ? 'text-danger fw-bold' : ''}>

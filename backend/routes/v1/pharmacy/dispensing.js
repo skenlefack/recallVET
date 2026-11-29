@@ -4,7 +4,9 @@ const db = require('../../../config/db');
 const { logAudit } = require('../../../services/auditService');
 const validate = require('../../../middleware/validate');
 const asyncHandler = require('../../../utils/asyncHandler');
+const { assertOwned } = require('../../../utils/tenantGuard');
 const { createDispense } = require('../../../validators/pharmacy');
+const { can } = require('../../../middleware/permissions');
 
 const toMysqlDatetime = (v) => v ? new Date(v).toISOString().slice(0, 19).replace('T', ' ') : null;
 
@@ -34,11 +36,27 @@ router.get('/:id', asyncHandler(async (req, res) => {
 }));
 
 // POST / — dispense from prescription
-router.post('/', createDispense, validate, asyncHandler(async (req, res) => {
+router.post('/', can('dispense'), createDispense, validate, asyncHandler(async (req, res) => {
   const conn = await db.getConnection();
   try {
     await conn.beginTransaction();
     const b = req.body;
+
+    // Every referenced record must belong to the current tenant
+    await assertOwned(conn, 'rv_prescription', b.prescription_id, req.tenant.id);
+    await assertOwned(conn, 'rv_animal', b.animal_id, req.tenant.id);
+    await assertOwned(conn, 'rv_party', b.party_id, req.tenant.id);
+    for (const l of b.lines || []) {
+      await assertOwned(conn, 'rv_product', l.product_id, req.tenant.id);
+      await assertOwned(conn, 'rv_stock_lot', l.lot_id, req.tenant.id);
+      const rxLine = await assertOwned(conn, 'rv_prescription_line', l.prescription_line_id, req.tenant.id);
+      if (rxLine && b.prescription_id && rxLine.prescription_id !== Number(b.prescription_id)) {
+        const err = new Error('Prescription line does not belong to this prescription.');
+        err.statusCode = 400;
+        throw err;
+      }
+    }
+
     const [[{ cnt }]] = await conn.query('SELECT COUNT(*) as cnt FROM rv_dispense_transaction WHERE tenant_id = ?', [req.tenant.id]);
     const dispense_number = `DISP-${String(cnt + 1).padStart(5, '0')}`;
 
@@ -53,7 +71,7 @@ router.post('/', createDispense, validate, asyncHandler(async (req, res) => {
       for (const l of b.lines) {
         // Decrement stock
         if (l.lot_id) {
-          const [lots] = await conn.query('SELECT * FROM rv_stock_lot WHERE id = ? FOR UPDATE', [l.lot_id]);
+          const [lots] = await conn.query('SELECT * FROM rv_stock_lot WHERE id = ? AND tenant_id = ? FOR UPDATE', [l.lot_id, req.tenant.id]);
           if (lots.length && lots[0].quantity_on_hand >= l.quantity) {
             await conn.query('UPDATE rv_stock_lot SET quantity_on_hand = quantity_on_hand - ? WHERE id = ?', [l.quantity, l.lot_id]);
             await conn.query(

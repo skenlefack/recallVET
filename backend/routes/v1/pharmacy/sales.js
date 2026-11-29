@@ -4,7 +4,9 @@ const db = require('../../../config/db');
 const { logAudit } = require('../../../services/auditService');
 const validate = require('../../../middleware/validate');
 const asyncHandler = require('../../../utils/asyncHandler');
+const { assertOwned } = require('../../../utils/tenantGuard');
 const { createRetailSale } = require('../../../validators/pharmacy');
+const { can } = require('../../../middleware/permissions');
 
 const toMysqlDatetime = (v) => v ? new Date(v).toISOString().slice(0, 19).replace('T', ' ') : null;
 
@@ -34,11 +36,19 @@ router.get('/:id', asyncHandler(async (req, res) => {
   res.json({ success: true, data: { ...rows[0], lines } });
 }));
 
-router.post('/', createRetailSale, validate, asyncHandler(async (req, res) => {
+router.post('/', can('sell'), createRetailSale, validate, asyncHandler(async (req, res) => {
   const conn = await db.getConnection();
   try {
     await conn.beginTransaction();
     const b = req.body;
+
+    // Every referenced record must belong to the current tenant
+    await assertOwned(conn, 'rv_party', b.party_id, req.tenant.id);
+    for (const l of b.lines || []) {
+      await assertOwned(conn, 'rv_product', l.product_id, req.tenant.id);
+      await assertOwned(conn, 'rv_stock_lot', l.lot_id, req.tenant.id);
+    }
+
     const [[{ cnt }]] = await conn.query('SELECT COUNT(*) as cnt FROM rv_retail_sale WHERE tenant_id = ?', [req.tenant.id]);
     const sale_number = `SALE-${String(cnt + 1).padStart(5, '0')}`;
 
@@ -77,7 +87,7 @@ router.post('/', createRetailSale, validate, asyncHandler(async (req, res) => {
 
         // Decrement stock
         if (l.lot_id) {
-          const [lots] = await conn.query('SELECT * FROM rv_stock_lot WHERE id = ? FOR UPDATE', [l.lot_id]);
+          const [lots] = await conn.query('SELECT * FROM rv_stock_lot WHERE id = ? AND tenant_id = ? FOR UPDATE', [l.lot_id, req.tenant.id]);
           if (lots.length && lots[0].quantity_on_hand >= qty) {
             await conn.query('UPDATE rv_stock_lot SET quantity_on_hand = quantity_on_hand - ? WHERE id = ?', [qty, l.lot_id]);
             await conn.query(
@@ -98,7 +108,7 @@ router.post('/', createRetailSale, validate, asyncHandler(async (req, res) => {
   } finally { conn.release(); }
 }));
 
-router.post('/:id/void', asyncHandler(async (req, res) => {
+router.post('/:id/void', can('voidSale'), asyncHandler(async (req, res) => {
   const conn = await db.getConnection();
   try {
     await conn.beginTransaction();
@@ -109,7 +119,7 @@ router.post('/:id/void', asyncHandler(async (req, res) => {
     const [lines] = await conn.query('SELECT * FROM rv_retail_sale_line WHERE sale_id = ?', [req.params.id]);
     for (const l of lines) {
       if (l.lot_id) {
-        await conn.query('UPDATE rv_stock_lot SET quantity_on_hand = quantity_on_hand + ? WHERE id = ?', [l.quantity, l.lot_id]);
+        await conn.query('UPDATE rv_stock_lot SET quantity_on_hand = quantity_on_hand + ? WHERE id = ? AND tenant_id = ?', [l.quantity, l.lot_id, req.tenant.id]);
         await conn.query(
           `INSERT INTO rv_stock_movement (tenant_id, product_id, lot_id, to_location_id, movement_type, quantity, reference_type, reference_id, reason, performed_by)
            VALUES (?, ?, ?, (SELECT location_id FROM rv_stock_lot WHERE id = ?), 'return', ?, 'retail_sale_void', ?, 'Sale voided', ?)`,

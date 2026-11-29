@@ -51,9 +51,9 @@ router.post('/', createHealthEvent, validate, asyncHandler(async (req, res) => {
 }));
 
 router.put('/:id', updateHealthEvent, validate, asyncHandler(async (req, res) => {
-  const fields = ['event_date', 'event_type', 'disease_suspected', 'animals_affected', 'animals_dead', 'symptoms', 'actions_taken', 'reported_to_authorities', 'report_date', 'notifiable_disease', 'lab_results', 'status'];
+  const fields = ['herd_lot_id', 'event_date', 'event_type', 'disease_suspected', 'animals_affected', 'animals_dead', 'symptoms', 'actions_taken', 'reported_to_authorities', 'report_date', 'notifiable_disease', 'lab_results', 'status'];
   const updates = []; const values = [];
-  for (const f of fields) { if (req.body[f] !== undefined) { updates.push(`${f} = ?`); values.push(req.body[f]); } }
+  for (const f of fields) { if (req.body[f] !== undefined) { updates.push(`${f} = ?`); values.push(req.body[f] === '' ? null : req.body[f]); } }
   if (!updates.length) return res.json({ success: true });
   values.push(req.params.id, req.tenant.id);
   await db.query(`UPDATE rv_health_event SET ${updates.join(', ')} WHERE id = ? AND tenant_id = ?`, values);

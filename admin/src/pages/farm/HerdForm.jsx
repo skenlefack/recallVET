@@ -53,7 +53,7 @@ const HerdForm = () => {
             const d = res.data;
             setForm({
                 farm_id: d.farm_id || '', name: d.name || '', species_id: d.species_id || '',
-                breed_id: d.breed_id || '', purpose: d.purpose || '', head_count: d.head_count || '',
+                breed_id: d.breed_id || '', purpose: d.purpose || '', head_count: d.head_count ?? '',
                 housing_type: d.housing_type || '', notes: d.notes || ''
             });
         }
@@ -141,11 +141,11 @@ const HerdForm = () => {
                                 <select className="form-select" name="purpose" value={form.purpose} onChange={handleChange}>
                                     <option value="">-- Sélectionner --</option>
                                     <option value="dairy">Lait</option>
-                                    <option value="meat">Viande</option>
+                                    <option value="fattening">Engraissement (viande)</option>
                                     <option value="breeding">Reproduction</option>
-                                    <option value="eggs">Oeufs</option>
-                                    <option value="wool">Laine</option>
+                                    <option value="layer">Pondeuses (oeufs)</option>
                                     <option value="mixed">Mixte</option>
+                                    <option value="other">Autre</option>
                                 </select>
                             </div>
                             <div className="col-md-4">

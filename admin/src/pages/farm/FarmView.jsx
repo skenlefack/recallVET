@@ -1,6 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api, getToken } from '../../services/api';
+import DownloadButton from '../../components/DownloadButton';
+import ConfirmModal, { apiErrorMessage } from '../../components/ConfirmModal';
+import Toast from '../../components/Toast';
+import HeadcountModal from './HeadcountModal';
+
+// Enum labels (backend/validators/enums.js)
+const PURPOSE_LABELS = { breeding: 'Reproduction', fattening: 'Engraissement', dairy: 'Lait', layer: 'Ponte', mixed: 'Mixte', other: 'Autre' };
+const VISIT_TYPE_LABELS = {
+    routine: 'Routine', emergency: 'Urgence', vaccination_campaign: 'Campagne de vaccination',
+    inspection: 'Inspection', follow_up: 'Suivi', advisory: 'Conseil'
+};
+const VISIT_STATUS_LABELS = { planned: 'Planifiée', in_progress: 'En cours', completed: 'Terminée', report_sent: 'Rapport envoyé' };
 
 const FarmView = () => {
     const { id } = useParams();
@@ -11,6 +23,11 @@ const FarmView = () => {
     const [events, setEvents] = useState([]);
     const [activeTab, setActiveTab] = useState('herds');
     const [loading, setLoading] = useState(true);
+    const [adjustHerd, setAdjustHerd] = useState(null);
+    const [closeTarget, setCloseTarget] = useState(null);
+    const [closing, setClosing] = useState(false);
+    const [closeError, setCloseError] = useState(null);
+    const [toast, setToast] = useState(null);
 
     useEffect(() => {
         loadAll();
@@ -20,15 +37,26 @@ const FarmView = () => {
         setLoading(true);
         const [farmRes, herdsRes, visitsRes, eventsRes] = await Promise.all([
             api.get(`/v1/farm/farms/${id}`, token),
-            api.get(`/v1/farm/farms/${id}/herds`, token),
-            api.get(`/v1/farm/farms/${id}/visits`, token),
-            api.get(`/v1/farm/farms/${id}/health-events`, token)
+            api.get(`/v1/farm/herds?farm_id=${id}&limit=50`, token),
+            api.get(`/v1/farm/visits?farm_id=${id}&limit=50`, token),
+            api.get(`/v1/farm/health-events?farm_id=${id}&limit=50`, token)
         ]);
         if (farmRes.success) setFarm(farmRes.data);
         if (herdsRes.success) setHerds(herdsRes.data || []);
         if (visitsRes.success) setVisits(visitsRes.data || []);
         if (eventsRes.success) setEvents(eventsRes.data || []);
         setLoading(false);
+    };
+
+    const closeVisit = async () => {
+        setClosing(true);
+        setCloseError(null);
+        const res = await api.post(`/v1/farm/visits/${closeTarget.id}/close`, {}, token);
+        setClosing(false);
+        if (!res.success) { setCloseError(apiErrorMessage(res, 'Impossible de clôturer la visite')); return; }
+        setVisits(prev => prev.map(v => v.id === closeTarget.id ? { ...v, status: 'completed' } : v));
+        setCloseTarget(null);
+        setToast({ type: 'success', message: 'Visite clôturée' });
     };
 
     if (loading) return <div className="loading-container"><div className="spinner-border text-success" /><p>Chargement...</p></div>;
@@ -134,11 +162,17 @@ const FarmView = () => {
                                                 <td>{h.species_name || '-'}</td>
                                                 <td>{h.breed_name || '-'}</td>
                                                 <td>{h.head_count || 0}</td>
-                                                <td>{h.purpose || '-'}</td>
+                                                <td>{PURPOSE_LABELS[h.purpose] || h.purpose || '-'}</td>
                                                 <td>
-                                                    <Link to={`/farm/herds/${h.id}/edit`} className="btn btn-sm btn-outline-primary">
+                                                    <div className="btn-group-actions">
+                                                    <Link to={`/farm/herds/${h.id}`} className="btn btn-sm btn-outline-primary" title="Modifier">
                                                         <i className="fas fa-edit"></i>
                                                     </Link>
+                                                    <button className="btn btn-sm btn-outline-success" title="Ajuster l'effectif"
+                                                        onClick={() => setAdjustHerd({ ...h, farm_name: farm.name })}>
+                                                        <i className="fas fa-sort-numeric-up"></i>
+                                                    </button>
+                                                    </div>
                                                 </td>
                                             </tr>
                                         ))}
@@ -178,12 +212,24 @@ const FarmView = () => {
                                         {visits.map(v => (
                                             <tr key={v.id}>
                                                 <td>{v.visit_date ? new Date(v.visit_date).toLocaleDateString('fr-FR') : '-'}</td>
-                                                <td>{v.visit_type || '-'}</td>
-                                                <td><span className={`badge bg-${v.status === 'completed' ? 'success' : 'secondary'}`}>{v.status || '-'}</span></td>
+                                                <td>{VISIT_TYPE_LABELS[v.visit_type] || v.visit_type || '-'}</td>
+                                                <td><span className={`badge bg-${['completed', 'report_sent'].includes(v.status) ? 'success' : v.status === 'in_progress' ? 'info' : 'secondary'}`}>{VISIT_STATUS_LABELS[v.status] || v.status || '-'}</span></td>
                                                 <td>
-                                                    <Link to={`/farm/visits/${v.id}/edit`} className="btn btn-sm btn-outline-primary">
+                                                    <div className="btn-group-actions">
+                                                    <Link to={`/farm/visits/${v.id}`} className="btn btn-sm btn-outline-primary" title="Modifier">
                                                         <i className="fas fa-edit"></i>
                                                     </Link>
+                                                    {['planned', 'in_progress'].includes(v.status) && (
+                                                        <button className="btn btn-sm btn-outline-success" title="Clôturer"
+                                                            onClick={() => { setCloseError(null); setCloseTarget(v); }}>
+                                                            <i className="fas fa-check-double"></i>
+                                                        </button>
+                                                    )}
+                                                    <DownloadButton endpoint={`/v1/farm/exports/visits/${v.id}/pdf`} inline
+                                                        className="btn btn-sm btn-outline-secondary" title="Rapport PDF">
+                                                        <i className="fas fa-file-pdf"></i>
+                                                    </DownloadButton>
+                                                    </div>
                                                 </td>
                                             </tr>
                                         ))}
@@ -229,7 +275,7 @@ const FarmView = () => {
                                                 <td className={ev.animals_dead > 0 ? 'text-danger fw-bold' : ''}>{ev.animals_dead || 0}</td>
                                                 <td><span className={`badge bg-${ev.status === 'resolved' ? 'success' : ev.status === 'escalated' ? 'danger' : 'warning'}`}>{ev.status || '-'}</span></td>
                                                 <td>
-                                                    <Link to={`/farm/health-events/${ev.id}/edit`} className="btn btn-sm btn-outline-primary">
+                                                    <Link to={`/farm/health-events/${ev.id}`} className="btn btn-sm btn-outline-primary">
                                                         <i className="fas fa-edit"></i>
                                                     </Link>
                                                 </td>
@@ -242,6 +288,29 @@ const FarmView = () => {
                     </div>
                 </div>
             )}
+
+            <HeadcountModal
+                herd={adjustHerd}
+                onClose={() => setAdjustHerd(null)}
+                onSaved={(count) => {
+                    setHerds(prev => prev.map(h => h.id === adjustHerd.id ? { ...h, head_count: count } : h));
+                    setAdjustHerd(null);
+                    setToast({ type: 'success', message: `Effectif mis à jour : ${count}` });
+                }}
+            />
+            <ConfirmModal
+                show={!!closeTarget}
+                title="Clôturer la visite"
+                message={closeTarget ? `Marquer la visite du ${closeTarget.visit_date ? new Date(closeTarget.visit_date).toLocaleDateString('fr-FR') : ''} comme terminée ?` : ''}
+                confirmLabel="Clôturer"
+                variant="success"
+                icon="fas fa-check-double"
+                busy={closing}
+                error={closeError}
+                onConfirm={closeVisit}
+                onCancel={() => setCloseTarget(null)}
+            />
+            {toast && <Toast type={toast.type} message={toast.message} onClose={() => setToast(null)} />}
         </div>
     );
 };

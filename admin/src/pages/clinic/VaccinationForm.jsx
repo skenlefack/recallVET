@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, getToken } from '../../services/api';
+import DownloadButton from '../../components/DownloadButton';
 
 const VaccinationForm = () => {
     const { id } = useParams();
@@ -11,8 +12,8 @@ const VaccinationForm = () => {
 
     const [form, setForm] = useState({
         animal_id: '', product_name: '', manufacturer: '', lot_number: '',
-        vaccination_date: new Date().toISOString().substring(0, 10), dose: '',
-        route: 'subcutaneous', next_due_date: '', adverse_event: false, adverse_event_notes: ''
+        vaccination_date: new Date().toISOString().substring(0, 10), dose_administered: '',
+        route: 'SC', next_due_date: '', adverse_event: false, adverse_event_notes: ''
     });
     const [animalSearch, setAnimalSearch] = useState('');
     const [animalResults, setAnimalResults] = useState([]);
@@ -35,7 +36,7 @@ const VaccinationForm = () => {
                 animal_id: d.animal_id || '', product_name: d.product_name || '',
                 manufacturer: d.manufacturer || '', lot_number: d.lot_number || '',
                 vaccination_date: d.vaccination_date ? d.vaccination_date.substring(0, 10) : '',
-                dose: d.dose || '', route: d.route || 'subcutaneous',
+                dose_administered: d.dose_administered ?? '', route: d.route || 'SC',
                 next_due_date: d.next_due_date ? d.next_due_date.substring(0, 10) : '',
                 adverse_event: d.adverse_event || false, adverse_event_notes: d.adverse_event_notes || ''
             });
@@ -108,10 +109,10 @@ const VaccinationForm = () => {
                 <h4><i className="fas fa-syringe me-2" />{isEdit ? 'Modifier la vaccination' : 'Nouvelle vaccination'}</h4>
                 <div className="d-flex gap-2">
                     {isEdit && (
-                        <a href={`/api/v1/clinic/exports/vaccinations/${id}/certificate`}
-                           className="btn btn-outline-secondary btn-sm" target="_blank" rel="noreferrer">
+                        <DownloadButton endpoint={`/v1/clinic/exports/vaccinations/${id}/certificate`} inline
+                           className="btn btn-outline-secondary btn-sm">
                             <i className="fas fa-file-pdf me-1" />Certificat
-                        </a>
+                        </DownloadButton>
                     )}
                     <Link to="/clinic/vaccinations" className="btn btn-outline-secondary btn-sm">
                         <i className="fas fa-arrow-left me-1" />Retour à la liste
@@ -165,17 +166,17 @@ const VaccinationForm = () => {
                                 <input type="date" className="form-control" name="vaccination_date" value={form.vaccination_date} onChange={handleChange} required />
                             </div>
                             <div className="col-md-4">
-                                <label className="form-label">Dose</label>
-                                <input type="text" className="form-control" name="dose" value={form.dose} onChange={handleChange} placeholder="ex: 1ml" />
+                                <label className="form-label">Dose (ml)</label>
+                                <input type="number" min="0" step="0.01" className="form-control" name="dose_administered" value={form.dose_administered} onChange={handleChange} placeholder="ex: 1" />
                             </div>
                             <div className="col-md-4">
                                 <label className="form-label">Voie d'administration</label>
                                 <select className="form-select" name="route" value={form.route} onChange={handleChange}>
-                                    <option value="subcutaneous">Sous-cutanée</option>
-                                    <option value="intramuscular">Intramusculaire</option>
+                                    <option value="SC">Sous-cutanée (SC)</option>
+                                    <option value="IM">Intramusculaire (IM)</option>
                                     <option value="intranasal">Intranasale</option>
                                     <option value="oral">Orale</option>
-                                    <option value="intravenous">Intraveineuse</option>
+                                    <option value="IV">Intraveineuse (IV)</option>
                                     <option value="topical">Topique</option>
                                 </select>
                             </div>

@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { api, getToken, API_URL } from '../services/api'
+import { api, getToken } from '../services/api'
+import DownloadButton from './DownloadButton'
+import ConfirmModal, { apiErrorMessage } from './ConfirmModal'
 
 export default function AttachmentPanel({ entityType, entityId }) {
   const { t } = useTranslation()
@@ -42,15 +44,21 @@ export default function AttachmentPanel({ entityType, entityId }) {
     if (fileInputRef.current) fileInputRef.current.value = ''
   }
 
-  const handleDelete = async (id) => {
-    if (!window.confirm(t('attachments.deleteConfirm'))) return
-    const res = await api.delete(`/v1/uploads/${id}`, token)
-    if (res.success) {
-      setToast({ type: 'success', message: t('attachments.deleted') })
-      setAttachments(prev => prev.filter(a => a.id !== id))
-    } else {
-      setToast({ type: 'danger', message: res.message || t('attachments.deleteError') })
-    }
+  const [deleteId, setDeleteId] = useState(null)
+  const [deleting, setDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState(null)
+
+  const handleDelete = (id) => { setDeleteError(null); setDeleteId(id) }
+
+  const confirmDelete = async () => {
+    setDeleting(true)
+    setDeleteError(null)
+    const res = await api.delete(`/v1/uploads/${deleteId}`, token)
+    setDeleting(false)
+    if (!res.success) { setDeleteError(apiErrorMessage(res, t('attachments.deleteError'))); return }
+    setAttachments(prev => prev.filter(a => a.id !== deleteId))
+    setDeleteId(null)
+    setToast({ type: 'success', message: t('attachments.deleted') })
   }
 
   const formatSize = (bytes) => {
@@ -121,15 +129,15 @@ export default function AttachmentPanel({ entityType, entityId }) {
                     <td>{formatDate(att.created_at)}</td>
                     <td>{[att.uploaded_by_first, att.uploaded_by_last].filter(Boolean).join(' ') || '-'}</td>
                     <td>
-                      <a
-                        href={`${API_URL}/v1/uploads/file/${att.id}`}
+                      <DownloadButton
+                        endpoint={`/v1/uploads/file/${att.id}`}
+                        filename={att.original_name}
+                        inline={['application/pdf', 'image/jpeg', 'image/png', 'image/webp'].includes(att.mime_type)}
                         className="btn btn-sm btn-outline-success me-1"
-                        target="_blank"
-                        rel="noreferrer"
                         title={t('attachments.download')}
                       >
                         <i className="fas fa-download"></i>
-                      </a>
+                      </DownloadButton>
                       <button
                         type="button"
                         className="btn btn-sm btn-outline-danger"
@@ -147,6 +155,17 @@ export default function AttachmentPanel({ entityType, entityId }) {
         )}
         <small className="text-muted mt-2 d-block">{t('attachments.maxSize')}</small>
       </div>
+      <ConfirmModal
+        show={!!deleteId}
+        title={t('common.delete', 'Supprimer')}
+        message={t('attachments.deleteConfirm')}
+        confirmLabel={t('common.delete', 'Supprimer')}
+        cancelLabel={t('common.cancel', 'Annuler')}
+        busy={deleting}
+        error={deleteError}
+        onConfirm={confirmDelete}
+        onCancel={() => setDeleteId(null)}
+      />
     </div>
   )
 }

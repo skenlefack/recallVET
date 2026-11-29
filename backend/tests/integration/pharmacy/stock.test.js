@@ -125,6 +125,8 @@ describe('Pharmacy - Stock routes', () => {
     it('should create a stock movement', async () => {
       mockAuthChain();
       // Transaction route uses conn.query
+      db._conn.query.mockResolvedValueOnce([[{ id: 1, tenant_id: 1 }]]);           // ownership: product
+      db._conn.query.mockResolvedValueOnce([[{ id: 1, tenant_id: 1 }]]);           // ownership: lot
       db._conn.query.mockResolvedValueOnce([[{ id: 1, quantity_on_hand: 100 }]]);  // SELECT lot FOR UPDATE
       db._conn.query.mockResolvedValueOnce([{ affectedRows: 1 }]);                // UPDATE lot
       db._conn.query.mockResolvedValueOnce([{ insertId: 7 }]);                    // INSERT movement
@@ -145,6 +147,21 @@ describe('Pharmacy - Stock routes', () => {
       expect(res.body.data.id).toBe(7);
       expect(db._conn.beginTransaction).toHaveBeenCalled();
       expect(db._conn.commit).toHaveBeenCalled();
+    });
+
+    it('should return 404 when the lot belongs to another tenant', async () => {
+      mockAuthChain();
+      db._conn.query.mockResolvedValueOnce([[{ id: 1, tenant_id: 1 }]]); // ownership: product
+      db._conn.query.mockResolvedValueOnce([[]]);                        // ownership: lot not found for tenant
+
+      const res = await request(app)
+        .post('/api/v1/pharmacy/stock/movements')
+        .set('Authorization', 'Bearer ' + token)
+        .send({ movement_type: 'adjustment_out', product_id: 1, lot_id: 999, quantity: 5 });
+
+      expect(res.status).toBe(404);
+      expect(res.body.success).toBe(false);
+      expect(db._conn.rollback).toHaveBeenCalled();
     });
 
     it('should return 422 without movement_type', async () => {

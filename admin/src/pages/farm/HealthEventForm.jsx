@@ -11,10 +11,10 @@ const HealthEventForm = () => {
     const searchTimeout = useRef(null);
 
     const [form, setForm] = useState({
-        farm_id: searchParams.get('farm_id') || '', herd_id: '',
+        farm_id: searchParams.get('farm_id') || '', herd_lot_id: '',
         event_date: new Date().toISOString().substring(0, 10), event_type: 'disease_outbreak',
         disease_suspected: '', animals_affected: '', animals_dead: '',
-        symptoms: '', actions_taken: '', reported: false, status: 'active'
+        symptoms: '', actions_taken: '', reported_to_authorities: false, status: 'active'
     });
     const [farmSearch, setFarmSearch] = useState('');
     const [farmResults, setFarmResults] = useState([]);
@@ -47,7 +47,7 @@ const HealthEventForm = () => {
     };
 
     const fetchHerds = async (farmId) => {
-        const res = await api.get(`/v1/farm/farms/${farmId}/herds`, token);
+        const res = await api.get(`/v1/farm/herds?farm_id=${farmId}&limit=50`, token);
         if (res.success) setHerds(res.data || []);
     };
 
@@ -57,13 +57,13 @@ const HealthEventForm = () => {
         if (res.success && res.data) {
             const d = res.data;
             setForm({
-                farm_id: d.farm_id || '', herd_id: d.herd_id || '',
+                farm_id: d.farm_id || '', herd_lot_id: d.herd_lot_id || '',
                 event_date: d.event_date ? d.event_date.substring(0, 10) : '',
                 event_type: d.event_type || 'disease_outbreak',
                 disease_suspected: d.disease_suspected || '',
-                animals_affected: d.animals_affected || '', animals_dead: d.animals_dead || '',
+                animals_affected: d.animals_affected ?? '', animals_dead: d.animals_dead ?? '',
                 symptoms: d.symptoms || '', actions_taken: d.actions_taken || '',
-                reported: d.reported || false, status: d.status || 'active'
+                reported_to_authorities: !!d.reported_to_authorities, status: d.status || 'active'
             });
             if (d.farm_name) {
                 setSelectedFarm({ id: d.farm_id, name: d.farm_name });
@@ -87,7 +87,7 @@ const HealthEventForm = () => {
     const selectFarm = (farm) => {
         setSelectedFarm(farm);
         setFarmSearch(farm.name);
-        setForm(prev => ({ ...prev, farm_id: farm.id, herd_id: '' }));
+        setForm(prev => ({ ...prev, farm_id: farm.id, herd_lot_id: '' }));
         setShowFarmDropdown(false);
     };
 
@@ -162,7 +162,7 @@ const HealthEventForm = () => {
                             </div>
                             <div className="col-md-6">
                                 <label className="form-label">Troupeau</label>
-                                <select className="form-select" name="herd_id" value={form.herd_id} onChange={handleChange}>
+                                <select className="form-select" name="herd_lot_id" value={form.herd_lot_id} onChange={handleChange}>
                                     <option value="">-- Tous / Non spécifié --</option>
                                     {herds.map(h => <option key={h.id} value={h.id}>{h.name} ({h.head_count || 0} têtes)</option>)}
                                 </select>
@@ -184,11 +184,12 @@ const HealthEventForm = () => {
                                 <select className="form-select" name="event_type" value={form.event_type} onChange={handleChange}>
                                     <option value="disease_outbreak">Foyer de maladie</option>
                                     <option value="mortality">Mortalité</option>
-                                    <option value="poisoning">Intoxication</option>
-                                    <option value="parasitism">Parasitisme</option>
-                                    <option value="reproductive">Reproductif</option>
-                                    <option value="nutritional">Nutritionnel</option>
-                                    <option value="other">Autre</option>
+                                    <option value="abortion">Avortement</option>
+                                    <option value="treatment">Traitement</option>
+                                    <option value="vaccination_mass">Vaccination de masse</option>
+                                    <option value="quarantine">Quarantaine</option>
+                                    <option value="test_result">Résultat d'analyse</option>
+                                    <option value="observation">Observation</option>
                                 </select>
                             </div>
                             <div className="col-md-6">
@@ -214,7 +215,7 @@ const HealthEventForm = () => {
                             </div>
                             <div className="col-md-3">
                                 <div className="form-check mt-4">
-                                    <input className="form-check-input" type="checkbox" name="reported" checked={form.reported} onChange={handleChange} id="reportedCheck" />
+                                    <input className="form-check-input" type="checkbox" name="reported_to_authorities" checked={form.reported_to_authorities} onChange={handleChange} id="reportedCheck" />
                                     <label className="form-check-label" htmlFor="reportedCheck">Déclaré aux autorités</label>
                                 </div>
                             </div>

@@ -75,7 +75,9 @@ async function refreshAccessToken() {
 
       if (!res.ok) throw new Error('Refresh failed');
 
-      const data = await res.json();
+      const json = await res.json();
+      // Backend answers { success, data: { token, refreshToken } }
+      const data = json.data || json;
       if (!data.token) throw new Error('No token in refresh response');
 
       const stored = localStorage.getItem('rv_user');
@@ -196,7 +198,39 @@ async function offlineMutate(endpoint, method, data, token) {
   };
 }
 
+/**
+ * Server-side logout: revoke the user's refresh tokens (POST /auth/logout).
+ * Best effort and never queued offline. Uses plain fetch (no auto-refresh/redirect);
+ * if the access token has expired, the refresh token is rotated first (which revokes it)
+ * and the logout is retried with the new access token so nothing stays valid server-side.
+ */
+async function serverLogout(accessToken = getToken(), refreshToken = getRefreshToken()) {
+  if (!getOnlineStatus() || (!accessToken && !refreshToken)) return { success: false, _offline: !getOnlineStatus() };
+  const post = (path, token, body) => fetch(`${API_URL}${path}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    body: JSON.stringify(body || {}),
+    keepalive: true // let the request finish even if the page navigates away
+  });
+  try {
+    let res = accessToken ? await post('/auth/logout', accessToken) : null;
+    if ((!res || res.status === 401) && refreshToken) {
+      const r = await post('/auth/refresh', null, { refreshToken });
+      if (!r.ok) return { success: false };
+      const json = await safeJson(r);
+      const fresh = (json.data || json).token;
+      if (!fresh) return { success: false };
+      res = await post('/auth/logout', fresh);
+    }
+    return res ? safeJson(res) : { success: false };
+  } catch (e) {
+    return { success: false, message: e.message };
+  }
+}
+
 const api = {
+  logout: serverLogout,
+
   async get(endpoint, token) {
     return offlineGet(endpoint, token);
   },
@@ -225,6 +259,26 @@ const api = {
     return { success: true, message: 'Delete queued offline', _offline: true, _queued: true };
   },
 
+  /**
+   * Online-only mutation: never queued offline nor replayed later.
+   * For actions that must not run twice (payment requests, connector tests...).
+   */
+  async send(endpoint, method, data, token) {
+    if (!getOnlineStatus()) {
+      return { success: false, message: 'Cette action nécessite une connexion internet', _offline: true };
+    }
+    try {
+      const res = await fetchWithRefresh(endpoint, {
+        method,
+        headers: buildHeaders(token),
+        body: data === undefined ? undefined : JSON.stringify(data)
+      });
+      return safeJson(res);
+    } catch (e) {
+      return { success: false, message: `Connexion impossible : ${e.message}` };
+    }
+  },
+
   async upload(endpoint, formData, token) {
     // Uploads require network — cannot be queued offline
     if (!getOnlineStatus()) {
@@ -240,6 +294,47 @@ const api = {
         body: formData
       });
       return safeJson(res);
+    } catch (e) {
+      return { success: false, message: e.message };
+    }
+  },
+
+  /**
+   * Authenticated file download (CSV exports, PDFs, attachments).
+   * Plain <a href> links cannot send the Authorization header, so we fetch the blob ourselves.
+   * Images and PDFs open in a new tab (inline: true), everything else is saved with its filename.
+   */
+  async download(endpoint, { filename, inline = false, targetWindow = null } = {}) {
+    if (!getOnlineStatus()) {
+      return { success: false, message: 'Le téléchargement nécessite une connexion internet', _offline: true };
+    }
+    try {
+      const res = await fetchWithRefresh(endpoint, { method: 'GET', headers: buildHeaders(getToken(), false) });
+      if (!res.ok) {
+        const body = await safeJson(res);
+        return { success: false, message: body.message || `Erreur ${res.status}` };
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+
+      if (inline) {
+        // targetWindow is opened synchronously by the caller on click, so popup blockers allow it
+        if (targetWindow) targetWindow.location.href = url;
+        else window.open(url, '_blank');
+      } else {
+        // Prefer the server-provided filename (Content-Disposition), then the caller's
+        const disposition = res.headers.get('Content-Disposition') || '';
+        const match = disposition.match(/filename\*=UTF-8''([^;]+)|filename="?([^";]+)"?/i);
+        const serverName = match ? decodeURIComponent(match[1] || match[2]) : null;
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = serverName || filename || 'export';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      return { success: true };
     } catch (e) {
       return { success: false, message: e.message };
     }

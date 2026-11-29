@@ -3,6 +3,16 @@ import { Link } from 'react-router-dom';
 import { api, getToken } from '../../services/api';
 import Pagination from '../../components/Pagination';
 import DetailOffcanvas from '../../components/DetailOffcanvas';
+import DownloadButton from '../../components/DownloadButton';
+import ConfirmModal, { apiErrorMessage } from '../../components/ConfirmModal';
+import Toast from '../../components/Toast';
+
+// VISIT_TYPE / VISIT_STATUS enums (backend/validators/enums.js)
+const VISIT_TYPE_LABELS = {
+    routine: 'Routine', emergency: 'Urgence', vaccination_campaign: 'Campagne de vaccination',
+    inspection: 'Inspection', follow_up: 'Suivi', advisory: 'Conseil'
+};
+const VISIT_STATUS_LABELS = { planned: 'Planifiée', in_progress: 'En cours', completed: 'Terminée', report_sent: 'Rapport envoyé' };
 
 const VisitList = () => {
     const token = getToken();
@@ -15,6 +25,10 @@ const VisitList = () => {
     const [itemsPerPage, setItemsPerPage] = useState(10);
     const [totalItems, setTotalItems] = useState(0);
     const [detailId, setDetailId] = useState(null);
+    const [closeTarget, setCloseTarget] = useState(null);
+    const [closing, setClosing] = useState(false);
+    const [closeError, setCloseError] = useState(null);
+    const [toast, setToast] = useState(null);
 
     useEffect(() => {
         fetchVisits();
@@ -34,10 +48,17 @@ const VisitList = () => {
         setLoading(false);
     };
 
-    const statusBadge = (s) => {
-        const colors = { planned: 'warning', in_progress: 'info', completed: 'success' };
-        const labels = { planned: 'Planifiee', in_progress: 'En cours', completed: 'Terminee' };
-        return <span className={`badge-status ${s}`}>{labels[s] || s}</span>;
+    const statusBadge = (s) => <span className={`badge-status ${s}`}>{VISIT_STATUS_LABELS[s] || s}</span>;
+
+    const closeVisit = async () => {
+        setClosing(true);
+        setCloseError(null);
+        const res = await api.post(`/v1/farm/visits/${closeTarget.id}/close`, {}, token);
+        setClosing(false);
+        if (!res.success) { setCloseError(apiErrorMessage(res, 'Impossible de clôturer la visite')); return; }
+        setCloseTarget(null);
+        setToast({ type: 'success', message: 'Visite clôturée' });
+        fetchVisits();
     };
 
     const formatDate = (d) => d ? new Date(d).toLocaleDateString('fr-FR') : '-';
@@ -63,9 +84,7 @@ const VisitList = () => {
                     <div className="col-md-3">
                         <select className="form-select" value={status} onChange={e => { setStatus(e.target.value); setCurrentPage(1); }}>
                             <option value="">Tous les statuts</option>
-                            <option value="planned">Planifiee</option>
-                            <option value="in_progress">En cours</option>
-                            <option value="completed">Terminee</option>
+                            {Object.entries(VISIT_STATUS_LABELS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
                         </select>
                     </div>
                     <div className="col-md-3">
@@ -110,7 +129,7 @@ const VisitList = () => {
                                             <td><strong>{v.farm_name || '-'}</strong></td>
                                             <td>{v.vet_name || '-'}</td>
                                             <td>{formatDate(v.visit_date || v.date)}</td>
-                                            <td>{v.visit_type || v.type || '-'}</td>
+                                            <td>{VISIT_TYPE_LABELS[v.visit_type] || v.visit_type || '-'}</td>
                                             <td>{statusBadge(v.status)}</td>
                                             <td>
                                                 <div className="btn-group-actions">
@@ -120,6 +139,16 @@ const VisitList = () => {
                                                 <Link to={`/farm/visits/${v.id}`} className="btn btn-sm btn-outline-primary" title="Modifier">
                                                     <i className="fas fa-edit"></i>
                                                 </Link>
+                                                {['planned', 'in_progress'].includes(v.status) && (
+                                                    <button className="btn btn-sm btn-outline-success" title="Clôturer"
+                                                        onClick={() => { setCloseError(null); setCloseTarget(v); }}>
+                                                        <i className="fas fa-check-double"></i>
+                                                    </button>
+                                                )}
+                                                <DownloadButton endpoint={`/v1/farm/exports/visits/${v.id}/pdf`} inline
+                                                    className="btn btn-sm btn-outline-secondary" title="Rapport PDF">
+                                                    <i className="fas fa-file-pdf"></i>
+                                                </DownloadButton>
                                                 </div>
                                             </td>
                                         </tr>
@@ -145,6 +174,19 @@ const VisitList = () => {
                 entityId={detailId}
                 editUrl={detailId ? `/farm/visits/${detailId}` : null}
             />
+            <ConfirmModal
+                show={!!closeTarget}
+                title="Clôturer la visite"
+                message={closeTarget ? `Marquer la visite du ${formatDate(closeTarget.visit_date)} à « ${closeTarget.farm_name || 'exploitation'} » comme terminée ? Les constatations peuvent être complétées depuis la fiche de la visite.` : ''}
+                confirmLabel="Clôturer"
+                variant="success"
+                icon="fas fa-check-double"
+                busy={closing}
+                error={closeError}
+                onConfirm={closeVisit}
+                onCancel={() => setCloseTarget(null)}
+            />
+            {toast && <Toast type={toast.type} message={toast.message} onClose={() => setToast(null)} />}
         </div>
     );
 };

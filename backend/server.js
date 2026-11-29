@@ -42,12 +42,25 @@ app.use(cors({
 // Stripe webhook (must be before JSON body parser for raw body access)
 app.use('/api/webhooks/stripe', express.raw({ type: 'application/json' }), require('./routes/webhooks/stripe'));
 
+// Inbound SMS / WhatsApp replies to reminders (own body parsers, signature on raw body)
+app.use('/api/webhooks/messaging', require('./routes/webhooks/messaging'));
+
+// Payment aggregator notifications (configurable connectors; raw body for HMAC signatures)
+app.use('/api/webhooks/payments', express.raw({ type: () => true, limit: '1mb' }), require('./routes/webhooks/payments'));
+
 // Body parsing
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
-// Static file serving for uploads
-app.use('/uploads', express.static('uploads'));
+// Static file serving — only public images (avatars, tenant logos).
+// Medical attachments are served exclusively through GET /api/v1/uploads/file/:id (auth + tenant check).
+const staticImageOptions = {
+  dotfiles: 'deny',
+  index: false,
+  setHeaders: (res) => res.setHeader('X-Content-Type-Options', 'nosniff')
+};
+app.use('/uploads/avatars', express.static('uploads/avatars', staticImageOptions));
+app.use('/uploads/logos', express.static('uploads/logos', staticImageOptions));
 
 // Request logging
 app.use((req, res, next) => {
@@ -114,6 +127,8 @@ app.use('/api/admin', require('./routes/admin'));
 if (process.env.NODE_ENV === 'production' || process.env.ENABLE_CRONS === 'true') {
   require('./jobs/trialExpiration');
   require('./jobs/appointmentReminder');
+  require('./jobs/vaccinationReminder');
+  require('./jobs/paymentReconcile');
 }
 
 // 404 handler

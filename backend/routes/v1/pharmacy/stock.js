@@ -5,7 +5,9 @@ const { logAudit } = require('../../../services/auditService');
 const notificationService = require('../../../services/notificationService');
 const validate = require('../../../middleware/validate');
 const asyncHandler = require('../../../utils/asyncHandler');
+const { assertOwned } = require('../../../utils/tenantGuard');
 const { createStockLocation, createStockMovement } = require('../../../validators/pharmacy');
+const { can } = require('../../../middleware/permissions');
 
 // GET /locations
 router.get('/locations', asyncHandler(async (req, res) => {
@@ -13,7 +15,7 @@ router.get('/locations', asyncHandler(async (req, res) => {
   res.json({ success: true, data: rows });
 }));
 
-router.post('/locations', createStockLocation, validate, asyncHandler(async (req, res) => {
+router.post('/locations', can('manageStock'), createStockLocation, validate, asyncHandler(async (req, res) => {
   const { name, site_id, location_type } = req.body;
   const [result] = await db.query('INSERT INTO rv_stock_location (tenant_id, site_id, name, location_type) VALUES (?, ?, ?, ?)',
     [req.tenant.id, site_id || null, name, location_type || 'main_store']);
@@ -21,7 +23,7 @@ router.post('/locations', createStockLocation, validate, asyncHandler(async (req
 }));
 
 // PUT /locations/:id
-router.put('/locations/:id', createStockLocation, validate, asyncHandler(async (req, res) => {
+router.put('/locations/:id', can('manageStock'), createStockLocation, validate, asyncHandler(async (req, res) => {
   // Verify location belongs to tenant
   const [existing] = await db.query(
     'SELECT id FROM rv_stock_location WHERE id = ? AND tenant_id = ?',
@@ -89,15 +91,21 @@ router.get('/lots', asyncHandler(async (req, res) => {
 }));
 
 // POST /movements — manual stock movement
-router.post('/movements', createStockMovement, validate, asyncHandler(async (req, res) => {
+router.post('/movements', can('manageStock'), createStockMovement, validate, asyncHandler(async (req, res) => {
   const conn = await db.getConnection();
   try {
     await conn.beginTransaction();
     const b = req.body;
 
+    // Every referenced record must belong to the current tenant
+    await assertOwned(conn, 'rv_product', b.product_id, req.tenant.id);
+    await assertOwned(conn, 'rv_stock_lot', b.lot_id, req.tenant.id);
+    await assertOwned(conn, 'rv_stock_location', b.from_location_id, req.tenant.id);
+    await assertOwned(conn, 'rv_stock_location', b.to_location_id, req.tenant.id);
+
     // For outgoing movements, decrement lot
     if (['adjustment_out', 'damaged', 'expired'].includes(b.movement_type) && b.lot_id) {
-      const [lots] = await conn.query('SELECT * FROM rv_stock_lot WHERE id = ? FOR UPDATE', [b.lot_id]);
+      const [lots] = await conn.query('SELECT * FROM rv_stock_lot WHERE id = ? AND tenant_id = ? FOR UPDATE', [b.lot_id, req.tenant.id]);
       if (!lots.length || lots[0].quantity_on_hand < b.quantity) {
         await conn.rollback();
         return res.status(400).json({ success: false, message: 'Insufficient stock' });
@@ -107,12 +115,12 @@ router.post('/movements', createStockMovement, validate, asyncHandler(async (req
 
     // For incoming movements, increment lot
     if (['adjustment_in', 'return'].includes(b.movement_type) && b.lot_id) {
-      await conn.query('UPDATE rv_stock_lot SET quantity_on_hand = quantity_on_hand + ? WHERE id = ?', [b.quantity, b.lot_id]);
+      await conn.query('UPDATE rv_stock_lot SET quantity_on_hand = quantity_on_hand + ? WHERE id = ? AND tenant_id = ?', [b.quantity, b.lot_id, req.tenant.id]);
     }
 
     // For transfers
     if (b.movement_type === 'transfer' && b.lot_id && b.to_location_id) {
-      const [lots] = await conn.query('SELECT * FROM rv_stock_lot WHERE id = ? FOR UPDATE', [b.lot_id]);
+      const [lots] = await conn.query('SELECT * FROM rv_stock_lot WHERE id = ? AND tenant_id = ? FOR UPDATE', [b.lot_id, req.tenant.id]);
       if (!lots.length || lots[0].quantity_on_hand < b.quantity) {
         await conn.rollback();
         return res.status(400).json({ success: false, message: 'Insufficient stock' });
@@ -120,8 +128,8 @@ router.post('/movements', createStockMovement, validate, asyncHandler(async (req
       await conn.query('UPDATE rv_stock_lot SET quantity_on_hand = quantity_on_hand - ? WHERE id = ?', [b.quantity, b.lot_id]);
       // Create or update lot in destination
       const [existing] = await conn.query(
-        'SELECT id FROM rv_stock_lot WHERE product_id = ? AND location_id = ? AND lot_number <=> ? AND batch_number <=> ?',
-        [lots[0].product_id, b.to_location_id, lots[0].lot_number, lots[0].batch_number]);
+        'SELECT id FROM rv_stock_lot WHERE tenant_id = ? AND product_id = ? AND location_id = ? AND lot_number <=> ? AND batch_number <=> ?',
+        [req.tenant.id, lots[0].product_id, b.to_location_id, lots[0].lot_number, lots[0].batch_number]);
       if (existing.length) {
         await conn.query('UPDATE rv_stock_lot SET quantity_on_hand = quantity_on_hand + ? WHERE id = ?', [b.quantity, existing[0].id]);
       } else {

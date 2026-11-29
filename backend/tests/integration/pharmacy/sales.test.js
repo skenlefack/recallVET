@@ -27,10 +27,10 @@ const db = require('../../../config/db');
 
 const token = generateTestToken();
 
-function mockAuthChain() {
+function mockAuthChain(role = 'owner') {
   db.query.mockResolvedValueOnce([[testUser]]);
   db.query.mockResolvedValueOnce([[{
-    id: 1, tenant_id: 1, structure_id: 1, site_id: 1, role: 'owner',
+    id: 1, tenant_id: 1, structure_id: 1, site_id: 1, role,
     tenant_name: 'Test', tenant_slug: 'test', default_currency: 'XAF', default_language: 'fr',
     structure_name: 'Test', structure_type: 'mixed', site_name: 'Main'
   }]]);
@@ -91,6 +91,10 @@ describe('Pharmacy - Sales routes', () => {
       mockAuthChain();
       // Transaction route uses conn.query
       db._conn.query
+        // Tenant ownership checks: party, product, lot
+        .mockResolvedValueOnce([[{ id: 1, tenant_id: 1 }]])
+        .mockResolvedValueOnce([[{ id: 1, tenant_id: 1 }]])
+        .mockResolvedValueOnce([[{ id: 1, tenant_id: 1 }]])
         // COUNT for sale_number
         .mockResolvedValueOnce([[{ cnt: 3 }]])
         // INSERT sale
@@ -126,6 +130,17 @@ describe('Pharmacy - Sales routes', () => {
   });
 
   describe('POST /api/v1/pharmacy/sales/:id/void', () => {
+    it('should forbid an assistant from voiding a sale', async () => {
+      mockAuthChain('assistant');
+
+      const res = await request(app)
+        .post('/api/v1/pharmacy/sales/1/void')
+        .set('Authorization', 'Bearer ' + token);
+
+      expect(res.status).toBe(403);
+      expect(db._conn.query).not.toHaveBeenCalled();
+    });
+
     it('should void a completed sale', async () => {
       mockAuthChain();
       // Transaction route uses conn.query

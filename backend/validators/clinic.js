@@ -1,4 +1,5 @@
 const { body, param, query } = require('express-validator');
+const E = require('./enums');
 
 // ── Shared ──
 const idParam = param('id').isInt({ min: 1 }).withMessage('Invalid ID.');
@@ -13,7 +14,7 @@ const createAnimal = [
   body('species_id').isInt({ min: 1 }).withMessage('species_id is required.'),
   body('name').optional({ values: 'falsy' }).trim(),
   body('breed_id').optional({ values: 'falsy' }).isInt({ min: 1 }),
-  body('sex').optional({ values: 'falsy' }).isIn(['M', 'F', 'unknown', 'neutered_M', 'neutered_F']),
+  body('sex').optional({ values: 'falsy' }).isIn(E.ANIMAL_SEX),
   body('date_of_birth').optional({ values: 'falsy' }).isISO8601().toDate(),
   body('weight_kg').optional({ values: 'falsy' }).isFloat({ min: 0 }),
   body('microchip_number').optional({ values: 'falsy' }).trim(),
@@ -23,7 +24,7 @@ const createAnimal = [
 const updateAnimal = [
   idParam,
   body('species_id').optional().isInt({ min: 1 }),
-  body('sex').optional({ values: 'falsy' }).isIn(['M', 'F', 'unknown', 'neutered_M', 'neutered_F']),
+  body('sex').optional({ values: 'falsy' }).isIn(E.ANIMAL_SEX),
   body('date_of_birth').optional({ values: 'falsy' }).isISO8601().toDate(),
   body('weight_kg').optional({ values: 'falsy' }).isFloat({ min: 0 }),
   body('identifiers').optional().isArray()
@@ -32,7 +33,7 @@ const updateAnimal = [
 // ── Parties ──
 const createParty = [
   body('display_name').trim().notEmpty().withMessage('display_name is required.'),
-  body('party_type').isIn(['individual', 'organization', 'farm_owner', 'government']).withMessage('Invalid party_type.'),
+  body('party_type').isIn(E.PARTY_TYPE).withMessage('Invalid party_type.'),
   body('email').optional({ values: 'falsy' }).isEmail().normalizeEmail(),
   body('phone_primary').optional({ values: 'falsy' }).trim(),
   body('country_code').optional({ values: 'falsy' }).isLength({ min: 2, max: 3 }),
@@ -45,7 +46,7 @@ const createParty = [
 const updateParty = [
   idParam,
   body('display_name').optional().trim().notEmpty(),
-  body('party_type').optional().isIn(['individual', 'organization', 'farm_owner', 'government']),
+  body('party_type').optional().isIn(E.PARTY_TYPE),
   body('email').optional({ values: 'falsy' }).isEmail().normalizeEmail(),
   body('credit_limit').optional({ values: 'falsy' }).isFloat({ min: 0 }),
   body('data_processing_consent').optional().isBoolean(),
@@ -60,24 +61,25 @@ const createAppointment = [
   body('scheduled_date').isISO8601().toDate().withMessage('Valid scheduled_date is required.'),
   body('party_id').optional({ values: 'falsy' }).isInt({ min: 1 }),
   body('site_id').optional({ values: 'falsy' }).isInt({ min: 1 }),
-  body('appointment_type').optional({ values: 'falsy' }).isIn(['consultation', 'vaccination', 'surgery', 'follow_up', 'emergency', 'grooming', 'lab']),
-  body('urgency_level').optional({ values: 'falsy' }).isIn(['normal', 'urgent', 'emergency']),
+  body('appointment_type').optional({ values: 'falsy' }).isIn(E.APPOINTMENT_TYPE),
+  body('urgency_level').optional({ values: 'falsy' }).isIn(E.URGENCY_LEVEL),
   body('start_time').optional({ values: 'falsy' }).matches(/^\d{2}:\d{2}(:\d{2})?$/).withMessage('start_time must be HH:MM or HH:MM:SS.')
 ];
 
 const updateAppointment = [
   idParam,
   body('scheduled_date').optional().isISO8601().toDate(),
-  body('status').optional().isIn(['scheduled', 'confirmed', 'checked_in', 'in_progress', 'completed', 'cancelled', 'no_show']),
-  body('urgency_level').optional().isIn(['normal', 'urgent', 'emergency'])
+  body('status').optional().isIn(E.APPOINTMENT_STATUS),
+  body('urgency_level').optional().isIn(E.URGENCY_LEVEL)
 ];
 
 // ── Encounters ──
 const createEncounter = [
   body('animal_id').isInt({ min: 1 }).withMessage('animal_id is required.'),
   body('party_id').isInt({ min: 1 }).withMessage('party_id is required.'),
-  body('vet_user_id').isInt({ min: 1 }).withMessage('vet_user_id is required.'),
-  body('encounter_type').optional({ values: 'falsy' }).isIn(['consultation', 'vaccination', 'surgery', 'follow_up', 'emergency', 'lab']),
+  // Defaults to the logged-in user when omitted
+  body('vet_user_id').optional({ values: 'falsy' }).isInt({ min: 1 }),
+  body('encounter_type').optional({ values: 'falsy' }).isIn(E.ENCOUNTER_TYPE),
   body('temperature_c').optional({ values: 'falsy' }).isFloat({ min: 20, max: 50 }),
   body('heart_rate_bpm').optional({ values: 'falsy' }).isInt({ min: 0, max: 500 }),
   body('resp_rate_bpm').optional({ values: 'falsy' }).isInt({ min: 0, max: 200 }),
@@ -85,8 +87,8 @@ const createEncounter = [
   body('secondary_diagnosis_codes').optional().isArray(),
   body('procedures_performed').optional().isArray(),
   body('lab_tests_requested').optional().isArray(),
-  body('case_status').optional({ values: 'falsy' }).isIn(['open', 'closed', 'referred']),
-  body('status').optional({ values: 'falsy' }).isIn(['draft', 'in_progress', 'completed', 'signed'])
+  body('case_status').optional({ values: 'falsy' }).isIn(E.CASE_STATUS),
+  body('status').optional({ values: 'falsy' }).isIn(E.ENCOUNTER_STATUS)
 ];
 
 const updateEncounter = [
@@ -95,8 +97,8 @@ const updateEncounter = [
   body('heart_rate_bpm').optional({ values: 'falsy' }).isInt({ min: 0, max: 500 }),
   body('resp_rate_bpm').optional({ values: 'falsy' }).isInt({ min: 0, max: 200 }),
   body('weight_kg').optional({ values: 'falsy' }).isFloat({ min: 0 }),
-  body('case_status').optional({ values: 'falsy' }).isIn(['open', 'closed', 'referred']),
-  body('status').optional({ values: 'falsy' }).isIn(['draft', 'in_progress', 'completed', 'signed'])
+  body('case_status').optional({ values: 'falsy' }).isIn(E.CASE_STATUS),
+  body('status').optional({ values: 'falsy' }).isIn(E.ENCOUNTER_STATUS)
 ];
 
 // ── Vaccinations ──
@@ -104,7 +106,7 @@ const createVaccination = [
   body('animal_id').isInt({ min: 1 }).withMessage('animal_id is required.'),
   body('product_name').trim().notEmpty().withMessage('product_name is required.'),
   body('vaccination_date').isISO8601().toDate().withMessage('Valid vaccination_date is required.'),
-  body('route').optional({ values: 'falsy' }).isIn(['SC', 'IM', 'IV', 'PO', 'IN', 'IO', 'topical']),
+  body('route').optional({ values: 'falsy' }).isIn(E.VACCINATION_ROUTE),
   body('dose_number').optional({ values: 'falsy' }).isInt({ min: 1 }),
   body('next_due_date').optional({ values: 'falsy' }).isISO8601().toDate(),
   body('expiry_date').optional({ values: 'falsy' }).isISO8601().toDate()
@@ -112,7 +114,7 @@ const createVaccination = [
 
 const updateVaccination = [
   idParam,
-  body('route').optional({ values: 'falsy' }).isIn(['SC', 'IM', 'IV', 'PO', 'IN', 'IO', 'topical']),
+  body('route').optional({ values: 'falsy' }).isIn(E.VACCINATION_ROUTE),
   body('dose_number').optional({ values: 'falsy' }).isInt({ min: 1 })
 ];
 
@@ -128,7 +130,7 @@ const createPrescription = [
 
 const updatePrescription = [
   idParam,
-  body('status').optional().isIn(['active', 'partially_dispensed', 'dispensed', 'cancelled', 'expired']),
+  body('status').optional().isIn(E.PRESCRIPTION_STATUS),
   body('valid_until').optional({ values: 'falsy' }).isISO8601().toDate(),
   body('lines').optional().isArray()
 ];
@@ -148,15 +150,111 @@ const createInvoice = [
 
 const updateInvoice = [
   idParam,
-  body('status').optional().isIn(['draft', 'sent', 'partially_paid', 'paid', 'overdue', 'cancelled']),
+  body('status').optional().isIn(E.INVOICE_STATUS),
   body('discount_amount').optional({ values: 'falsy' }).isFloat({ min: 0 })
 ];
 
 const recordPayment = [
   idParam,
   body('amount').isFloat({ min: 0.01 }).withMessage('amount is required and must be positive.'),
-  body('payment_method').optional({ values: 'falsy' }).isIn(['cash', 'mobile_money', 'card', 'bank_transfer', 'check', 'other']),
+  body('payment_method').optional({ values: 'falsy' }).isIn(E.INVOICE_PAYMENT_METHOD),
   body('payment_date').optional().isISO8601().toDate()
+];
+
+// ── Shared helpers for optional fields ──
+const optId = (f) => body(f).optional({ values: 'falsy' }).isInt({ min: 1 }).withMessage(`${f} must be a positive integer.`);
+const optDate = (f) => body(f).optional({ values: 'falsy' }).isISO8601().withMessage(`${f} must be a valid date.`);
+const optText = (f, max = 5000) => body(f).optional({ values: 'falsy' }).isString().isLength({ max }).withMessage(`${f} is too long.`);
+
+// ── Hospitalizations ──
+const createHospitalization = [
+  body('animal_id').isInt({ min: 1 }).withMessage('animal_id est requis'),
+  body('reason').trim().notEmpty().withMessage('reason est requis').isLength({ max: 5000 }),
+  optId('encounter_id'),
+  optText('cage_number', 50),
+  optDate('admission_date'),
+  optText('diet_instructions'), optText('medications'),
+  body('status').optional().isIn(['admitted', 'discharged', 'transferred', 'deceased'])
+];
+
+const updateHospitalization = [
+  idParam,
+  optId('encounter_id'),
+  optText('cage_number', 50),
+  body('reason').optional().trim().notEmpty().isLength({ max: 5000 }),
+  optDate('admission_date'), optDate('discharge_date'),
+  optText('diet_instructions'), optText('medications'),
+  body('status').optional().isIn(['admitted', 'discharged', 'transferred', 'deceased'])
+];
+
+// ── Surgeries ──
+const surgeryFields = [
+  optId('encounter_id'), optId('surgeon_id'), optId('assistant_id'),
+  optText('anesthesia_type', 255),
+  optText('pre_op_notes'), optText('post_op_notes'), optText('complications'),
+  optDate('scheduled_date'), optDate('start_time'), optDate('end_time'),
+  body('status').optional().isIn(['planned', 'in_progress', 'completed', 'cancelled'])
+];
+
+const createSurgery = [
+  body('animal_id').isInt({ min: 1 }).withMessage('animal_id est requis'),
+  body('procedure_name').trim().notEmpty().withMessage('procedure_name est requis').isLength({ max: 255 }),
+  ...surgeryFields
+];
+
+const updateSurgery = [
+  idParam,
+  body('procedure_name').optional().trim().notEmpty().isLength({ max: 255 }),
+  ...surgeryFields
+];
+
+// ── Lab ──
+const createLabRequest = [
+  body('animal_id').isInt({ min: 1 }).withMessage('animal_id est requis'),
+  body('test_type').trim().notEmpty().withMessage('test_type est requis').isLength({ max: 100 }),
+  body('test_name').trim().notEmpty().withMessage('test_name est requis').isLength({ max: 255 }),
+  optId('encounter_id'),
+  body('priority').optional().isIn(['routine', 'urgent']),
+  optText('notes')
+];
+
+const updateLabRequest = [
+  idParam,
+  body('test_type').optional().trim().notEmpty().isLength({ max: 100 }),
+  body('test_name').optional().trim().notEmpty().isLength({ max: 255 }),
+  body('priority').optional().isIn(['routine', 'urgent']),
+  body('status').optional().isIn(['requested', 'in_progress', 'completed', 'cancelled']),
+  optText('notes')
+];
+
+const createLabResults = [
+  idParam,
+  body('results').isArray({ min: 1, max: 200 }).withMessage('results array is required'),
+  body('results.*.parameter_name').trim().notEmpty().withMessage('parameter_name is required').isLength({ max: 255 }),
+  body('results.*.result_value').optional({ values: 'null' }).isLength({ max: 255 }),
+  body('results.*.unit').optional({ values: 'null' }).isLength({ max: 50 }),
+  body('results.*.reference_range').optional({ values: 'null' }).isLength({ max: 100 }),
+  body('results.*.is_abnormal').optional().isBoolean()
+];
+
+// ── Vaccination protocols ──
+const protocolFields = [
+  optId('species_id'), optId('vaccine_type_id'),
+  body('dose_number').optional().isInt({ min: 1, max: 50 }),
+  body('interval_days').optional().isInt({ min: 0, max: 3650 }),
+  body('age_start_weeks').optional({ values: 'null' }).isInt({ min: 0, max: 1000 }),
+  optText('notes')
+];
+
+const createProtocol = [
+  body('name').trim().notEmpty().withMessage('name is required').isLength({ max: 255 }),
+  ...protocolFields
+];
+
+const updateProtocol = [
+  idParam,
+  body('name').optional().trim().notEmpty().isLength({ max: 255 }),
+  ...protocolFields
 ];
 
 module.exports = {
@@ -167,5 +265,9 @@ module.exports = {
   createEncounter, updateEncounter,
   createVaccination, updateVaccination,
   createPrescription, updatePrescription,
-  createInvoice, updateInvoice, recordPayment
+  createInvoice, updateInvoice, recordPayment,
+  createHospitalization, updateHospitalization,
+  createSurgery, updateSurgery,
+  createLabRequest, updateLabRequest, createLabResults,
+  createProtocol, updateProtocol
 };

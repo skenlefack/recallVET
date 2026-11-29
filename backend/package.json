@@ -7,6 +7,7 @@
     "start": "node server.js",
     "dev": "node --watch server.js",
     "migrate": "node run-migrations.js",
+    "check:endpoints": "node scripts/check-admin-endpoints.js",
     "test": "jest --forceExit --detectOpenHandles",
     "test:coverage": "jest --forceExit --detectOpenHandles --coverage"
   },

@@ -3,21 +3,59 @@ const router = express.Router();
 const multer = require('multer');
 const db = require('../../../config/db');
 const asyncHandler = require('../../../utils/asyncHandler');
+const { can } = require('../../../middleware/permissions');
+
+const { PARTY_TYPE } = require('../../../validators/enums');
+
+// CSV "sex" column -> rv_animal.sex ENUM ('M','F','unknown','neutered_M','neutered_F')
+const SEX_ALIASES = {
+  m: 'M', male: 'M', 'mâle': 'M',
+  f: 'F', female: 'F', femelle: 'F',
+  neutered_m: 'neutered_M', neutered_f: 'neutered_F',
+  unknown: 'unknown', inconnu: 'unknown'
+};
 
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024 } });
 
 /**
  * Parse CSV text into an array of objects using the header row as keys.
  */
+function splitCSVLine(line, delimiter) {
+  // Minimal RFC 4180 support: quoted fields may contain the delimiter and doubled quotes
+  const out = [];
+  let cur = '';
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (inQuotes) {
+      if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+      else if (ch === '"') inQuotes = false;
+      else cur += ch;
+    } else if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === delimiter) {
+      out.push(cur); cur = '';
+    } else {
+      cur += ch;
+    }
+  }
+  out.push(cur);
+  return out.map(v => v.trim());
+}
+
 function parseCSV(text) {
-  const lines = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n').filter(l => l.trim());
+  // Strip UTF-8 BOM (Excel) and normalise line endings
+  const clean = text.replace(/^﻿/, '');
+  const lines = clean.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n').filter(l => l.trim());
   if (lines.length < 2) return [];
 
-  const headers = lines[0].split(',').map(h => h.trim().toLowerCase());
+  // French-locale Excel exports CSV with ';' — detect the delimiter from the header row
+  const delimiter = (lines[0].split(';').length > lines[0].split(',').length) ? ';' : ',';
+  const headers = splitCSVLine(lines[0], delimiter).map(h => h.toLowerCase());
   const rows = [];
 
   for (let i = 1; i < lines.length; i++) {
-    const values = lines[i].split(',').map(v => v.trim());
+    const values = splitCSVLine(lines[i], delimiter);
     const obj = {};
     headers.forEach((h, idx) => {
       obj[h] = values[idx] || '';
@@ -50,7 +88,7 @@ function parseCSV(text) {
  *       200:
  *         description: Import summary
  */
-router.post('/animals', upload.single('file'), asyncHandler(async (req, res) => {
+router.post('/animals', can('bulkImport'), upload.single('file'), asyncHandler(async (req, res) => {
   if (!req.file) {
     return res.status(400).json({ success: false, message: 'CSV file is required.' });
   }
@@ -95,24 +133,23 @@ router.post('/animals', upload.single('file'), asyncHandler(async (req, res) => 
 
     for (const row of rows) {
       try {
-        // Validate required fields
-        if (!row.name && !row.species_code) {
-          errors.push({ row: row._row, message: 'name or species_code is required' });
+        // Validate required fields (rv_animal.species_id and owner_party_id are NOT NULL)
+        if (!row.species_code || !row.owner_code) {
+          errors.push({ row: row._row, message: 'species_code and owner_code are required' });
           skipped++;
           continue;
         }
 
-        const speciesId = row.species_code ? speciesMap[row.species_code.toLowerCase()] : null;
-        if (row.species_code && !speciesId) {
+        const speciesId = speciesMap[row.species_code.toLowerCase()];
+        if (!speciesId) {
           errors.push({ row: row._row, message: `Unknown species_code: ${row.species_code}` });
           skipped++;
           continue;
         }
 
         const breedId = row.breed_name ? (breedMap[row.breed_name.toLowerCase()] || null) : null;
-        const ownerId = row.owner_code ? (partyMap[row.owner_code.toLowerCase()] || null) : null;
-
-        if (row.owner_code && !ownerId) {
+        const ownerId = partyMap[row.owner_code.toLowerCase()];
+        if (!ownerId) {
           errors.push({ row: row._row, message: `Unknown owner_code: ${row.owner_code}` });
           skipped++;
           continue;
@@ -121,8 +158,7 @@ router.post('/animals', upload.single('file'), asyncHandler(async (req, res) => 
         codeCounter++;
         const animalCode = `ANI-${String(codeCounter).padStart(6, '0')}`;
 
-        const sex = ['male', 'female', 'unknown'].includes((row.sex || '').toLowerCase())
-          ? row.sex.toLowerCase() : 'unknown';
+        const sex = SEX_ALIASES[(row.sex || '').toLowerCase()] || 'unknown';
 
         const dob = row.date_of_birth || null;
         const microchip = row.microchip_number || null;
@@ -176,7 +212,7 @@ router.post('/animals', upload.single('file'), asyncHandler(async (req, res) => 
  *       200:
  *         description: Import summary
  */
-router.post('/parties', upload.single('file'), asyncHandler(async (req, res) => {
+router.post('/parties', can('bulkImport'), upload.single('file'), asyncHandler(async (req, res) => {
   if (!req.file) {
     return res.status(400).json({ success: false, message: 'CSV file is required.' });
   }
@@ -209,19 +245,22 @@ router.post('/parties', upload.single('file'), asyncHandler(async (req, res) => 
           continue;
         }
 
-        const partyType = ['individual', 'organization', 'farm'].includes((row.party_type || '').toLowerCase())
+        const partyType = PARTY_TYPE.includes((row.party_type || '').toLowerCase())
           ? row.party_type.toLowerCase() : 'individual';
+        const countryCode = (row.country_code || 'CM').toUpperCase().slice(0, 2);
 
+        // Same client code format as POST /clinic/parties
         codeCounter++;
-        const partyCode = `PAR-${String(codeCounter).padStart(6, '0')}`;
+        const clientCode = `CLI-${countryCode}-${String(codeCounter).padStart(5, '0')}`;
 
         await conn.query(
-          `INSERT INTO rv_party (tenant_id, party_code, display_name, party_type, phone_primary, email, city, country_code, created_by)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          `INSERT INTO rv_party (tenant_id, client_code, display_name, first_name, last_name, party_type,
+            phone_primary, email, city, country_code, created_by)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
           [
-            tenantId, partyCode, row.display_name, partyType,
+            tenantId, clientCode, row.display_name, row.first_name || null, row.last_name || null, partyType,
             row.phone_primary || null, row.email || null,
-            row.city || null, row.country_code || null,
+            row.city || null, countryCode,
             req.user.id
           ]
         );

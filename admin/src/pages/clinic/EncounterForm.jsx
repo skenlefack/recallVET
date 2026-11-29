@@ -17,8 +17,9 @@ const EncounterForm = () => {
         temperature: '', heart_rate: '', respiratory_rate: '', weight_kg: '',
         clinical_findings: '', diagnosis: '', plan: '',
         prescription_needed: false, hospitalization_needed: false, surgery_needed: false,
-        case_status: 'open', follow_up_date: '', follow_up_notes: '', status: 'draft'
+        case_status: 'open', follow_up_date: '', follow_up_notes: '', status: 'draft', vet_user_id: ''
     });
+    const [vets, setVets] = useState([]);
     const [animalSearch, setAnimalSearch] = useState('');
     const [animalResults, setAnimalResults] = useState([]);
     const [selectedAnimal, setSelectedAnimal] = useState(null);
@@ -36,15 +37,18 @@ const EncounterForm = () => {
     const [loadingSuggestions, setLoadingSuggestions] = useState(false);
 
     useEffect(() => {
+        api.get('/v1/team?role=vet,owner,admin', token).then(res => { if (res.success) setVets(res.data || []); });
         if (isEdit) loadEncounter();
         if (searchParams.get('appointment_id')) loadAppointment(searchParams.get('appointment_id'));
     }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+    const isSigned = form.status === 'signed';
 
     const loadAppointment = async (aptId) => {
         const res = await api.get(`/v1/clinic/appointments/${aptId}`, token);
         if (res.success && res.data) {
             const d = res.data;
-            setForm(prev => ({ ...prev, animal_id: d.animal_id, party_id: d.party_id }));
+            setForm(prev => ({ ...prev, animal_id: d.animal_id, party_id: d.party_id, vet_user_id: d.vet_user_id || prev.vet_user_id }));
             if (d.animal_name) {
                 setSelectedAnimal({ id: d.animal_id, name: d.animal_name, owner_name: d.owner_name });
                 setAnimalSearch(d.animal_name);
@@ -71,7 +75,8 @@ const EncounterForm = () => {
                 surgery_needed: d.surgery_needed || false,
                 case_status: d.case_status || 'open',
                 follow_up_date: d.follow_up_date ? d.follow_up_date.substring(0, 10) : '',
-                follow_up_notes: d.follow_up_notes || '', status: d.status || 'draft'
+                follow_up_notes: d.owner_instructions || '', status: d.status || 'draft',
+                vet_user_id: d.vet_user_id || ''
             });
             if (d.animal_name) {
                 setSelectedAnimal({ id: d.animal_id, name: d.animal_name, owner_name: d.owner_name });
@@ -95,7 +100,7 @@ const EncounterForm = () => {
     const selectAnimal = (animal) => {
         setSelectedAnimal(animal);
         setAnimalSearch(animal.name);
-        setForm(prev => ({ ...prev, animal_id: animal.id, party_id: animal.owner_id || '' }));
+        setForm(prev => ({ ...prev, animal_id: animal.id, party_id: animal.owner_party_id || animal.owner_id || '' }));
         setShowAnimalDropdown(false);
     };
 
@@ -125,10 +130,15 @@ const EncounterForm = () => {
         delete payload.diagnosis;
         delete payload.plan;
         delete payload.history;
-        if (sign) payload.status = 'signed';
-        const res = isEdit
+        delete payload.follow_up_notes;
+        if (payload.status === 'signed') delete payload.status; // signing goes through POST /:id/sign
+        let res = isEdit
             ? await api.put(`/v1/clinic/encounters/${id}`, payload, token)
             : await api.post('/v1/clinic/encounters', payload, token);
+        if (res.success && sign) {
+            const encounterId = isEdit ? id : res.data?.id;
+            res = await api.post(`/v1/clinic/encounters/${encounterId}/sign`, {}, token);
+        }
         if (res.success) {
             setToast({ type: 'success', message: sign ? 'Consultation signée' : (isEdit ? 'Consultation mise à jour' : 'Consultation créée') });
             setTimeout(() => navigate('/clinic/encounters'), 1000);
@@ -253,6 +263,13 @@ const EncounterForm = () => {
                             <div className="col-md-3">
                                 <label className="form-label">Date *</label>
                                 <input type="date" className="form-control" name="encounter_date" value={form.encounter_date} onChange={handleChange} required />
+                            </div>
+                            <div className="col-md-3">
+                                <label className="form-label">Vétérinaire</label>
+                                <select className="form-select" name="vet_user_id" value={form.vet_user_id} onChange={handleChange}>
+                                    <option value="">Moi-même</option>
+                                    {vets.map(v => <option key={v.id} value={v.id}>{v.first_name} {v.last_name}</option>)}
+                                </select>
                             </div>
                             <div className="col-md-3">
                                 <label className="form-label">Type</label>
@@ -453,9 +470,10 @@ const EncounterForm = () => {
                                 <label className="form-label">Statut du cas</label>
                                 <select className="form-select" name="case_status" value={form.case_status} onChange={handleChange}>
                                     <option value="open">Ouvert</option>
+                                    <option value="monitoring">En surveillance</option>
                                     <option value="resolved">Résolu</option>
-                                    <option value="chronic">Chronique</option>
                                     <option value="referred">Référé</option>
+                                    <option value="deceased">Décédé</option>
                                 </select>
                             </div>
                             <div className="col-md-4">
@@ -471,13 +489,19 @@ const EncounterForm = () => {
                 </div>
 
                 <div className="d-flex gap-2">
-                    <button type="submit" className="btn btn-rv-primary" disabled={saving}>
-                        {saving ? <><span className="spinner-border spinner-border-sm me-1"></span>Enregistrement...</> : <><i className="fas fa-save me-1"></i>Enregistrer</>}
-                    </button>
-                    <button type="button" className="btn btn-success" disabled={saving} onClick={(e) => handleSubmit(e, true)}>
-                        <i className="fas fa-signature me-1"></i>Signer
-                    </button>
-                    <Link to="/clinic/encounters" className="btn btn-outline-secondary">Annuler</Link>
+                    {isSigned ? (
+                        <span className="text-success align-self-center"><i className="fas fa-lock me-1"></i>Consultation signée : elle ne peut plus être modifiée.</span>
+                    ) : (
+                        <>
+                            <button type="submit" className="btn btn-rv-primary" disabled={saving}>
+                                {saving ? <><span className="spinner-border spinner-border-sm me-1"></span>Enregistrement...</> : <><i className="fas fa-save me-1"></i>Enregistrer</>}
+                            </button>
+                            <button type="button" className="btn btn-success" disabled={saving} onClick={(e) => handleSubmit(e, true)}>
+                                <i className="fas fa-signature me-1"></i>Enregistrer et signer
+                            </button>
+                        </>
+                    )}
+                    <Link to="/clinic/encounters" className="btn btn-outline-secondary">{isSigned ? 'Retour' : 'Annuler'}</Link>
                 </div>
             </form>
 

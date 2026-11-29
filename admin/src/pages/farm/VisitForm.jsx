@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { api, getToken } from '../../services/api';
+import ConfirmModal, { apiErrorMessage } from '../../components/ConfirmModal';
+import DownloadButton from '../../components/DownloadButton';
 
 const VisitForm = () => {
     const { id } = useParams();
@@ -21,6 +23,10 @@ const VisitForm = () => {
     const [loading, setLoading] = useState(false);
     const [saving, setSaving] = useState(false);
     const [toast, setToast] = useState(null);
+    const [savedStatus, setSavedStatus] = useState(null); // status as stored server-side
+    const [showClose, setShowClose] = useState(false);
+    const [closing, setClosing] = useState(false);
+    const [closeError, setCloseError] = useState(null);
 
     useEffect(() => {
         if (isEdit) loadVisit();
@@ -47,6 +53,7 @@ const VisitForm = () => {
                 follow_up_date: d.follow_up_date ? d.follow_up_date.substring(0, 10) : '',
                 status: d.status || 'planned'
             });
+            setSavedStatus(d.status || 'planned');
             if (d.farm_name) {
                 setSelectedFarm({ id: d.farm_id, name: d.farm_name });
                 setFarmSearch(d.farm_name);
@@ -93,6 +100,25 @@ const VisitForm = () => {
             setToast({ type: 'danger', message: res.message || 'Erreur lors de la sauvegarde' });
         }
         setSaving(false);
+    };
+
+    const isClosed = ['completed', 'report_sent'].includes(savedStatus);
+
+    // Close the visit: saves the final findings and sets status = completed (POST /farm/visits/:id/close)
+    const handleClose = async () => {
+        setClosing(true);
+        setCloseError(null);
+        const res = await api.post(`/v1/farm/visits/${id}/close`, {
+            general_findings: form.findings,
+            recommendations: form.recommendations,
+            follow_up_date: form.follow_up_date || null
+        }, token);
+        setClosing(false);
+        if (!res.success) { setCloseError(apiErrorMessage(res, 'Impossible de clôturer la visite')); return; }
+        setShowClose(false);
+        setSavedStatus('completed');
+        setForm(prev => ({ ...prev, status: 'completed' }));
+        setToast({ type: 'success', message: res._queued ? 'Clôture enregistrée hors ligne' : 'Visite clôturée' });
     };
 
     if (loading) return <div className="loading-container"><div className="spinner-border text-success" /><p>Chargement...</p></div>;
@@ -159,9 +185,10 @@ const VisitForm = () => {
                                 <select className="form-select" name="visit_type" value={form.visit_type} onChange={handleChange}>
                                     <option value="routine">Routine</option>
                                     <option value="emergency">Urgence</option>
-                                    <option value="vaccination">Vaccination</option>
+                                    <option value="vaccination_campaign">Campagne de vaccination</option>
                                     <option value="inspection">Inspection</option>
                                     <option value="follow_up">Suivi</option>
+                                    <option value="advisory">Conseil</option>
                                 </select>
                             </div>
                             <div className="col-md-3">
@@ -170,7 +197,7 @@ const VisitForm = () => {
                                     <option value="planned">Planifiée</option>
                                     <option value="in_progress">En cours</option>
                                     <option value="completed">Terminée</option>
-                                    <option value="cancelled">Annulée</option>
+                                    <option value="report_sent">Rapport envoyé</option>
                                 </select>
                             </div>
                             <div className="col-md-3">
@@ -193,9 +220,32 @@ const VisitForm = () => {
                     <button type="submit" className="btn btn-rv-primary" disabled={saving}>
                         {saving ? <><span className="spinner-border spinner-border-sm me-1"></span>Enregistrement...</> : <><i className="fas fa-save me-1"></i>Enregistrer</>}
                     </button>
+                    {isEdit && !isClosed && (
+                        <button type="button" className="btn btn-success" onClick={() => { setCloseError(null); setShowClose(true); }} disabled={saving || closing}>
+                            <i className="fas fa-check-double me-1"></i>Clôturer la visite
+                        </button>
+                    )}
+                    {isEdit && (
+                        <DownloadButton endpoint={`/v1/farm/exports/visits/${id}/pdf`} inline className="btn btn-outline-secondary">
+                            <i className="fas fa-file-pdf me-1"></i>Rapport PDF
+                        </DownloadButton>
+                    )}
                     <Link to="/farm/farms" className="btn btn-outline-secondary">Annuler</Link>
                 </div>
             </form>
+
+            <ConfirmModal
+                show={showClose}
+                title="Clôturer la visite"
+                message="La visite passera au statut « Terminée » avec les constatations et recommandations saisies ci-dessus."
+                confirmLabel="Clôturer"
+                variant="success"
+                icon="fas fa-check-double"
+                busy={closing}
+                error={closeError}
+                onConfirm={handleClose}
+                onCancel={() => setShowClose(false)}
+            />
         </div>
     );
 };

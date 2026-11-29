@@ -87,6 +87,9 @@ describe('GET /api/v1/clinic/encounters/:id', () => {
 describe('POST /api/v1/clinic/encounters', () => {
   it('should create encounter', async () => {
     mockAuthChain();
+    db.query.mockResolvedValueOnce([[{ id: 1, tenant_id: 1 }]]); // ownership: animal
+    db.query.mockResolvedValueOnce([[{ id: 1, tenant_id: 1 }]]); // ownership: party
+    db.query.mockResolvedValueOnce([[{ 1: 1 }]]);                // vet is a tenant member
     db.query.mockResolvedValueOnce([{ insertId: 5 }]);
 
     const res = await request(app)
@@ -127,6 +130,7 @@ describe('POST /api/v1/clinic/encounters', () => {
 describe('PUT /api/v1/clinic/encounters/:id', () => {
   it('should update encounter', async () => {
     mockAuthChain();
+    db.query.mockResolvedValueOnce([[{ status: 'draft' }]]); // current status
     db.query.mockResolvedValueOnce([{ affectedRows: 1 }]);
 
     const res = await request(app)
@@ -137,6 +141,31 @@ describe('PUT /api/v1/clinic/encounters/:id', () => {
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
     expect(res.body.message).toBe('Updated');
+  });
+});
+
+describe('PUT /api/v1/clinic/encounters/:id (signed)', () => {
+  it('should refuse to modify a signed encounter', async () => {
+    mockAuthChain();
+    db.query.mockResolvedValueOnce([[{ status: 'signed' }]]);
+
+    const res = await request(app)
+      .put('/api/v1/clinic/encounters/1')
+      .set('Authorization', 'Bearer ' + token)
+      .send({ clinical_findings: 'Changed after signature' });
+
+    expect(res.status).toBe(409);
+  });
+
+  it('should refuse status=signed through PUT', async () => {
+    mockAuthChain();
+
+    const res = await request(app)
+      .put('/api/v1/clinic/encounters/1')
+      .set('Authorization', 'Bearer ' + token)
+      .send({ status: 'signed' });
+
+    expect(res.status).toBe(400);
   });
 });
 

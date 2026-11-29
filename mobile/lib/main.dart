@@ -4,9 +4,11 @@ import 'config/theme.dart';
 import 'providers/auth_provider.dart';
 import 'screens/auth/login_screen.dart';
 import 'screens/main_shell.dart';
+import 'services/push_service.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await PushService().init();
   runApp(const RecallVetApp());
 }
 

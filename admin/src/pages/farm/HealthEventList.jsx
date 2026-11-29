@@ -37,8 +37,7 @@ const HealthEventList = () => {
     };
 
     const quickAction = async (id, action) => {
-        const status = action === 'escalate' ? 'escalated' : 'resolved';
-        const res = await api.put(`/v1/farm/health-events/${id}/status`, { status }, token);
+        const res = await api.post(`/v1/farm/health-events/${id}/${action}`, {}, token);
         if (res.success) fetchEvents();
     };
 

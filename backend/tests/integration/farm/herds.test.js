@@ -112,6 +112,7 @@ describe('Farm - Herds routes', () => {
   describe('POST /api/v1/farm/herds/:id/adjust-headcount', () => {
     it('should adjust head count', async () => {
       mockAuthChain();
+      db.query.mockResolvedValueOnce([[{ head_count: 100 }]]);
       db.query.mockResolvedValueOnce([{ affectedRows: 1 }]);
 
       const res = await request(app)
@@ -122,6 +123,19 @@ describe('Farm - Herds routes', () => {
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);
       expect(res.body.message).toBe('Head count updated');
+      expect(res.body.data).toEqual({ previous: 100, head_count: 120 });
+    });
+
+    it('should return 404 for a herd of another tenant', async () => {
+      mockAuthChain();
+      db.query.mockResolvedValueOnce([[]]);
+
+      const res = await request(app)
+        .post('/api/v1/farm/herds/99/adjust-headcount')
+        .set('Authorization', 'Bearer ' + token)
+        .send({ head_count: 5 });
+
+      expect(res.status).toBe(404);
     });
 
     it('should return 422 without head_count', async () => {

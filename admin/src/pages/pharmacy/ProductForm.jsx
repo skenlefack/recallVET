@@ -9,7 +9,7 @@ const ProductForm = () => {
     const isEdit = !!id;
 
     const [form, setForm] = useState({
-        name: '', generic_name: '', category: '', sku: '', barcode: '',
+        name: '', generic_name: '', category_id: '', sku: '', barcode: '',
         unit: 'unit', unit_price: 0, vat_rate: 19.25,
         is_prescription_only: false, is_vaccine: false,
         storage_conditions: '', reorder_level: 10
@@ -18,14 +18,21 @@ const ProductForm = () => {
     const [saving, setSaving] = useState(false);
     const [toast, setToast] = useState(null);
 
+    const [categories, setCategories] = useState([]);
+
     useEffect(() => {
+        api.get('/v1/pharmacy/products/categories', token).then(res => { if (res.success) setCategories(res.data || []); });
         if (isEdit) loadProduct();
     }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
 
     const loadProduct = async () => {
         setLoading(true);
         const res = await api.get(`/v1/pharmacy/products/${id}`, token);
-        if (res.success && res.data) setForm(prev => ({ ...prev, ...res.data }));
+        if (res.success && res.data) {
+            // Drop read-only / joined columns the update endpoint does not accept
+            const { species_applicable, category_name, created_at, updated_at, tenant_id, ...data } = res.data;
+            setForm(prev => ({ ...prev, ...data, category_id: data.category_id || '' }));
+        }
         setLoading(false);
     };
 
@@ -89,15 +96,10 @@ const ProductForm = () => {
                                 <input type="text" className="form-control" name="generic_name" value={form.generic_name} onChange={handleChange} />
                             </div>
                             <div className="col-md-4">
-                                <label className="form-label">Catégorie *</label>
-                                <select className="form-select" name="category" value={form.category} onChange={handleChange} required>
+                                <label className="form-label">Catégorie</label>
+                                <select className="form-select" name="category_id" value={form.category_id} onChange={handleChange}>
                                     <option value="">-- Sélectionner --</option>
-                                    <option value="medication">Médicament</option>
-                                    <option value="vaccine">Vaccin</option>
-                                    <option value="supplement">Complément</option>
-                                    <option value="consumable">Consommable</option>
-                                    <option value="equipment">Équipement</option>
-                                    <option value="feed">Aliment</option>
+                                    {categories.map(c => <option key={c.id} value={c.id}>{c.name_fr || c.name_en}</option>)}
                                 </select>
                             </div>
                             <div className="col-md-4">
@@ -125,7 +127,7 @@ const ProductForm = () => {
                                     <option value="vial">Fiole</option>
                                     <option value="sachet">Sachet</option>
                                     <option value="kg">Kg</option>
-                                    <option value="liter">Litre</option>
+                                    <option value="l">Litre</option>
                                     <option value="ml">mL</option>
                                 </select>
                             </div>

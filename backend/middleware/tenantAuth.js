@@ -28,7 +28,8 @@ const requireTenant = async (req, res, next) => {
       params.push(requestedTenantId);
     }
 
-    query += ' LIMIT 1';
+    // Deterministic default tenant: the user's oldest active membership
+    query += ' ORDER BY ut.id ASC LIMIT 1';
 
     const [rows] = await db.query(query, params);
 

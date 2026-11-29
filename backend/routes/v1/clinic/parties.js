@@ -5,6 +5,7 @@ const { logAudit } = require('../../../services/auditService');
 const validate = require('../../../middleware/validate');
 const asyncHandler = require('../../../utils/asyncHandler');
 const { createParty, updateParty } = require('../../../validators/clinic');
+const { can } = require('../../../middleware/permissions');
 
 /**
  * @swagger
@@ -46,7 +47,7 @@ const { createParty, updateParty } = require('../../../validators/clinic');
  */
 router.get('/', asyncHandler(async (req, res) => {
   const tenantId = req.tenant.id;
-  const { search, party_type, page = 1, limit: rawLimit = 25, near_lat, near_lng, radius_km } = req.query;
+  const { search, party_type, status, page = 1, limit: rawLimit = 25, near_lat, near_lng, radius_km } = req.query;
   const limit = Math.min(parseInt(rawLimit) || 25, 100);
   const offset = (page - 1) * limit;
 
@@ -57,6 +58,14 @@ router.get('/', asyncHandler(async (req, res) => {
 
   let where = 'WHERE p.tenant_id = ?';
   const params = [tenantId];
+
+  // DELETE archives parties: hide them unless a status filter is requested explicitly
+  if (status) {
+    where += ' AND p.status = ?';
+    params.push(status);
+  } else {
+    where += " AND p.status <> 'archived'";
+  }
 
   if (useGeo) {
     where += ' AND p.geo_lat IS NOT NULL AND p.geo_lng IS NOT NULL';
@@ -347,7 +356,7 @@ router.put('/:id', updateParty, validate, asyncHandler(async (req, res) => {
 }));
 
 // DELETE /api/v1/clinic/parties/:id (soft delete via status)
-router.delete('/:id', asyncHandler(async (req, res) => {
+router.delete('/:id', can('deleteRecords'), asyncHandler(async (req, res) => {
   const [result] = await db.query(
     "UPDATE rv_party SET status = 'archived' WHERE id = ? AND tenant_id = ?",
     [req.params.id, req.tenant.id]

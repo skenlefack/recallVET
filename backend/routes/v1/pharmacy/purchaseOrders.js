@@ -4,7 +4,9 @@ const db = require('../../../config/db');
 const { logAudit } = require('../../../services/auditService');
 const validate = require('../../../middleware/validate');
 const asyncHandler = require('../../../utils/asyncHandler');
+const { assertOwned } = require('../../../utils/tenantGuard');
 const { createPurchaseOrder } = require('../../../validators/pharmacy');
+const { can } = require('../../../middleware/permissions');
 
 router.get('/', asyncHandler(async (req, res) => {
   const { status, supplier_id, page = 1, limit: rawLimit = 25 } = req.query;
@@ -32,11 +34,16 @@ router.get('/:id', asyncHandler(async (req, res) => {
   res.json({ success: true, data: { ...rows[0], lines } });
 }));
 
-router.post('/', createPurchaseOrder, validate, asyncHandler(async (req, res) => {
+router.post('/', can('manageStock'), createPurchaseOrder, validate, asyncHandler(async (req, res) => {
   const conn = await db.getConnection();
   try {
     await conn.beginTransaction();
     const b = req.body;
+
+    // Every referenced record must belong to the current tenant
+    await assertOwned(conn, 'rv_supplier', b.supplier_id, req.tenant.id);
+    for (const l of b.lines || []) await assertOwned(conn, 'rv_product', l.product_id, req.tenant.id);
+
     const [[{ cnt }]] = await conn.query('SELECT COUNT(*) as cnt FROM rv_purchase_order WHERE tenant_id = ?', [req.tenant.id]);
     const po_number = `PO-${String(cnt + 1).padStart(5, '0')}`;
     let total_amount = 0;
@@ -63,14 +70,56 @@ router.post('/', createPurchaseOrder, validate, asyncHandler(async (req, res) =>
   } finally { conn.release(); }
 }));
 
-router.post('/:id/submit', asyncHandler(async (req, res) => {
+// PUT /:id — edit a draft purchase order (header + full replacement of lines)
+router.put('/:id', can('manageStock'), createPurchaseOrder, validate, asyncHandler(async (req, res) => {
+  const conn = await db.getConnection();
+  try {
+    await conn.beginTransaction();
+    const b = req.body;
+
+    const [po] = await conn.query('SELECT * FROM rv_purchase_order WHERE id = ? AND tenant_id = ? FOR UPDATE', [req.params.id, req.tenant.id]);
+    if (!po.length) { await conn.rollback(); return res.status(404).json({ success: false, message: 'Not found' }); }
+    if (po[0].status !== 'draft') { await conn.rollback(); return res.status(400).json({ success: false, message: 'Only draft purchase orders can be edited' }); }
+
+    await assertOwned(conn, 'rv_supplier', b.supplier_id, req.tenant.id);
+    for (const l of b.lines || []) await assertOwned(conn, 'rv_product', l.product_id, req.tenant.id);
+
+    let total_amount = 0;
+    for (const l of b.lines || []) total_amount += (parseFloat(l.quantity_ordered) || 0) * (parseFloat(l.unit_cost) || 0);
+
+    await conn.query(
+      `UPDATE rv_purchase_order SET supplier_id = ?, order_date = COALESCE(?, order_date), expected_delivery_date = ?,
+         total_amount = ?, notes = ? WHERE id = ?`,
+      [b.supplier_id, b.order_date || null, b.expected_delivery_date || null, total_amount, b.notes || null, req.params.id]);
+
+    if (Array.isArray(b.lines)) {
+      await conn.query('DELETE FROM rv_purchase_order_line WHERE po_id = ?', [req.params.id]);
+      for (const l of b.lines) {
+        await conn.query('INSERT INTO rv_purchase_order_line (po_id, product_id, quantity_ordered, unit_cost) VALUES (?, ?, ?, ?)',
+          [req.params.id, l.product_id, l.quantity_ordered, l.unit_cost || 0]);
+      }
+    }
+
+    await conn.commit();
+    await logAudit(req.tenant.id, req.user.id, 'purchase_order', req.params.id, 'update', po[0], b, req.ip);
+    res.json({ success: true, message: 'Updated', data: { id: Number(req.params.id), total_amount } });
+  } catch (error) {
+    await conn.rollback();
+    throw error;
+  } finally { conn.release(); }
+}));
+
+router.post('/:id/submit', can('manageStock'), asyncHandler(async (req, res) => {
   const [r] = await db.query("UPDATE rv_purchase_order SET status = 'submitted' WHERE id = ? AND tenant_id = ? AND status = 'draft'", [req.params.id, req.tenant.id]);
   if (!r.affectedRows) return res.status(400).json({ success: false, message: 'Cannot submit' });
   res.json({ success: true, message: 'Submitted' });
 }));
 
-router.post('/:id/cancel', asyncHandler(async (req, res) => {
-  await db.query("UPDATE rv_purchase_order SET status = 'cancelled' WHERE id = ? AND tenant_id = ?", [req.params.id, req.tenant.id]);
+router.post('/:id/cancel', can('manageStock'), asyncHandler(async (req, res) => {
+  const [r] = await db.query(
+    "UPDATE rv_purchase_order SET status = 'cancelled' WHERE id = ? AND tenant_id = ? AND status IN ('draft','submitted')",
+    [req.params.id, req.tenant.id]);
+  if (!r.affectedRows) return res.status(400).json({ success: false, message: 'Cannot cancel (already received or cancelled)' });
   res.json({ success: true, message: 'Cancelled' });
 }));
 

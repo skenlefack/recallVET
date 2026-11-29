@@ -111,15 +111,31 @@ describe('Farm - Visits routes', () => {
   describe('POST /api/v1/farm/visits/:id/close', () => {
     it('should close a visit', async () => {
       mockAuthChain();
+      db.query.mockResolvedValueOnce([[{ status: 'in_progress' }]]);
       db.query.mockResolvedValueOnce([{ affectedRows: 1 }]);
+
+      const res = await request(app)
+        .post('/api/v1/farm/visits/1/close')
+        .set('Authorization', 'Bearer ' + token)
+        .send({ recommendations: 'Vacciner le lot B' });
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(res.body.message).toBe('Visit closed');
+      const [sql, params] = db.query.mock.calls.find(c => /UPDATE rv_farm_visit/.test(c[0]));
+      expect(sql).toMatch(/recommendations = \?/);
+      expect(params[0]).toBe('Vacciner le lot B');
+    });
+
+    it('should refuse to close an already closed visit', async () => {
+      mockAuthChain();
+      db.query.mockResolvedValueOnce([[{ status: 'completed' }]]);
 
       const res = await request(app)
         .post('/api/v1/farm/visits/1/close')
         .set('Authorization', 'Bearer ' + token);
 
-      expect(res.status).toBe(200);
-      expect(res.body.success).toBe(true);
-      expect(res.body.message).toBe('Visit closed');
+      expect(res.status).toBe(409);
     });
   });
 });

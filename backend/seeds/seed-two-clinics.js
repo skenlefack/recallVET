@@ -6,7 +6,13 @@
  */
 require('dotenv').config();
 
+const crypto = require('crypto');
+
 const API = process.env.API_URL || 'https://api.recallvet.com/api';
+
+// Passwords come from env, or are generated randomly and printed once at the end
+const PASSWORD_CABINET_1 = process.env.SEED_PASSWORD_CABINET_1 || crypto.randomBytes(12).toString('base64url');
+const PASSWORD_CABINET_2 = process.env.SEED_PASSWORD_CABINET_2 || crypto.randomBytes(12).toString('base64url');
 let TOKEN = null;
 let TENANT_ID = null;
 
@@ -62,7 +68,7 @@ async function seedCabinet1() {
 
   const registered = await register({
     email: 'dr.nguema@santeanimal.cm',
-    password: 'Vet@Douala2024',
+    password: PASSWORD_CABINET_1,
     first_name: 'Hervé',
     last_name: 'Nguema',
     phone: '+237 691 100 200',
@@ -255,7 +261,7 @@ async function seedCabinet2() {
 
   const registered = await register({
     email: 'dr.kamga@agrovet-baf.cm',
-    password: 'Vet@Bafou2024',
+    password: PASSWORD_CABINET_2,
     first_name: 'François',
     last_name: 'Kamga',
     phone: '+237 678 200 300',
@@ -447,8 +453,8 @@ async function main() {
   console.log('   ✅ Seed terminé — 2 cabinets créés');
   console.log('═══════════════════════════════════════════════');
   console.log('\n📋 Comptes créés:');
-  console.log('  1. dr.nguema@santeanimal.cm / Vet@Douala2024  (SantéAnimal Douala)');
-  console.log('  2. dr.kamga@agrovet-baf.cm  / Vet@Bafou2024  (AgroVet Bafoussam)');
+  console.log(`  1. dr.nguema@santeanimal.cm / ${PASSWORD_CABINET_1}  (SantéAnimal Douala)`);
+  console.log(`  2. dr.kamga@agrovet-baf.cm  / ${PASSWORD_CABINET_2}  (AgroVet Bafoussam)`);
   console.log('\n🔑 Admin: admin@recallvet.com / r00t@recallvet.COM\n');
 }
 

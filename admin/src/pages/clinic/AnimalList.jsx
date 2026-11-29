@@ -1,10 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { api, getToken } from '../../services/api';
+import DownloadButton from '../../components/DownloadButton';
 import Pagination from '../../components/Pagination';
 import DetailOffcanvas from '../../components/DetailOffcanvas';
+import BulkImportModal from '../../components/BulkImportModal';
 
 const AnimalList = () => {
+    const [showImport, setShowImport] = useState(false);
     const token = getToken();
     const [animals, setAnimals] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -54,10 +57,13 @@ const AnimalList = () => {
             <div className="page-title-bar">
                 <h4><i className="fas fa-paw" />Animaux <span className="badge bg-light text-dark ms-2" style={{fontSize:'0.75rem'}}>{totalItems}</span></h4>
                 <div className="d-flex gap-2">
-                    <a href={`${import.meta.env.VITE_API_URL || '/api'}/v1/exports/animals`}
-                       className="btn btn-outline-secondary btn-sm" target="_blank" rel="noreferrer">
+                    <button className="btn btn-outline-secondary btn-sm" onClick={() => setShowImport(true)}>
+                        <i className="fas fa-file-import me-1" />Importer
+                    </button>
+                    <DownloadButton endpoint={`/v1/exports/animals`} filename="animaux.csv"
+                       className="btn btn-outline-secondary btn-sm">
                         <i className="fas fa-download me-1" />Exporter
-                    </a>
+                    </DownloadButton>
                     <Link to="/clinic/animals/new" className="btn btn-rv-primary">
                         <i className="fas fa-plus me-1"></i>Nouveau
                     </Link>
@@ -146,6 +152,12 @@ const AnimalList = () => {
                 entityType="animal"
                 entityId={detailId}
                 editUrl={detailId ? `/clinic/animals/${detailId}` : null}
+            />
+            <BulkImportModal
+                type="animals"
+                show={showImport}
+                onClose={() => setShowImport(false)}
+                onImported={() => fetchAnimals()}
             />
         </div>
     );

@@ -1,14 +1,15 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { api, getToken } from '../../services/api';
 
-const emptyLine = () => ({ product_id: '', lot_number: '', batch: '', expiry_date: '', quantity: 1, unit_cost: 0, location: '' });
+const emptyLine = () => ({ product_id: '', po_line_id: null, lot_number: '', batch: '', expiry_date: '', quantity: 1, unit_cost: 0, location: '' });
 
 const GoodsReceiptForm = () => {
     const { id } = useParams();
     const navigate = useNavigate();
     const token = getToken();
     const isEdit = !!id;
+    const [searchParams] = useSearchParams();
 
     const [form, setForm] = useState({
         po_id: '', supplier_id: '', receipt_date: new Date().toISOString().substring(0, 10),
@@ -17,6 +18,7 @@ const GoodsReceiptForm = () => {
     const [purchaseOrders, setPurchaseOrders] = useState([]);
     const [suppliers, setSuppliers] = useState([]);
     const [products, setProducts] = useState([]);
+    const [locations, setLocations] = useState([]);
     const [loading, setLoading] = useState(false);
     const [saving, setSaving] = useState(false);
     const [toast, setToast] = useState(null);
@@ -25,11 +27,18 @@ const GoodsReceiptForm = () => {
         fetchPOs();
         fetchSuppliers();
         fetchProducts();
+        api.get('/v1/pharmacy/stock/locations', token).then(res => { if (res.success) setLocations(res.data || []); });
         if (isEdit) loadReceipt();
+        else if (searchParams.get('po_id')) handlePOChange(searchParams.get('po_id'));
     }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
 
     const fetchPOs = async () => {
-        const res = await api.get('/v1/pharmacy/purchase-orders?status=approved&limit=100', token);
+        // Only orders sent to the supplier can be received
+        const [submitted, partial] = await Promise.all([
+            api.get('/v1/pharmacy/purchase-orders?status=submitted&limit=100', token),
+            api.get('/v1/pharmacy/purchase-orders?status=partially_received&limit=100', token)
+        ]);
+        const res = { success: submitted.success || partial.success, data: [...(submitted.data || []), ...(partial.data || [])] };
         if (res.success) setPurchaseOrders(res.data || []);
     };
 
@@ -52,7 +61,8 @@ const GoodsReceiptForm = () => {
                 po_id: d.po_id || '', supplier_id: d.supplier_id || '',
                 receipt_date: d.receipt_date ? d.receipt_date.substring(0, 10) : '',
                 notes: d.notes || '', lines: d.lines && d.lines.length > 0 ? d.lines.map(l => ({
-                    ...l, expiry_date: l.expiry_date ? l.expiry_date.substring(0, 10) : ''
+                    ...l, batch: l.batch_number || '', quantity: l.quantity_received, location: l.location_id || '',
+                    expiry_date: l.expiry_date ? l.expiry_date.substring(0, 10) : ''
                 })) : [emptyLine()]
             });
         }
@@ -68,10 +78,14 @@ const GoodsReceiptForm = () => {
             setForm(prev => ({
                 ...prev,
                 supplier_id: po.supplier_id || '',
-                lines: (po.lines || []).map(l => ({
-                    product_id: l.product_id || '', lot_number: '', batch: '', expiry_date: '',
-                    quantity: l.quantity || 1, unit_cost: l.unit_cost || 0, location: ''
-                }))
+                lines: (po.lines || [])
+                    .map(l => ({
+                        product_id: l.product_id || '', po_line_id: l.id, lot_number: '', batch: '', expiry_date: '',
+                        // Propose the quantity still to be received on this order line
+                        quantity: Math.max((Number(l.quantity_ordered) || 0) - (Number(l.quantity_received) || 0), 0),
+                        unit_cost: l.unit_cost || 0, location: ''
+                    }))
+                    .filter(l => l.quantity > 0)
             }));
         }
     };
@@ -97,13 +111,34 @@ const GoodsReceiptForm = () => {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        // A recorded receipt has already created stock lots and movements: it is read-only
+        if (isEdit) return;
+        if (form.lines.some(l => !l.location)) {
+            setToast({ type: 'danger', message: 'Chaque ligne doit avoir un emplacement de stockage' });
+            return;
+        }
+        // Map form state to the API contract
+        const payload = {
+            po_id: form.po_id || null,
+            supplier_id: form.supplier_id || null,
+            receipt_date: form.receipt_date,
+            notes: form.notes,
+            lines: form.lines.filter(l => l.product_id).map(l => ({
+                product_id: l.product_id,
+                po_line_id: form.po_id ? l.po_line_id : null,
+                lot_number: l.lot_number || null,
+                batch_number: l.batch || null,
+                expiry_date: l.expiry_date || null,
+                quantity_received: Number(l.quantity),
+                unit_cost: Number(l.unit_cost) || 0,
+                location_id: l.location
+            }))
+        };
         setSaving(true);
-        const res = isEdit
-            ? await api.put(`/v1/pharmacy/goods-receipts/${id}`, form, token)
-            : await api.post('/v1/pharmacy/goods-receipts', form, token);
+        const res = await api.post('/v1/pharmacy/goods-receipts', payload, token);
         if (res.success) {
             setToast({ type: 'success', message: 'Réception enregistrée' });
-            setTimeout(() => navigate('/pharmacy/stock'), 1000);
+            setTimeout(() => navigate('/pharmacy/goods-receipts'), 1000);
         } else {
             setToast({ type: 'danger', message: res.message || 'Erreur' });
         }
@@ -127,13 +162,13 @@ const GoodsReceiptForm = () => {
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
                 <Link to="/pharmacy/stock">Pharmacie</Link>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
-                <Link to="/pharmacy/stock">Réception</Link>
+                <Link to="/pharmacy/goods-receipts">Réceptions</Link>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
                 <span>Nouvelle</span>
             </div>
             <div className="page-title-bar">
                 <h4><i className="fas fa-box-open me-2" />{isEdit ? 'Modifier la réception' : 'Réception de marchandises'}</h4>
-                <Link to="/pharmacy/stock" className="btn btn-outline-secondary btn-sm">
+                <Link to="/pharmacy/goods-receipts" className="btn btn-outline-secondary btn-sm">
                     <i className="fas fa-arrow-left me-1" />Retour
                 </Link>
             </div>
@@ -212,8 +247,11 @@ const GoodsReceiptForm = () => {
                                             onChange={e => handleLineChange(idx, 'unit_cost', e.target.value)} min="0" />
                                     </div>
                                     <div className="col-md-3">
-                                        <input type="text" className="form-control form-control-sm" placeholder="Emplacement" value={line.location}
-                                            onChange={e => handleLineChange(idx, 'location', e.target.value)} />
+                                        <select className="form-select form-select-sm" value={line.location} required
+                                            onChange={e => handleLineChange(idx, 'location', e.target.value)}>
+                                            <option value="">-- Emplacement * --</option>
+                                            {locations.map(loc => <option key={loc.id} value={loc.id}>{loc.name}</option>)}
+                                        </select>
                                     </div>
                                 </div>
                             </div>
@@ -229,10 +267,13 @@ const GoodsReceiptForm = () => {
                 </div>
 
                 <div className="d-flex gap-2">
-                    <button type="submit" className="btn btn-rv-primary" disabled={saving}>
-                        {saving ? <><span className="spinner-border spinner-border-sm me-1"></span>Enregistrement...</> : <><i className="fas fa-save me-1"></i>Enregistrer</>}
-                    </button>
-                    <Link to="/pharmacy/stock" className="btn btn-outline-secondary">Annuler</Link>
+                    {!isEdit && (
+                        <button type="submit" className="btn btn-rv-primary" disabled={saving}>
+                            {saving ? <><span className="spinner-border spinner-border-sm me-1"></span>Enregistrement...</> : <><i className="fas fa-save me-1"></i>Enregistrer</>}
+                        </button>
+                    )}
+                    {isEdit && <span className="text-muted align-self-center"><i className="fas fa-lock me-1"></i>Réception validée (lecture seule). Corrigez via un mouvement de stock.</span>}
+                    <Link to="/pharmacy/goods-receipts" className="btn btn-outline-secondary">{isEdit ? 'Retour' : 'Annuler'}</Link>
                 </div>
             </form>
         </div>

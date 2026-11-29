@@ -61,6 +61,21 @@ describe('GET /api/v1/clinic/parties', () => {
     expect(res.body.success).toBe(true);
     expect(res.body.data).toHaveLength(2);
     expect(res.body.pagination.total).toBe(2);
+    // Archived (deleted) parties are hidden by default
+    expect(db.query.mock.calls[3][0]).toMatch(/p\.status <> 'archived'/);
+  });
+
+  it('should list archived parties when status=archived is requested', async () => {
+    mockAuthChain();
+    db.query.mockResolvedValueOnce([[{ total: 0 }]]);
+    db.query.mockResolvedValueOnce([[]]);
+
+    const res = await request(app)
+      .get('/api/v1/clinic/parties?status=archived')
+      .set('Authorization', 'Bearer ' + token);
+
+    expect(res.status).toBe(200);
+    expect(db.query.mock.calls[3][1]).toEqual([1, 'archived']);
   });
 });
 

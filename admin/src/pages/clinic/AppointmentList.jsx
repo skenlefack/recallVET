@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { api, getToken } from '../../services/api';
 import Pagination from '../../components/Pagination';
 import DetailOffcanvas from '../../components/DetailOffcanvas';
 
 const AppointmentList = () => {
     const token = getToken();
+    const navigate = useNavigate();
     const [appointments, setAppointments] = useState([]);
     const [loading, setLoading] = useState(true);
     const [dateFilter, setDateFilter] = useState('');
@@ -41,9 +42,20 @@ const AppointmentList = () => {
         setLoading(false);
     };
 
+    // Status transitions are dedicated backend actions
+    const statusActions = { checked_in: 'check-in', cancelled: 'cancel', no_show: 'no-show' };
+
     const updateStatus = async (id, status) => {
-        const res = await api.put(`/v1/clinic/appointments/${id}/status`, { status }, token);
+        if (status === 'cancelled' && !window.confirm('Annuler ce rendez-vous ?')) return;
+        const res = await api.post(`/v1/clinic/appointments/${id}/${statusActions[status]}`, {}, token);
         if (res.success) fetchAppointments();
+        else window.alert(res.message || 'Action impossible');
+    };
+
+    const convertToEncounter = async (id) => {
+        const res = await api.post(`/v1/clinic/appointments/${id}/convert`, {}, token);
+        if (res.success && res.data?.encounter_id) navigate(`/clinic/encounters/${res.data.encounter_id}`);
+        else window.alert(res.message || 'Conversion impossible');
     };
 
     return (
@@ -122,9 +134,14 @@ const AppointmentList = () => {
                                                     </button>
                                                 )}
                                                 {(a.status === 'checked_in' || a.status === 'confirmed') && (
-                                                    <Link to={`/clinic/encounters/new?appointment_id=${a.id}`} className="btn btn-sm btn-outline-success" title="Convertir en consultation">
+                                                    <button className="btn btn-sm btn-outline-success" onClick={() => convertToEncounter(a.id)} title="Convertir en consultation">
                                                         <i className="fas fa-notes-medical"></i>
-                                                    </Link>
+                                                    </button>
+                                                )}
+                                                {(a.status === 'scheduled' || a.status === 'confirmed') && (
+                                                    <button className="btn btn-sm btn-outline-warning" onClick={() => updateStatus(a.id, 'no_show')} title="Absent">
+                                                        <i className="fas fa-user-slash"></i>
+                                                    </button>
                                                 )}
                                                 {a.status !== 'cancelled' && a.status !== 'completed' && (
                                                     <button className="btn btn-sm btn-outline-danger" onClick={() => updateStatus(a.id, 'cancelled')} title="Annuler">

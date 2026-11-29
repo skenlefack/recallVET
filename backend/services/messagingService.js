@@ -14,22 +14,27 @@ const { sendWhatsApp, isWhatsAppConfigured } = require('./whatsappService');
  * @param {string} params.to - Recipient (email address or phone number)
  * @param {string} params.message - Message body
  * @param {string} [params.subject] - Email subject (email channel only)
+ * @param {number} [params.tenantId] - Tenant whose SMS connector should be used
  */
-async function sendMessage({ channel, to, message, subject }) {
+const escapeHtml = (str) => String(str)
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+async function sendMessage({ channel, to, message, subject, template, tenantId }) {
   switch (channel) {
     case 'email':
       return sendEmail({
         to,
         subject: subject || 'RecallVET Notification',
-        html: `<p>${message}</p>`,
+        html: `<p>${escapeHtml(message).replace(/\n/g, '<br>')}</p>`,
         text: message
       });
 
     case 'sms':
-      return sendSMS({ to, message });
+      return sendSMS({ to, message, tenantId });
 
     case 'whatsapp':
-      return sendWhatsApp({ to, message });
+      return sendWhatsApp({ to, message, template });
 
     case 'phone':
       console.log(`[Phone] Manual call required to ${to}: ${message}`);
@@ -40,7 +45,7 @@ async function sendMessage({ channel, to, message, subject }) {
       return sendEmail({
         to,
         subject: subject || 'RecallVET Notification',
-        html: `<p>${message}</p>`,
+        html: `<p>${escapeHtml(message).replace(/\n/g, '<br>')}</p>`,
         text: message
       });
   }

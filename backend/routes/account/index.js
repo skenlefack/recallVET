@@ -39,6 +39,17 @@ const avatarUpload = multer({
 
 router.use(auth);
 
+// Stripe helpers: online payment is optional, so answer 503 with a stable code when it is not configured
+const isStripeConfigured = () => !!process.env.STRIPE_SECRET_KEY;
+const stripeNotConfigured = (res) => res.status(503).json({
+  success: false,
+  code: 'STRIPE_NOT_CONFIGURED',
+  message: 'Online payment is not configured.'
+});
+// Checkout/portal return to the admin app billing page (FRONTEND_URL is the public website)
+const billingReturnUrl = (query = '') =>
+  `${process.env.ADMIN_URL || process.env.FRONTEND_URL || 'http://localhost:3011'}/settings/billing${query}`;
+
 // GET /account/profile
 router.get('/profile', asyncHandler(async (req, res) => {
   const [users] = await db.query(
@@ -209,13 +220,14 @@ router.post('/checkout', asyncHandler(async (req, res) => {
     return res.status(400).json({ success: false, message: 'Stripe price not configured for this plan/cycle.' });
   }
 
+  if (!isStripeConfigured()) return stripeNotConfigured(res);
+
   const { createCheckoutSession } = require('../../services/stripeService');
-  const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3010';
   const session = await createCheckoutSession(
     tenantId,
     priceId,
-    `${frontendUrl}/account/billing?success=true`,
-    `${frontendUrl}/account/billing?cancelled=true`
+    billingReturnUrl('?success=true'),
+    billingReturnUrl('?canceled=true')
   );
 
   res.json({ success: true, data: { url: session.url, session_id: session.id } });
@@ -240,11 +252,12 @@ router.post('/billing-portal', asyncHandler(async (req, res) => {
     return res.status(400).json({ success: false, message: 'No Stripe customer found for this tenant.' });
   }
 
+  if (!isStripeConfigured()) return stripeNotConfigured(res);
+
   const { createBillingPortalSession } = require('../../services/stripeService');
-  const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3010';
   const session = await createBillingPortalSession(
     tenants[0].stripe_customer_id,
-    `${frontendUrl}/account/billing`
+    billingReturnUrl()
   );
 
   res.json({ success: true, data: { url: session.url } });
@@ -268,6 +281,8 @@ router.post('/cancel-subscription', asyncHandler(async (req, res) => {
   if (subs.length === 0 || !subs[0].stripe_subscription_id) {
     return res.status(400).json({ success: false, message: 'No active Stripe subscription found.' });
   }
+
+  if (!isStripeConfigured()) return stripeNotConfigured(res);
 
   const Stripe = require('stripe');
   const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);

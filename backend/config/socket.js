@@ -1,5 +1,26 @@
 const jwt = require('jsonwebtoken');
 const logger = require('../services/logger');
+const db = require('./db');
+
+// Same origin whitelist as the HTTP CORS config (server.js)
+function allowedOrigins() {
+  const origins = [
+    process.env.FRONTEND_URL || 'http://localhost:3010',
+    process.env.ADMIN_URL || 'http://localhost:3011'
+  ];
+  if (process.env.CORS_ORIGINS) {
+    origins.push(...process.env.CORS_ORIGINS.split(',').map(s => s.trim()));
+  }
+  return origins;
+}
+
+async function isActiveMember(userId, tenantId) {
+  const [rows] = await db.query(
+    'SELECT 1 FROM rv_user_tenant WHERE user_id = ? AND tenant_id = ? AND is_active = 1 LIMIT 1',
+    [userId, tenantId]
+  );
+  return rows.length > 0;
+}
 
 let io = null;
 
@@ -8,9 +29,7 @@ module.exports = {
     const { Server } = require('socket.io');
     io = new Server(server, {
       cors: {
-        origin: process.env.CORS_ORIGINS
-          ? process.env.CORS_ORIGINS.split(',').map(s => s.trim())
-          : '*',
+        origin: allowedOrigins(),
         credentials: true
       }
     });
@@ -35,14 +54,24 @@ module.exports = {
       // Join user-specific room
       socket.join(`user_${socket.userId}`);
 
-      // Join tenant room if available
-      if (socket.tenantId) {
-        socket.join(`tenant_${socket.tenantId}`);
-      }
+      // Join a tenant room only if the user is an active member of that tenant
+      const joinTenant = async (tenantId) => {
+        const id = parseInt(tenantId, 10);
+        if (!id) return;
+        try {
+          if (await isActiveMember(socket.userId, id)) {
+            socket.join(`tenant_${id}`);
+          } else {
+            logger.warn(`Socket join_tenant refused: user ${socket.userId} is not a member of tenant ${id}`);
+          }
+        } catch (err) {
+          logger.error(`Socket join_tenant failed: ${err.message}`);
+        }
+      };
 
-      socket.on('join_tenant', (tenantId) => {
-        socket.join(`tenant_${tenantId}`);
-      });
+      if (socket.tenantId) joinTenant(socket.tenantId);
+
+      socket.on('join_tenant', joinTenant);
 
       socket.on('disconnect', () => {
         logger.info(`Socket disconnected: user ${socket.userId}`);

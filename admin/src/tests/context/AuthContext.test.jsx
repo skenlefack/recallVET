@@ -5,7 +5,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 vi.mock('../../services/api', () => ({
   api: {
     get: vi.fn(),
-    post: vi.fn()
+    post: vi.fn(),
+    logout: vi.fn().mockResolvedValue({ success: true })
   }
 }));
 
@@ -110,5 +111,8 @@ describe('AuthContext', () => {
       expect(screen.getByTestId('user').textContent).toBe('none');
       expect(screen.getByTestId('auth').textContent).toBe('no');
     });
+    // Server-side revocation is requested with the tokens that were stored before clearing them
+    expect(api.logout).toHaveBeenCalledWith('tok123', 'ref123');
+    expect(localStorage.getItem('rv_user')).toBeNull();
   });
 });

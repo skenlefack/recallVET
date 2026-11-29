@@ -31,12 +31,12 @@ const FarmForm = () => {
         if (res.success && res.data) {
             const d = res.data;
             setForm({
-                owner_id: d.owner_id || '', name: d.name || '', farm_type: d.farm_type || '',
-                total_area_ha: d.total_area_ha || '', address: d.address || '',
+                owner_id: d.owner_party_id || d.owner_id || '', name: d.name || '', farm_type: d.farm_type || '',
+                total_area_ha: d.total_area_ha || '', address: d.address_line || '',
                 region: d.region || '', registration_number: d.registration_number || '', notes: d.notes || ''
             });
             if (d.owner_name) {
-                setSelectedOwner({ id: d.owner_id, display_name: d.owner_name });
+                setSelectedOwner({ id: d.owner_party_id || d.owner_id, display_name: d.owner_name });
                 setOwnerSearch(d.owner_name);
             }
         }
@@ -71,6 +71,8 @@ const FarmForm = () => {
         setSaving(true);
         const payload = { ...form, owner_party_id: form.owner_id };
         delete payload.owner_id;
+        payload.address_line = form.address;
+        delete payload.address;
         const res = isEdit
             ? await api.put(`/v1/farm/farms/${id}`, payload, token)
             : await api.post('/v1/farm/farms', payload, token);

@@ -72,7 +72,7 @@ router.put('/:id', updateVaccination, validate, asyncHandler(async (req, res) =>
     'vaccination_date', 'dose_administered', 'route', 'injection_site', 'dose_number',
     'next_due_date', 'adverse_event', 'adverse_event_notes', 'certificate_number', 'certificate_needed', 'notes'];
   const updates = []; const values = [];
-  for (const f of fields) { if (req.body[f] !== undefined) { updates.push(`${f} = ?`); values.push(req.body[f]); } }
+  for (const f of fields) { if (req.body[f] !== undefined) { updates.push(`${f} = ?`); values.push(req.body[f] === '' ? null : req.body[f]); } }
   if (!updates.length) return res.status(400).json({ success: false, message: 'No fields' });
   values.push(req.params.id, req.tenant.id);
   const [result] = await db.query(`UPDATE rv_vaccination_event SET ${updates.join(', ')} WHERE id = ? AND tenant_id = ?`, values);

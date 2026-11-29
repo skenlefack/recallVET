@@ -293,7 +293,7 @@ router.put('/:id', updateAnimal, validate, asyncHandler(async (req, res) => {
     for (const f of fields) {
       if (req.body[f] !== undefined) {
         updates.push(`${f} = ?`);
-        values.push(req.body[f]);
+        values.push(req.body[f] === '' ? null : req.body[f]);
       }
     }
 

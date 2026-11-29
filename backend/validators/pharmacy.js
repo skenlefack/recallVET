@@ -1,4 +1,5 @@
 const { body, param } = require('express-validator');
+const E = require('./enums');
 
 const idParam = param('id').isInt({ min: 1 }).withMessage('Invalid ID.');
 
@@ -12,7 +13,7 @@ const createProduct = [
   body('unit_price').optional({ values: 'falsy' }).isFloat({ min: 0 }),
   body('vat_rate').optional({ values: 'falsy' }).isFloat({ min: 0, max: 100 }),
   body('reorder_level').optional({ values: 'falsy' }).isInt({ min: 0 }),
-  body('species_applicable').optional().isArray()
+  body('species_applicable').optional({ values: 'null' }).isArray()
 ];
 
 const updateProduct = [
@@ -21,7 +22,7 @@ const updateProduct = [
   body('unit_price').optional({ values: 'falsy' }).isFloat({ min: 0 }),
   body('vat_rate').optional({ values: 'falsy' }).isFloat({ min: 0, max: 100 }),
   body('reorder_level').optional({ values: 'falsy' }).isInt({ min: 0 }),
-  body('species_applicable').optional().isArray()
+  body('species_applicable').optional({ values: 'null' }).isArray()
 ];
 
 const createCategory = [
@@ -50,11 +51,11 @@ const updateSupplier = [
 const createStockLocation = [
   body('name').trim().notEmpty().withMessage('Location name is required.'),
   body('site_id').optional({ values: 'falsy' }).isInt({ min: 1 }),
-  body('location_type').optional({ values: 'falsy' }).isIn(['main_store', 'dispensary', 'fridge', 'quarantine', 'mobile'])
+  body('location_type').optional({ values: 'falsy' }).isIn(E.LOCATION_TYPE)
 ];
 
 const createStockMovement = [
-  body('movement_type').isIn(['adjustment_in', 'adjustment_out', 'transfer', 'damaged', 'expired', 'return']).withMessage('Valid movement_type is required.'),
+  body('movement_type').isIn(E.MANUAL_MOVEMENT_TYPE).withMessage('Valid movement_type is required.'),
   body('product_id').isInt({ min: 1 }).withMessage('product_id is required.'),
   body('quantity').isFloat({ min: 0.01 }).withMessage('quantity must be positive.'),
   body('lot_id').optional({ values: 'falsy' }).isInt({ min: 1 }),
@@ -69,7 +70,7 @@ const createPurchaseOrder = [
   body('order_date').optional().isISO8601().toDate(),
   body('expected_delivery_date').optional({ values: 'falsy' }).isISO8601().toDate(),
   body('lines').optional().isArray(),
-  body('lines.*.product_id').optional().isInt({ min: 1 }),
+  body('lines.*.product_id').optional({ values: 'falsy' }).isInt({ min: 1 }),
   body('lines.*.quantity_ordered').optional().isFloat({ min: 0.01 }),
   body('lines.*.unit_cost').optional().isFloat({ min: 0 })
 ];
@@ -80,7 +81,7 @@ const createGoodsReceipt = [
   body('po_id').optional({ values: 'falsy' }).isInt({ min: 1 }),
   body('supplier_id').optional({ values: 'falsy' }).isInt({ min: 1 }),
   body('lines').optional().isArray(),
-  body('lines.*.product_id').optional().isInt({ min: 1 }),
+  body('lines.*.product_id').optional({ values: 'falsy' }).isInt({ min: 1 }),
   body('lines.*.quantity_received').optional().isFloat({ min: 0.01 }),
   body('lines.*.unit_cost').optional().isFloat({ min: 0 }),
   body('lines.*.location_id').optional({ values: 'falsy' }).isInt({ min: 1 }),
@@ -91,10 +92,10 @@ const createGoodsReceipt = [
 const createRetailSale = [
   body('party_id').optional({ values: 'falsy' }).isInt({ min: 1 }),
   body('site_id').optional({ values: 'falsy' }).isInt({ min: 1 }),
-  body('payment_method').optional({ values: 'falsy' }).isIn(['cash', 'mobile_money', 'card', 'bank_transfer', 'check', 'other']),
+  body('payment_method').optional({ values: 'falsy' }).isIn(E.RETAIL_PAYMENT_METHOD),
   body('tax_amount').optional({ values: 'falsy' }).isFloat({ min: 0 }),
   body('lines').optional().isArray(),
-  body('lines.*.product_id').optional().isInt({ min: 1 }),
+  body('lines.*.product_id').optional({ values: 'falsy' }).isInt({ min: 1 }),
   body('lines.*.lot_id').optional({ values: 'falsy' }).isInt({ min: 1 }),
   body('lines.*.quantity').optional().isFloat({ min: 0.01 }),
   body('lines.*.unit_price').optional().isFloat({ min: 0 }),
@@ -107,7 +108,7 @@ const createDispense = [
   body('animal_id').optional({ values: 'falsy' }).isInt({ min: 1 }),
   body('party_id').optional({ values: 'falsy' }).isInt({ min: 1 }),
   body('lines').optional().isArray(),
-  body('lines.*.product_id').optional().isInt({ min: 1 }),
+  body('lines.*.product_id').optional({ values: 'falsy' }).isInt({ min: 1 }),
   body('lines.*.lot_id').optional({ values: 'falsy' }).isInt({ min: 1 }),
   body('lines.*.quantity').optional().isFloat({ min: 0.01 }),
   body('lines.*.unit_price').optional().isFloat({ min: 0 })

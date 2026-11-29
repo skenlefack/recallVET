@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
 import '../services/api_service.dart';
+import '../services/push_service.dart';
 
 class AuthProvider extends ChangeNotifier {
   final AuthService _authService = AuthService();
@@ -21,6 +22,7 @@ class AuthProvider extends ChangeNotifier {
     await _apiService.loadTokens();
     if (_apiService.isAuthenticated) {
       await _loadProfile();
+      if (_user != null) PushService().registerDevice();
     }
     _loading = false;
     notifyListeners();
@@ -38,6 +40,7 @@ class AuthProvider extends ChangeNotifier {
       _tenants = res['tenants'] ?? [];
       _loading = false;
       notifyListeners();
+      PushService().registerDevice();
       return true;
     }
 
@@ -48,6 +51,7 @@ class AuthProvider extends ChangeNotifier {
   }
 
   Future<void> logout() async {
+    await PushService().unregisterDevice();
     await _authService.logout();
     _user = null;
     _tenants = [];

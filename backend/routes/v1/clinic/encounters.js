@@ -6,6 +6,8 @@ const notificationService = require('../../../services/notificationService');
 const validate = require('../../../middleware/validate');
 const asyncHandler = require('../../../utils/asyncHandler');
 const { createEncounter, updateEncounter } = require('../../../validators/clinic');
+const { can } = require('../../../middleware/permissions');
+const { assertOwned, assertMember } = require('../../../utils/tenantGuard');
 
 const toMysqlDatetime = (v) => v ? new Date(v).toISOString().slice(0, 19).replace('T', ' ') : null;
 
@@ -55,7 +57,11 @@ router.get('/:id', asyncHandler(async (req, res) => {
 // POST /api/v1/clinic/encounters
 router.post('/', createEncounter, validate, asyncHandler(async (req, res) => {
   const tenantId = req.tenant.id;
-  const b = req.body;
+  const b = { ...req.body, vet_user_id: req.body.vet_user_id || req.user.id };
+
+  await assertOwned(db, 'rv_animal', b.animal_id, tenantId);
+  await assertOwned(db, 'rv_party', b.party_id, tenantId);
+  await assertMember(db, b.vet_user_id, tenantId);
 
   const [result] = await db.query(
     `INSERT INTO rv_encounter (tenant_id, site_id, appointment_id, animal_id, party_id, vet_user_id,
@@ -84,6 +90,16 @@ router.post('/', createEncounter, validate, asyncHandler(async (req, res) => {
 
 // PUT /api/v1/clinic/encounters/:id
 router.put('/:id', updateEncounter, validate, asyncHandler(async (req, res) => {
+  // Signing is a dedicated, role-restricted action (POST /:id/sign) and a signed record is immutable
+  if (req.body.status === 'signed') {
+    return res.status(400).json({ success: false, message: 'Use POST /encounters/:id/sign to sign an encounter.' });
+  }
+  const [current] = await db.query('SELECT status FROM rv_encounter WHERE id = ? AND tenant_id = ?', [req.params.id, req.tenant.id]);
+  if (!current.length) return res.status(404).json({ success: false, message: 'Not found' });
+  if (current[0].status === 'signed') {
+    return res.status(409).json({ success: false, message: 'A signed encounter can no longer be modified.' });
+  }
+
   const fields = ['site_id', 'encounter_type', 'visit_reason', 'history_presenting_complaint',
     'temperature_c', 'heart_rate_bpm', 'resp_rate_bpm', 'weight_kg', 'clinical_findings',
     'diagnostic_hypotheses', 'primary_diagnosis_code', 'prescription_needed',
@@ -91,8 +107,9 @@ router.put('/:id', updateEncounter, validate, asyncHandler(async (req, res) => {
     'owner_instructions', 'case_status', 'status'];
   const jsonFields = ['secondary_diagnosis_codes', 'procedures_performed', 'lab_tests_requested'];
   const updates = []; const values = [];
-  for (const f of fields) { if (req.body[f] !== undefined) { updates.push(`${f} = ?`); values.push(req.body[f]); } }
+  for (const f of fields) { if (req.body[f] !== undefined) { updates.push(`${f} = ?`); values.push(req.body[f] === '' ? null : req.body[f]); } }
   for (const f of jsonFields) { if (req.body[f] !== undefined) { updates.push(`${f} = ?`); values.push(JSON.stringify(req.body[f])); } }
+  if (req.body.encounter_date) { updates.push('encounter_date = ?'); values.push(toMysqlDatetime(req.body.encounter_date)); }
   if (!updates.length) return res.status(400).json({ success: false, message: 'No fields to update' });
   values.push(req.params.id, req.tenant.id);
   const [result] = await db.query(`UPDATE rv_encounter SET ${updates.join(', ')} WHERE id = ? AND tenant_id = ?`, values);
@@ -102,7 +119,7 @@ router.put('/:id', updateEncounter, validate, asyncHandler(async (req, res) => {
 }));
 
 // POST /api/v1/clinic/encounters/:id/sign
-router.post('/:id/sign', asyncHandler(async (req, res) => {
+router.post('/:id/sign', can('signEncounter'), asyncHandler(async (req, res) => {
   const [result] = await db.query(
     "UPDATE rv_encounter SET status = 'signed', signed_at = NOW(), signed_by = ? WHERE id = ? AND tenant_id = ? AND status IN ('draft','in_progress','completed')",
     [req.user.id, req.params.id, req.tenant.id]);

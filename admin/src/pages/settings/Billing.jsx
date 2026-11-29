@@ -1,14 +1,77 @@
 import { useState, useEffect } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { api, getToken } from '../../services/api'
+import { startCheckout, openBillingPortal, cancelSubscription } from '../../services/billing'
+import ConfirmModal from '../../components/ConfirmModal'
+import Toast from '../../components/Toast'
 
 export default function Billing() {
   const [currentSub, setCurrentSub] = useState(null)
   const [plans, setPlans] = useState([])
   const [invoices, setInvoices] = useState([])
   const [loading, setLoading] = useState(true)
+  const [billingCycle, setBillingCycle] = useState('monthly')
+  const [busy, setBusy] = useState(null) // 'checkout:<code>' | 'portal' | 'cancel'
+  const [toast, setToast] = useState(null)
+  const [notice, setNotice] = useState(null) // persistent alert (Stripe return / not configured)
+  const [showCancel, setShowCancel] = useState(false)
+  const [cancelError, setCancelError] = useState(null)
+  const [searchParams, setSearchParams] = useSearchParams()
 
   useEffect(() => { loadAll() }, [])
+
+  // Stripe Checkout redirects back here with ?success=true or ?canceled=true
+  useEffect(() => {
+    if (searchParams.get('success')) {
+      setNotice({ type: 'success', text: "Paiement confirmé. Votre abonnement sera activé dans quelques instants (la mise à jour peut prendre jusqu'à une minute)." })
+      // The Stripe webhook may land just after the redirect: reload once more shortly
+      const t = setTimeout(loadAll, 4000)
+      setSearchParams({}, { replace: true })
+      return () => clearTimeout(t)
+    }
+    if (searchParams.get('canceled') || searchParams.get('cancelled')) {
+      setNotice({ type: 'warning', text: "Paiement annulé. Aucun montant n'a été débité." })
+      setSearchParams({}, { replace: true })
+    }
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const handleCheckout = async (plan) => {
+    setBusy(`checkout:${plan.code}`)
+    const r = await startCheckout(plan.code, billingCycle)
+    // On success the browser is leaving the page; only failures come back here
+    if (r && !r.ok) {
+      setBusy(null)
+      if (r.notConfigured) setNotice({ type: 'info', text: r.message })
+      else setToast({ type: 'danger', message: r.message })
+    }
+  }
+
+  const handlePortal = async () => {
+    setBusy('portal')
+    const r = await openBillingPortal()
+    if (r && !r.ok) {
+      setBusy(null)
+      if (r.notConfigured) setNotice({ type: 'info', text: r.message })
+      else setToast({ type: 'danger', message: r.message })
+    }
+  }
+
+  const handleCancel = async () => {
+    setBusy('cancel')
+    setCancelError(null)
+    const r = await cancelSubscription()
+    setBusy(null)
+    if (!r.ok) {
+      setCancelError(r.message)
+      return
+    }
+    setShowCancel(false)
+    setToast({ type: 'success', message: "Votre abonnement sera résilié à la fin de la période en cours." })
+    loadAll()
+  }
+
+  const isPaidActive = currentSub && currentSub.status === 'active'
+  const cancelScheduled = currentSub && !!Number(currentSub.cancel_at_period_end)
 
   const loadAll = async () => {
     const [subRes, plansRes, invoicesRes] = await Promise.all([
@@ -87,12 +150,45 @@ export default function Billing() {
                 </span>
               )}
             </div>
+            {cancelScheduled && (
+              <div className="alert alert-warning mt-3 mb-0 py-2">
+                <i className="fas fa-hourglass-end me-2" />
+                Résiliation programmée : l'abonnement reste actif jusqu'au {formatDate(currentSub.current_period_end)}.
+              </div>
+            )}
+            <div className="d-flex gap-2 flex-wrap mt-3">
+              <button className="btn btn-outline-primary btn-sm" onClick={handlePortal} disabled={!!busy}>
+                {busy === 'portal' ? <span className="spinner-border spinner-border-sm me-1" /> : <i className="fas fa-credit-card me-1" />}
+                Gérer le paiement et les factures
+              </button>
+              {isPaidActive && !cancelScheduled && (
+                <button className="btn btn-outline-danger btn-sm" onClick={() => { setCancelError(null); setShowCancel(true) }} disabled={!!busy}>
+                  <i className="fas fa-ban me-1" />Résilier l'abonnement
+                </button>
+              )}
+            </div>
           </div>
         </div>
       )}
 
+      {notice && (
+        <div className={`alert alert-${notice.type} alert-dismissible mb-4`}>
+          <i className={`fas ${notice.type === 'success' ? 'fa-check-circle' : notice.type === 'warning' ? 'fa-exclamation-triangle' : 'fa-info-circle'} me-2`} />
+          {notice.text}
+          <button type="button" className="btn-close" aria-label="Fermer" onClick={() => setNotice(null)} />
+        </div>
+      )}
+
       {/* Plans disponibles */}
-      <h5 className="mb-3"><i className="fas fa-th-large me-2" />Plans disponibles</h5>
+      <div className="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+        <h5 className="mb-0"><i className="fas fa-th-large me-2" />Plans disponibles</h5>
+        <div className="btn-group btn-group-sm" role="group" aria-label="Cycle de facturation">
+          <button type="button" className={`btn ${billingCycle === 'monthly' ? 'btn-rv-primary' : 'btn-outline-secondary'}`}
+            onClick={() => setBillingCycle('monthly')}>Mensuel</button>
+          <button type="button" className={`btn ${billingCycle === 'yearly' ? 'btn-rv-primary' : 'btn-outline-secondary'}`}
+            onClick={() => setBillingCycle('yearly')}>Annuel</button>
+        </div>
+      </div>
       {plans.length > 0 ? (
         <div className="row g-3 mb-4">
           {plans.map((plan, idx) => {
@@ -110,10 +206,21 @@ export default function Billing() {
                   </div>
                   <div className="card-body d-flex flex-column">
                     <div className="text-center mb-3">
-                      <span style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>
-                        {plan.price_monthly != null ? formatPrice(plan.price_monthly) : 'Gratuit'}
-                      </span>
-                      {plan.price_monthly > 0 && <span className="text-muted"> /mois</span>}
+                      {billingCycle === 'yearly' && plan.price_yearly != null ? (
+                        <>
+                          <span style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>
+                            {Number(plan.price_yearly) > 0 ? formatPrice(plan.price_yearly) : 'Gratuit'}
+                          </span>
+                          {Number(plan.price_yearly) > 0 && <span className="text-muted"> /an</span>}
+                        </>
+                      ) : (
+                        <>
+                          <span style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>
+                            {plan.price_monthly != null && Number(plan.price_monthly) > 0 ? formatPrice(plan.price_monthly) : 'Gratuit'}
+                          </span>
+                          {Number(plan.price_monthly) > 0 && <span className="text-muted"> /mois</span>}
+                        </>
+                      )}
                     </div>
 
                     {isCurrent && (
@@ -156,9 +263,13 @@ export default function Billing() {
                       ) : (
                         <button
                           className="btn btn-rv-primary w-100"
-                          onClick={() => alert('Contactez-nous pour changer de plan')}
+                          onClick={() => handleCheckout(plan)}
+                          disabled={!!busy}
                         >
-                          <i className="fas fa-arrow-up me-1" />Choisir ce plan
+                          {busy === `checkout:${plan.code}`
+                            ? <span className="spinner-border spinner-border-sm me-1" />
+                            : <i className="fas fa-arrow-up me-1" />}
+                          Choisir ce plan
                         </button>
                       )}
                     </div>
@@ -178,9 +289,9 @@ export default function Billing() {
       )}
 
       {/* Upgrade message */}
-      <div className="alert alert-info mb-4">
-        <i className="fas fa-info-circle me-2" />
-        <strong>Changer de plan :</strong> Contactez-nous pour changer de plan. L'intégration de paiement en ligne sera disponible prochainement.
+      <div className="alert alert-light border mb-4">
+        <i className="fas fa-lock me-2" />
+        Le paiement est traité de manière sécurisée par Stripe. Vous serez redirigé vers la page de paiement puis ramené ici.
       </div>
 
       {/* Historique de facturation */}
@@ -224,6 +335,18 @@ export default function Billing() {
           )}
         </div>
       </div>
+
+      <ConfirmModal
+        show={showCancel}
+        title="Résilier l'abonnement"
+        message={`Votre abonnement restera actif jusqu'au ${formatDate(currentSub?.current_period_end)}, puis ne sera pas renouvelé. Vous pourrez souscrire à nouveau à tout moment.`}
+        confirmLabel="Confirmer la résiliation"
+        busy={busy === 'cancel'}
+        error={cancelError}
+        onConfirm={handleCancel}
+        onCancel={() => setShowCancel(false)}
+      />
+      {toast && <Toast type={toast.type} message={toast.message} onClose={() => setToast(null)} />}
     </div>
   )
 }

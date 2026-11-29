@@ -11,7 +11,7 @@ const AppointmentForm = () => {
     const searchTimeout = useRef(null);
 
     const [form, setForm] = useState({
-        animal_id: '', party_id: '', vet_id: '', appointment_date: '', start_time: '', end_time: '',
+        animal_id: '', party_id: '', vet_user_id: '', scheduled_date: '', start_time: '', end_time: '',
         appointment_type: 'consultation', urgency: 'normal', reason: '', notes: ''
     });
     const [animalSearch, setAnimalSearch] = useState('');
@@ -30,7 +30,7 @@ const AppointmentForm = () => {
     }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
 
     const fetchVets = async () => {
-        const res = await api.get('/v1/clinic/staff?role=veterinarian', token);
+        const res = await api.get('/v1/team?role=vet,owner,admin', token);
         if (res.success) setVets(res.data || []);
     };
 
@@ -40,9 +40,9 @@ const AppointmentForm = () => {
         if (res.success && res.data) {
             const d = res.data;
             setForm({
-                animal_id: d.animal_id || '', party_id: d.party_id || '', vet_id: d.vet_id || '',
-                appointment_date: d.appointment_date ? d.appointment_date.substring(0, 10) : '',
-                start_time: d.start_time || '', end_time: d.end_time || '',
+                animal_id: d.animal_id || '', party_id: d.party_id || '', vet_user_id: d.vet_user_id || '',
+                scheduled_date: d.scheduled_date ? d.scheduled_date.substring(0, 10) : '',
+                start_time: d.start_time ? d.start_time.substring(0, 5) : '', end_time: d.end_time ? d.end_time.substring(0, 5) : '',
                 appointment_type: d.appointment_type || 'consultation', urgency: d.urgency_level || d.urgency || 'normal',
                 reason: d.reason || '', notes: d.notes || ''
             });
@@ -68,7 +68,7 @@ const AppointmentForm = () => {
     const selectAnimal = (animal) => {
         setSelectedAnimal(animal);
         setAnimalSearch(animal.name);
-        setForm(prev => ({ ...prev, animal_id: animal.id, party_id: animal.owner_id || '' }));
+        setForm(prev => ({ ...prev, animal_id: animal.id, party_id: animal.owner_party_id || animal.owner_id || '' }));
         setShowAnimalDropdown(false);
     };
 
@@ -82,7 +82,8 @@ const AppointmentForm = () => {
         e.preventDefault();
         const validationErrors = validateForm(form, {
             animal_id: [(v) => validateRequired(v, 'Animal')],
-            appointment_date: [(v) => validateRequired(v, 'Date')],
+            vet_user_id: [(v) => validateRequired(v, 'Vétérinaire')],
+            scheduled_date: [(v) => validateRequired(v, 'Date')],
         });
         if (Object.keys(validationErrors).length > 0) {
             setErrors(validationErrors);
@@ -160,16 +161,17 @@ const AppointmentForm = () => {
                     <div className="card-body">
                         <div className="row g-3">
                             <div className="col-md-3">
-                                <label className="form-label">Vétérinaire</label>
-                                <select className="form-select" name="vet_id" value={form.vet_id} onChange={handleChange}>
+                                <label className="form-label">Vétérinaire *</label>
+                                <select className={`form-select ${errors.vet_user_id ? 'is-invalid' : ''}`} name="vet_user_id" value={form.vet_user_id} onChange={handleChange}>
                                     <option value="">-- Sélectionner --</option>
-                                    {vets.map(v => <option key={v.id} value={v.id}>{v.display_name || v.name}</option>)}
+                                    {vets.map(v => <option key={v.id} value={v.id}>{v.first_name} {v.last_name}</option>)}
                                 </select>
+                                {errors.vet_user_id && <div className="invalid-feedback">{errors.vet_user_id}</div>}
                             </div>
                             <div className="col-md-3">
                                 <label className="form-label">Date *</label>
-                                <input type="date" className={`form-control ${errors.appointment_date ? 'is-invalid' : ''}`} name="appointment_date" value={form.appointment_date} onChange={handleChange} />
-                                {errors.appointment_date && <div className="invalid-feedback">{errors.appointment_date}</div>}
+                                <input type="date" className={`form-control ${errors.scheduled_date ? 'is-invalid' : ''}`} name="scheduled_date" value={form.scheduled_date} onChange={handleChange} />
+                                {errors.scheduled_date && <div className="invalid-feedback">{errors.scheduled_date}</div>}
                             </div>
                             <div className="col-md-3">
                                 <label className="form-label">Heure début</label>
@@ -186,8 +188,8 @@ const AppointmentForm = () => {
                                     <option value="vaccination">Vaccination</option>
                                     <option value="surgery">Chirurgie</option>
                                     <option value="follow_up">Suivi</option>
-                                    <option value="emergency">Urgence</option>
                                     <option value="grooming">Toilettage</option>
+                                    <option value="other">Autre</option>
                                 </select>
                             </div>
                             <div className="col-md-4">

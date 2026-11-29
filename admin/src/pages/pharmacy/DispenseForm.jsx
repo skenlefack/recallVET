@@ -72,15 +72,15 @@ const DispenseForm = () => {
             prescription_id: selectedPrescription.id,
             lines: lines.map(l => ({
                 prescription_line_id: l.prescription_line_id,
-                product_id: l.product_id,
+                product_id: l.product_id || null,
                 lot_id: l.lot_id,
                 quantity: l.quantity
             }))
         };
-        const res = await api.post('/v1/pharmacy/dispense', payload, token);
+        const res = await api.post('/v1/pharmacy/dispensing', payload, token);
         if (res.success) {
             setToast({ type: 'success', message: 'Délivrance enregistrée' });
-            setTimeout(() => navigate('/pharmacy/sales'), 1000);
+            setTimeout(() => navigate('/pharmacy/dispensing'), 1000);
         } else {
             setToast({ type: 'danger', message: res.message || 'Erreur' });
         }
@@ -171,7 +171,7 @@ const DispenseForm = () => {
                                                         <option value="">-- Sélectionner un lot --</option>
                                                         {(lotsMap[line.product_id] || []).map(lot => (
                                                             <option key={lot.id} value={lot.id}>
-                                                                {lot.lot_number || 'N/A'} - Qté: {lot.quantity} {lot.expiry_date ? `- Exp: ${new Date(lot.expiry_date).toLocaleDateString('fr-FR')}` : ''}
+                                                                {lot.lot_number || 'N/A'} - Qté: {lot.quantity_on_hand} {lot.expiry_date ? `- Exp: ${new Date(lot.expiry_date).toLocaleDateString('fr-FR')}` : ''}
                                                             </option>
                                                         ))}
                                                     </select>

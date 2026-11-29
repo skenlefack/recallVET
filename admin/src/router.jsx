@@ -29,6 +29,7 @@ const AppointmentForm = lazy(() => import('./pages/clinic/AppointmentForm'))
 const EncounterList = lazy(() => import('./pages/clinic/EncounterList'))
 const EncounterForm = lazy(() => import('./pages/clinic/EncounterForm'))
 const VaccinationList = lazy(() => import('./pages/clinic/VaccinationList'))
+const ReminderList = lazy(() => import('./pages/clinic/ReminderList'))
 const VaccinationForm = lazy(() => import('./pages/clinic/VaccinationForm'))
 const LabRequestList = lazy(() => import('./pages/clinic/LabRequestList'))
 const LabRequestForm = lazy(() => import('./pages/clinic/LabRequestForm'))
@@ -42,6 +43,7 @@ const HospitalizationList = lazy(() => import('./pages/clinic/HospitalizationLis
 const HospitalizationForm = lazy(() => import('./pages/clinic/HospitalizationForm'))
 const SurgeryList = lazy(() => import('./pages/clinic/SurgeryList'))
 const SurgeryForm = lazy(() => import('./pages/clinic/SurgeryForm'))
+const PaymentTransactionList = lazy(() => import('./pages/clinic/PaymentTransactionList'))
 
 // Farm
 const FarmList = lazy(() => import('./pages/farm/FarmList'))
@@ -61,6 +63,7 @@ const SupplierList = lazy(() => import('./pages/pharmacy/SupplierList'))
 const SupplierForm = lazy(() => import('./pages/pharmacy/SupplierForm'))
 const PurchaseOrderList = lazy(() => import('./pages/pharmacy/PurchaseOrderList'))
 const PurchaseOrderForm = lazy(() => import('./pages/pharmacy/PurchaseOrderForm'))
+const GoodsReceiptList = lazy(() => import('./pages/pharmacy/GoodsReceiptList'))
 const GoodsReceiptForm = lazy(() => import('./pages/pharmacy/GoodsReceiptForm'))
 const StockOverview = lazy(() => import('./pages/pharmacy/StockOverview'))
 const StockMovementList = lazy(() => import('./pages/pharmacy/StockMovementList'))
@@ -77,6 +80,7 @@ const TeamManagement = lazy(() => import('./pages/settings/TeamManagement'))
 const TenantSettings = lazy(() => import('./pages/settings/TenantSettings'))
 const ReferenceData = lazy(() => import('./pages/settings/ReferenceData'))
 const BillingPage = lazy(() => import('./pages/settings/Billing'))
+const IntegrationsPage = lazy(() => import('./pages/settings/Integrations'))
 
 // Public pages
 const AcceptInvite = lazy(() => import('./pages/auth/AcceptInvite'))
@@ -131,6 +135,7 @@ export default function AppRouter() {
         <Route path="/clinic/encounters/new" element={<L><EncounterForm /></L>} />
         <Route path="/clinic/encounters/:id" element={<L><EncounterForm /></L>} />
         <Route path="/clinic/vaccinations" element={<L><VaccinationList /></L>} />
+        <Route path="/clinic/reminders" element={<L><ReminderList /></L>} />
         <Route path="/clinic/vaccinations/new" element={<L><VaccinationForm /></L>} />
         <Route path="/clinic/vaccinations/:id" element={<L><VaccinationForm /></L>} />
         <Route path="/clinic/lab" element={<L><LabRequestList /></L>} />
@@ -142,6 +147,7 @@ export default function AppRouter() {
         <Route path="/clinic/prescriptions/:id" element={<L><PrescriptionForm /></L>} />
         <Route path="/clinic/invoices" element={<L><InvoiceList /></L>} />
         <Route path="/clinic/invoices/new" element={<L><InvoiceForm /></L>} />
+        <Route path="/clinic/payments" element={<L><PaymentTransactionList /></L>} />
         <Route path="/clinic/invoices/:id" element={<L><InvoiceForm /></L>} />
         <Route path="/clinic/calendar" element={<L><AppointmentCalendar /></L>} />
         <Route path="/clinic/hospitalizations" element={<L><HospitalizationList /></L>} />
@@ -176,6 +182,7 @@ export default function AppRouter() {
         <Route path="/pharmacy/purchase-orders" element={<L><PurchaseOrderList /></L>} />
         <Route path="/pharmacy/purchase-orders/new" element={<L><PurchaseOrderForm /></L>} />
         <Route path="/pharmacy/purchase-orders/:id" element={<L><PurchaseOrderForm /></L>} />
+        <Route path="/pharmacy/goods-receipts" element={<L><GoodsReceiptList /></L>} />
         <Route path="/pharmacy/goods-receipts/new" element={<L><GoodsReceiptForm /></L>} />
         <Route path="/pharmacy/goods-receipts/:id" element={<L><GoodsReceiptForm /></L>} />
         <Route path="/pharmacy/stock" element={<L><StockOverview /></L>} />
@@ -193,8 +200,11 @@ export default function AppRouter() {
         <Route path="/settings/tenant" element={<L><TenantSettings /></L>} />
         <Route path="/settings/reference" element={<L><ReferenceData /></L>} />
         <Route path="/settings/billing" element={<L><BillingPage /></L>} />
+        <Route path="/settings/integrations" element={<L><IntegrationsPage scope="tenant" /></L>} />
+        <Route path="/settings" element={<Navigate to="/settings/profile" replace />} />
 
         {/* Superadmin */}
+        <Route path="/superadmin" element={<Navigate to="/superadmin/dashboard" replace />} />
         <Route path="/superadmin/dashboard" element={<L><PlatformDashboard /></L>} />
         <Route path="/superadmin/tenants" element={<L><TenantListAdmin /></L>} />
         <Route path="/superadmin/tenants/:id" element={<L><TenantDetailAdmin /></L>} />
@@ -203,6 +213,7 @@ export default function AppRouter() {
         <Route path="/superadmin/demo-requests" element={<L><DemoRequestListAdmin /></L>} />
         <Route path="/superadmin/contacts" element={<L><ContactListAdmin /></L>} />
         <Route path="/superadmin/audit-log" element={<L><AuditLogAdmin /></L>} />
+        <Route path="/superadmin/integrations" element={<L><IntegrationsPage scope="platform" /></L>} />
       </Route>
 
       {/* Catch-all */}

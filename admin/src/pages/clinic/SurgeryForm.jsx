@@ -33,7 +33,7 @@ const SurgeryForm = () => {
     }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
 
     const loadTeam = async () => {
-        const res = await api.get('/v1/settings/team', token);
+        const res = await api.get('/v1/team', token);
         if (res.success) setTeamMembers(res.data || []);
     };
 
