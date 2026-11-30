@@ -112,8 +112,16 @@ if (process.env.NODE_ENV !== 'production') {
 }
 
 // Health check
-app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', service: 'RecallVET API', version: '1.0.0' });
+// Health check — ?deep=1 also checks the database (used by the uptime monitor)
+app.get('/api/health', async (req, res) => {
+  const body = { status: 'ok', service: 'RecallVET API', version: '1.0.0' };
+  if (!req.query.deep) return res.json(body);
+  try {
+    await require('./config/db').query('SELECT 1');
+    res.json({ ...body, database: 'ok' });
+  } catch (err) {
+    res.status(503).json({ ...body, status: 'degraded', database: 'unreachable' });
+  }
 });
 
 // Routes

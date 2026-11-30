@@ -127,6 +127,39 @@ services:
       - certbot_data:/var/www/certbot
     entrypoint: "/bin/sh -c 'trap exit TERM; while :; do certbot renew; sleep 12h & wait $${!}; done;'"
 
+  # Daily MySQL dump + uploads archive into ./backups on the host (BACKUP_KEEP_DAYS, default 14)
+  db-backup:
+    image: mysql:8.0
+    container_name: recallvet-db-backup
+    restart: always
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      MYSQL_PWD: ${DB_ROOT_PASSWORD}
+      DB_NAME: ${DB_NAME}
+      KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
+    volumes:
+      - ./backups:/backups
+      - uploads_data:/uploads:ro
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - |
+        mkdir -p /backups/mysql /backups/uploads
+        while true; do
+          ts=$$(date +%Y%m%d-%H%M)
+          if mysqldump -h db -u root --single-transaction --routines --triggers --no-tablespaces "$$DB_NAME" | gzip > /backups/mysql/$$DB_NAME-$$ts.sql.gz.tmp; then
+            mv /backups/mysql/$$DB_NAME-$$ts.sql.gz.tmp /backups/mysql/$$DB_NAME-$$ts.sql.gz && echo "[backup] $$ts OK"
+          else
+            rm -f /backups/mysql/$$DB_NAME-$$ts.sql.gz.tmp; echo "[backup] $$ts FAILED"
+          fi
+          tar -czf /backups/uploads/uploads-$$ts.tar.gz -C /uploads . 2>/dev/null || echo "[backup] uploads archive failed"
+          find /backups/mysql /backups/uploads -type f -mtime +$$KEEP_DAYS -delete
+          sleep 86400
+        done
+    networks:
+      - recallvet
+
 volumes:
   mysql_data:
   uploads_data:
