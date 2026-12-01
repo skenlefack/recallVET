@@ -183,7 +183,8 @@ router.post('/:id/pay', recordPayment, validate, asyncHandler(async (req, res) =
 
     // Check total paid
     const [[{ total_paid }]] = await conn.query('SELECT COALESCE(SUM(amount),0) as total_paid FROM rv_payment WHERE invoice_id = ?', [req.params.id]);
-    const newStatus = total_paid >= inv[0].total_amount ? 'paid' : 'partially_paid';
+    // DECIMAL values come back from mysql2 as strings: compare them as numbers
+    const newStatus = Number(total_paid) >= Number(inv[0].total_amount) ? 'paid' : 'partially_paid';
     await conn.query('UPDATE rv_invoice SET status = ? WHERE id = ?', [newStatus, req.params.id]);
 
     await conn.commit();

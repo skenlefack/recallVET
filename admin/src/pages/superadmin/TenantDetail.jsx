@@ -1,12 +1,15 @@
 import { useState, useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { api, getToken } from '../../services/api'
+import useConfirm from '../../hooks/useConfirm'
+import { apiErrorMessage } from '../../components/ConfirmModal'
 
 export default function TenantDetail() {
   const { id } = useParams()
   const [tenant, setTenant] = useState(null)
   const [loading, setLoading] = useState(true)
   const [toggling, setToggling] = useState(false)
+  const { confirm, alert, dialog } = useConfirm()
 
   useEffect(() => { loadTenant() }, [id])
 
@@ -19,9 +22,10 @@ export default function TenantDetail() {
 
   const toggleTenant = async () => {
     const action = tenant.is_active ? 'désactiver' : 'activer'
-    if (!window.confirm(`Êtes-vous sûr de vouloir ${action} "${tenant.name}" ?`)) return
+    if (!(await confirm({ title: `${action[0].toUpperCase()}${action.slice(1)} la clinique`, message: `Êtes-vous sûr de vouloir ${action} "${tenant.name}" ?`, confirmLabel: action[0].toUpperCase() + action.slice(1), variant: tenant.is_active ? 'danger' : 'success' }))) return
     setToggling(true)
-    await api.put(`/admin/tenants/${id}/toggle`, {}, getToken())
+    const res = await api.put(`/admin/tenants/${id}/toggle`, {}, getToken())
+    if (!res.success) alert(apiErrorMessage(res, 'Action impossible'))
     await loadTenant()
     setToggling(false)
   }
@@ -58,6 +62,7 @@ export default function TenantDetail() {
 
   return (
     <div>
+      {dialog}
       <div className="rv-breadcrumb">
         <Link to="/dashboard">Accueil</Link>
         <span className="separator"><i className="fas fa-chevron-right" /></span>

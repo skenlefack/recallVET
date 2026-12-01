@@ -88,7 +88,7 @@ router.post('/', can('sell'), createRetailSale, validate, asyncHandler(async (re
         // Decrement stock
         if (l.lot_id) {
           const [lots] = await conn.query('SELECT * FROM rv_stock_lot WHERE id = ? AND tenant_id = ? FOR UPDATE', [l.lot_id, req.tenant.id]);
-          if (lots.length && lots[0].quantity_on_hand >= qty) {
+          if (lots.length && Number(lots[0].quantity_on_hand) >= Number(qty)) {
             await conn.query('UPDATE rv_stock_lot SET quantity_on_hand = quantity_on_hand - ? WHERE id = ?', [qty, l.lot_id]);
             await conn.query(
               `INSERT INTO rv_stock_movement (tenant_id, product_id, lot_id, from_location_id, movement_type, quantity, reference_type, reference_id, performed_by)

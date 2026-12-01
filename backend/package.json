@@ -9,7 +9,8 @@
     "migrate": "node run-migrations.js",
     "check:endpoints": "node scripts/check-admin-endpoints.js",
     "test": "jest --forceExit --detectOpenHandles",
-    "test:coverage": "jest --forceExit --detectOpenHandles --coverage"
+    "test:coverage": "jest --forceExit --detectOpenHandles --coverage",
+    "test:db": "jest --config jest.db.config.js --forceExit"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

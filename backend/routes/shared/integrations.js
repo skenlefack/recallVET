@@ -140,7 +140,9 @@ function createIntegrationRouter(scope) {
 
     let existingSecrets = {};
     try { existingSecrets = store.decryptSecrets(row.secrets); } catch { existingSecrets = {}; }
-    const settings = b.settings !== undefined ? (b.settings || {}) : (JSON.parse(row.settings || '{}'));
+    // mysql2 returns JSON columns already parsed (the unit-test mocks return strings)
+    const storedSettings = typeof row.settings === 'string' ? JSON.parse(row.settings || '{}') : (row.settings || {});
+    const settings = b.settings !== undefined ? (b.settings || {}) : storedSettings;
     const secrets = store.mergeSecrets(existingSecrets, b.secrets);
     let connector = row.connector ? (typeof row.connector === 'string' ? JSON.parse(row.connector) : row.connector) : null;
     if (b.connector !== undefined) connector = b.connector;

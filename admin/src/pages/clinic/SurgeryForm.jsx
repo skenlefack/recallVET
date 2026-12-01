@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, getToken } from '../../services/api';
+import useConfirm from '../../hooks/useConfirm';
 
 const SurgeryForm = () => {
     const { id } = useParams();
@@ -24,6 +25,7 @@ const SurgeryForm = () => {
     const [loading, setLoading] = useState(false);
     const [saving, setSaving] = useState(false);
     const [toast, setToast] = useState(null);
+    const { confirm, dialog } = useConfirm();
 
     const statusLabels = { planned: 'Planifiée', in_progress: 'En cours', completed: 'Terminée', cancelled: 'Annulée' };
 
@@ -85,7 +87,7 @@ const SurgeryForm = () => {
     };
 
     const handleComplete = async () => {
-        if (!window.confirm('Confirmer la fin de la chirurgie ?')) return;
+        if (!(await confirm({ title: 'Fin de la chirurgie', message: 'Confirmer la fin de la chirurgie ?', confirmLabel: 'Terminer', variant: 'success', icon: 'fas fa-check-circle' }))) return;
         setSaving(true);
         const res = await api.post(`/v1/clinic/surgeries/${id}/complete`, {}, token);
         if (res.success) {
@@ -98,7 +100,7 @@ const SurgeryForm = () => {
     };
 
     const handleCancel = async () => {
-        if (!window.confirm('Confirmer l\'annulation de la chirurgie ?')) return;
+        if (!(await confirm({ title: 'Annuler la chirurgie', message: 'Confirmer l\'annulation de la chirurgie ?', confirmLabel: 'Annuler la chirurgie', cancelLabel: 'Retour' }))) return;
         setSaving(true);
         const res = await api.post(`/v1/clinic/surgeries/${id}/cancel`, {}, token);
         if (res.success) {
@@ -130,6 +132,7 @@ const SurgeryForm = () => {
 
     return (
         <div className="container-fluid">
+            {dialog}
             {toast && (
                 <div className={`alert alert-${toast.type} alert-dismissible fade show position-fixed`}
                     style={{ top: 20, right: 20, zIndex: 9999, minWidth: 300 }}>

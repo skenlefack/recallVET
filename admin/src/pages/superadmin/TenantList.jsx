@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { api, getToken } from '../../services/api'
 import Pagination from '../../components/Pagination'
+import useConfirm from '../../hooks/useConfirm'
+import { apiErrorMessage } from '../../components/ConfirmModal'
 
 export default function TenantList() {
   const [tenants, setTenants] = useState([])
@@ -9,6 +11,7 @@ export default function TenantList() {
   const [search, setSearch] = useState('')
   const [currentPage, setCurrentPage] = useState(1)
   const [totalItems, setTotalItems] = useState(0)
+  const { confirm, alert, dialog } = useConfirm()
   const itemsPerPage = 10
 
   useEffect(() => { loadTenants() }, [currentPage])
@@ -25,8 +28,9 @@ export default function TenantList() {
 
   const toggleTenant = async (id, name, isActive) => {
     const action = isActive ? 'désactiver' : 'activer'
-    if (!window.confirm(`Êtes-vous sûr de vouloir ${action} "${name}" ?`)) return
-    await api.put(`/admin/tenants/${id}/toggle`, {}, getToken())
+    if (!(await confirm({ title: `${action[0].toUpperCase()}${action.slice(1)} la clinique`, message: `Êtes-vous sûr de vouloir ${action} "${name}" ?`, confirmLabel: action[0].toUpperCase() + action.slice(1), variant: isActive ? 'danger' : 'success' }))) return
+    const res = await api.put(`/admin/tenants/${id}/toggle`, {}, getToken())
+    if (!res.success) alert(apiErrorMessage(res, 'Action impossible'))
     loadTenants()
   }
 
@@ -58,6 +62,7 @@ export default function TenantList() {
 
   return (
     <div>
+      {dialog}
       <div className="rv-breadcrumb">
         <Link to="/dashboard">Accueil</Link>
         <span className="separator"><i className="fas fa-chevron-right" /></span>

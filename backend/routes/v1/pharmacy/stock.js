@@ -106,7 +106,7 @@ router.post('/movements', can('manageStock'), createStockMovement, validate, asy
     // For outgoing movements, decrement lot
     if (['adjustment_out', 'damaged', 'expired'].includes(b.movement_type) && b.lot_id) {
       const [lots] = await conn.query('SELECT * FROM rv_stock_lot WHERE id = ? AND tenant_id = ? FOR UPDATE', [b.lot_id, req.tenant.id]);
-      if (!lots.length || lots[0].quantity_on_hand < b.quantity) {
+      if (!lots.length || Number(lots[0].quantity_on_hand) < Number(b.quantity)) {
         await conn.rollback();
         return res.status(400).json({ success: false, message: 'Insufficient stock' });
       }
@@ -121,7 +121,7 @@ router.post('/movements', can('manageStock'), createStockMovement, validate, asy
     // For transfers
     if (b.movement_type === 'transfer' && b.lot_id && b.to_location_id) {
       const [lots] = await conn.query('SELECT * FROM rv_stock_lot WHERE id = ? AND tenant_id = ? FOR UPDATE', [b.lot_id, req.tenant.id]);
-      if (!lots.length || lots[0].quantity_on_hand < b.quantity) {
+      if (!lots.length || Number(lots[0].quantity_on_hand) < Number(b.quantity)) {
         await conn.rollback();
         return res.status(400).json({ success: false, message: 'Insufficient stock' });
       }

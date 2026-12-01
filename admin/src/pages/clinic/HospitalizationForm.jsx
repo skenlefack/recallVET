@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, getToken } from '../../services/api';
+import useConfirm from '../../hooks/useConfirm';
 
 const HospitalizationForm = () => {
     const { id } = useParams();
@@ -23,6 +24,7 @@ const HospitalizationForm = () => {
     const [loading, setLoading] = useState(false);
     const [saving, setSaving] = useState(false);
     const [toast, setToast] = useState(null);
+    const { confirm, dialog } = useConfirm();
 
     const statusLabels = { admitted: 'Admis', discharged: 'Sorti', transferred: 'Transféré', deceased: 'Décédé' };
 
@@ -84,7 +86,7 @@ const HospitalizationForm = () => {
     };
 
     const handleDischarge = async () => {
-        if (!window.confirm('Confirmer la sortie du patient ?')) return;
+        if (!(await confirm({ title: 'Sortie du patient', message: "Confirmer la sortie du patient ? L'hospitalisation sera clôturée.", confirmLabel: 'Confirmer la sortie', variant: 'primary', icon: 'fas fa-sign-out-alt' }))) return;
         setSaving(true);
         const res = await api.post(`/v1/clinic/hospitalizations/${id}/discharge`, {}, token);
         if (res.success) {
@@ -116,6 +118,7 @@ const HospitalizationForm = () => {
 
     return (
         <div className="container-fluid">
+            {dialog}
             {toast && (
                 <div className={`alert alert-${toast.type} alert-dismissible fade show position-fixed`}
                     style={{ top: 20, right: 20, zIndex: 9999, minWidth: 300 }}>

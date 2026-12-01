@@ -37,6 +37,8 @@ jobs:
       - run: cd backend && npm ci
       - run: cd backend && npm run migrate
       - run: cd backend && npm test
+      - name: Tests against the migrated MySQL database
+        run: cd backend && npm run test:db
       - name: Check admin API calls match backend routes
         run: cd backend && npm run check:endpoints
 

@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { api } from '../services/api'
+import useConfirm from '../hooks/useConfirm'
 
 /**
  * Button that downloads an authenticated API resource (CSV/PDF/attachment).
@@ -7,6 +8,7 @@ import { api } from '../services/api'
  */
 export default function DownloadButton({ endpoint, filename, inline = false, className = 'btn btn-outline-secondary btn-sm', title, children }) {
   const [busy, setBusy] = useState(false)
+  const { alert, dialog } = useConfirm()
 
   const handleClick = async () => {
     // Open the tab now (inside the click handler) so it is not treated as a popup
@@ -16,14 +18,17 @@ export default function DownloadButton({ endpoint, filename, inline = false, cla
     setBusy(false)
     if (!res.success) {
       if (targetWindow) targetWindow.close()
-      window.alert(res.message || 'Téléchargement impossible')
+      alert({ title: 'Téléchargement', message: res.message || 'Téléchargement impossible' })
     }
   }
 
   return (
+    <>
+    {dialog}
     <button type="button" className={className} onClick={handleClick} disabled={busy} title={title}>
       {busy ? <span className="spinner-border spinner-border-sm me-1" /> : null}
       {children}
     </button>
+    </>
   )
 }

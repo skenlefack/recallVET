@@ -105,8 +105,8 @@ router.post('/', can('manageStock'), createGoodsReceipt, validate, asyncHandler(
       // Update PO status if linked
       if (b.po_id) {
         const [poLines] = await conn.query('SELECT * FROM rv_purchase_order_line WHERE po_id = ?', [b.po_id]);
-        const allReceived = poLines.every(pl => pl.quantity_received >= pl.quantity_ordered);
-        const anyReceived = poLines.some(pl => pl.quantity_received > 0);
+        const allReceived = poLines.every(pl => Number(pl.quantity_received) >= Number(pl.quantity_ordered));
+        const anyReceived = poLines.some(pl => Number(pl.quantity_received) > 0);
         const newStatus = allReceived ? 'received' : anyReceived ? 'partially_received' : 'submitted';
         await conn.query('UPDATE rv_purchase_order SET status = ? WHERE id = ? AND tenant_id = ?', [newStatus, b.po_id, req.tenant.id]);
       }

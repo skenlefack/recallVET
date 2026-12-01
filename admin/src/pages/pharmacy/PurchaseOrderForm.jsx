@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, getToken } from '../../services/api';
+import useConfirm from '../../hooks/useConfirm';
 
 const emptyLine = () => ({ product_id: '', product_name: '', quantity: 1, unit_cost: 0 });
 
@@ -19,6 +20,7 @@ const PurchaseOrderForm = () => {
     const [loading, setLoading] = useState(false);
     const [saving, setSaving] = useState(false);
     const [toast, setToast] = useState(null);
+    const { confirm, dialog } = useConfirm();
     const [poStatus, setPoStatus] = useState('draft');
 
     useEffect(() => {
@@ -119,7 +121,7 @@ const PurchaseOrderForm = () => {
     };
 
     const handleCancelPo = async () => {
-        if (!id || !window.confirm('Annuler ce bon de commande ?')) return;
+        if (!id || !(await confirm({ title: 'Annuler le bon de commande', message: 'Annuler ce bon de commande ? Cette action est définitive.', confirmLabel: 'Annuler le BC', cancelLabel: 'Retour' }))) return;
         const res = await api.post(`/v1/pharmacy/purchase-orders/${id}/cancel`, {}, token);
         if (res.success) {
             setToast({ type: 'success', message: 'BC annulé' });
@@ -133,6 +135,7 @@ const PurchaseOrderForm = () => {
 
     return (
         <div className="container-fluid">
+            {dialog}
             {toast && (
                 <div className={`alert alert-${toast.type} alert-dismissible fade show position-fixed`}
                     style={{ top: 20, right: 20, zIndex: 9999, minWidth: 300 }}>

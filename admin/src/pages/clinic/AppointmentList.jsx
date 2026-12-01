@@ -3,6 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { api, getToken } from '../../services/api';
 import Pagination from '../../components/Pagination';
 import DetailOffcanvas from '../../components/DetailOffcanvas';
+import useConfirm from '../../hooks/useConfirm';
+import { apiErrorMessage } from '../../components/ConfirmModal';
 
 const AppointmentList = () => {
     const token = getToken();
@@ -15,6 +17,7 @@ const AppointmentList = () => {
     const [itemsPerPage, setItemsPerPage] = useState(10);
     const [totalItems, setTotalItems] = useState(0);
     const [detailId, setDetailId] = useState(null);
+    const { confirm, alert, dialog } = useConfirm();
 
     const statusColors = {
         scheduled: 'secondary', confirmed: 'primary', checked_in: 'info',
@@ -46,20 +49,21 @@ const AppointmentList = () => {
     const statusActions = { checked_in: 'check-in', cancelled: 'cancel', no_show: 'no-show' };
 
     const updateStatus = async (id, status) => {
-        if (status === 'cancelled' && !window.confirm('Annuler ce rendez-vous ?')) return;
+        if (status === 'cancelled' && !(await confirm({ title: 'Annuler le rendez-vous', message: 'Annuler ce rendez-vous ? Le vétérinaire sera prévenu.', confirmLabel: 'Annuler le RDV', cancelLabel: 'Retour' }))) return;
         const res = await api.post(`/v1/clinic/appointments/${id}/${statusActions[status]}`, {}, token);
         if (res.success) fetchAppointments();
-        else window.alert(res.message || 'Action impossible');
+        else alert(apiErrorMessage(res, 'Action impossible'));
     };
 
     const convertToEncounter = async (id) => {
         const res = await api.post(`/v1/clinic/appointments/${id}/convert`, {}, token);
         if (res.success && res.data?.encounter_id) navigate(`/clinic/encounters/${res.data.encounter_id}`);
-        else window.alert(res.message || 'Conversion impossible');
+        else alert(apiErrorMessage(res, 'Conversion impossible'));
     };
 
     return (
         <div className="container-fluid">
+            {dialog}
             <div className="rv-breadcrumb">
                 <Link to="/dashboard">Accueil</Link>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
