@@ -1,0 +1,128 @@
+{
+  "superAdmin": "المشرف العام",
+  "subscriptionStatus": {
+    "active": "نشط",
+    "trialing": "تجريبي",
+    "past_due": "متأخر السداد",
+    "cancelled": "ملغى",
+    "expired": "منتهي"
+  },
+  "toggle": {
+    "activateTitle": "تفعيل العيادة",
+    "deactivateTitle": "تعطيل العيادة",
+    "activateMessage": "هل أنت متأكد من رغبتك في تفعيل «{{name}}»؟",
+    "deactivateMessage": "هل أنت متأكد من رغبتك في تعطيل «{{name}}»؟",
+    "activate": "تفعيل",
+    "deactivate": "تعطيل",
+    "failed": "تعذّر تنفيذ الإجراء"
+  },
+  "fields": {
+    "name": "الاسم",
+    "email": "البريد الإلكتروني",
+    "plan": "الباقة",
+    "practice": "العيادة",
+    "country": "البلد",
+    "role": "الدور",
+    "createdOn": "تاريخ الإنشاء",
+    "tenant": "المستأجر"
+  },
+  "auditLog": {
+    "allTenants": "جميع المستأجرين",
+    "allEntities": "جميع الكيانات",
+    "allActions": "جميع الإجراءات",
+    "from": "من",
+    "to": "إلى",
+    "empty": "لم يتم العثور على أي إدخال",
+    "user": "المستخدم",
+    "action": "الإجراء",
+    "entity": "الكيان",
+    "oldValues": "السابق: {{fields}}",
+    "itemName": "إدخالات"
+  },
+  "contactList": {
+    "title": "رسائل التواصل",
+    "searchPlaceholder": "البحث بالاسم أو البريد الإلكتروني أو الموضوع...",
+    "loading": "جارٍ تحميل الرسائل...",
+    "empty": "لم يتم العثور على أي رسالة",
+    "subject": "الموضوع",
+    "message": "الرسالة",
+    "itemName": "رسائل"
+  },
+  "demoRequests": {
+    "title": "طلبات العرض التوضيحي",
+    "searchPlaceholder": "البحث بالاسم أو البريد الإلكتروني...",
+    "loading": "جارٍ تحميل الطلبات...",
+    "empty": "لم يتم العثور على أي طلب",
+    "status": {
+      "new": "جديد",
+      "contacted": "تم التواصل",
+      "completed": "مكتمل",
+      "converted": "تم التحويل",
+      "cancelled": "ملغى"
+    },
+    "markContacted": "وضع علامة «تم التواصل»",
+    "markCompleted": "وضع علامة «مكتمل»",
+    "itemName": "طلبات"
+  },
+  "platform": {
+    "loadError": "تعذّر تحميل لوحة التحكم",
+    "activeTenants": "المستأجرون النشطون",
+    "activeSubscriptions": "الاشتراكات النشطة",
+    "trials": "في الفترة التجريبية",
+    "recentSignups": "التسجيلات الأخيرة"
+  },
+  "subscriptions": {
+    "searchPlaceholder": "البحث حسب المستأجر...",
+    "loading": "جارٍ تحميل الاشتراكات...",
+    "empty": "لم يتم العثور على أي اشتراك",
+    "start": "البداية",
+    "end": "النهاية",
+    "itemName": "اشتراكات"
+  },
+  "tenantDetail": {
+    "loading": "جارٍ تحميل المستأجر...",
+    "loadError": "تعذّر تحميل تفاصيل المستأجر.",
+    "information": "المعلومات",
+    "slug": "المعرّف (Slug)",
+    "address": "العنوان",
+    "trialStart": "بداية الفترة التجريبية",
+    "trialEnd": "نهاية الفترة التجريبية",
+    "periodStart": "بداية الفترة",
+    "periodEnd": "نهاية الفترة",
+    "billing": "الفوترة",
+    "yearly": "سنوية",
+    "monthly": "شهرية",
+    "price": "السعر",
+    "pricePerMonth": "{{price}} XAF/شهر",
+    "noSubscription": "لا يوجد اشتراك",
+    "members": "أعضاء الفريق",
+    "joinedOn": "تاريخ التسجيل",
+    "noMembers": "لم يتم العثور على أي عضو",
+    "owner": "المالك",
+    "admin": "مسؤول"
+  },
+  "tenantList": {
+    "searchPlaceholder": "البحث بالاسم...",
+    "loading": "جارٍ تحميل المستأجرين...",
+    "empty": "لم يتم العثور على أي مستأجر",
+    "created": "تاريخ الإنشاء",
+    "today": "اليوم",
+    "yesterday": "أمس",
+    "daysAgo": "منذ {{days}} يوم",
+    "monthsAgo": "منذ {{months}} شهر",
+    "itemName": "مستأجرين"
+  },
+  "userList": {
+    "searchPlaceholder": "البحث بالاسم أو البريد الإلكتروني...",
+    "loading": "جارٍ تحميل المستخدمين...",
+    "empty": "لم يتم العثور على أي مستخدم",
+    "roles": {
+      "superadmin": "المشرف العام",
+      "admin": "مسؤول",
+      "veterinarian": "طبيب بيطري",
+      "assistant": "مساعد",
+      "receptionist": "موظف استقبال"
+    },
+    "itemName": "مستخدمين"
+  }
+}

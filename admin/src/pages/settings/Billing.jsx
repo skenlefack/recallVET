@@ -1,11 +1,15 @@
 import { useState, useEffect } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { api, getToken } from '../../services/api'
 import { startCheckout, openBillingPortal, cancelSubscription } from '../../services/billing'
 import ConfirmModal from '../../components/ConfirmModal'
 import Toast from '../../components/Toast'
 
+const SUB_STATUSES = ['trialing', 'active', 'past_due', 'cancelled', 'expired']
+
 export default function Billing() {
+  const { t, i18n } = useTranslation()
   const [currentSub, setCurrentSub] = useState(null)
   const [plans, setPlans] = useState([])
   const [invoices, setInvoices] = useState([])
@@ -23,14 +27,14 @@ export default function Billing() {
   // Stripe Checkout redirects back here with ?success=true or ?canceled=true
   useEffect(() => {
     if (searchParams.get('success')) {
-      setNotice({ type: 'success', text: "Paiement confirmé. Votre abonnement sera activé dans quelques instants (la mise à jour peut prendre jusqu'à une minute)." })
+      setNotice({ type: 'success', text: t('settings.billing.paymentConfirmed') })
       // The Stripe webhook may land just after the redirect: reload once more shortly
-      const t = setTimeout(loadAll, 4000)
+      const timer = setTimeout(loadAll, 4000)
       setSearchParams({}, { replace: true })
-      return () => clearTimeout(t)
+      return () => clearTimeout(timer)
     }
     if (searchParams.get('canceled') || searchParams.get('cancelled')) {
-      setNotice({ type: 'warning', text: "Paiement annulé. Aucun montant n'a été débité." })
+      setNotice({ type: 'warning', text: t('settings.billing.paymentCancelled') })
       setSearchParams({}, { replace: true })
     }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
@@ -66,7 +70,7 @@ export default function Billing() {
       return
     }
     setShowCancel(false)
-    setToast({ type: 'success', message: "Votre abonnement sera résilié à la fin de la période en cours." })
+    setToast({ type: 'success', message: t('settings.common.cancelDone') })
     loadAll()
   }
 
@@ -87,18 +91,17 @@ export default function Billing() {
 
   const statusBadge = (status) => {
     const colors = { trialing: 'info', active: 'success', past_due: 'warning', cancelled: 'secondary', expired: 'danger' }
-    const labels = { trialing: 'Essai', active: 'Actif', past_due: 'Impayé', cancelled: 'Annulé', expired: 'Expiré' }
-    return <span className={`badge bg-${colors[status] || 'secondary'}`}>{labels[status] || status}</span>
+    return <span className={`badge bg-${colors[status] || 'secondary'}`}>{SUB_STATUSES.includes(status) ? t(`settings.common.subscriptionStatus.${status}`) : status}</span>
   }
 
   const formatDate = (date) => {
     if (!date) return '-'
-    return new Date(date).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' })
+    return new Date(date).toLocaleDateString(i18n.language, { day: '2-digit', month: '2-digit', year: 'numeric' })
   }
 
   const formatPrice = (price) => {
     if (price == null) return '-'
-    return new Intl.NumberFormat('fr-FR').format(price) + ' XAF'
+    return new Intl.NumberFormat(i18n.language).format(price) + ' XAF'
   }
 
   const isCurrentPlan = (plan) => {
@@ -114,27 +117,27 @@ export default function Billing() {
   if (loading) return (
     <div className="loading-container">
       <div className="spinner-border text-success" />
-      <p>Chargement...</p>
+      <p>{t('common.loading')}</p>
     </div>
   )
 
   return (
     <div>
       <div className="rv-breadcrumb">
-        <Link to="/dashboard">Accueil</Link>
+        <Link to="/dashboard">{t('nav.home')}</Link>
         <span className="separator"><i className="fas fa-chevron-right" /></span>
-        <Link to="/settings/subscription">Paramètres</Link>
+        <Link to="/settings/subscription">{t('nav.settings')}</Link>
         <span className="separator"><i className="fas fa-chevron-right" /></span>
-        <span>Facturation</span>
+        <span>{t('nav.billing')}</span>
       </div>
       <div className="page-title-bar">
-        <h4><i className="fas fa-file-invoice-dollar me-2" />Facturation</h4>
+        <h4><i className="fas fa-file-invoice-dollar me-2" />{t('nav.billing')}</h4>
       </div>
 
       {/* Plan actuel */}
       {currentSub && (
         <div className="card form-card mb-4">
-          <div className="card-header"><i className="fas fa-box-open me-2" />Plan actuel</div>
+          <div className="card-header"><i className="fas fa-box-open me-2" />{t('settings.common.currentPlan')}</div>
           <div className="card-body">
             <div className="d-flex align-items-center gap-3 flex-wrap">
               <span className="badge bg-primary px-3 py-2" style={{ fontSize: '1.1rem' }}>
@@ -142,28 +145,28 @@ export default function Billing() {
               </span>
               {statusBadge(currentSub.status)}
               {currentSub.price_monthly != null && (
-                <span className="text-muted">{formatPrice(currentSub.price_monthly)}/mois</span>
+                <span className="text-muted">{formatPrice(currentSub.price_monthly)}{t('settings.common.perMonth')}</span>
               )}
               {currentSub.current_period_end && (
                 <span className="text-muted ms-auto">
-                  <i className="fas fa-calendar me-1" />Prochaine échéance : {formatDate(currentSub.current_period_end)}
+                  <i className="fas fa-calendar me-1" />{t('settings.billing.nextDueDate', { date: formatDate(currentSub.current_period_end) })}
                 </span>
               )}
             </div>
             {cancelScheduled && (
               <div className="alert alert-warning mt-3 mb-0 py-2">
                 <i className="fas fa-hourglass-end me-2" />
-                Résiliation programmée : l'abonnement reste actif jusqu'au {formatDate(currentSub.current_period_end)}.
+                {t('settings.billing.cancelScheduled', { date: formatDate(currentSub.current_period_end) })}
               </div>
             )}
             <div className="d-flex gap-2 flex-wrap mt-3">
               <button className="btn btn-outline-primary btn-sm" onClick={handlePortal} disabled={!!busy}>
                 {busy === 'portal' ? <span className="spinner-border spinner-border-sm me-1" /> : <i className="fas fa-credit-card me-1" />}
-                Gérer le paiement et les factures
+                {t('settings.billing.managePaymentAndInvoices')}
               </button>
               {isPaidActive && !cancelScheduled && (
                 <button className="btn btn-outline-danger btn-sm" onClick={() => { setCancelError(null); setShowCancel(true) }} disabled={!!busy}>
-                  <i className="fas fa-ban me-1" />Résilier l'abonnement
+                  <i className="fas fa-ban me-1" />{t('settings.common.cancelTitle')}
                 </button>
               )}
             </div>
@@ -175,18 +178,18 @@ export default function Billing() {
         <div className={`alert alert-${notice.type} alert-dismissible mb-4`}>
           <i className={`fas ${notice.type === 'success' ? 'fa-check-circle' : notice.type === 'warning' ? 'fa-exclamation-triangle' : 'fa-info-circle'} me-2`} />
           {notice.text}
-          <button type="button" className="btn-close" aria-label="Fermer" onClick={() => setNotice(null)} />
+          <button type="button" className="btn-close" aria-label={t('common.close')} onClick={() => setNotice(null)} />
         </div>
       )}
 
       {/* Plans disponibles */}
       <div className="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-        <h5 className="mb-0"><i className="fas fa-th-large me-2" />Plans disponibles</h5>
-        <div className="btn-group btn-group-sm" role="group" aria-label="Cycle de facturation">
+        <h5 className="mb-0"><i className="fas fa-th-large me-2" />{t('settings.billing.availablePlans')}</h5>
+        <div className="btn-group btn-group-sm" role="group" aria-label={t('settings.billing.billingCycle')}>
           <button type="button" className={`btn ${billingCycle === 'monthly' ? 'btn-rv-primary' : 'btn-outline-secondary'}`}
-            onClick={() => setBillingCycle('monthly')}>Mensuel</button>
+            onClick={() => setBillingCycle('monthly')}>{t('settings.billing.monthly')}</button>
           <button type="button" className={`btn ${billingCycle === 'yearly' ? 'btn-rv-primary' : 'btn-outline-secondary'}`}
-            onClick={() => setBillingCycle('yearly')}>Annuel</button>
+            onClick={() => setBillingCycle('yearly')}>{t('settings.billing.yearly')}</button>
         </div>
       </div>
       {plans.length > 0 ? (
@@ -209,16 +212,16 @@ export default function Billing() {
                       {billingCycle === 'yearly' && plan.price_yearly != null ? (
                         <>
                           <span style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>
-                            {Number(plan.price_yearly) > 0 ? formatPrice(plan.price_yearly) : 'Gratuit'}
+                            {Number(plan.price_yearly) > 0 ? formatPrice(plan.price_yearly) : t('settings.billing.free')}
                           </span>
-                          {Number(plan.price_yearly) > 0 && <span className="text-muted"> /an</span>}
+                          {Number(plan.price_yearly) > 0 && <span className="text-muted"> {t('settings.common.perYear')}</span>}
                         </>
                       ) : (
                         <>
                           <span style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>
-                            {plan.price_monthly != null && Number(plan.price_monthly) > 0 ? formatPrice(plan.price_monthly) : 'Gratuit'}
+                            {plan.price_monthly != null && Number(plan.price_monthly) > 0 ? formatPrice(plan.price_monthly) : t('settings.billing.free')}
                           </span>
-                          {Number(plan.price_monthly) > 0 && <span className="text-muted"> /mois</span>}
+                          {Number(plan.price_monthly) > 0 && <span className="text-muted"> {t('settings.common.perMonth')}</span>}
                         </>
                       )}
                     </div>
@@ -226,7 +229,7 @@ export default function Billing() {
                     {isCurrent && (
                       <div className="text-center mb-3">
                         <span className="badge bg-success px-3 py-1">
-                          <i className="fas fa-check me-1" />Plan actuel
+                          <i className="fas fa-check me-1" />{t('settings.common.currentPlan')}
                         </span>
                       </div>
                     )}
@@ -235,13 +238,13 @@ export default function Billing() {
                       {plan.max_users != null && (
                         <li className="py-1 border-bottom">
                           <i className="fas fa-users me-2 text-muted" style={{ width: '20px' }} />
-                          {plan.max_users === -1 ? 'Utilisateurs illimités' : `${plan.max_users} utilisateur(s)`}
+                          {plan.max_users === -1 ? t('settings.billing.unlimitedUsers') : t('settings.billing.usersCount', { n: plan.max_users })}
                         </li>
                       )}
                       {plan.max_animals != null && (
                         <li className="py-1 border-bottom">
                           <i className="fas fa-paw me-2 text-muted" style={{ width: '20px' }} />
-                          {plan.max_animals === null || plan.max_animals === -1 ? 'Animaux illimités' : `${plan.max_animals} animaux`}
+                          {plan.max_animals === null || plan.max_animals === -1 ? t('settings.billing.unlimitedAnimals') : t('settings.billing.animalsCount', { n: plan.max_animals })}
                         </li>
                       )}
                       {Object.entries(features).map(([key, val]) => (
@@ -258,7 +261,7 @@ export default function Billing() {
                     <div className="text-center mt-3">
                       {isCurrent ? (
                         <button className="btn btn-outline-success w-100" disabled>
-                          <i className="fas fa-check me-1" />Plan actuel
+                          <i className="fas fa-check me-1" />{t('settings.common.currentPlan')}
                         </button>
                       ) : (
                         <button
@@ -269,7 +272,7 @@ export default function Billing() {
                           {busy === `checkout:${plan.code}`
                             ? <span className="spinner-border spinner-border-sm me-1" />
                             : <i className="fas fa-arrow-up me-1" />}
-                          Choisir ce plan
+                          {t('settings.billing.choosePlan')}
                         </button>
                       )}
                     </div>
@@ -283,7 +286,7 @@ export default function Billing() {
         <div className="card form-card mb-4">
           <div className="card-body text-center text-muted py-4">
             <i className="fas fa-th-large fa-2x mb-2 d-block" />
-            Aucun plan disponible pour le moment.
+            {t('settings.billing.noPlans')}
           </div>
         </div>
       )}
@@ -291,13 +294,13 @@ export default function Billing() {
       {/* Upgrade message */}
       <div className="alert alert-light border mb-4">
         <i className="fas fa-lock me-2" />
-        Le paiement est traité de manière sécurisée par Stripe. Vous serez redirigé vers la page de paiement puis ramené ici.
+        {t('settings.billing.stripeNotice')}
       </div>
 
       {/* Historique de facturation */}
       <div className="card form-card">
         <div className="card-header">
-          <i className="fas fa-receipt me-2" />Historique de facturation
+          <i className="fas fa-receipt me-2" />{t('settings.billing.history')}
         </div>
         <div className="card-body p-0">
           {invoices.length > 0 ? (
@@ -305,10 +308,10 @@ export default function Billing() {
               <table className="table table-hover mb-0">
                 <thead className="table-light">
                   <tr>
-                    <th>Date</th>
-                    <th>Description</th>
-                    <th>Montant</th>
-                    <th>Statut</th>
+                    <th>{t('common.date')}</th>
+                    <th>{t('settings.billing.description')}</th>
+                    <th>{t('settings.billing.amount')}</th>
+                    <th>{t('common.status')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -319,7 +322,7 @@ export default function Billing() {
                       <td>{formatPrice(inv.amount)}</td>
                       <td>
                         <span className={`badge bg-${inv.status === 'paid' ? 'success' : inv.status === 'pending' ? 'warning' : 'secondary'}`}>
-                          {inv.status === 'paid' ? 'Payée' : inv.status === 'pending' ? 'En attente' : inv.status || '-'}
+                          {inv.status === 'paid' ? t('enums.invoiceStatus.paid') : inv.status === 'pending' ? t('settings.billing.pending') : inv.status || '-'}
                         </span>
                       </td>
                     </tr>
@@ -330,7 +333,7 @@ export default function Billing() {
           ) : (
             <div className="text-center text-muted py-4">
               <i className="fas fa-receipt fa-2x mb-2 d-block" />
-              Aucune facture pour le moment.
+              {t('settings.billing.noInvoices')}
             </div>
           )}
         </div>
@@ -338,9 +341,9 @@ export default function Billing() {
 
       <ConfirmModal
         show={showCancel}
-        title="Résilier l'abonnement"
-        message={`Votre abonnement restera actif jusqu'au ${formatDate(currentSub?.current_period_end)}, puis ne sera pas renouvelé. Vous pourrez souscrire à nouveau à tout moment.`}
-        confirmLabel="Confirmer la résiliation"
+        title={t('settings.common.cancelTitle')}
+        message={t('settings.billing.cancelMessage', { date: formatDate(currentSub?.current_period_end) })}
+        confirmLabel={t('settings.common.confirmCancel')}
         busy={busy === 'cancel'}
         error={cancelError}
         onConfirm={handleCancel}

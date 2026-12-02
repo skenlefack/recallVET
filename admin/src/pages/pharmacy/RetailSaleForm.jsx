@@ -1,10 +1,15 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api, getToken } from '../../services/api';
+import { useTranslation } from 'react-i18next';
+
+// RETAIL_PAYMENT_METHOD enum (backend/validators/enums.js), labels in enums.paymentMethod
+const PAYMENT_METHODS = ['cash', 'mobile_money', 'card', 'cheque', 'credit'];
 
 const emptyLine = () => ({ product_id: '', product_name: '', lot_id: '', quantity: 1, unit_price: 0 });
 
 const RetailSaleForm = () => {
+    const { t, i18n } = useTranslation();
     const navigate = useNavigate();
     const token = getToken();
     const searchTimeout = useRef(null);
@@ -111,17 +116,17 @@ const RetailSaleForm = () => {
     };
 
     const total = form.lines.reduce((sum, l) => sum + l.quantity * l.unit_price, 0);
-    const formatAmount = (amount) => new Intl.NumberFormat('fr-FR').format(Math.round(amount));
+    const formatAmount = (amount) => new Intl.NumberFormat(i18n.language).format(Math.round(amount));
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         setSaving(true);
         const res = await api.post('/v1/pharmacy/sales', form, token);
         if (res.success) {
-            setToast({ type: 'success', message: 'Vente enregistrée' });
+            setToast({ type: 'success', message: t('pharmacy.retailSaleForm.saved') });
             setTimeout(() => navigate('/pharmacy/sales'), 1000);
         } else {
-            setToast({ type: 'danger', message: res.message || 'Erreur' });
+            setToast({ type: 'danger', message: res.message || t('common.error') });
         }
         setSaving(false);
     };
@@ -137,18 +142,18 @@ const RetailSaleForm = () => {
             )}
 
             <div className="rv-breadcrumb">
-                <Link to="/dashboard">Accueil</Link>
+                <Link to="/dashboard">{t('nav.home')}</Link>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
-                <Link to="/pharmacy/sales">Pharmacie</Link>
+                <Link to="/pharmacy/sales">{t('nav.pharmacy')}</Link>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
-                <Link to="/pharmacy/sales">Ventes</Link>
+                <Link to="/pharmacy/sales">{t('nav.sales')}</Link>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
-                <span>Nouvelle</span>
+                <span>{t('pharmacy.common.newFeminine')}</span>
             </div>
             <div className="page-title-bar">
-                <h4><i className="fas fa-cash-register me-2" />Vente au comptoir</h4>
+                <h4><i className="fas fa-cash-register me-2" />{t('pharmacy.retailSaleForm.title')}</h4>
                 <Link to="/pharmacy/sales" className="btn btn-outline-secondary btn-sm">
-                    <i className="fas fa-arrow-left me-1" />Retour
+                    <i className="fas fa-arrow-left me-1" />{t('common.back')}
                 </Link>
             </div>
 
@@ -157,9 +162,9 @@ const RetailSaleForm = () => {
                     <div className="col-md-8">
                         <div className="card form-card mb-3">
                             <div className="card-header d-flex justify-content-between align-items-center">
-                                <h6 className="mb-0"><i className="fas fa-shopping-cart me-2"></i>Articles</h6>
+                                <h6 className="mb-0"><i className="fas fa-shopping-cart me-2"></i>{t('pharmacy.retailSaleForm.items')}</h6>
                                 <button type="button" className="btn btn-sm btn-outline-primary" onClick={addLine}>
-                                    <i className="fas fa-plus me-1"></i>Ajouter
+                                    <i className="fas fa-plus me-1"></i>{t('common.add')}
                                 </button>
                             </div>
                             <div className="card-body">
@@ -168,7 +173,7 @@ const RetailSaleForm = () => {
                                         <div className="row g-2 align-items-end">
                                             <div className="col-md-4 position-relative">
                                                 <input type="text" className="form-control form-control-sm"
-                                                    placeholder="Rechercher un produit..."
+                                                    placeholder={t('pharmacy.retailSaleForm.searchProduct')}
                                                     value={productSearches[idx] || ''}
                                                     onChange={e => searchProduct(idx, e.target.value)}
                                                     onFocus={() => (productResults[idx] || []).length > 0 && setShowProductDropdown(prev => ({ ...prev, [idx]: true }))} />
@@ -186,18 +191,18 @@ const RetailSaleForm = () => {
                                             <div className="col-md-2">
                                                 <select className="form-select form-select-sm" value={line.lot_id}
                                                     onChange={e => handleLineChange(idx, 'lot_id', e.target.value)}>
-                                                    <option value="">Lot auto</option>
+                                                    <option value="">{t('pharmacy.retailSaleForm.autoLot')}</option>
                                                     {(lotsMap[line.product_id] || []).map(lot => (
-                                                        <option key={lot.id} value={lot.id}>{lot.lot_number || 'N/A'} ({lot.quantity_on_hand})</option>
+                                                        <option key={lot.id} value={lot.id}>{lot.lot_number || t('pharmacy.common.na')} ({lot.quantity_on_hand})</option>
                                                     ))}
                                                 </select>
                                             </div>
                                             <div className="col-md-2">
-                                                <input type="number" className="form-control form-control-sm" placeholder="Qté" value={line.quantity}
+                                                <input type="number" className="form-control form-control-sm" placeholder={t('pharmacy.common.qtyShort')} value={line.quantity}
                                                     onChange={e => handleLineChange(idx, 'quantity', e.target.value)} min="1" />
                                             </div>
                                             <div className="col-md-2">
-                                                <input type="number" className="form-control form-control-sm" placeholder="Prix" value={line.unit_price}
+                                                <input type="number" className="form-control form-control-sm" placeholder={t('pharmacy.common.price')} value={line.unit_price}
                                                     onChange={e => handleLineChange(idx, 'unit_price', e.target.value)} min="0" />
                                             </div>
                                             <div className="col-md-1 text-end fw-bold" style={{ fontSize: '0.85rem' }}>
@@ -219,13 +224,13 @@ const RetailSaleForm = () => {
 
                     <div className="col-md-4">
                         <div className="card form-card mb-3">
-                            <div className="card-header"><h6 className="mb-0"><i className="fas fa-user me-2"></i>Client (optionnel)</h6></div>
+                            <div className="card-header"><h6 className="mb-0"><i className="fas fa-user me-2"></i>{t('pharmacy.retailSaleForm.clientOptional')}</h6></div>
                             <div className="card-body">
                                 <div className="position-relative">
                                     <input type="text" className="form-control" value={partySearch}
                                         onChange={e => searchParties(e.target.value)}
                                         onFocus={() => partyResults.length > 0 && setShowPartyDropdown(true)}
-                                        placeholder="Rechercher un client..." />
+                                        placeholder={t('pharmacy.retailSaleForm.searchClient')} />
                                     {selectedParty && <small className="text-success"><i className="fas fa-check me-1"></i>{selectedParty.display_name}</small>}
                                     {showPartyDropdown && partyResults.length > 0 && (
                                         <ul className="list-group position-absolute w-100" style={{ zIndex: 1000, maxHeight: 150, overflowY: 'auto' }}>
@@ -242,25 +247,21 @@ const RetailSaleForm = () => {
                         </div>
 
                         <div className="card form-card mb-3">
-                            <div className="card-header"><h6 className="mb-0"><i className="fas fa-money-bill me-2"></i>Paiement</h6></div>
+                            <div className="card-header"><h6 className="mb-0"><i className="fas fa-money-bill me-2"></i>{t('pharmacy.common.payment')}</h6></div>
                             <div className="card-body">
                                 <select className="form-select mb-3" value={form.payment_method}
                                     onChange={e => setForm(prev => ({ ...prev, payment_method: e.target.value }))}>
-                                    <option value="cash">Espèces</option>
-                                    <option value="mobile_money">Mobile Money</option>
-                                    <option value="card">Carte</option>
-                                    <option value="cheque">Chèque</option>
-                                    <option value="credit">Crédit</option>
+                                    {PAYMENT_METHODS.map(m => <option key={m} value={m}>{t(`enums.paymentMethod.${m}`)}</option>)}
                                 </select>
                                 <div className="text-center">
                                     <div className="fs-4 fw-bold text-primary">{formatAmount(total)} XAF</div>
-                                    <small className="text-muted">Total à payer</small>
+                                    <small className="text-muted">{t('pharmacy.retailSaleForm.totalDue')}</small>
                                 </div>
                             </div>
                         </div>
 
                         <button type="submit" className="btn btn-success w-100 btn-lg" disabled={saving}>
-                            {saving ? <><span className="spinner-border spinner-border-sm me-1"></span>Enregistrement...</> : <><i className="fas fa-check me-1"></i>Valider la vente</>}
+                            {saving ? <><span className="spinner-border spinner-border-sm me-1"></span>{t('common.saving')}</> : <><i className="fas fa-check me-1"></i>{t('pharmacy.retailSaleForm.submit')}</>}
                         </button>
                     </div>
                 </div>

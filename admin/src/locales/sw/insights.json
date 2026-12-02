@@ -1,0 +1,80 @@
+{
+  "common": {
+    "stockAlerts": "Tahadhari za hisa"
+  },
+  "analytics": {
+    "loading": "Inapakia takwimu...",
+    "title": "Dashibodi ya takwimu",
+    "invoicesSub": "ankara {{n}}",
+    "vetsSub": "madaktari wa mifugo {{n}}",
+    "periodSub": "katika kipindi",
+    "stockAlertsSub": "{{outOfStock}} zimeisha · {{expiring}} zinakaribia kuisha muda",
+    "period": "Kipindi:",
+    "periods": {
+      "d30": "Siku 30",
+      "d90": "Siku 90",
+      "m12": "Miezi 12",
+      "custom": "Maalum"
+    },
+    "revenueTrend": "Mwenendo wa mapato",
+    "noDataPeriod": "Hakuna data kwa kipindi hiki",
+    "revenueSeries": "Mapato",
+    "monthAppointments": "Miadi ya mwezi huu",
+    "noAppointments": "Hakuna miadi",
+    "pie": {
+      "scheduled": "Zilizopangwa",
+      "completed": "Zilizokamilika",
+      "cancelled": "Zilizoghairiwa",
+      "noShow": "Hawakufika"
+    },
+    "encountersByVet": "Mashauriano kwa kila daktari wa mifugo",
+    "noEncounters": "Hakuna mashauriano",
+    "topProducts": "Bidhaa 10 zinazouzwa zaidi",
+    "noSales": "Hakuna mauzo",
+    "quantity": "Kiasi",
+    "noVaccinations": "Hakuna chanjo",
+    "outOfStock": "Bidhaa zilizoisha",
+    "noOutOfStock": "Hakuna bidhaa iliyoisha",
+    "stock": "Hisa",
+    "threshold": "Kiwango cha chini",
+    "expiringSoon": "Zinakaribia kuisha muda",
+    "noExpiring": "Hakuna bidhaa inayokaribia kuisha muda",
+    "expiry": "Mwisho wa matumizi",
+    "qtyShort": "Kiasi"
+  },
+  "multiClinic": {
+    "title": "Mwonekano wa kliniki nyingi",
+    "noStructures": "Hakuna vituo vilivyowekwa. Ongeza vituo katika",
+    "settingsLink": "Mipangilio > Taasisi",
+    "subtitle": "Vituo {{n}} — Mwonekano wa jumla",
+    "todayAppointments": "Miadi ya leo",
+    "monthRevenue": "Mapato ya mwezi huu",
+    "activeAnimals": "Wanyama hai",
+    "sites": "Vituo vidogo {{n}}",
+    "alerts": "Tahadhari {{n}}",
+    "pending": "{{n}} zinasubiri",
+    "completed": "{{n}} zimekamilika",
+    "currencyThisMonth": "{{currency}} mwezi huu",
+    "invoices": "Ankara {{n}}",
+    "structureType": {
+      "clinic": "Kliniki",
+      "pharmacy": "Duka la dawa",
+      "farm_practice": "Ufugaji",
+      "mixed": "Mchanganyiko"
+    }
+  },
+  "notificationList": {
+    "loading": "Inapakia arifa...",
+    "allTypes": "Aina zote",
+    "types": {
+      "info": "Taarifa",
+      "success": "Mafanikio",
+      "warning": "Onyo",
+      "error": "Hitilafu"
+    },
+    "allReadStates": "Zote",
+    "unread": "Hazijasomwa",
+    "itemName": "arifa",
+    "read": "Zimesomwa"
+  }
+}

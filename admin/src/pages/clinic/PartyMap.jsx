@@ -3,10 +3,11 @@ import { Link } from 'react-router-dom';
 import { MapContainer, TileLayer, CircleMarker, Circle, Popup, useMap, useMapEvents } from 'react-leaflet';
 import { api } from '../../services/api';
 import { TILE_URL, TILE_ATTRIBUTION, DEFAULT_CENTER } from '../../components/map/LocationPicker';
+import { useTranslation } from 'react-i18next';
 
 const LAYERS = {
-    parties: { label: 'Clients', color: '#1a8b3f', icon: 'fas fa-user' },
-    farms: { label: 'Exploitations', color: '#e67e22', icon: 'fas fa-tractor' }
+    parties: { labelKey: 'nav.parties', singularKey: 'clinic.partyMap.partySingular', color: '#1a8b3f', icon: 'fas fa-user' },
+    farms: { labelKey: 'nav.farms', singularKey: 'clinic.partyMap.farmSingular', color: '#e67e22', icon: 'fas fa-tractor' }
 };
 
 // Great-circle distance in km
@@ -39,6 +40,7 @@ function PickCenter({ enabled, onPick }) {
 }
 
 const PartyMap = () => {
+    const { t } = useTranslation();
     const [data, setData] = useState({ parties: [], farms: [] });
     const [farmEnabled, setFarmEnabled] = useState(true);
     const [truncated, setTruncated] = useState(false);
@@ -53,8 +55,8 @@ const PartyMap = () => {
     const [locating, setLocating] = useState(false);
 
     useEffect(() => {
-        const t = setTimeout(() => setDebounced(search.trim()), 300);
-        return () => clearTimeout(t);
+        const timer = setTimeout(() => setDebounced(search.trim()), 300);
+        return () => clearTimeout(timer);
     }, [search]);
 
     useEffect(() => {
@@ -69,7 +71,7 @@ const PartyMap = () => {
                 setTruncated(!!res.truncated);
                 setFarmEnabled(res.farm_enabled !== false);
             } else {
-                setError(res.message || 'Erreur lors du chargement de la carte.');
+                setError(res.message || t('clinic.partyMap.loadError'));
             }
             setLoading(false);
         })();
@@ -87,11 +89,11 @@ const PartyMap = () => {
     }, [data, visible, center, radiusKm]);
 
     const locate = () => {
-        if (!navigator.geolocation) { setError("La géolocalisation n'est pas disponible sur cet appareil."); return; }
+        if (!navigator.geolocation) { setError(t('clinic.partyMap.geoUnsupported')); return; }
         setLocating(true);
         navigator.geolocation.getCurrentPosition(
             (pos) => { setLocating(false); setCenter([pos.coords.latitude, pos.coords.longitude]); },
-            () => { setLocating(false); setError("Position indisponible. Vérifiez l'autorisation de localisation."); },
+            () => { setLocating(false); setError(t('clinic.partyMap.positionUnavailable')); },
             { enableHighAccuracy: true, timeout: 10000 }
         );
     };
@@ -102,17 +104,17 @@ const PartyMap = () => {
     return (
         <div className="container-fluid">
             <div className="rv-breadcrumb">
-                <Link to="/dashboard">Accueil</Link>
+                <Link to="/dashboard">{t('nav.home')}</Link>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
-                <Link to="/clinic/parties">Clients</Link>
+                <Link to="/clinic/parties">{t('nav.parties')}</Link>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
-                <span>Carte</span>
+                <span>{t('clinic.partyMap.map')}</span>
             </div>
 
             <div className="page-title-bar">
-                <h4><i className="fas fa-map-marked-alt me-2" />Carte des clients et exploitations</h4>
+                <h4><i className="fas fa-map-marked-alt me-2" />{t('clinic.partyMap.title')}</h4>
                 <Link to="/clinic/parties" className="btn btn-outline-secondary btn-sm">
-                    <i className="fas fa-table me-1" />Vue liste
+                    <i className="fas fa-table me-1" />{t('clinic.partyMap.listView')}
                 </Link>
             </div>
 
@@ -122,7 +124,7 @@ const PartyMap = () => {
                         <div className="col-md-4">
                             <div className="input-group input-group-sm">
                                 <span className="input-group-text"><i className="fas fa-search" /></span>
-                                <input type="text" className="form-control" placeholder="Nom, téléphone, ville..."
+                                <input type="text" className="form-control" placeholder={t('clinic.partyMap.searchPlaceholder')}
                                     value={search} onChange={e => setSearch(e.target.value)} />
                             </div>
                         </div>
@@ -133,17 +135,17 @@ const PartyMap = () => {
                                         onChange={e => setVisible(v => ({ ...v, [layer]: e.target.checked }))} />
                                     <label className="form-check-label small" htmlFor={`layer-${layer}`}>
                                         <span className="d-inline-block rounded-circle me-1" style={{ width: 10, height: 10, background: cfg.color }} />
-                                        {cfg.label} ({data[layer]?.length || 0})
+                                        {t(cfg.labelKey)} ({data[layer]?.length || 0})
                                     </label>
                                 </div>
                             ))}
                         </div>
                         <div className="col-md-5 d-flex gap-2 justify-content-md-end flex-wrap">
                             <button type="button" className="btn btn-sm btn-outline-secondary" onClick={locate} disabled={locating}>
-                                <i className={`fas ${locating ? 'fa-spinner fa-spin' : 'fa-crosshairs'} me-1`} />Autour de moi
+                                <i className={`fas ${locating ? 'fa-spinner fa-spin' : 'fa-crosshairs'} me-1`} />{t('clinic.partyMap.aroundMe')}
                             </button>
                             <button type="button" className={`btn btn-sm ${picking ? 'btn-primary' : 'btn-outline-secondary'}`} onClick={() => setPicking(p => !p)}>
-                                <i className="fas fa-map-pin me-1" />{picking ? 'Cliquez sur la carte' : 'Choisir un point'}
+                                <i className="fas fa-map-pin me-1" />{picking ? t('clinic.partyMap.clickMap') : t('clinic.partyMap.pickPoint')}
                             </button>
                             {center && (
                                 <>
@@ -151,7 +153,7 @@ const PartyMap = () => {
                                         {[2, 5, 10, 25, 50, 100].map(r => <option key={r} value={r}>{r} km</option>)}
                                     </select>
                                     <button type="button" className="btn btn-sm btn-outline-danger" onClick={() => setCenter(null)}>
-                                        <i className="fas fa-times me-1" />Tout afficher
+                                        <i className="fas fa-times me-1" />{t('clinic.partyMap.showAll')}
                                     </button>
                                 </>
                             )}
@@ -161,7 +163,7 @@ const PartyMap = () => {
             </div>
 
             {error && <div className="alert alert-danger py-2">{error}</div>}
-            {truncated && <div className="alert alert-warning py-2">Trop de points : seuls les 2000 premiers par catégorie sont affichés. Affinez la recherche.</div>}
+            {truncated && <div className="alert alert-warning py-2">{t('clinic.partyMap.truncated')}</div>}
 
             <div className="row g-3">
                 <div className="col-lg-8">
@@ -176,15 +178,15 @@ const PartyMap = () => {
                                     pathOptions={{ color: '#fff', weight: 2, fillColor: LAYERS[p.layer].color, fillOpacity: 0.9 }}>
                                     <Popup>
                                         <strong>{p.name}</strong>
-                                        <div className="small text-muted">{LAYERS[p.layer].label.replace(/s$/, '')}{p.code ? ` · ${p.code}` : ''}</div>
-                                        {p.owner_name && <div className="small">Propriétaire : {p.owner_name}</div>}
+                                        <div className="small text-muted">{t(LAYERS[p.layer].singularKey)}{p.code ? ` · ${p.code}` : ''}</div>
+                                        {p.owner_name && <div className="small">{t('clinic.partyMap.ownerLine', { name: p.owner_name })}</div>}
                                         {p.city && <div className="small">{p.city}</div>}
                                         {p.phone && <div className="small"><a href={`tel:${p.phone}`}>{p.phone}</a></div>}
-                                        {p.layer === 'parties' && <div className="small">{p.animal_count} animal(aux)</div>}
-                                        {p.distance != null && <div className="small">À {p.distance.toFixed(1)} km</div>}
+                                        {p.layer === 'parties' && <div className="small">{t('clinic.partyMap.animalCount', { count: p.animal_count })}</div>}
+                                        {p.distance != null && <div className="small">{t('clinic.partyMap.distance', { distance: p.distance.toFixed(1) })}</div>}
                                         <div className="mt-1 d-flex gap-2">
-                                            <Link to={detailLink(p)}>Ouvrir la fiche</Link>
-                                            <a href={`https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`} target="_blank" rel="noopener noreferrer">Itinéraire</a>
+                                            <Link to={detailLink(p)}>{t('clinic.partyMap.openRecord')}</Link>
+                                            <a href={`https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`} target="_blank" rel="noopener noreferrer">{t('clinic.partyMap.directions')}</a>
                                         </div>
                                     </Popup>
                                 </CircleMarker>
@@ -196,20 +198,20 @@ const PartyMap = () => {
                 <div className="col-lg-4">
                     <div className="card" style={{ height: '65vh', minHeight: 380 }}>
                         <div className="card-header small fw-semibold">
-                            {loading ? 'Chargement...' : center
-                                ? `${points.length} résultat(s) dans un rayon de ${radiusKm} km`
-                                : `${points.length} point(s) géolocalisé(s)`}
+                            {loading ? t('common.loading') : center
+                                ? t('clinic.partyMap.resultsInRadius', { count: points.length, radius: radiusKm })
+                                : t('clinic.partyMap.geolocatedPoints', { count: points.length })}
                         </div>
                         <div className="card-body p-0 overflow-auto">
                             {!loading && totalLocated === 0 ? (
                                 <div className="text-center text-muted p-4 small">
                                     <i className="fas fa-map-marker-alt fa-2x mb-2 d-block opacity-50" />
                                     {debounced
-                                        ? 'Aucun point ne correspond à la recherche.'
-                                        : "Aucun client ni exploitation n'a encore de position GPS. Ajoutez-la depuis la fiche (section Adresse ou Localisation GPS)."}
+                                        ? t('clinic.partyMap.noMatch')
+                                        : t('clinic.partyMap.noGps')}
                                 </div>
                             ) : !loading && points.length === 0 ? (
-                                <div className="text-center text-muted p-4 small">Aucun point dans ce rayon. Essayez un rayon plus grand.</div>
+                                <div className="text-center text-muted p-4 small">{t('clinic.partyMap.noneInRadius')}</div>
                             ) : (
                                 <div className="list-group list-group-flush">
                                     {points.slice(0, 300).map(p => (

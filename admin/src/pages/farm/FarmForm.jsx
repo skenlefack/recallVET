@@ -1,9 +1,14 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, getToken } from '../../services/api';
+import { useTranslation } from 'react-i18next';
 import LocationPicker from '../../components/map/LocationPicker';
 
+// FARM_TYPE enum (backend/validators/enums.js), labels in enums.farmType
+const FARM_TYPES = ['livestock', 'poultry', 'dairy', 'mixed', 'aquaculture', 'apiculture'];
+
 const FarmForm = () => {
+    const { t } = useTranslation();
     const { id } = useParams();
     const navigate = useNavigate();
     const token = getToken();
@@ -79,15 +84,15 @@ const FarmForm = () => {
             ? await api.put(`/v1/farm/farms/${id}`, payload, token)
             : await api.post('/v1/farm/farms', payload, token);
         if (res.success) {
-            setToast({ type: 'success', message: isEdit ? 'Exploitation mise à jour' : 'Exploitation créée' });
+            setToast({ type: 'success', message: isEdit ? t('farm.farmForm.updated') : t('farm.farmForm.created') });
             setTimeout(() => navigate('/farm/farms'), 1000);
         } else {
-            setToast({ type: 'danger', message: res.message || 'Erreur lors de la sauvegarde' });
+            setToast({ type: 'danger', message: res.message || t('common.saveError') });
         }
         setSaving(false);
     };
 
-    if (loading) return <div className="loading-container"><div className="spinner-border text-success" /><p>Chargement...</p></div>;
+    if (loading) return <div className="loading-container"><div className="spinner-border text-success" /><p>{t('common.loading')}</p></div>;
 
     return (
         <div className="container-fluid">
@@ -100,29 +105,29 @@ const FarmForm = () => {
             )}
 
             <div className="rv-breadcrumb">
-                <Link to="/dashboard">Accueil</Link>
+                <Link to="/dashboard">{t('nav.home')}</Link>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
-                <Link to="/farm/farms">Exploitations</Link>
+                <Link to="/farm/farms">{t('nav.farms')}</Link>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
-                <span>{isEdit ? 'Modifier' : 'Nouvelle'}</span>
+                <span>{isEdit ? t('common.edit') : t('farm.common.newFeminine')}</span>
             </div>
             <div className="page-title-bar">
-                <h4><i className="fas fa-tractor me-2" />{isEdit ? 'Modifier l\'exploitation' : 'Nouvelle exploitation'}</h4>
+                <h4><i className="fas fa-tractor me-2" />{isEdit ? t('farm.farmForm.editTitle') : t('farm.farmForm.newTitle')}</h4>
                 <Link to="/farm/farms" className="btn btn-outline-secondary btn-sm">
-                    <i className="fas fa-arrow-left me-1" />Retour à la liste
+                    <i className="fas fa-arrow-left me-1" />{t('common.backToList')}
                 </Link>
             </div>
 
             <form onSubmit={handleSubmit}>
                 <div className="card form-card mb-3">
-                    <div className="card-header"><h6 className="mb-0"><i className="fas fa-user me-2"></i>Propriétaire</h6></div>
+                    <div className="card-header"><h6 className="mb-0"><i className="fas fa-user me-2"></i>{t('farm.common.owner')}</h6></div>
                     <div className="card-body">
                         <div className="position-relative">
-                            <label className="form-label">Rechercher le propriétaire *</label>
+                            <label className="form-label">{t('farm.farmForm.searchOwner')} *</label>
                             <input type="text" className="form-control" value={ownerSearch}
                                 onChange={e => searchOwners(e.target.value)}
                                 onFocus={() => ownerResults.length > 0 && setShowOwnerDropdown(true)}
-                                placeholder="Tapez pour rechercher..." required={!form.owner_id} />
+                                placeholder={t('farm.farmForm.typeToSearch')} required={!form.owner_id} />
                             {selectedOwner && <small className="text-success"><i className="fas fa-check me-1"></i>{selectedOwner.display_name}</small>}
                             {showOwnerDropdown && ownerResults.length > 0 && (
                                 <ul className="list-group position-absolute w-100" style={{ zIndex: 1000, maxHeight: 200, overflowY: 'auto' }}>
@@ -139,48 +144,43 @@ const FarmForm = () => {
                 </div>
 
                 <div className="card form-card mb-3">
-                    <div className="card-header"><h6 className="mb-0"><i className="fas fa-info-circle me-2"></i>Informations</h6></div>
+                    <div className="card-header"><h6 className="mb-0"><i className="fas fa-info-circle me-2"></i>{t('farm.common.information')}</h6></div>
                     <div className="card-body">
                         <div className="row g-3">
                             <div className="col-md-6">
-                                <label className="form-label">Nom de l'exploitation *</label>
+                                <label className="form-label">{t('farm.farmForm.farmName')} *</label>
                                 <input type="text" className="form-control" name="name" value={form.name} onChange={handleChange} required />
                             </div>
                             <div className="col-md-3">
-                                <label className="form-label">Type d'exploitation</label>
+                                <label className="form-label">{t('farm.farmForm.farmType')}</label>
                                 <select className="form-select" name="farm_type" value={form.farm_type} onChange={handleChange}>
-                                    <option value="">-- Sélectionner --</option>
-                                    <option value="livestock">Élevage</option>
-                                    <option value="poultry">Aviculture</option>
-                                    <option value="dairy">Laitier</option>
-                                    <option value="mixed">Mixte</option>
-                                    <option value="aquaculture">Aquaculture</option>
-                                    <option value="apiculture">Apiculture</option>
+                                    <option value="">{t('farm.common.selectPlaceholder')}</option>
+                                    {FARM_TYPES.map(k => <option key={k} value={k}>{t(`enums.farmType.${k}`)}</option>)}
                                 </select>
                             </div>
                             <div className="col-md-3">
-                                <label className="form-label">Superficie (ha)</label>
+                                <label className="form-label">{t('farm.farmForm.area')}</label>
                                 <input type="number" className="form-control" name="total_area_ha" value={form.total_area_ha} onChange={handleChange} step="0.1" min="0" />
                             </div>
                             <div className="col-md-6">
-                                <label className="form-label">Adresse</label>
+                                <label className="form-label">{t('farm.common.address')}</label>
                                 <input type="text" className="form-control" name="address" value={form.address} onChange={handleChange} />
                             </div>
                             <div className="col-md-3">
-                                <label className="form-label">Région</label>
+                                <label className="form-label">{t('farm.common.region')}</label>
                                 <input type="text" className="form-control" name="region" value={form.region} onChange={handleChange} />
                             </div>
                             <div className="col-md-3">
-                                <label className="form-label">N° d'enregistrement</label>
+                                <label className="form-label">{t('farm.common.registrationNumber')}</label>
                                 <input type="text" className="form-control" name="registration_number" value={form.registration_number} onChange={handleChange} />
                             </div>
                             <div className="col-12">
-                                <label className="form-label fw-semibold"><i className="fas fa-map-pin me-1" />Localisation GPS</label>
+                                <label className="form-label fw-semibold"><i className="fas fa-map-pin me-1" />{t('farm.farmForm.gps')}</label>
                                 <LocationPicker lat={form.gps_lat} lng={form.gps_lng}
                                     onChange={(gps_lat, gps_lng) => setForm(prev => ({ ...prev, gps_lat: gps_lat ?? '', gps_lng: gps_lng ?? '' }))} />
                             </div>
                             <div className="col-12">
-                                <label className="form-label">Notes</label>
+                                <label className="form-label">{t('common.notes')}</label>
                                 <textarea className="form-control" name="notes" value={form.notes} onChange={handleChange} rows="3"></textarea>
                             </div>
                         </div>
@@ -189,9 +189,9 @@ const FarmForm = () => {
 
                 <div className="d-flex gap-2">
                     <button type="submit" className="btn btn-rv-primary" disabled={saving}>
-                        {saving ? <><span className="spinner-border spinner-border-sm me-1"></span>Enregistrement...</> : <><i className="fas fa-save me-1"></i>Enregistrer</>}
+                        {saving ? <><span className="spinner-border spinner-border-sm me-1"></span>{t('common.saving')}</> : <><i className="fas fa-save me-1"></i>{t('common.save')}</>}
                     </button>
-                    <Link to="/farm/farms" className="btn btn-outline-secondary">Annuler</Link>
+                    <Link to="/farm/farms" className="btn btn-outline-secondary">{t('common.cancel')}</Link>
                 </div>
             </form>
         </div>

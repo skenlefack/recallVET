@@ -3,8 +3,10 @@ import { Link } from 'react-router-dom';
 import { api, getToken } from '../../services/api';
 import Pagination from '../../components/Pagination';
 import DetailOffcanvas from '../../components/DetailOffcanvas';
+import { useTranslation } from 'react-i18next';
 
 const DispenseList = () => {
+    const { t, i18n } = useTranslation();
     const token = getToken();
     const [dispensings, setDispensings] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -30,28 +32,28 @@ const DispenseList = () => {
         setLoading(false);
     };
 
-    const formatDate = (d) => d ? new Date(d).toLocaleDateString('fr-FR') : '-';
+    const formatDate = (d) => d ? new Date(d).toLocaleDateString(i18n.language) : '-';
 
     return (
         <div className="container-fluid">
             <div className="rv-breadcrumb">
-                <Link to="/dashboard">Accueil</Link>
+                <Link to="/dashboard">{t('nav.home')}</Link>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
-                <span>Pharmacie</span>
+                <span>{t('nav.pharmacy')}</span>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
-                <span>Dispensation</span>
+                <span>{t('nav.dispensing')}</span>
             </div>
             <div className="page-title-bar">
-                <h4><i className="fas fa-prescription-bottle-alt" />Dispensation <span className="badge bg-light text-dark ms-2" style={{fontSize:'0.75rem'}}>{totalItems}</span></h4>
+                <h4><i className="fas fa-prescription-bottle-alt" />{t('nav.dispensing')} <span className="badge bg-light text-dark ms-2" style={{fontSize:'0.75rem'}}>{totalItems}</span></h4>
                 <Link to="/pharmacy/dispensing/new" className="btn btn-rv-primary">
-                    <i className="fas fa-plus me-1"></i>Nouvelle dispensation
+                    <i className="fas fa-plus me-1"></i>{t('pharmacy.dispenseList.newDispense')}
                 </Link>
             </div>
 
             <div className="filter-bar">
                 <div className="row g-2">
                     <div className="col-md-4">
-                        <input type="text" className="form-control" placeholder="Filtrer par ID ordonnance..."
+                        <input type="text" className="form-control" placeholder={t('pharmacy.dispenseList.filterPlaceholder')}
                             value={prescriptionId} onChange={e => { setPrescriptionId(e.target.value); setCurrentPage(1); }} />
                     </div>
                 </div>
@@ -60,13 +62,13 @@ const DispenseList = () => {
             <div className="card">
                 <div className="card-body p-0">
                     {loading ? (
-                        <div className="loading-container"><div className="spinner-border text-success" /><p>Chargement...</p></div>
+                        <div className="loading-container"><div className="spinner-border text-success" /><p>{t('common.loading')}</p></div>
                     ) : dispensings.length === 0 ? (
                         <div className="empty-state">
                             <i className="fas fa-prescription-bottle-alt empty-icon" />
-                            <p>Aucune dispensation trouvee</p>
+                            <p>{t('pharmacy.dispenseList.empty')}</p>
                             <Link to="/pharmacy/dispensing/new" className="btn btn-rv-primary btn-sm">
-                                <i className="fas fa-plus me-1" />Creer la premiere
+                                <i className="fas fa-plus me-1" />{t('pharmacy.dispenseList.createFirst')}
                             </Link>
                         </div>
                     ) : (
@@ -74,12 +76,12 @@ const DispenseList = () => {
                             <table className="table table-hover mb-0">
                                 <thead className="table-light">
                                     <tr>
-                                        <th>N Dispensation</th>
-                                        <th>Animal</th>
-                                        <th>Client</th>
-                                        <th>Dispense par</th>
-                                        <th>Date</th>
-                                        <th>Actions</th>
+                                        <th>{t('pharmacy.dispenseList.number')}</th>
+                                        <th>{t('pharmacy.common.animal')}</th>
+                                        <th>{t('pharmacy.common.client')}</th>
+                                        <th>{t('pharmacy.dispenseList.dispensedBy')}</th>
+                                        <th>{t('common.date')}</th>
+                                        <th>{t('common.actions')}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -92,7 +94,7 @@ const DispenseList = () => {
                                             <td>{formatDate(d.dispensed_at || d.created_at)}</td>
                                             <td>
                                                 <div className="btn-group-actions">
-                                                <button className="btn btn-sm btn-outline-info" title="Voir" onClick={() => setDetailId(d.id)}>
+                                                <button className="btn btn-sm btn-outline-info" title={t('common.view')} onClick={() => setDetailId(d.id)}>
                                                     <i className="fas fa-eye"></i>
                                                 </button>
                                                 </div>
@@ -109,7 +111,7 @@ const DispenseList = () => {
                         <Pagination currentPage={currentPage} totalPages={Math.ceil(totalItems / itemsPerPage)}
                             totalItems={totalItems} itemsPerPage={itemsPerPage}
                             onPageChange={setCurrentPage} onItemsPerPageChange={v => { setItemsPerPage(v); setCurrentPage(1); }}
-                            itemName="dispensations" />
+                            itemName={t('pharmacy.dispenseList.itemName')} />
                     </div>
                 )}
             </div>

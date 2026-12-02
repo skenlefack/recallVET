@@ -3,8 +3,13 @@ import { Link } from 'react-router-dom';
 import { api, getToken } from '../../services/api';
 import Pagination from '../../components/Pagination';
 import DetailOffcanvas from '../../components/DetailOffcanvas';
+import { useTranslation } from 'react-i18next';
+
+// PRODUCT_UNIT enum (backend/validators/enums.js), labels in enums.productUnit
+const PRODUCT_UNITS = ['unit', 'box', 'bottle', 'vial', 'kg', 'g', 'ml', 'l', 'dose', 'tablet', 'sachet'];
 
 const ProductList = () => {
+    const { t, i18n } = useTranslation();
     const token = getToken();
     const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -15,14 +20,8 @@ const ProductList = () => {
     const [totalItems, setTotalItems] = useState(0);
     const [detailId, setDetailId] = useState(null);
 
-    const categories = [
-        { value: 'medication', label: 'Médicament' },
-        { value: 'vaccine', label: 'Vaccin' },
-        { value: 'supplement', label: 'Complément' },
-        { value: 'consumable', label: 'Consommable' },
-        { value: 'equipment', label: 'Équipement' },
-        { value: 'feed', label: 'Aliment' }
-    ];
+    // Labels in pharmacy.common.productCategory
+    const categories = ['medication', 'vaccine', 'supplement', 'consumable', 'equipment', 'feed'];
 
     useEffect(() => {
         fetchProducts();
@@ -41,34 +40,34 @@ const ProductList = () => {
         setLoading(false);
     };
 
-    const formatPrice = (price) => new Intl.NumberFormat('fr-FR').format(price || 0);
+    const formatPrice = (price) => new Intl.NumberFormat(i18n.language).format(price || 0);
 
     return (
         <div className="container-fluid">
             <div className="rv-breadcrumb">
-                <Link to="/dashboard">Accueil</Link>
+                <Link to="/dashboard">{t('nav.home')}</Link>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
-                <span>Pharmacie</span>
+                <span>{t('nav.pharmacy')}</span>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
-                <span>Produits</span>
+                <span>{t('nav.products')}</span>
             </div>
             <div className="page-title-bar">
-                <h4><i className="fas fa-pills" />Produits <span className="badge bg-light text-dark ms-2" style={{fontSize:'0.75rem'}}>{totalItems}</span></h4>
+                <h4><i className="fas fa-pills" />{t('nav.products')} <span className="badge bg-light text-dark ms-2" style={{fontSize:'0.75rem'}}>{totalItems}</span></h4>
                 <Link to="/pharmacy/products/new" className="btn btn-rv-primary">
-                    <i className="fas fa-plus me-1"></i>Nouveau produit
+                    <i className="fas fa-plus me-1"></i>{t('pharmacy.productList.newProduct')}
                 </Link>
             </div>
 
             <div className="filter-bar">
                 <div className="row g-2">
                     <div className="col-md-6">
-                        <input type="text" className="form-control" placeholder="Rechercher par nom, SKU..."
+                        <input type="text" className="form-control" placeholder={t('pharmacy.productList.searchPlaceholder')}
                             value={search} onChange={e => { setSearch(e.target.value); setCurrentPage(1); }} />
                     </div>
                     <div className="col-md-3">
                         <select className="form-select" value={category} onChange={e => { setCategory(e.target.value); setCurrentPage(1); }}>
-                            <option value="">Toutes les catégories</option>
-                            {categories.map(c => <option key={c.value} value={c.value}>{c.label}</option>)}
+                            <option value="">{t('pharmacy.productList.allCategories')}</option>
+                            {categories.map(c => <option key={c} value={c}>{t(`pharmacy.common.productCategory.${c}`)}</option>)}
                         </select>
                     </div>
                 </div>
@@ -77,13 +76,13 @@ const ProductList = () => {
             <div className="card">
                 <div className="card-body p-0">
                     {loading ? (
-                        <div className="loading-container"><div className="spinner-border text-success" /><p>Chargement...</p></div>
+                        <div className="loading-container"><div className="spinner-border text-success" /><p>{t('common.loading')}</p></div>
                     ) : products.length === 0 ? (
                         <div className="empty-state">
                             <i className="fas fa-pills empty-icon" />
-                            <p>Aucun produit trouvé</p>
+                            <p>{t('pharmacy.productList.empty')}</p>
                             <Link to="/pharmacy/products/new" className="btn btn-rv-primary btn-sm">
-                                <i className="fas fa-plus me-1" />Créer le premier
+                                <i className="fas fa-plus me-1" />{t('pharmacy.common.createFirst')}
                             </Link>
                         </div>
                     ) : (
@@ -92,13 +91,13 @@ const ProductList = () => {
                                 <thead className="table-light">
                                     <tr>
                                         <th>SKU</th>
-                                        <th>Nom</th>
-                                        <th>Catégorie</th>
-                                        <th>Unité</th>
-                                        <th>Prix</th>
-                                        <th>Stock</th>
-                                        <th>Ordonnance?</th>
-                                        <th>Actions</th>
+                                        <th>{t('pharmacy.common.name')}</th>
+                                        <th>{t('pharmacy.common.category')}</th>
+                                        <th>{t('pharmacy.common.unit')}</th>
+                                        <th>{t('pharmacy.common.price')}</th>
+                                        <th>{t('nav.stock')}</th>
+                                        <th>{t('pharmacy.productList.prescriptionOnly')}</th>
+                                        <th>{t('common.actions')}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -106,8 +105,8 @@ const ProductList = () => {
                                         <tr key={p.id}>
                                             <td><code>{p.sku}</code></td>
                                             <td><strong>{p.name}</strong>{p.generic_name && <><br /><small className="text-muted">{p.generic_name}</small></>}</td>
-                                            <td>{categories.find(c => c.value === p.category)?.label || p.category || '-'}</td>
-                                            <td>{p.unit || '-'}</td>
+                                            <td>{categories.includes(p.category) ? t(`pharmacy.common.productCategory.${p.category}`) : (p.category || '-')}</td>
+                                            <td>{PRODUCT_UNITS.includes(p.unit) ? t(`enums.productUnit.${p.unit}`) : (p.unit || '-')}</td>
                                             <td>{formatPrice(p.unit_price)} XAF</td>
                                             <td>
                                                 <span className={`badge ${(p.stock_qty || 0) <= (p.reorder_level || 0) ? 'bg-danger' : 'bg-success'}`}>
@@ -115,14 +114,14 @@ const ProductList = () => {
                                                 </span>
                                             </td>
                                             <td>
-                                                {p.is_prescription_only ? <span className="badge bg-warning">Oui</span> : <span className="badge bg-light text-dark">Non</span>}
+                                                {p.is_prescription_only ? <span className="badge bg-warning">{t('common.yes')}</span> : <span className="badge bg-light text-dark">{t('common.no')}</span>}
                                             </td>
                                             <td>
                                                 <div className="btn-group-actions">
-                                                <button className="btn btn-sm btn-outline-info" title="Voir" onClick={() => setDetailId(p.id)}>
+                                                <button className="btn btn-sm btn-outline-info" title={t('common.view')} onClick={() => setDetailId(p.id)}>
                                                     <i className="fas fa-eye"></i>
                                                 </button>
-                                                <Link to={`/pharmacy/products/${p.id}`} className="btn btn-sm btn-outline-primary" title="Modifier">
+                                                <Link to={`/pharmacy/products/${p.id}`} className="btn btn-sm btn-outline-primary" title={t('common.edit')}>
                                                     <i className="fas fa-edit"></i>
                                                 </Link>
                                                 </div>
@@ -139,7 +138,7 @@ const ProductList = () => {
                         <Pagination currentPage={currentPage} totalPages={Math.ceil(totalItems / itemsPerPage)}
                             totalItems={totalItems} itemsPerPage={itemsPerPage}
                             onPageChange={setCurrentPage} onItemsPerPageChange={v => { setItemsPerPage(v); setCurrentPage(1); }}
-                            itemName="produits" />
+                            itemName={t('pharmacy.productList.itemName')} />
                     </div>
                 )}
             </div>

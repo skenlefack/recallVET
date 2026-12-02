@@ -1,33 +1,23 @@
 import { useState, useEffect, useRef } from 'react'
 import { Modal, Button, Spinner, Alert } from 'react-bootstrap'
 import { api, getToken } from '../services/api'
+import { useTranslation } from 'react-i18next'
 import { apiErrorMessage } from './ConfirmModal'
 
-// Column layout expected by backend/routes/v1/clinic/bulk.js (header names are case-insensitive)
+// Column layout expected by backend/routes/v1/clinic/bulk.js (header names are case-insensitive).
+// Titles and column help are translated at render time (ui.bulkImport.<type>Title, ui.bulkImport.help.<column>).
 const TEMPLATES = {
   parties: {
-    title: 'Importer des clients',
     filename: 'modele_import_clients.csv',
     columns: ['display_name', 'first_name', 'last_name', 'party_type', 'phone_primary', 'email', 'city', 'country_code'],
     sample: ['Jean Dupont', 'Jean', 'Dupont', 'individual', '+237690000000', 'jean.dupont@example.com', 'Douala', 'CM'],
-    help: [
-      ['display_name', 'Nom affiché (obligatoire)'],
-      ['party_type', 'individual, organization, institution ou association (défaut : individual)'],
-      ['country_code', 'Code pays ISO à 2 lettres (défaut : CM)']
-    ]
+    help: ['display_name', 'party_type', 'country_code']
   },
   animals: {
-    title: 'Importer des animaux',
     filename: 'modele_import_animaux.csv',
     columns: ['name', 'species_code', 'breed_name', 'sex', 'date_of_birth', 'microchip_number', 'owner_code'],
     sample: ['Rex', 'DOG', 'Berger Allemand', 'M', '2021-05-14', '250269812345678', 'CLI-CM-00001'],
-    help: [
-      ['species_code', "Code de l'espèce (obligatoire, voir la liste ci-dessous)"],
-      ['owner_code', 'Code client du propriétaire, ex. CLI-CM-00001 (obligatoire)'],
-      ['sex', 'M, F, neutered_M, neutered_F ou unknown'],
-      ['date_of_birth', 'Format AAAA-MM-JJ'],
-      ['breed_name', 'Nom de la race (ignoré si inconnu)']
-    ]
+    help: ['species_code', 'owner_code', 'sex', 'date_of_birth', 'breed_name']
   }
 }
 
@@ -51,6 +41,7 @@ function downloadTemplate(tpl) {
  * Shows a downloadable template, then the server's { imported, skipped, errors[] } summary.
  */
 export default function BulkImportModal({ type, show, onClose, onImported }) {
+  const { t } = useTranslation()
   const tpl = TEMPLATES[type]
   const fileRef = useRef(null)
   const [file, setFile] = useState(null)
@@ -70,7 +61,7 @@ export default function BulkImportModal({ type, show, onClose, onImported }) {
 
   const submit = async () => {
     if (!file) return
-    if (file.size > 5 * 1024 * 1024) { setError('Fichier trop volumineux (5 Mo maximum).'); return }
+    if (file.size > 5 * 1024 * 1024) { setError(t('ui.bulkImport.fileTooLarge')); return }
     setBusy(true)
     setError(null)
     const fd = new FormData()
@@ -79,7 +70,7 @@ export default function BulkImportModal({ type, show, onClose, onImported }) {
       ? await api.upload('/v1/clinic/bulk/animals', fd, getToken())
       : await api.upload('/v1/clinic/bulk/parties', fd, getToken())
     setBusy(false)
-    if (!res.success) { setError(apiErrorMessage(res, "L'import a échoué.")); return }
+    if (!res.success) { setError(apiErrorMessage(res, t('ui.bulkImport.failed'))); return }
     setResult(res.data)
     if (res.data?.imported > 0) onImported?.(res.data)
   }
@@ -89,29 +80,28 @@ export default function BulkImportModal({ type, show, onClose, onImported }) {
   return (
     <Modal show={show} onHide={busy ? undefined : onClose} size="lg" centered>
       <Modal.Header closeButton={!busy}>
-        <Modal.Title as="h5"><i className="fas fa-file-import me-2" />{tpl.title}</Modal.Title>
+        <Modal.Title as="h5"><i className="fas fa-file-import me-2" />{t(type === 'animals' ? 'ui.bulkImport.animalsTitle' : 'ui.bulkImport.partiesTitle')}</Modal.Title>
       </Modal.Header>
       <Modal.Body>
         {!result ? (
           <>
             <p className="mb-2">
-              Importez un fichier <strong>CSV</strong> (séparateur virgule ou point-virgule, encodage UTF-8, 5 Mo max).
-              La première ligne doit contenir les noms de colonnes du modèle.
+              {t('ui.bulkImport.introBefore')} <strong>CSV</strong> {t('ui.bulkImport.introAfter')}
             </p>
             <button type="button" className="btn btn-outline-secondary btn-sm mb-3" onClick={() => downloadTemplate(tpl)}>
-              <i className="fas fa-download me-1" />Télécharger le modèle CSV
+              <i className="fas fa-download me-1" />{t('ui.bulkImport.downloadTemplate')}
             </button>
             <div className="small text-muted mb-3">
-              <div className="mb-1">Colonnes : <code>{tpl.columns.join(', ')}</code></div>
+              <div className="mb-1">{t('ui.bulkImport.columns')} <code>{tpl.columns.join(', ')}</code></div>
               <ul className="mb-0 ps-3">
-                {tpl.help.map(([col, txt]) => <li key={col}><code>{col}</code> : {txt}</li>)}
+                {tpl.help.map(col => <li key={col}><code>{col}</code> : {t(`ui.bulkImport.help.${col}`)}</li>)}
               </ul>
               {type === 'animals' && species.length > 0 && (
                 <div className="mt-2">
-                  Codes espèces : {species.map(s => <span key={s.id} className="badge bg-light text-dark me-1">{s.code} = {s.name_fr || s.name_en}</span>)}
+                  {t('ui.bulkImport.speciesCodes')} {species.map(s => <span key={s.id} className="badge bg-light text-dark me-1">{s.code} = {s.name_fr || s.name_en}</span>)}
                 </div>
               )}
-              <div className="mt-2">Astuce : dans Excel, utilisez « Enregistrer sous &gt; CSV UTF-8 ».</div>
+              <div className="mt-2">{t('ui.bulkImport.excelTip')}</div>
             </div>
             <input ref={fileRef} type="file" className="form-control" accept=".csv,text/csv"
               onChange={e => { setFile(e.target.files[0] || null); setError(null) }} />
@@ -121,16 +111,16 @@ export default function BulkImportModal({ type, show, onClose, onImported }) {
           <>
             <div className="d-flex gap-3 mb-3 flex-wrap">
               <div className="alert alert-success mb-0 py-2 flex-fill text-center">
-                <div className="fs-4 fw-bold">{result.imported}</div>ligne(s) importée(s)
+                <div className="fs-4 fw-bold">{result.imported}</div>{t('ui.bulkImport.imported')}
               </div>
               <div className={`alert ${result.skipped ? 'alert-warning' : 'alert-light border'} mb-0 py-2 flex-fill text-center`}>
-                <div className="fs-4 fw-bold">{result.skipped}</div>ligne(s) ignorée(s)
+                <div className="fs-4 fw-bold">{result.skipped}</div>{t('ui.bulkImport.skipped')}
               </div>
             </div>
             {result.errors?.length > 0 && (
               <div className="table-responsive" style={{ maxHeight: 260 }}>
                 <table className="table table-sm table-striped mb-0">
-                  <thead className="table-light"><tr><th style={{ width: 90 }}>Ligne</th><th>Erreur</th></tr></thead>
+                  <thead className="table-light"><tr><th style={{ width: 90 }}>{t('ui.bulkImport.row')}</th><th>{t('common.error')}</th></tr></thead>
                   <tbody>
                     {result.errors.map((e, i) => <tr key={i}><td>{e.row}</td><td><small>{e.message}</small></td></tr>)}
                   </tbody>
@@ -143,17 +133,17 @@ export default function BulkImportModal({ type, show, onClose, onImported }) {
       <Modal.Footer>
         {!result ? (
           <>
-            <Button variant="secondary" onClick={onClose} disabled={busy}>Annuler</Button>
+            <Button variant="secondary" onClick={onClose} disabled={busy}>{t('common.cancel')}</Button>
             <Button variant="primary" onClick={submit} disabled={busy || !file}>
-              {busy ? <Spinner size="sm" animation="border" className="me-1" /> : <i className="fas fa-upload me-1" />}Importer
+              {busy ? <Spinner size="sm" animation="border" className="me-1" /> : <i className="fas fa-upload me-1" />}{t('common.import')}
             </Button>
           </>
         ) : (
           <>
             <Button variant="outline-secondary" onClick={() => { setResult(null); setFile(null); if (fileRef.current) fileRef.current.value = '' }}>
-              Importer un autre fichier
+              {t('ui.bulkImport.importAnother')}
             </Button>
-            <Button variant="primary" onClick={onClose}>Fermer</Button>
+            <Button variant="primary" onClick={onClose}>{t('common.close')}</Button>
           </>
         )}
       </Modal.Footer>

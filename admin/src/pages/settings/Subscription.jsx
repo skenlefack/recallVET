@@ -1,11 +1,15 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { api, getToken } from '../../services/api'
 import { openBillingPortal, cancelSubscription } from '../../services/billing'
 import ConfirmModal from '../../components/ConfirmModal'
 import Toast from '../../components/Toast'
 
+const SUB_STATUSES = ['trialing', 'active', 'past_due', 'cancelled', 'expired']
+
 export default function Subscription() {
+  const { t, i18n } = useTranslation()
   const [sub, setSub] = useState(null)
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(null)
@@ -25,8 +29,7 @@ export default function Subscription() {
 
   const statusBadge = (status) => {
     const colors = { trialing: 'info', active: 'success', past_due: 'warning', cancelled: 'secondary', expired: 'danger' }
-    const labels = { trialing: 'Essai', active: 'Actif', past_due: 'Impayé', cancelled: 'Annulé', expired: 'Expiré' }
-    return <span className={`badge bg-${colors[status] || 'secondary'}`}>{labels[status] || status}</span>
+    return <span className={`badge bg-${colors[status] || 'secondary'}`}>{SUB_STATUSES.includes(status) ? t(`settings.common.subscriptionStatus.${status}`) : status}</span>
   }
 
   const handlePortal = async () => {
@@ -47,7 +50,7 @@ export default function Subscription() {
     setBusy(null)
     if (!r.ok) { setCancelError(r.message); return }
     setShowCancel(false)
-    setMessage({ type: 'success', text: 'Votre abonnement sera résilié à la fin de la période en cours.', toast: true })
+    setMessage({ type: 'success', text: t('settings.common.cancelDone'), toast: true })
     loadSubscription()
   }
 
@@ -60,21 +63,21 @@ export default function Subscription() {
   return (
     <div>
       <div className="rv-breadcrumb">
-        <Link to="/dashboard">Accueil</Link>
+        <Link to="/dashboard">{t('nav.home')}</Link>
         <span className="separator"><i className="fas fa-chevron-right" /></span>
-        <Link to="/settings">Paramètres</Link>
+        <Link to="/settings">{t('nav.settings')}</Link>
         <span className="separator"><i className="fas fa-chevron-right" /></span>
-        <span>Abonnement</span>
+        <span>{t('nav.subscription')}</span>
       </div>
       <div className="page-title-bar">
-        <h4><i className="fas fa-crown me-2" />Abonnement</h4>
+        <h4><i className="fas fa-crown me-2" />{t('nav.subscription')}</h4>
       </div>
 
       {sub ? (
         <div className="row g-4">
           <div className="col-lg-6">
             <div className="card form-card">
-              <div className="card-header"><i className="fas fa-box-open me-2"></i>Plan actuel</div>
+              <div className="card-header"><i className="fas fa-box-open me-2"></i>{t('settings.common.currentPlan')}</div>
               <div className="card-body">
                 <div className="text-center mb-4">
                   <span className="badge bg-primary px-4 py-2" style={{ fontSize: '1.25rem' }}>
@@ -84,17 +87,17 @@ export default function Subscription() {
                 </div>
                 <table className="table table-sm">
                   <tbody>
-                    <tr><td className="text-muted">Facturation</td><td>{sub.billing_cycle === 'yearly' ? 'Annuelle' : 'Mensuelle'}</td></tr>
-                    <tr><td className="text-muted">Prix</td><td>{new Intl.NumberFormat('fr-FR').format(sub.price_monthly)} XAF/mois</td></tr>
-                    {sub.status === 'trialing' && <tr><td className="text-muted">Fin essai</td><td>{sub.trial_ends_at}</td></tr>}
-                    {sub.current_period_end && <tr><td className="text-muted">Prochaine échéance</td><td>{sub.current_period_end}</td></tr>}
-                    <tr><td className="text-muted">Utilisateurs max</td><td>{sub.max_users === -1 ? 'Illimité' : sub.max_users}</td></tr>
-                    <tr><td className="text-muted">Animaux max</td><td>{sub.max_animals === null ? 'Illimité' : sub.max_animals}</td></tr>
+                    <tr><td className="text-muted">{t('settings.subscription.billing')}</td><td>{sub.billing_cycle === 'yearly' ? t('settings.subscription.yearly') : t('settings.subscription.monthly')}</td></tr>
+                    <tr><td className="text-muted">{t('settings.subscription.price')}</td><td>{new Intl.NumberFormat(i18n.language).format(sub.price_monthly)} XAF{t('settings.common.perMonth')}</td></tr>
+                    {sub.status === 'trialing' && <tr><td className="text-muted">{t('settings.subscription.trialEnd')}</td><td>{sub.trial_ends_at}</td></tr>}
+                    {sub.current_period_end && <tr><td className="text-muted">{t('settings.subscription.nextDueDate')}</td><td>{sub.current_period_end}</td></tr>}
+                    <tr><td className="text-muted">{t('settings.subscription.maxUsers')}</td><td>{sub.max_users === -1 ? t('settings.subscription.unlimited') : sub.max_users}</td></tr>
+                    <tr><td className="text-muted">{t('settings.subscription.maxAnimals')}</td><td>{sub.max_animals === null ? t('settings.subscription.unlimited') : sub.max_animals}</td></tr>
                   </tbody>
                 </table>
                 {cancelScheduled && (
                   <div className="alert alert-warning py-2">
-                    <i className="fas fa-hourglass-end me-2" />Résiliation programmée en fin de période.
+                    <i className="fas fa-hourglass-end me-2" />{t('settings.subscription.cancelScheduled')}
                   </div>
                 )}
                 {message && !message.toast && (
@@ -103,22 +106,22 @@ export default function Subscription() {
                 <div className="d-flex justify-content-center gap-2 flex-wrap mt-3">
                   {isStarterOrTrial ? (
                     <Link to="/settings/billing" className="btn btn-rv-primary">
-                      <i className="fas fa-arrow-up me-2"></i>Passer au plan supérieur
+                      <i className="fas fa-arrow-up me-2"></i>{t('settings.subscription.upgrade')}
                     </Link>
                   ) : (
                     <Link to="/settings/billing" className="btn btn-outline-primary">
-                      <i className="fas fa-exchange-alt me-2"></i>Changer de plan
+                      <i className="fas fa-exchange-alt me-2"></i>{t('settings.subscription.changePlan')}
                     </Link>
                   )}
                   {sub.status === 'active' && (
                     <button className="btn btn-outline-secondary" onClick={handlePortal} disabled={!!busy}>
                       {busy === 'portal' ? <span className="spinner-border spinner-border-sm me-2" /> : <i className="fas fa-credit-card me-2"></i>}
-                      Gérer le paiement
+                      {t('settings.subscription.managePayment')}
                     </button>
                   )}
                   {sub.status === 'active' && !cancelScheduled && (
                     <button className="btn btn-outline-danger" onClick={() => { setCancelError(null); setShowCancel(true) }} disabled={!!busy}>
-                      <i className="fas fa-ban me-2"></i>Résilier
+                      <i className="fas fa-ban me-2"></i>{t('settings.subscription.cancel')}
                     </button>
                   )}
                 </div>
@@ -128,7 +131,7 @@ export default function Subscription() {
 
           <div className="col-lg-6">
             <div className="card form-card">
-              <div className="card-header"><i className="fas fa-list-check me-2"></i>Fonctionnalités incluses</div>
+              <div className="card-header"><i className="fas fa-list-check me-2"></i>{t('settings.subscription.includedFeatures')}</div>
               <div className="card-body">
                 {sub.features && (() => {
                   const f = typeof sub.features === 'string' ? JSON.parse(sub.features) : sub.features
@@ -147,19 +150,19 @@ export default function Subscription() {
         <div className="card form-card">
           <div className="card-body text-center py-5">
             <i className="fas fa-box-open fa-3x text-muted mb-3"></i>
-            <h5 className="text-muted mb-3">Aucun abonnement actif</h5>
-            <p className="text-muted mb-4">Vous n'avez pas encore d'abonnement. Choisissez un plan pour débloquer toutes les fonctionnalités.</p>
+            <h5 className="text-muted mb-3">{t('settings.subscription.noSubscription')}</h5>
+            <p className="text-muted mb-4">{t('settings.subscription.noSubscriptionText')}</p>
             <Link to="/settings/billing" className="btn btn-rv-primary btn-lg">
-              <i className="fas fa-crown me-2"></i>Choisir un plan
+              <i className="fas fa-crown me-2"></i>{t('settings.subscription.choosePlan')}
             </Link>
           </div>
         </div>
       )}
       <ConfirmModal
         show={showCancel}
-        title="Résilier l'abonnement"
-        message="Votre abonnement restera actif jusqu'à la fin de la période payée, puis ne sera pas renouvelé."
-        confirmLabel="Confirmer la résiliation"
+        title={t('settings.common.cancelTitle')}
+        message={t('settings.subscription.cancelMessage')}
+        confirmLabel={t('settings.common.confirmCancel')}
         busy={busy === 'cancel'}
         error={cancelError}
         onConfirm={handleCancel}

@@ -2,8 +2,10 @@ import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { api, getToken } from '../../services/api'
 import Pagination from '../../components/Pagination'
+import { useTranslation } from 'react-i18next'
 
 export default function ContactList() {
+  const { t, i18n } = useTranslation()
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
@@ -29,25 +31,25 @@ export default function ContactList() {
     (c.subject || '').toLowerCase().includes(search.toLowerCase())
   )
 
-  const fmtDate = (date) => date ? new Date(date).toLocaleDateString('fr-FR') : '-'
+  const fmtDate = (date) => date ? new Date(date).toLocaleDateString(i18n.language) : '-'
 
   return (
     <div>
       <div className="rv-breadcrumb">
-        <Link to="/dashboard">Accueil</Link>
+        <Link to="/dashboard">{t('nav.home')}</Link>
         <span className="separator"><i className="fas fa-chevron-right" /></span>
-        <span>Super Admin</span>
+        <span>{t('admin.superAdmin')}</span>
         <span className="separator"><i className="fas fa-chevron-right" /></span>
-        <span>Messages</span>
+        <span>{t('nav.messages')}</span>
       </div>
       <div className="page-title-bar">
-        <h4><i className="fas fa-inbox" />Messages de contact <span className="badge bg-light text-dark ms-2" style={{fontSize:'0.75rem'}}>{totalItems}</span></h4>
+        <h4><i className="fas fa-inbox" />{t('admin.contactList.title')} <span className="badge bg-light text-dark ms-2" style={{fontSize:'0.75rem'}}>{totalItems}</span></h4>
       </div>
 
       <div className="filter-bar">
         <div className="row g-2">
           <div className="col-md-6">
-            <input type="text" className="form-control" placeholder="Rechercher par nom, email ou sujet..."
+            <input type="text" className="form-control" placeholder={t('admin.contactList.searchPlaceholder')}
               value={search} onChange={e => setSearch(e.target.value)} />
           </div>
         </div>
@@ -58,23 +60,23 @@ export default function ContactList() {
           {loading ? (
             <div className="loading-container">
               <div className="spinner-border text-success" />
-              <p>Chargement des messages...</p>
+              <p>{t('admin.contactList.loading')}</p>
             </div>
           ) : filtered.length === 0 ? (
             <div className="empty-state">
               <i className="fas fa-inbox empty-icon" />
-              <p>Aucun message trouve</p>
+              <p>{t('admin.contactList.empty')}</p>
             </div>
           ) : (
             <div className="table-responsive">
               <table className="table table-hover mb-0">
                 <thead className="table-light">
                   <tr>
-                    <th>Nom</th>
-                    <th>Email</th>
-                    <th>Sujet</th>
-                    <th>Message</th>
-                    <th>Date</th>
+                    <th>{t('admin.fields.name')}</th>
+                    <th>{t('admin.fields.email')}</th>
+                    <th>{t('admin.contactList.subject')}</th>
+                    <th>{t('admin.contactList.message')}</th>
+                    <th>{t('common.date')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -96,7 +98,7 @@ export default function ContactList() {
       {totalItems > 0 && (
         <Pagination currentPage={currentPage} totalPages={Math.ceil(totalItems / itemsPerPage)}
           totalItems={totalItems} itemsPerPage={itemsPerPage}
-          onPageChange={setCurrentPage} itemName="messages" />
+          onPageChange={setCurrentPage} itemName={t('admin.contactList.itemName')} />
       )}
     </div>
   )

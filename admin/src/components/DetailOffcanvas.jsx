@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { api, getToken } from '../services/api'
 
 export default function DetailOffcanvas({ show, onClose, entityType, entityId, editUrl }) {
+  const { t, i18n } = useTranslation()
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(false)
 
@@ -41,112 +43,122 @@ export default function DetailOffcanvas({ show, onClose, entityType, entityId, e
 
   const formatDate = (d) => {
     if (!d) return '-'
-    return new Date(d).toLocaleDateString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric' })
+    return new Date(d).toLocaleDateString(i18n.language, { day: '2-digit', month: 'long', year: 'numeric' })
   }
 
-  const formatMoney = (v) => v ? new Intl.NumberFormat('fr-FR').format(v) + ' XAF' : '-'
+  const formatMoney = (v) => v ? new Intl.NumberFormat(i18n.language).format(v) + ' XAF' : '-'
+
+  // Enum code -> translated label (enums.<group>.<code>), the raw code when no label exists
+  const enumLabel = (group, value) => {
+    if (value === null || value === undefined || value === '') return value
+    const key = `enums.${group}.${value}`
+    const label = t(key)
+    return label === key ? value : label
+  }
+
+  const yesNo = (v) => v ? t('common.yes') : t('common.no')
 
   const renderFields = () => {
     if (!data) return null
 
     const fields = {
       party: [
-        { label: 'Code', value: data.client_code, icon: 'fa-hashtag' },
-        { label: 'Nom', value: data.display_name, icon: 'fa-user', bold: true },
-        { label: 'Type', value: data.party_type === 'individual' ? 'Individu' : data.party_type === 'organization' ? 'Organisation' : data.party_type },
-        { label: 'Téléphone', value: data.phone_primary, icon: 'fa-phone' },
-        { label: 'Email', value: data.email, icon: 'fa-envelope' },
+        { label: t('ui.detail.fields.code'), value: data.client_code, icon: 'fa-hashtag' },
+        { label: t('ui.detail.fields.name'), value: data.display_name, icon: 'fa-user', bold: true },
+        { label: t('ui.detail.fields.type'), value: enumLabel('partyType', data.party_type) },
+        { label: t('ui.detail.fields.phone'), value: data.phone_primary, icon: 'fa-phone' },
+        { label: t('ui.detail.fields.email'), value: data.email, icon: 'fa-envelope' },
         { label: 'WhatsApp', value: data.whatsapp_number, icon: 'fa-whatsapp' },
-        { label: 'Ville', value: data.city },
-        { label: 'Région', value: data.region },
-        { label: 'Pays', value: data.country_code },
-        { label: 'Créé le', value: formatDate(data.created_at) },
-        ...(data.animals?.length ? [{ label: 'Animaux', value: data.animals.map(a => a.name).join(', '), icon: 'fa-paw' }] : []),
+        { label: t('ui.detail.fields.city'), value: data.city },
+        { label: t('ui.detail.fields.region'), value: data.region },
+        { label: t('ui.detail.fields.country'), value: data.country_code },
+        { label: t('ui.detail.fields.createdOn'), value: formatDate(data.created_at) },
+        ...(data.animals?.length ? [{ label: t('nav.animals'), value: data.animals.map(a => a.name).join(', '), icon: 'fa-paw' }] : []),
       ],
       animal: [
-        { label: 'Code', value: data.animal_code, icon: 'fa-hashtag' },
-        { label: 'Nom', value: data.name, icon: 'fa-paw', bold: true },
-        { label: 'Espèce', value: data.species_name },
-        { label: 'Race', value: data.breed_name },
-        { label: 'Sexe', value: data.sex === 'M' ? 'Mâle' : data.sex === 'F' ? 'Femelle' : data.sex },
-        { label: 'Date naissance', value: formatDate(data.date_of_birth) },
-        { label: 'Poids', value: data.weight_kg ? `${data.weight_kg} kg` : '-' },
-        { label: 'Puce', value: data.microchip_number, icon: 'fa-microchip' },
-        { label: 'Propriétaire', value: data.owner_name, icon: 'fa-user' },
-        { label: 'Téléphone proprio', value: data.owner_phone, icon: 'fa-phone' },
-        { label: 'Statut', value: data.is_alive !== false ? 'Vivant' : 'Décédé' },
+        { label: t('ui.detail.fields.code'), value: data.animal_code, icon: 'fa-hashtag' },
+        { label: t('ui.detail.fields.name'), value: data.name, icon: 'fa-paw', bold: true },
+        { label: t('ui.detail.fields.species'), value: data.species_name },
+        { label: t('ui.detail.fields.breed'), value: data.breed_name },
+        { label: t('ui.detail.fields.sex'), value: enumLabel('animalSex', data.sex) },
+        { label: t('ui.detail.fields.birthDate'), value: formatDate(data.date_of_birth) },
+        { label: t('ui.detail.fields.weight'), value: data.weight_kg ? `${data.weight_kg} kg` : '-' },
+        { label: t('ui.detail.fields.microchip'), value: data.microchip_number, icon: 'fa-microchip' },
+        { label: t('ui.detail.fields.owner'), value: data.owner_name, icon: 'fa-user' },
+        { label: t('ui.detail.fields.ownerPhone'), value: data.owner_phone, icon: 'fa-phone' },
+        { label: t('common.status'), value: data.is_alive !== false ? t('ui.detail.fields.alive') : t('ui.detail.fields.deceased') },
       ],
       appointment: [
-        { label: 'Date', value: formatDate(data.scheduled_date), icon: 'fa-calendar', bold: true },
-        { label: 'Heure', value: data.start_time ? `${data.start_time} - ${data.end_time || ''}` : '-', icon: 'fa-clock' },
-        { label: 'Patient', value: data.animal_name, icon: 'fa-paw' },
-        { label: 'Propriétaire', value: data.owner_name, icon: 'fa-user' },
-        { label: 'Vétérinaire', value: data.vet_name, icon: 'fa-user-md' },
-        { label: 'Type', value: data.appointment_type },
-        { label: 'Urgence', value: data.urgency_level },
-        { label: 'Statut', value: data.status },
-        { label: 'Motif', value: data.reason },
-        { label: 'Instructions', value: data.special_instructions },
+        { label: t('common.date'), value: formatDate(data.scheduled_date), icon: 'fa-calendar', bold: true },
+        { label: t('ui.detail.fields.time'), value: data.start_time ? `${data.start_time} - ${data.end_time || ''}` : '-', icon: 'fa-clock' },
+        { label: t('ui.detail.fields.patient'), value: data.animal_name, icon: 'fa-paw' },
+        { label: t('ui.detail.fields.owner'), value: data.owner_name, icon: 'fa-user' },
+        { label: t('ui.detail.fields.vet'), value: data.vet_name, icon: 'fa-user-md' },
+        { label: t('ui.detail.fields.type'), value: enumLabel('appointmentType', data.appointment_type) },
+        { label: t('ui.detail.fields.urgency'), value: enumLabel('urgency', data.urgency_level) },
+        { label: t('common.status'), value: enumLabel('appointmentStatus', data.status) },
+        { label: t('ui.detail.fields.reason'), value: data.reason },
+        { label: t('ui.detail.fields.instructions'), value: data.special_instructions },
       ],
       encounter: [
-        { label: 'Date', value: formatDate(data.encounter_date), icon: 'fa-calendar', bold: true },
-        { label: 'Patient', value: data.animal_name, icon: 'fa-paw' },
-        { label: 'Propriétaire', value: data.owner_name, icon: 'fa-user' },
-        { label: 'Vétérinaire', value: data.vet_name, icon: 'fa-user-md' },
-        { label: 'Type', value: data.encounter_type },
-        { label: 'Motif', value: data.visit_reason },
-        { label: 'Température', value: data.temperature_c ? `${data.temperature_c}°C` : '-' },
-        { label: 'Fréq. cardiaque', value: data.heart_rate_bpm ? `${data.heart_rate_bpm} bpm` : '-' },
-        { label: 'Fréq. resp.', value: data.resp_rate_bpm ? `${data.resp_rate_bpm}/min` : '-' },
-        { label: 'Poids', value: data.weight_kg ? `${data.weight_kg} kg` : '-' },
-        { label: 'Examen clinique', value: data.clinical_findings },
-        { label: 'Diagnostic', value: data.diagnostic_hypotheses },
-        { label: 'Code diagnostic', value: data.primary_diagnosis_code },
-        { label: 'Statut', value: data.status },
+        { label: t('common.date'), value: formatDate(data.encounter_date), icon: 'fa-calendar', bold: true },
+        { label: t('ui.detail.fields.patient'), value: data.animal_name, icon: 'fa-paw' },
+        { label: t('ui.detail.fields.owner'), value: data.owner_name, icon: 'fa-user' },
+        { label: t('ui.detail.fields.vet'), value: data.vet_name, icon: 'fa-user-md' },
+        { label: t('ui.detail.fields.type'), value: data.encounter_type },
+        { label: t('ui.detail.fields.reason'), value: data.visit_reason },
+        { label: t('ui.detail.fields.temperature'), value: data.temperature_c ? `${data.temperature_c}°C` : '-' },
+        { label: t('ui.detail.fields.heartRate'), value: data.heart_rate_bpm ? `${data.heart_rate_bpm} bpm` : '-' },
+        { label: t('ui.detail.fields.respRate'), value: data.resp_rate_bpm ? `${data.resp_rate_bpm}/min` : '-' },
+        { label: t('ui.detail.fields.weight'), value: data.weight_kg ? `${data.weight_kg} kg` : '-' },
+        { label: t('ui.detail.fields.clinicalFindings'), value: data.clinical_findings },
+        { label: t('ui.detail.fields.diagnosis'), value: data.diagnostic_hypotheses },
+        { label: t('ui.detail.fields.diagnosisCode'), value: data.primary_diagnosis_code },
+        { label: t('common.status'), value: enumLabel('encounterStatus', data.status) },
       ],
       invoice: [
-        { label: 'N° Facture', value: data.invoice_number, icon: 'fa-hashtag', bold: true },
-        { label: 'Date', value: formatDate(data.invoice_date), icon: 'fa-calendar' },
-        { label: 'Client', value: data.party_name, icon: 'fa-user' },
-        { label: 'Sous-total', value: formatMoney(data.subtotal) },
-        { label: 'Remise', value: formatMoney(data.discount_amount) },
-        { label: 'TVA', value: formatMoney(data.tax_amount) },
-        { label: 'Total', value: formatMoney(data.total_amount), bold: true },
-        { label: 'Statut', value: data.status },
-        { label: 'Échéance', value: formatDate(data.due_date) },
-        ...(data.lines?.length ? [{ label: 'Lignes', value: `${data.lines.length} poste(s)` }] : []),
-        ...(data.payments?.length ? [{ label: 'Paiements', value: `${data.payments.length} paiement(s)` }] : []),
+        { label: t('ui.detail.fields.invoiceNumber'), value: data.invoice_number, icon: 'fa-hashtag', bold: true },
+        { label: t('common.date'), value: formatDate(data.invoice_date), icon: 'fa-calendar' },
+        { label: t('ui.detail.fields.client'), value: data.party_name, icon: 'fa-user' },
+        { label: t('ui.detail.fields.subtotal'), value: formatMoney(data.subtotal) },
+        { label: t('ui.detail.fields.discount'), value: formatMoney(data.discount_amount) },
+        { label: t('ui.detail.fields.vat'), value: formatMoney(data.tax_amount) },
+        { label: t('common.total'), value: formatMoney(data.total_amount), bold: true },
+        { label: t('common.status'), value: enumLabel('invoiceStatus', data.status) },
+        { label: t('ui.detail.fields.dueDate'), value: formatDate(data.due_date) },
+        ...(data.lines?.length ? [{ label: t('ui.detail.fields.lines'), value: t('ui.detail.fields.linesCount', { n: data.lines.length }) }] : []),
+        ...(data.payments?.length ? [{ label: t('ui.detail.fields.payments'), value: t('ui.detail.fields.paymentsCount', { n: data.payments.length }) }] : []),
       ],
       product: [
-        { label: 'Nom', value: data.name, icon: 'fa-pills', bold: true },
+        { label: t('ui.detail.fields.name'), value: data.name, icon: 'fa-pills', bold: true },
         { label: 'SKU', value: data.sku, icon: 'fa-barcode' },
-        { label: 'Catégorie', value: data.category_name },
-        { label: 'Description', value: data.description },
-        { label: 'Unité', value: data.unit },
-        { label: 'Prix unitaire', value: formatMoney(data.unit_price) },
-        { label: 'TVA', value: data.vat_rate ? `${data.vat_rate}%` : '0%' },
-        { label: 'Seuil réappro', value: data.reorder_level },
-        { label: 'Ordonnance', value: data.is_prescription_only ? 'Oui' : 'Non' },
-        { label: 'Vaccin', value: data.is_vaccine ? 'Oui' : 'Non' },
+        { label: t('ui.detail.fields.category'), value: data.category_name },
+        { label: t('ui.detail.fields.description'), value: data.description },
+        { label: t('ui.detail.fields.unit'), value: enumLabel('productUnit', data.unit) },
+        { label: t('ui.detail.fields.unitPrice'), value: formatMoney(data.unit_price) },
+        { label: t('ui.detail.fields.vat'), value: data.vat_rate ? `${data.vat_rate}%` : '0%' },
+        { label: t('ui.detail.fields.reorderLevel'), value: data.reorder_level },
+        { label: t('ui.detail.fields.prescriptionOnly'), value: yesNo(data.is_prescription_only) },
+        { label: t('ui.detail.fields.vaccine'), value: yesNo(data.is_vaccine) },
       ],
       supplier: [
-        { label: 'Nom', value: data.name, icon: 'fa-truck', bold: true },
-        { label: 'Contact', value: data.contact_person, icon: 'fa-user' },
-        { label: 'Email', value: data.email, icon: 'fa-envelope' },
-        { label: 'Téléphone', value: data.phone, icon: 'fa-phone' },
-        { label: 'Ville', value: data.city },
-        { label: 'Pays', value: data.country_code },
-        { label: 'N° fiscal', value: data.tax_id },
-        { label: 'Délai paiement', value: data.payment_terms_days ? `${data.payment_terms_days} jours` : '-' },
+        { label: t('ui.detail.fields.name'), value: data.name, icon: 'fa-truck', bold: true },
+        { label: t('ui.detail.fields.contact'), value: data.contact_person, icon: 'fa-user' },
+        { label: t('ui.detail.fields.email'), value: data.email, icon: 'fa-envelope' },
+        { label: t('ui.detail.fields.phone'), value: data.phone, icon: 'fa-phone' },
+        { label: t('ui.detail.fields.city'), value: data.city },
+        { label: t('ui.detail.fields.country'), value: data.country_code },
+        { label: t('ui.detail.fields.taxId'), value: data.tax_id },
+        { label: t('ui.detail.fields.paymentTerms'), value: data.payment_terms_days ? t('ui.detail.fields.paymentTermsDays', { n: data.payment_terms_days }) : '-' },
       ],
       farm: [
-        { label: 'Code', value: data.farm_code, icon: 'fa-hashtag' },
-        { label: 'Nom', value: data.name, icon: 'fa-tractor', bold: true },
-        { label: 'Type', value: data.farm_type },
-        { label: 'Superficie', value: data.total_area_ha ? `${data.total_area_ha} ha` : '-' },
-        { label: 'Propriétaire', value: data.owner_name, icon: 'fa-user' },
-        { label: 'Ville', value: data.city },
-        { label: 'Région', value: data.region },
+        { label: t('ui.detail.fields.code'), value: data.farm_code, icon: 'fa-hashtag' },
+        { label: t('ui.detail.fields.name'), value: data.name, icon: 'fa-tractor', bold: true },
+        { label: t('ui.detail.fields.type'), value: enumLabel('farmType', data.farm_type) },
+        { label: t('ui.detail.fields.area'), value: data.total_area_ha ? `${data.total_area_ha} ha` : '-' },
+        { label: t('ui.detail.fields.owner'), value: data.owner_name, icon: 'fa-user' },
+        { label: t('ui.detail.fields.city'), value: data.city },
+        { label: t('ui.detail.fields.region'), value: data.region },
       ],
     }
 
@@ -159,15 +171,9 @@ export default function DetailOffcanvas({ show, onClose, entityType, entityId, e
     return fieldList.filter(f => f.value !== null && f.value !== undefined && f.value !== '')
   }
 
-  const titles = {
-    party: 'Détail client', animal: 'Détail animal', appointment: 'Détail RDV',
-    encounter: 'Détail consultation', vaccination: 'Détail vaccination',
-    prescription: 'Détail ordonnance', invoice: 'Détail facture',
-    farm: 'Détail exploitation', herd: 'Détail troupeau', visit: 'Détail visite',
-    healthEvent: 'Détail événement', product: 'Détail produit',
-    supplier: 'Détail fournisseur', purchaseOrder: 'Détail commande',
-    sale: 'Détail vente', dispense: 'Détail dispensation',
-  }
+  // Panel titles, in ui.detail.titles.<entityType>
+  const TITLED = ['party', 'animal', 'appointment', 'encounter', 'vaccination', 'prescription', 'invoice', 'farm', 'herd',
+    'visit', 'healthEvent', 'product', 'supplier', 'purchaseOrder', 'sale', 'dispense']
 
   if (!show) return null
 
@@ -176,7 +182,7 @@ export default function DetailOffcanvas({ show, onClose, entityType, entityId, e
       <div className="offcanvas-backdrop" onClick={onClose} />
       <div className="offcanvas-panel">
         <div className="offcanvas-header">
-          <h5><i className="fas fa-info-circle me-2" />{titles[entityType] || 'Détails'}</h5>
+          <h5><i className="fas fa-info-circle me-2" />{TITLED.includes(entityType) ? t(`ui.detail.titles.${entityType}`) : t('common.details')}</h5>
           <button className="offcanvas-close" onClick={onClose}>
             <i className="fas fa-times" />
           </button>
@@ -186,7 +192,7 @@ export default function DetailOffcanvas({ show, onClose, entityType, entityId, e
           {loading ? (
             <div className="loading-container">
               <div className="spinner-border text-success" />
-              <p>Chargement...</p>
+              <p>{t('common.loading')}</p>
             </div>
           ) : data ? (
             <div className="offcanvas-fields">
@@ -205,7 +211,7 @@ export default function DetailOffcanvas({ show, onClose, entityType, entityId, e
           ) : (
             <div className="empty-state">
               <i className="fas fa-exclamation-circle empty-icon" />
-              <p>Données non disponibles</p>
+              <p>{t('ui.detail.unavailable')}</p>
             </div>
           )}
         </div>
@@ -213,7 +219,7 @@ export default function DetailOffcanvas({ show, onClose, entityType, entityId, e
         {editUrl && (
           <div className="offcanvas-footer">
             <Link to={editUrl} className="btn btn-rv-primary w-100" onClick={onClose}>
-              <i className="fas fa-edit me-1" />Modifier
+              <i className="fas fa-edit me-1" />{t('common.edit')}
             </Link>
           </div>
         )}

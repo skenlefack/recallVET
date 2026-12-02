@@ -3,8 +3,10 @@ import { Link } from 'react-router-dom';
 import { api, getToken } from '../../services/api';
 import Pagination from '../../components/Pagination';
 import DetailOffcanvas from '../../components/DetailOffcanvas';
+import { useTranslation } from 'react-i18next';
 
 const SurgeryList = () => {
+    const { t, i18n } = useTranslation();
     const token = getToken();
     const [items, setItems] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -15,7 +17,9 @@ const SurgeryList = () => {
     const [detailId, setDetailId] = useState(null);
 
     const statusColors = { planned: 'secondary', in_progress: 'info', completed: 'success', cancelled: 'danger' };
-    const statusLabels = { planned: 'Planifiée', in_progress: 'En cours', completed: 'Terminée', cancelled: 'Annulée' };
+    // labels in care.common.surgeryStatus
+    const SURGERY_STATUSES = ['planned', 'in_progress', 'completed', 'cancelled'];
+    const statusLabel = (s) => (SURGERY_STATUSES.includes(s) ? t(`care.common.surgeryStatus.${s}`) : s);
 
     useEffect(() => {
         fetchItems();
@@ -36,16 +40,16 @@ const SurgeryList = () => {
     return (
         <div className="container-fluid">
             <div className="rv-breadcrumb">
-                <Link to="/dashboard">Accueil</Link>
+                <Link to="/dashboard">{t('nav.home')}</Link>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
-                <span>Clinique</span>
+                <span>{t('nav.clinic')}</span>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
-                <span>Chirurgies</span>
+                <span>{t('nav.surgeries')}</span>
             </div>
             <div className="page-title-bar">
-                <h4><i className="fas fa-cut" />Chirurgies <span className="badge bg-light text-dark ms-2" style={{fontSize:'0.75rem'}}>{totalItems}</span></h4>
+                <h4><i className="fas fa-cut" />{t('nav.surgeries')} <span className="badge bg-light text-dark ms-2" style={{fontSize:'0.75rem'}}>{totalItems}</span></h4>
                 <Link to="/clinic/surgeries/new" className="btn btn-rv-primary">
-                    <i className="fas fa-plus me-1"></i>Nouvelle chirurgie
+                    <i className="fas fa-plus me-1"></i>{t('care.surgeryList.new')}
                 </Link>
             </div>
 
@@ -53,8 +57,8 @@ const SurgeryList = () => {
                 <div className="row g-2">
                     <div className="col-md-3">
                         <select className="form-select" value={statusFilter} onChange={e => { setStatusFilter(e.target.value); setCurrentPage(1); }}>
-                            <option value="">Tous les statuts</option>
-                            {Object.entries(statusLabels).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                            <option value="">{t('care.common.allStatuses')}</option>
+                            {SURGERY_STATUSES.map(k => <option key={k} value={k}>{statusLabel(k)}</option>)}
                         </select>
                     </div>
                 </div>
@@ -63,13 +67,13 @@ const SurgeryList = () => {
             <div className="card">
                 <div className="card-body p-0">
                     {loading ? (
-                        <div className="loading-container"><div className="spinner-border text-success" /><p>Chargement...</p></div>
+                        <div className="loading-container"><div className="spinner-border text-success" /><p>{t('common.loading')}</p></div>
                     ) : items.length === 0 ? (
                         <div className="empty-state">
                             <i className="fas fa-cut empty-icon" />
-                            <p>Aucune chirurgie trouvée</p>
+                            <p>{t('care.surgeryList.empty')}</p>
                             <Link to="/clinic/surgeries/new" className="btn btn-rv-primary btn-sm">
-                                <i className="fas fa-plus me-1" />Créer la première
+                                <i className="fas fa-plus me-1" />{t('care.common.createFirstFeminine')}
                             </Link>
                         </div>
                     ) : (
@@ -77,12 +81,12 @@ const SurgeryList = () => {
                             <table className="table table-hover mb-0">
                                 <thead className="table-light">
                                     <tr>
-                                        <th>Animal</th>
-                                        <th>Procédure</th>
-                                        <th>Chirurgien</th>
-                                        <th>Date</th>
-                                        <th>Statut</th>
-                                        <th>Actions</th>
+                                        <th>{t('care.common.animal')}</th>
+                                        <th>{t('care.surgeryList.procedure')}</th>
+                                        <th>{t('care.surgeryList.surgeon')}</th>
+                                        <th>{t('common.date')}</th>
+                                        <th>{t('common.status')}</th>
+                                        <th>{t('common.actions')}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -91,14 +95,14 @@ const SurgeryList = () => {
                                             <td><strong>{s.animal_name || '-'}</strong></td>
                                             <td>{s.procedure_name || '-'}</td>
                                             <td>{s.surgeon_name || '-'}</td>
-                                            <td>{s.scheduled_date ? new Date(s.scheduled_date).toLocaleDateString('fr-FR') : '-'}</td>
-                                            <td><span className={`badge-status ${s.status}`}>{statusLabels[s.status] || s.status}</span></td>
+                                            <td>{s.scheduled_date ? new Date(s.scheduled_date).toLocaleDateString(i18n.language) : '-'}</td>
+                                            <td><span className={`badge-status ${s.status}`}>{statusLabel(s.status)}</span></td>
                                             <td>
                                                 <div className="btn-group-actions">
-                                                <button className="btn btn-sm btn-outline-info" title="Voir" onClick={() => setDetailId(s.id)}>
+                                                <button className="btn btn-sm btn-outline-info" title={t('common.view')} onClick={() => setDetailId(s.id)}>
                                                     <i className="fas fa-eye"></i>
                                                 </button>
-                                                <Link to={`/clinic/surgeries/${s.id}`} className="btn btn-sm btn-outline-primary" title="Modifier">
+                                                <Link to={`/clinic/surgeries/${s.id}`} className="btn btn-sm btn-outline-primary" title={t('common.edit')}>
                                                     <i className="fas fa-edit"></i>
                                                 </Link>
                                                 </div>
@@ -115,7 +119,7 @@ const SurgeryList = () => {
                         <Pagination currentPage={currentPage} totalPages={Math.ceil(totalItems / itemsPerPage)}
                             totalItems={totalItems} itemsPerPage={itemsPerPage}
                             onPageChange={setCurrentPage} onItemsPerPageChange={v => { setItemsPerPage(v); setCurrentPage(1); }}
-                            itemName="chirurgies" />
+                            itemName={t('care.surgeryList.itemName')} />
                     </div>
                 )}
             </div>

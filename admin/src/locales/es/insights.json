@@ -1,0 +1,80 @@
+{
+  "common": {
+    "stockAlerts": "Alertas de stock"
+  },
+  "analytics": {
+    "loading": "Cargando análisis...",
+    "title": "Panel analítico",
+    "invoicesSub": "{{n}} facturas",
+    "vetsSub": "{{n}} veterinarios",
+    "periodSub": "en el período",
+    "stockAlertsSub": "{{outOfStock}} sin stock · {{expiring}} por caducar",
+    "period": "Período:",
+    "periods": {
+      "d30": "30 días",
+      "d90": "90 días",
+      "m12": "12 meses",
+      "custom": "Personalizado"
+    },
+    "revenueTrend": "Evolución de la facturación",
+    "noDataPeriod": "No hay datos para este período",
+    "revenueSeries": "Ingresos",
+    "monthAppointments": "Citas del mes",
+    "noAppointments": "Ninguna cita",
+    "pie": {
+      "scheduled": "Programadas",
+      "completed": "Completadas",
+      "cancelled": "Canceladas",
+      "noShow": "Ausencias"
+    },
+    "encountersByVet": "Consultas por veterinario",
+    "noEncounters": "Ninguna consulta",
+    "topProducts": "Top 10 productos vendidos",
+    "noSales": "Ninguna venta",
+    "quantity": "Cantidad",
+    "noVaccinations": "Ninguna vacunación",
+    "outOfStock": "Productos sin stock",
+    "noOutOfStock": "Ningún producto sin stock",
+    "stock": "Stock",
+    "threshold": "Umbral",
+    "expiringSoon": "Próximos a caducar",
+    "noExpiring": "Ningún producto próximo a caducar",
+    "expiry": "Caducidad",
+    "qtyShort": "Cant."
+  },
+  "multiClinic": {
+    "title": "Vista multiclínica",
+    "noStructures": "No hay estructuras configuradas. Añada estructuras en",
+    "settingsLink": "Configuración > Establecimiento",
+    "subtitle": "{{n}} estructura(s) — Vista consolidada",
+    "todayAppointments": "Citas de hoy",
+    "monthRevenue": "Ingresos este mes",
+    "activeAnimals": "Animales activos",
+    "sites": "{{n}} sede(s)",
+    "alerts": "{{n}} alerta(s)",
+    "pending": "{{n}} pendiente(s)",
+    "completed": "{{n}} completada(s)",
+    "currencyThisMonth": "{{currency}} este mes",
+    "invoices": "{{n}} factura(s)",
+    "structureType": {
+      "clinic": "Clínica",
+      "pharmacy": "Farmacia",
+      "farm_practice": "Ganadería",
+      "mixed": "Mixto"
+    }
+  },
+  "notificationList": {
+    "loading": "Cargando notificaciones...",
+    "allTypes": "Todos los tipos",
+    "types": {
+      "info": "Información",
+      "success": "Éxito",
+      "warning": "Advertencia",
+      "error": "Error"
+    },
+    "allReadStates": "Todas",
+    "unread": "No leídas",
+    "itemName": "notificaciones",
+    "read": "Leídas"
+  }
+}

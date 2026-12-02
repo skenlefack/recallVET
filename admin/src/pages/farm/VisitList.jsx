@@ -1,20 +1,19 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { api, getToken } from '../../services/api';
+import { useTranslation } from 'react-i18next';
 import Pagination from '../../components/Pagination';
 import DetailOffcanvas from '../../components/DetailOffcanvas';
 import DownloadButton from '../../components/DownloadButton';
 import ConfirmModal, { apiErrorMessage } from '../../components/ConfirmModal';
 import Toast from '../../components/Toast';
 
-// VISIT_TYPE / VISIT_STATUS enums (backend/validators/enums.js)
-const VISIT_TYPE_LABELS = {
-    routine: 'Routine', emergency: 'Urgence', vaccination_campaign: 'Campagne de vaccination',
-    inspection: 'Inspection', follow_up: 'Suivi', advisory: 'Conseil'
-};
-const VISIT_STATUS_LABELS = { planned: 'Planifiée', in_progress: 'En cours', completed: 'Terminée', report_sent: 'Rapport envoyé' };
+// VISIT_TYPE / VISIT_STATUS enums (backend/validators/enums.js), labels in enums.visitType / enums.visitStatus
+const VISIT_TYPES = ['routine', 'emergency', 'vaccination_campaign', 'inspection', 'follow_up', 'advisory'];
+const VISIT_STATUSES = ['planned', 'in_progress', 'completed', 'report_sent'];
 
 const VisitList = () => {
+    const { t, i18n } = useTranslation();
     const token = getToken();
     const [visits, setVisits] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -48,34 +47,34 @@ const VisitList = () => {
         setLoading(false);
     };
 
-    const statusBadge = (s) => <span className={`badge-status ${s}`}>{VISIT_STATUS_LABELS[s] || s}</span>;
+    const statusBadge = (s) => <span className={`badge-status ${s}`}>{VISIT_STATUSES.includes(s) ? t(`enums.visitStatus.${s}`) : s}</span>;
 
     const closeVisit = async () => {
         setClosing(true);
         setCloseError(null);
         const res = await api.post(`/v1/farm/visits/${closeTarget.id}/close`, {}, token);
         setClosing(false);
-        if (!res.success) { setCloseError(apiErrorMessage(res, 'Impossible de clôturer la visite')); return; }
+        if (!res.success) { setCloseError(apiErrorMessage(res, t('farm.common.closeVisitFailed'))); return; }
         setCloseTarget(null);
-        setToast({ type: 'success', message: 'Visite clôturée' });
+        setToast({ type: 'success', message: t('farm.common.visitClosed') });
         fetchVisits();
     };
 
-    const formatDate = (d) => d ? new Date(d).toLocaleDateString('fr-FR') : '-';
+    const formatDate = (d) => d ? new Date(d).toLocaleDateString(i18n.language) : '-';
 
     return (
         <div className="container-fluid">
             <div className="rv-breadcrumb">
-                <Link to="/dashboard">Accueil</Link>
+                <Link to="/dashboard">{t('nav.home')}</Link>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
-                <span>Elevage</span>
+                <span>{t('nav.farm')}</span>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
-                <span>Visites</span>
+                <span>{t('nav.visits')}</span>
             </div>
             <div className="page-title-bar">
-                <h4><i className="fas fa-clipboard-list" />Visites <span className="badge bg-light text-dark ms-2" style={{fontSize:'0.75rem'}}>{totalItems}</span></h4>
+                <h4><i className="fas fa-clipboard-list" />{t('nav.visits')} <span className="badge bg-light text-dark ms-2" style={{fontSize:'0.75rem'}}>{totalItems}</span></h4>
                 <Link to="/farm/visits/new" className="btn btn-rv-primary">
-                    <i className="fas fa-plus me-1"></i>Nouvelle visite
+                    <i className="fas fa-plus me-1"></i>{t('farm.visitList.newVisit')}
                 </Link>
             </div>
 
@@ -83,16 +82,16 @@ const VisitList = () => {
                 <div className="row g-2">
                     <div className="col-md-3">
                         <select className="form-select" value={status} onChange={e => { setStatus(e.target.value); setCurrentPage(1); }}>
-                            <option value="">Tous les statuts</option>
-                            {Object.entries(VISIT_STATUS_LABELS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+                            <option value="">{t('farm.common.allStatuses')}</option>
+                            {VISIT_STATUSES.map(k => <option key={k} value={k}>{t(`enums.visitStatus.${k}`)}</option>)}
                         </select>
                     </div>
                     <div className="col-md-3">
-                        <input type="date" className="form-control" placeholder="Date debut"
+                        <input type="date" className="form-control" placeholder={t('farm.visitList.dateFrom')}
                             value={dateFrom} onChange={e => { setDateFrom(e.target.value); setCurrentPage(1); }} />
                     </div>
                     <div className="col-md-3">
-                        <input type="date" className="form-control" placeholder="Date fin"
+                        <input type="date" className="form-control" placeholder={t('farm.visitList.dateTo')}
                             value={dateTo} onChange={e => { setDateTo(e.target.value); setCurrentPage(1); }} />
                     </div>
                 </div>
@@ -101,13 +100,13 @@ const VisitList = () => {
             <div className="card">
                 <div className="card-body p-0">
                     {loading ? (
-                        <div className="loading-container"><div className="spinner-border text-success" /><p>Chargement...</p></div>
+                        <div className="loading-container"><div className="spinner-border text-success" /><p>{t('common.loading')}</p></div>
                     ) : visits.length === 0 ? (
                         <div className="empty-state">
                             <i className="fas fa-clipboard-list empty-icon" />
-                            <p>Aucune visite trouvee</p>
+                            <p>{t('farm.visitList.empty')}</p>
                             <Link to="/farm/visits/new" className="btn btn-rv-primary btn-sm">
-                                <i className="fas fa-plus me-1" />Creer la premiere
+                                <i className="fas fa-plus me-1" />{t('farm.visitList.createFirst')}
                             </Link>
                         </div>
                     ) : (
@@ -115,12 +114,12 @@ const VisitList = () => {
                             <table className="table table-hover mb-0">
                                 <thead className="table-light">
                                     <tr>
-                                        <th>Ferme</th>
-                                        <th>Veterinaire</th>
-                                        <th>Date</th>
-                                        <th>Type</th>
-                                        <th>Statut</th>
-                                        <th>Actions</th>
+                                        <th>{t('farm.common.farmShort')}</th>
+                                        <th>{t('farm.common.vet')}</th>
+                                        <th>{t('common.date')}</th>
+                                        <th>{t('farm.common.type')}</th>
+                                        <th>{t('common.status')}</th>
+                                        <th>{t('common.actions')}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -129,24 +128,24 @@ const VisitList = () => {
                                             <td><strong>{v.farm_name || '-'}</strong></td>
                                             <td>{v.vet_name || '-'}</td>
                                             <td>{formatDate(v.visit_date || v.date)}</td>
-                                            <td>{VISIT_TYPE_LABELS[v.visit_type] || v.visit_type || '-'}</td>
+                                            <td>{v.visit_type ? (VISIT_TYPES.includes(v.visit_type) ? t(`enums.visitType.${v.visit_type}`) : v.visit_type) : '-'}</td>
                                             <td>{statusBadge(v.status)}</td>
                                             <td>
                                                 <div className="btn-group-actions">
-                                                <button className="btn btn-sm btn-outline-info" title="Voir" onClick={() => setDetailId(v.id)}>
+                                                <button className="btn btn-sm btn-outline-info" title={t('common.view')} onClick={() => setDetailId(v.id)}>
                                                     <i className="fas fa-eye"></i>
                                                 </button>
-                                                <Link to={`/farm/visits/${v.id}`} className="btn btn-sm btn-outline-primary" title="Modifier">
+                                                <Link to={`/farm/visits/${v.id}`} className="btn btn-sm btn-outline-primary" title={t('common.edit')}>
                                                     <i className="fas fa-edit"></i>
                                                 </Link>
                                                 {['planned', 'in_progress'].includes(v.status) && (
-                                                    <button className="btn btn-sm btn-outline-success" title="Clôturer"
+                                                    <button className="btn btn-sm btn-outline-success" title={t('farm.common.close')}
                                                         onClick={() => { setCloseError(null); setCloseTarget(v); }}>
                                                         <i className="fas fa-check-double"></i>
                                                     </button>
                                                 )}
                                                 <DownloadButton endpoint={`/v1/farm/exports/visits/${v.id}/pdf`} inline
-                                                    className="btn btn-sm btn-outline-secondary" title="Rapport PDF">
+                                                    className="btn btn-sm btn-outline-secondary" title={t('farm.common.pdfReport')}>
                                                     <i className="fas fa-file-pdf"></i>
                                                 </DownloadButton>
                                                 </div>
@@ -163,7 +162,7 @@ const VisitList = () => {
                         <Pagination currentPage={currentPage} totalPages={Math.ceil(totalItems / itemsPerPage)}
                             totalItems={totalItems} itemsPerPage={itemsPerPage}
                             onPageChange={setCurrentPage} onItemsPerPageChange={v => { setItemsPerPage(v); setCurrentPage(1); }}
-                            itemName="visites" />
+                            itemName={t('farm.visitList.itemName')} />
                     </div>
                 )}
             </div>
@@ -176,9 +175,9 @@ const VisitList = () => {
             />
             <ConfirmModal
                 show={!!closeTarget}
-                title="Clôturer la visite"
-                message={closeTarget ? `Marquer la visite du ${formatDate(closeTarget.visit_date)} à « ${closeTarget.farm_name || 'exploitation'} » comme terminée ? Les constatations peuvent être complétées depuis la fiche de la visite.` : ''}
-                confirmLabel="Clôturer"
+                title={t('farm.common.closeVisit')}
+                message={closeTarget ? t('farm.visitList.closeMessage', { date: formatDate(closeTarget.visit_date), farm: closeTarget.farm_name || t('farm.visitList.defaultFarm') }) : ''}
+                confirmLabel={t('farm.common.close')}
                 variant="success"
                 icon="fas fa-check-double"
                 busy={closing}

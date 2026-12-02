@@ -1,20 +1,30 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { api, getToken } from '../../services/api'
 import Pagination from '../../components/Pagination'
 import ConfirmModal, { apiErrorMessage } from '../../components/ConfirmModal'
 
+// Labels in settings.referenceData.tabs
 const TABS = [
-  { key: 'species', label: 'Espèces', icon: 'fas fa-dna', endpoint: '/v1/reference/species' },
-  { key: 'breeds', label: 'Races', icon: 'fas fa-paw', endpoint: '/v1/reference/breeds' },
-  { key: 'diseases', label: 'Maladies', icon: 'fas fa-virus', endpoint: '/v1/reference/diseases' },
-  { key: 'signs', label: 'Signes cliniques', icon: 'fas fa-heartbeat', endpoint: '/v1/reference/clinical-signs' },
-  { key: 'vaccines', label: 'Types vaccins', icon: 'fas fa-syringe', endpoint: '/v1/reference/vaccine-types' },
-  { key: 'diagnoses', label: 'Codes diagnostic', icon: 'fas fa-notes-medical', endpoint: '/v1/reference/diagnosis-codes' },
-  { key: 'units', label: 'Unités', icon: 'fas fa-ruler', endpoint: '/v1/reference/units' },
+  { key: 'species', icon: 'fas fa-dna', endpoint: '/v1/reference/species' },
+  { key: 'breeds', icon: 'fas fa-paw', endpoint: '/v1/reference/breeds' },
+  { key: 'diseases', icon: 'fas fa-virus', endpoint: '/v1/reference/diseases' },
+  { key: 'signs', icon: 'fas fa-heartbeat', endpoint: '/v1/reference/clinical-signs' },
+  { key: 'vaccines', icon: 'fas fa-syringe', endpoint: '/v1/reference/vaccine-types' },
+  { key: 'diagnoses', icon: 'fas fa-notes-medical', endpoint: '/v1/reference/diagnosis-codes' },
+  { key: 'units', icon: 'fas fa-ruler', endpoint: '/v1/reference/units' },
 ]
 
+// Category values per tab, labels in settings.referenceData.categories
+const SPECIES_CATEGORIES = ['companion', 'livestock', 'equine', 'exotic', 'poultry', 'aquatic']
+const DISEASE_CATEGORIES = ['infectious', 'parasitic', 'metabolic', 'genetic', 'traumatic', 'neoplastic', 'other']
+const SIGN_CATEGORIES = ['general', 'digestive', 'respiratory', 'cardiovascular', 'neurological', 'dermatological', 'musculoskeletal', 'urogenital', 'ophthalmic', 'other']
+const UNIT_CATEGORIES = ['weight', 'volume', 'length', 'count', 'time', 'concentration']
+const ALL_CATEGORIES = new Set([...SPECIES_CATEGORIES, ...DISEASE_CATEGORIES, ...SIGN_CATEGORIES, ...UNIT_CATEGORIES])
+
 export default function ReferenceData() {
+  const { t } = useTranslation()
   const [activeTab, setActiveTab] = useState('species')
   const [data, setData] = useState({})
   const [loading, setLoading] = useState({})
@@ -38,7 +48,7 @@ export default function ReferenceData() {
   }
 
   const loadTab = async (tab) => {
-    const tabDef = TABS.find(t => t.key === tab)
+    const tabDef = TABS.find(td => td.key === tab)
     if (!tabDef) return
     setLoading(prev => ({ ...prev, [tab]: true }))
     const res = await api.get(tabDef.endpoint, token)
@@ -54,19 +64,19 @@ export default function ReferenceData() {
 
   const confirmDelete = async () => {
     const { tab, id } = pendingDelete
-    const tabDef = TABS.find(t => t.key === tab)
+    const tabDef = TABS.find(td => td.key === tab)
     setDeleting(true)
     setDeleteError(null)
     const res = await api.delete(`${tabDef.endpoint}/${id}`, token)
     setDeleting(false)
-    if (!res.success) { setDeleteError(apiErrorMessage(res, 'Suppression impossible')); return }
+    if (!res.success) { setDeleteError(apiErrorMessage(res, t('settings.common.deleteFailed'))); return }
     setPendingDelete(null)
-    setToast({ type: 'success', msg: 'Supprimé' })
+    setToast({ type: 'success', msg: t('settings.referenceData.deleted') })
     loadTab(tab)
   }
 
   const handleSave = async (tab, formData) => {
-    const tabDef = TABS.find(t => t.key === tab)
+    const tabDef = TABS.find(td => td.key === tab)
     let res
     if (editItem) {
       res = await api.put(`${tabDef.endpoint}/${editItem.id}`, formData, token)
@@ -74,12 +84,12 @@ export default function ReferenceData() {
       res = await api.post(tabDef.endpoint, formData, token)
     }
     if (res.success) {
-      setToast({ type: 'success', msg: editItem ? 'Modifié' : 'Ajouté' })
+      setToast({ type: 'success', msg: editItem ? t('settings.referenceData.updated') : t('settings.referenceData.added') })
       setShowForm(false)
       setEditItem(null)
       loadTab(tab)
     } else {
-      setToast({ type: 'danger', msg: res.message || 'Erreur' })
+      setToast({ type: 'danger', msg: res.message || t('common.error') })
     }
   }
 
@@ -91,6 +101,7 @@ export default function ReferenceData() {
 
   const currentData = data[activeTab] || []
   const currentLoading = loading[activeTab]
+  const activeTabDef = TABS.find(td => td.key === activeTab)
 
   // Client-side pagination
   const filteredData = activeTab === 'breeds' && breedSpeciesFilter
@@ -111,23 +122,23 @@ export default function ReferenceData() {
       )}
 
       <div className="rv-breadcrumb">
-        <Link to="/dashboard">Accueil</Link>
+        <Link to="/dashboard">{t('nav.home')}</Link>
         <span className="separator"><i className="fas fa-chevron-right" /></span>
-        <span>Paramètres</span>
+        <span>{t('nav.settings')}</span>
         <span className="separator"><i className="fas fa-chevron-right" /></span>
-        <span>Données de référence</span>
+        <span>{t('settings.referenceData.title')}</span>
       </div>
       <div className="page-title-bar">
-        <h4><i className="fas fa-database" />Données de référence</h4>
+        <h4><i className="fas fa-database" />{t('settings.referenceData.title')}</h4>
         <button className="btn btn-rv-primary" onClick={() => { setShowForm(true); setEditItem(null); }}>
-          <i className="fas fa-plus me-1" />Ajouter
+          <i className="fas fa-plus me-1" />{t('common.add')}
         </button>
       </div>
 
       <p className="text-muted mb-3" style={{ fontSize: '0.88rem' }}>
         <i className="fas fa-info-circle me-1" />
-        Les données globales <span className="badge bg-light text-dark">Système</span> sont partagées avec tous les utilisateurs.
-        Vos données personnalisées <span className="badge-status trialing">Personnalisé</span> ne sont visibles que par votre établissement.
+        {t('settings.referenceData.globalInfo')} <span className="badge bg-light text-dark">{t('settings.referenceData.system')}</span> {t('settings.referenceData.globalInfoEnd')}
+        {' '}{t('settings.referenceData.customInfo')} <span className="badge-status trialing">{t('settings.referenceData.custom')}</span> {t('settings.referenceData.customInfoEnd')}
       </p>
 
       {/* Tabs */}
@@ -137,7 +148,7 @@ export default function ReferenceData() {
             className={`rv-tab ${activeTab === tab.key ? 'active' : ''}`}
             onClick={() => { setActiveTab(tab.key); setShowForm(false); setEditItem(null); }}>
             <i className={tab.icon} />
-            {tab.label}
+            {t(`settings.referenceData.tabs.${tab.key}`)}
             <span className="tab-count">{(data[tab.key] || []).length}</span>
           </button>
         ))}
@@ -148,7 +159,7 @@ export default function ReferenceData() {
         <div className="card form-card mb-3">
           <div className="card-header">
             <i className="fas fa-edit me-2" />
-            {editItem ? 'Modifier' : 'Ajouter'} — {TABS.find(t => t.key === activeTab)?.label}
+            {editItem ? t('common.edit') : t('common.add')} — {t(`settings.referenceData.tabs.${activeTab}`)}
           </div>
           <div className="card-body">
             <RefForm
@@ -168,14 +179,14 @@ export default function ReferenceData() {
           {currentLoading ? (
             <div className="loading-container">
               <div className="spinner-border text-success" />
-              <p>Chargement...</p>
+              <p>{t('common.loading')}</p>
             </div>
           ) : filteredData.length === 0 ? (
             <div className="empty-state">
-              <i className={`${TABS.find(t => t.key === activeTab)?.icon} empty-icon`} />
-              <p>Aucune donnée</p>
+              <i className={`${activeTabDef?.icon} empty-icon`} />
+              <p>{t('common.noData')}</p>
               <button className="btn btn-rv-primary btn-sm" onClick={() => setShowForm(true)}>
-                <i className="fas fa-plus me-1" />Ajouter
+                <i className="fas fa-plus me-1" />{t('common.add')}
               </button>
             </div>
           ) : (
@@ -199,16 +210,16 @@ export default function ReferenceData() {
               itemsPerPage={itemsPerPage}
               onPageChange={setCurrentPage}
               onItemsPerPageChange={(v) => { setItemsPerPage(v); setCurrentPage(1); }}
-              itemName={TABS.find(t => t.key === activeTab)?.label.toLowerCase() || 'éléments'}
+              itemName={activeTabDef ? t(`settings.referenceData.tabs.${activeTab}`).toLowerCase() : t('settings.referenceData.items')}
             />
           </div>
         )}
       </div>
       <ConfirmModal
         show={!!pendingDelete}
-        title="Supprimer l'élément"
-        message="Supprimer cet élément du référentiel ? Il ne sera plus proposé dans les formulaires."
-        confirmLabel="Supprimer"
+        title={t('settings.referenceData.deleteTitle')}
+        message={t('settings.referenceData.deleteMessage')}
+        confirmLabel={t('common.delete')}
         busy={deleting}
         error={deleteError}
         onConfirm={confirmDelete}
@@ -220,6 +231,7 @@ export default function ReferenceData() {
 
 // ── Dynamic form by tab type ──
 function RefForm({ tab, item, speciesList, onSave, onCancel }) {
+  const { t } = useTranslation()
   const [form, setForm] = useState(item || {})
 
   useEffect(() => { setForm(item || {}) }, [item])
@@ -234,92 +246,83 @@ function RefForm({ tab, item, speciesList, onSave, onCancel }) {
     onSave(form)
   }
 
+  const categoryOptions = (values) => values.map(v => <option key={v} value={v}>{t(`settings.referenceData.categories.${v}`)}</option>)
+
   const fields = {
     species: (
       <div className="row g-3">
-        <div className="col-md-3"><label className="form-label">Code *</label><input className="form-control" name="code" value={form.code || ''} onChange={handleChange} required /></div>
-        <div className="col-md-4"><label className="form-label">Nom (FR) *</label><input className="form-control" name="name_fr" value={form.name_fr || ''} onChange={handleChange} required /></div>
-        <div className="col-md-3"><label className="form-label">Nom (EN)</label><input className="form-control" name="name_en" value={form.name_en || ''} onChange={handleChange} /></div>
-        <div className="col-md-2"><label className="form-label">Catégorie</label>
+        <div className="col-md-3"><label className="form-label">{t('settings.referenceData.codeRequired')}</label><input className="form-control" name="code" value={form.code || ''} onChange={handleChange} required /></div>
+        <div className="col-md-4"><label className="form-label">{t('settings.referenceData.nameFrRequired')}</label><input className="form-control" name="name_fr" value={form.name_fr || ''} onChange={handleChange} required /></div>
+        <div className="col-md-3"><label className="form-label">{t('settings.referenceData.nameEn')}</label><input className="form-control" name="name_en" value={form.name_en || ''} onChange={handleChange} /></div>
+        <div className="col-md-2"><label className="form-label">{t('settings.referenceData.category')}</label>
           <select className="form-select" name="category" value={form.category || ''} onChange={handleChange}>
-            <option value="companion">Compagnie</option><option value="livestock">Élevage</option>
-            <option value="equine">Équin</option><option value="exotic">Exotique</option>
-            <option value="poultry">Volaille</option><option value="aquatic">Aquatique</option>
+            {categoryOptions(SPECIES_CATEGORIES)}
           </select>
         </div>
       </div>
     ),
     breeds: (
       <div className="row g-3">
-        <div className="col-md-3"><label className="form-label">Espèce *</label>
+        <div className="col-md-3"><label className="form-label">{t('settings.referenceData.speciesRequired')}</label>
           <select className="form-select" name="species_id" value={form.species_id || ''} onChange={handleChange} required>
             <option value="">--</option>
             {speciesList.map(s => <option key={s.id} value={s.id}>{s.name_fr}</option>)}
           </select>
         </div>
-        <div className="col-md-3"><label className="form-label">Code *</label><input className="form-control" name="code" value={form.code || ''} onChange={handleChange} required /></div>
-        <div className="col-md-3"><label className="form-label">Nom (FR) *</label><input className="form-control" name="name_fr" value={form.name_fr || ''} onChange={handleChange} required /></div>
-        <div className="col-md-3"><label className="form-label">Nom (EN)</label><input className="form-control" name="name_en" value={form.name_en || ''} onChange={handleChange} /></div>
+        <div className="col-md-3"><label className="form-label">{t('settings.referenceData.codeRequired')}</label><input className="form-control" name="code" value={form.code || ''} onChange={handleChange} required /></div>
+        <div className="col-md-3"><label className="form-label">{t('settings.referenceData.nameFrRequired')}</label><input className="form-control" name="name_fr" value={form.name_fr || ''} onChange={handleChange} required /></div>
+        <div className="col-md-3"><label className="form-label">{t('settings.referenceData.nameEn')}</label><input className="form-control" name="name_en" value={form.name_en || ''} onChange={handleChange} /></div>
       </div>
     ),
     diseases: (
       <div className="row g-3">
-        <div className="col-md-2"><label className="form-label">Code *</label><input className="form-control" name="code" value={form.code || ''} onChange={handleChange} required /></div>
-        <div className="col-md-3"><label className="form-label">Nom (FR) *</label><input className="form-control" name="name_fr" value={form.name_fr || ''} onChange={handleChange} required /></div>
-        <div className="col-md-3"><label className="form-label">Nom (EN)</label><input className="form-control" name="name_en" value={form.name_en || ''} onChange={handleChange} /></div>
-        <div className="col-md-2"><label className="form-label">Catégorie</label>
+        <div className="col-md-2"><label className="form-label">{t('settings.referenceData.codeRequired')}</label><input className="form-control" name="code" value={form.code || ''} onChange={handleChange} required /></div>
+        <div className="col-md-3"><label className="form-label">{t('settings.referenceData.nameFrRequired')}</label><input className="form-control" name="name_fr" value={form.name_fr || ''} onChange={handleChange} required /></div>
+        <div className="col-md-3"><label className="form-label">{t('settings.referenceData.nameEn')}</label><input className="form-control" name="name_en" value={form.name_en || ''} onChange={handleChange} /></div>
+        <div className="col-md-2"><label className="form-label">{t('settings.referenceData.category')}</label>
           <select className="form-select" name="category" value={form.category || ''} onChange={handleChange}>
-            <option value="infectious">Infectieuse</option><option value="parasitic">Parasitaire</option>
-            <option value="metabolic">Métabolique</option><option value="genetic">Génétique</option>
-            <option value="traumatic">Traumatique</option><option value="neoplastic">Néoplasique</option>
-            <option value="other">Autre</option>
+            {categoryOptions(DISEASE_CATEGORIES)}
           </select>
         </div>
         <div className="col-md-2 d-flex align-items-end">
-          <div className="form-check"><input type="checkbox" className="form-check-input" name="is_notifiable" checked={!!form.is_notifiable} onChange={handleChange} /><label className="form-check-label">À déclaration obligatoire</label></div>
+          <div className="form-check"><input type="checkbox" className="form-check-input" name="is_notifiable" checked={!!form.is_notifiable} onChange={handleChange} /><label className="form-check-label">{t('settings.referenceData.notifiable')}</label></div>
         </div>
       </div>
     ),
     signs: (
       <div className="row g-3">
-        <div className="col-md-4"><label className="form-label">Nom (FR) *</label><input className="form-control" name="name_fr" value={form.name_fr || ''} onChange={handleChange} required /></div>
-        <div className="col-md-4"><label className="form-label">Nom (EN)</label><input className="form-control" name="name_en" value={form.name_en || ''} onChange={handleChange} /></div>
-        <div className="col-md-4"><label className="form-label">Catégorie</label>
+        <div className="col-md-4"><label className="form-label">{t('settings.referenceData.nameFrRequired')}</label><input className="form-control" name="name_fr" value={form.name_fr || ''} onChange={handleChange} required /></div>
+        <div className="col-md-4"><label className="form-label">{t('settings.referenceData.nameEn')}</label><input className="form-control" name="name_en" value={form.name_en || ''} onChange={handleChange} /></div>
+        <div className="col-md-4"><label className="form-label">{t('settings.referenceData.category')}</label>
           <select className="form-select" name="category" value={form.category || ''} onChange={handleChange}>
-            <option value="general">Général</option><option value="digestive">Digestif</option>
-            <option value="respiratory">Respiratoire</option><option value="cardiovascular">Cardiovasculaire</option>
-            <option value="neurological">Neurologique</option><option value="dermatological">Dermatologique</option>
-            <option value="musculoskeletal">Musculosquelettique</option><option value="urogenital">Urogénital</option>
-            <option value="ophthalmic">Ophtalmique</option><option value="other">Autre</option>
+            {categoryOptions(SIGN_CATEGORIES)}
           </select>
         </div>
       </div>
     ),
     vaccines: (
       <div className="row g-3">
-        <div className="col-md-5"><label className="form-label">Nom (FR) *</label><input className="form-control" name="name_fr" value={form.name_fr || ''} onChange={handleChange} required /></div>
-        <div className="col-md-5"><label className="form-label">Nom (EN)</label><input className="form-control" name="name_en" value={form.name_en || ''} onChange={handleChange} /></div>
-        <div className="col-md-2"><label className="form-label">Protocole</label><input className="form-control" name="protocol" value={form.protocol || ''} onChange={handleChange} placeholder="Ex: 2 doses" /></div>
+        <div className="col-md-5"><label className="form-label">{t('settings.referenceData.nameFrRequired')}</label><input className="form-control" name="name_fr" value={form.name_fr || ''} onChange={handleChange} required /></div>
+        <div className="col-md-5"><label className="form-label">{t('settings.referenceData.nameEn')}</label><input className="form-control" name="name_en" value={form.name_en || ''} onChange={handleChange} /></div>
+        <div className="col-md-2"><label className="form-label">{t('settings.referenceData.protocol')}</label><input className="form-control" name="protocol" value={form.protocol || ''} onChange={handleChange} placeholder={t('settings.referenceData.protocolPlaceholder')} /></div>
       </div>
     ),
     diagnoses: (
       <div className="row g-3">
-        <div className="col-md-2"><label className="form-label">Code *</label><input className="form-control" name="code" value={form.code || ''} onChange={handleChange} required /></div>
-        <div className="col-md-4"><label className="form-label">Nom (FR) *</label><input className="form-control" name="name_fr" value={form.name_fr || ''} onChange={handleChange} required /></div>
-        <div className="col-md-4"><label className="form-label">Nom (EN)</label><input className="form-control" name="name_en" value={form.name_en || ''} onChange={handleChange} /></div>
-        <div className="col-md-2"><label className="form-label">Catégorie</label><input className="form-control" name="category" value={form.category || ''} onChange={handleChange} placeholder="Ex: digestive" /></div>
+        <div className="col-md-2"><label className="form-label">{t('settings.referenceData.codeRequired')}</label><input className="form-control" name="code" value={form.code || ''} onChange={handleChange} required /></div>
+        <div className="col-md-4"><label className="form-label">{t('settings.referenceData.nameFrRequired')}</label><input className="form-control" name="name_fr" value={form.name_fr || ''} onChange={handleChange} required /></div>
+        <div className="col-md-4"><label className="form-label">{t('settings.referenceData.nameEn')}</label><input className="form-control" name="name_en" value={form.name_en || ''} onChange={handleChange} /></div>
+        <div className="col-md-2"><label className="form-label">{t('settings.referenceData.category')}</label><input className="form-control" name="category" value={form.category || ''} onChange={handleChange} placeholder={t('settings.referenceData.categoryPlaceholder')} /></div>
       </div>
     ),
     units: (
       <div className="row g-3">
-        <div className="col-md-2"><label className="form-label">Code *</label><input className="form-control" name="code" value={form.code || ''} onChange={handleChange} required /></div>
-        <div className="col-md-3"><label className="form-label">Nom (FR) *</label><input className="form-control" name="name_fr" value={form.name_fr || ''} onChange={handleChange} required /></div>
-        <div className="col-md-3"><label className="form-label">Nom (EN)</label><input className="form-control" name="name_en" value={form.name_en || ''} onChange={handleChange} /></div>
-        <div className="col-md-2"><label className="form-label">Catégorie</label>
+        <div className="col-md-2"><label className="form-label">{t('settings.referenceData.codeRequired')}</label><input className="form-control" name="code" value={form.code || ''} onChange={handleChange} required /></div>
+        <div className="col-md-3"><label className="form-label">{t('settings.referenceData.nameFrRequired')}</label><input className="form-control" name="name_fr" value={form.name_fr || ''} onChange={handleChange} required /></div>
+        <div className="col-md-3"><label className="form-label">{t('settings.referenceData.nameEn')}</label><input className="form-control" name="name_en" value={form.name_en || ''} onChange={handleChange} /></div>
+        <div className="col-md-2"><label className="form-label">{t('settings.referenceData.category')}</label>
           <select className="form-select" name="category" value={form.category || ''} onChange={handleChange}>
-            <option value="weight">Poids</option><option value="volume">Volume</option>
-            <option value="length">Longueur</option><option value="count">Comptage</option>
-            <option value="time">Temps</option><option value="concentration">Concentration</option>
+            {categoryOptions(UNIT_CATEGORIES)}
           </select>
         </div>
       </div>
@@ -328,10 +331,10 @@ function RefForm({ tab, item, speciesList, onSave, onCancel }) {
 
   return (
     <form onSubmit={handleSubmit}>
-      {fields[tab] || <p>Formulaire non disponible</p>}
+      {fields[tab] || <p>{t('settings.referenceData.formUnavailable')}</p>}
       <div className="d-flex gap-2 mt-3">
-        <button type="submit" className="btn btn-rv-primary btn-sm"><i className="fas fa-save me-1" />Enregistrer</button>
-        <button type="button" className="btn btn-outline-secondary btn-sm" onClick={onCancel}>Annuler</button>
+        <button type="submit" className="btn btn-rv-primary btn-sm"><i className="fas fa-save me-1" />{t('common.save')}</button>
+        <button type="button" className="btn btn-outline-secondary btn-sm" onClick={onCancel}>{t('common.cancel')}</button>
       </div>
     </form>
   )
@@ -339,17 +342,17 @@ function RefForm({ tab, item, speciesList, onSave, onCancel }) {
 
 // ── Dynamic table by tab type ──
 function RefTable({ tab, data, speciesFilter, onSpeciesFilterChange, speciesList, onEdit, onDelete }) {
-  const categoryLabels = {
-    companion: 'Compagnie', livestock: 'Élevage', equine: 'Équin', exotic: 'Exotique', poultry: 'Volaille', aquatic: 'Aquatique',
-    infectious: 'Infectieuse', parasitic: 'Parasitaire', metabolic: 'Métabolique', genetic: 'Génétique', traumatic: 'Traumatique', neoplastic: 'Néoplasique',
-    general: 'Général', digestive: 'Digestif', respiratory: 'Respiratoire', cardiovascular: 'Cardiovasculaire', neurological: 'Neurologique',
-    dermatological: 'Dermatologique', musculoskeletal: 'Musculosquelettique', urogenital: 'Urogénital', ophthalmic: 'Ophtalmique',
-    weight: 'Poids', volume: 'Volume', length: 'Longueur', count: 'Comptage', time: 'Temps', concentration: 'Concentration',
-    other: 'Autre'
-  }
+  const { t } = useTranslation()
+  const categoryLabel = (category) => (ALL_CATEGORIES.has(category) ? t(`settings.referenceData.categories.${category}`) : category)
 
   // data is already filtered and paginated by parent
   const isGlobal = (item) => item.tenant_id === null || item.tenant_id === undefined
+
+  const thCode = <th>{t('settings.referenceData.code')}</th>
+  const thName = <th>{t('settings.referenceData.name')}</th>
+  const thCategory = <th>{t('settings.referenceData.category')}</th>
+  const thSource = <th>{t('settings.referenceData.source')}</th>
+  const thActions = <th>{t('common.actions')}</th>
 
   return (
     <>
@@ -357,7 +360,7 @@ function RefTable({ tab, data, speciesFilter, onSpeciesFilterChange, speciesList
         <div className="p-2 border-bottom" style={{ background: '#f8fafb' }}>
           <select className="form-select form-select-sm" style={{ maxWidth: 250 }}
             value={speciesFilter} onChange={e => onSpeciesFilterChange(e.target.value)}>
-            <option value="">Toutes les espèces</option>
+            <option value="">{t('settings.referenceData.allSpecies')}</option>
             {speciesList.map(s => <option key={s.id} value={s.id}>{s.name_fr}</option>)}
           </select>
         </div>
@@ -366,13 +369,13 @@ function RefTable({ tab, data, speciesFilter, onSpeciesFilterChange, speciesList
         <table className="table table-hover mb-0">
           <thead className="table-light">
             <tr>
-              {tab === 'species' && <><th>Code</th><th>Nom</th><th>Catégorie</th><th>Source</th><th>Actions</th></>}
-              {tab === 'breeds' && <><th>Code</th><th>Nom</th><th>Espèce</th><th>Source</th><th>Actions</th></>}
-              {tab === 'diseases' && <><th>Code</th><th>Nom</th><th>Catégorie</th><th>Décl. oblig.</th><th>Source</th><th>Actions</th></>}
-              {tab === 'signs' && <><th>Nom</th><th>Catégorie</th><th>Source</th><th>Actions</th></>}
-              {tab === 'vaccines' && <><th>Nom</th><th>Espèces</th><th>Source</th><th>Actions</th></>}
-              {tab === 'diagnoses' && <><th>Code</th><th>Nom</th><th>Catégorie</th><th>Source</th><th>Actions</th></>}
-              {tab === 'units' && <><th>Code</th><th>Nom</th><th>Catégorie</th><th>Source</th><th>Actions</th></>}
+              {tab === 'species' && <>{thCode}{thName}{thCategory}{thSource}{thActions}</>}
+              {tab === 'breeds' && <>{thCode}{thName}<th>{t('settings.referenceData.species')}</th>{thSource}{thActions}</>}
+              {tab === 'diseases' && <>{thCode}{thName}{thCategory}<th>{t('settings.referenceData.notifiableShort')}</th>{thSource}{thActions}</>}
+              {tab === 'signs' && <>{thName}{thCategory}{thSource}{thActions}</>}
+              {tab === 'vaccines' && <>{thName}<th>{t('settings.referenceData.tabs.species')}</th>{thSource}{thActions}</>}
+              {tab === 'diagnoses' && <>{thCode}{thName}{thCategory}{thSource}{thActions}</>}
+              {tab === 'units' && <>{thCode}{thName}{thCategory}{thSource}{thActions}</>}
             </tr>
           </thead>
           <tbody>
@@ -382,7 +385,7 @@ function RefTable({ tab, data, speciesFilter, onSpeciesFilterChange, speciesList
                 {tab === 'species' && <>
                   <td><code>{item.code}</code></td>
                   <td><strong>{item.name_fr}</strong>{item.name_en && <small className="text-muted ms-1">({item.name_en})</small>}</td>
-                  <td><span className="badge bg-light text-dark">{categoryLabels[item.category] || item.category}</span></td>
+                  <td><span className="badge bg-light text-dark">{categoryLabel(item.category)}</span></td>
                 </>}
                 {/* Breeds */}
                 {tab === 'breeds' && <>
@@ -394,37 +397,37 @@ function RefTable({ tab, data, speciesFilter, onSpeciesFilterChange, speciesList
                 {tab === 'diseases' && <>
                   <td><code>{item.code}</code></td>
                   <td><strong>{item.name_fr}</strong></td>
-                  <td><span className="badge bg-light text-dark">{categoryLabels[item.category] || item.category}</span></td>
-                  <td>{item.is_notifiable ? <i className="fas fa-exclamation-triangle text-warning" title="Déclaration obligatoire" /> : '-'}</td>
+                  <td><span className="badge bg-light text-dark">{categoryLabel(item.category)}</span></td>
+                  <td>{item.is_notifiable ? <i className="fas fa-exclamation-triangle text-warning" title={t('settings.referenceData.notifiableTitle')} /> : '-'}</td>
                 </>}
                 {/* Signs */}
                 {tab === 'signs' && <>
                   <td><strong>{item.name_fr}</strong>{item.name_en && <small className="text-muted ms-1">({item.name_en})</small>}</td>
-                  <td><span className="badge bg-light text-dark">{categoryLabels[item.category] || item.category}</span></td>
+                  <td><span className="badge bg-light text-dark">{categoryLabel(item.category)}</span></td>
                 </>}
                 {/* Vaccines */}
                 {tab === 'vaccines' && <>
                   <td><strong>{item.name_fr}</strong></td>
-                  <td><small className="text-muted">{item.species_applicable ? (typeof item.species_applicable === 'string' ? JSON.parse(item.species_applicable) : item.species_applicable).join(', ') : 'Toutes'}</small></td>
+                  <td><small className="text-muted">{item.species_applicable ? (typeof item.species_applicable === 'string' ? JSON.parse(item.species_applicable) : item.species_applicable).join(', ') : t('settings.referenceData.allSpeciesShort')}</small></td>
                 </>}
                 {/* Diagnoses */}
                 {tab === 'diagnoses' && <>
                   <td><code>{item.code}</code></td>
                   <td><strong>{item.name_fr}</strong></td>
-                  <td><span className="badge bg-light text-dark">{categoryLabels[item.category] || item.category || '-'}</span></td>
+                  <td><span className="badge bg-light text-dark">{categoryLabel(item.category) || '-'}</span></td>
                 </>}
                 {/* Units */}
                 {tab === 'units' && <>
                   <td><code>{item.code}</code></td>
                   <td><strong>{item.name_fr}</strong></td>
-                  <td><span className="badge bg-light text-dark">{categoryLabels[item.category] || item.category}</span></td>
+                  <td><span className="badge bg-light text-dark">{categoryLabel(item.category)}</span></td>
                 </>}
 
                 {/* Source badge — same for all tabs */}
                 <td>
                   {isGlobal(item)
-                    ? <span className="badge bg-light text-dark"><i className="fas fa-globe me-1" />Système</span>
-                    : <span className="badge-status trialing"><i className="fas fa-user me-1" />Personnalisé</span>
+                    ? <span className="badge bg-light text-dark"><i className="fas fa-globe me-1" />{t('settings.referenceData.system')}</span>
+                    : <span className="badge-status trialing"><i className="fas fa-user me-1" />{t('settings.referenceData.custom')}</span>
                   }
                 </td>
 
@@ -432,15 +435,15 @@ function RefTable({ tab, data, speciesFilter, onSpeciesFilterChange, speciesList
                 <td>
                   {!isGlobal(item) ? (
                     <div className="btn-group-actions">
-                      <button className="btn btn-sm btn-outline-primary" onClick={() => onEdit(item)} title="Modifier">
+                      <button className="btn btn-sm btn-outline-primary" onClick={() => onEdit(item)} title={t('common.edit')}>
                         <i className="fas fa-edit" />
                       </button>
-                      <button className="btn btn-sm btn-outline-danger" onClick={() => onDelete(item.id)} title="Supprimer">
+                      <button className="btn btn-sm btn-outline-danger" onClick={() => onDelete(item.id)} title={t('common.delete')}>
                         <i className="fas fa-trash" />
                       </button>
                     </div>
                   ) : (
-                    <span className="text-muted" style={{ fontSize: '0.75rem' }}><i className="fas fa-lock me-1" />Protégé</span>
+                    <span className="text-muted" style={{ fontSize: '0.75rem' }}><i className="fas fa-lock me-1" />{t('settings.referenceData.protected')}</span>
                   )}
                 </td>
               </tr>

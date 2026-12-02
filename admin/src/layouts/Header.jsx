@@ -168,17 +168,17 @@ export default function Header({ toggleSidebar }) {
           <div className="position-relative">
             <button className="header-btn" onClick={() => setShowTenantDropdown(!showTenantDropdown)}>
               <i className="fas fa-building" />
-              <span className="d-none d-lg-inline">{tenant?.name || 'Select'}</span>
+              <span className="d-none d-lg-inline">{tenant?.name || t('common.select')}</span>
               <i className="fas fa-chevron-down" style={{ fontSize: '0.6rem' }} />
             </button>
             {showTenantDropdown && (
               <div className="header-dropdown">
                 <div className="header-dropdown-title">{t('header.switchTenant')}</div>
-                {tenants.map(t => (
-                  <button key={t.id} className={`header-dropdown-item ${tenant?.id === t.id ? 'active' : ''}`}
-                    onClick={() => { switchTenant(t); setShowTenantDropdown(false); }}>
+                {tenants.map(tn => (
+                  <button key={tn.id} className={`header-dropdown-item ${tenant?.id === tn.id ? 'active' : ''}`}
+                    onClick={() => { switchTenant(tn); setShowTenantDropdown(false); }}>
                     <i className="fas fa-building me-2" />
-                    {t.name}
+                    {tn.name}
                   </button>
                 ))}
               </div>

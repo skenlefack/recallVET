@@ -2,8 +2,10 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, getToken } from '../../services/api';
 import { validateRequired, validateForm } from '../../utils/validation';
+import { useTranslation } from 'react-i18next';
 
 const AppointmentForm = () => {
+    const { t } = useTranslation();
     const { id } = useParams();
     const navigate = useNavigate();
     const token = getToken();
@@ -81,9 +83,9 @@ const AppointmentForm = () => {
     const handleSubmit = async (e) => {
         e.preventDefault();
         const validationErrors = validateForm(form, {
-            animal_id: [(v) => validateRequired(v, 'Animal')],
-            vet_user_id: [(v) => validateRequired(v, 'Vétérinaire')],
-            scheduled_date: [(v) => validateRequired(v, 'Date')],
+            animal_id: [(v) => validateRequired(v, t('clinic.common.animal'))],
+            vet_user_id: [(v) => validateRequired(v, t('clinic.common.vet'))],
+            scheduled_date: [(v) => validateRequired(v, t('common.date'))],
         });
         if (Object.keys(validationErrors).length > 0) {
             setErrors(validationErrors);
@@ -96,15 +98,15 @@ const AppointmentForm = () => {
             ? await api.put(`/v1/clinic/appointments/${id}`, payload, token)
             : await api.post('/v1/clinic/appointments', payload, token);
         if (res.success) {
-            setToast({ type: 'success', message: isEdit ? 'RDV mis à jour' : 'RDV créé avec succès' });
+            setToast({ type: 'success', message: isEdit ? t('clinic.appointmentForm.updated') : t('clinic.appointmentForm.created') });
             setTimeout(() => navigate('/clinic/appointments'), 1000);
         } else {
-            setToast({ type: 'danger', message: res.message || 'Erreur lors de la sauvegarde' });
+            setToast({ type: 'danger', message: res.message || t('common.saveError') });
         }
         setSaving(false);
     };
 
-    if (loading) return <div className="loading-container"><div className="spinner-border text-success" /><p>Chargement...</p></div>;
+    if (loading) return <div className="loading-container"><div className="spinner-border text-success" /><p>{t('common.loading')}</p></div>;
 
     return (
         <div className="container-fluid">
@@ -117,31 +119,31 @@ const AppointmentForm = () => {
             )}
 
             <div className="rv-breadcrumb">
-                <Link to="/dashboard">Accueil</Link>
+                <Link to="/dashboard">{t('nav.home')}</Link>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
-                <Link to="/clinic/appointments">Rendez-vous</Link>
+                <Link to="/clinic/appointments">{t('nav.appointments')}</Link>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
-                <span>{isEdit ? 'Modifier' : 'Nouveau'}</span>
+                <span>{isEdit ? t('common.edit') : t('common.new')}</span>
             </div>
             <div className="page-title-bar">
-                <h4><i className="fas fa-calendar-plus me-2" />{isEdit ? 'Modifier le RDV' : 'Nouveau rendez-vous'}</h4>
+                <h4><i className="fas fa-calendar-plus me-2" />{isEdit ? t('clinic.appointmentForm.editTitle') : t('clinic.appointmentForm.newTitle')}</h4>
                 <Link to="/clinic/appointments" className="btn btn-outline-secondary btn-sm">
-                    <i className="fas fa-arrow-left me-1" />Retour à la liste
+                    <i className="fas fa-arrow-left me-1" />{t('common.backToList')}
                 </Link>
             </div>
 
             <form onSubmit={handleSubmit}>
                 <div className="card form-card mb-3">
-                    <div className="card-header"><h6 className="mb-0"><i className="fas fa-paw me-2"></i>Patient</h6></div>
+                    <div className="card-header"><h6 className="mb-0"><i className="fas fa-paw me-2"></i>{t('clinic.common.patient')}</h6></div>
                     <div className="card-body">
                         <div className="position-relative">
-                            <label className="form-label">Rechercher l'animal *</label>
+                            <label className="form-label">{t('clinic.common.searchAnimal')} *</label>
                             <input type="text" className={`form-control ${errors.animal_id ? 'is-invalid' : ''}`} value={animalSearch}
                                 onChange={e => { searchAnimals(e.target.value); setErrors(prev => ({ ...prev, animal_id: null })); }}
                                 onFocus={() => animalResults.length > 0 && setShowAnimalDropdown(true)}
-                                placeholder="Tapez le nom de l'animal..." />
+                                placeholder={t('clinic.common.animalPlaceholder')} />
                             {errors.animal_id && <div className="invalid-feedback">{errors.animal_id}</div>}
-                            {selectedAnimal && <small className="text-success"><i className="fas fa-check me-1"></i>{selectedAnimal.name} - Propriétaire: {selectedAnimal.owner_name || 'N/A'}</small>}
+                            {selectedAnimal && <small className="text-success"><i className="fas fa-check me-1"></i>{t('clinic.common.selectedAnimalOwner', { name: selectedAnimal.name, owner: selectedAnimal.owner_name || t('clinic.common.notAvailable') })}</small>}
                             {showAnimalDropdown && animalResults.length > 0 && (
                                 <ul className="list-group position-absolute w-100" style={{ zIndex: 1000, maxHeight: 200, overflowY: 'auto' }}>
                                     {animalResults.map(a => (
@@ -157,55 +159,55 @@ const AppointmentForm = () => {
                 </div>
 
                 <div className="card form-card mb-3">
-                    <div className="card-header"><h6 className="mb-0"><i className="fas fa-clock me-2"></i>Planification</h6></div>
+                    <div className="card-header"><h6 className="mb-0"><i className="fas fa-clock me-2"></i>{t('clinic.appointmentForm.planning')}</h6></div>
                     <div className="card-body">
                         <div className="row g-3">
                             <div className="col-md-3">
-                                <label className="form-label">Vétérinaire *</label>
+                                <label className="form-label">{t('clinic.common.vet')} *</label>
                                 <select className={`form-select ${errors.vet_user_id ? 'is-invalid' : ''}`} name="vet_user_id" value={form.vet_user_id} onChange={handleChange}>
-                                    <option value="">-- Sélectionner --</option>
+                                    <option value="">{t('clinic.common.selectPlaceholder')}</option>
                                     {vets.map(v => <option key={v.id} value={v.id}>{v.first_name} {v.last_name}</option>)}
                                 </select>
                                 {errors.vet_user_id && <div className="invalid-feedback">{errors.vet_user_id}</div>}
                             </div>
                             <div className="col-md-3">
-                                <label className="form-label">Date *</label>
+                                <label className="form-label">{t('common.date')} *</label>
                                 <input type="date" className={`form-control ${errors.scheduled_date ? 'is-invalid' : ''}`} name="scheduled_date" value={form.scheduled_date} onChange={handleChange} />
                                 {errors.scheduled_date && <div className="invalid-feedback">{errors.scheduled_date}</div>}
                             </div>
                             <div className="col-md-3">
-                                <label className="form-label">Heure début</label>
+                                <label className="form-label">{t('clinic.appointmentForm.startTime')}</label>
                                 <input type="time" className="form-control" name="start_time" value={form.start_time} onChange={handleChange} />
                             </div>
                             <div className="col-md-3">
-                                <label className="form-label">Heure fin</label>
+                                <label className="form-label">{t('clinic.appointmentForm.endTime')}</label>
                                 <input type="time" className="form-control" name="end_time" value={form.end_time} onChange={handleChange} />
                             </div>
                             <div className="col-md-4">
-                                <label className="form-label">Type de RDV</label>
+                                <label className="form-label">{t('clinic.appointmentForm.appointmentType')}</label>
                                 <select className="form-select" name="appointment_type" value={form.appointment_type} onChange={handleChange}>
-                                    <option value="consultation">Consultation</option>
-                                    <option value="vaccination">Vaccination</option>
-                                    <option value="surgery">Chirurgie</option>
-                                    <option value="follow_up">Suivi</option>
-                                    <option value="grooming">Toilettage</option>
-                                    <option value="other">Autre</option>
+                                    <option value="consultation">{t('enums.appointmentType.consultation')}</option>
+                                    <option value="vaccination">{t('enums.appointmentType.vaccination')}</option>
+                                    <option value="surgery">{t('enums.appointmentType.surgery')}</option>
+                                    <option value="follow_up">{t('enums.appointmentType.follow_up')}</option>
+                                    <option value="grooming">{t('enums.appointmentType.grooming')}</option>
+                                    <option value="other">{t('enums.appointmentType.other')}</option>
                                 </select>
                             </div>
                             <div className="col-md-4">
-                                <label className="form-label">Urgence</label>
+                                <label className="form-label">{t('clinic.common.urgency')}</label>
                                 <select className="form-select" name="urgency" value={form.urgency} onChange={handleChange}>
-                                    <option value="normal">Normal</option>
-                                    <option value="urgent">Urgent</option>
-                                    <option value="emergency">Urgence vitale</option>
+                                    <option value="normal">{t('enums.urgency.normal')}</option>
+                                    <option value="urgent">{t('enums.urgency.urgent')}</option>
+                                    <option value="emergency">{t('enums.urgency.emergency')}</option>
                                 </select>
                             </div>
                             <div className="col-12">
-                                <label className="form-label">Motif</label>
+                                <label className="form-label">{t('clinic.common.reason')}</label>
                                 <textarea className="form-control" name="reason" value={form.reason} onChange={handleChange} rows="2"></textarea>
                             </div>
                             <div className="col-12">
-                                <label className="form-label">Notes</label>
+                                <label className="form-label">{t('common.notes')}</label>
                                 <textarea className="form-control" name="notes" value={form.notes} onChange={handleChange} rows="2"></textarea>
                             </div>
                         </div>
@@ -214,9 +216,9 @@ const AppointmentForm = () => {
 
                 <div className="d-flex gap-2">
                     <button type="submit" className="btn btn-rv-primary" disabled={saving}>
-                        {saving ? <><span className="spinner-border spinner-border-sm me-1"></span>Enregistrement...</> : <><i className="fas fa-save me-1"></i>Enregistrer</>}
+                        {saving ? <><span className="spinner-border spinner-border-sm me-1"></span>{t('common.saving')}</> : <><i className="fas fa-save me-1"></i>{t('common.save')}</>}
                     </button>
-                    <Link to="/clinic/appointments" className="btn btn-outline-secondary">Annuler</Link>
+                    <Link to="/clinic/appointments" className="btn btn-outline-secondary">{t('common.cancel')}</Link>
                 </div>
             </form>
         </div>

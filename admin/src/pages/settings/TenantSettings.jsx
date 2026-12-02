@@ -6,12 +6,8 @@ import { api, getToken, API_URL } from '../../services/api'
 import { useTheme } from '../../context/ThemeContext'
 import CountrySelect from '../../components/CountrySelect'
 
-const STRUCTURE_TYPES = [
-  { value: 'clinic', label: 'Clinique' },
-  { value: 'pharmacy', label: 'Pharmacie' },
-  { value: 'farm_practice', label: 'Cabinet rural' },
-  { value: 'mixed', label: 'Mixte' }
-]
+// Labels in settings.tenantSettings.structureTypes
+const STRUCTURE_TYPES = ['clinic', 'pharmacy', 'farm_practice', 'mixed']
 
 const CURRENCIES = ['XAF', 'XOF', 'USD', 'EUR', 'GBP']
 const LANGUAGES = [
@@ -131,9 +127,9 @@ export default function TenantSettings() {
     setSavingWhiteLabel(false)
     if (res.success) {
       updateColors(whiteLabel.primary_color, whiteLabel.secondary_color)
-      setToast({ type: 'success', message: 'Personnalisation sauvegard\u00e9e.' })
+      setToast({ type: 'success', message: t('settings.tenantSettings.whiteLabelSaved') })
     } else {
-      setToast({ type: 'danger', message: res.message || 'Erreur lors de la sauvegarde.' })
+      setToast({ type: 'danger', message: res.message || t('common.saveError') })
     }
   }
 
@@ -209,9 +205,9 @@ export default function TenantSettings() {
       setStructureForm({ name: '', type: 'mixed', address: '', phone: '', email: '' })
       setEditingStructureId(null)
       loadStructuresAndSites()
-      setToast({ type: 'success', message: editingStructureId ? 'Structure mise à jour.' : 'Structure créée.' })
+      setToast({ type: 'success', message: editingStructureId ? t('settings.tenantSettings.structureUpdated') : t('settings.tenantSettings.structureCreated') })
     } else {
-      setToast({ type: 'danger', message: res.message || 'Erreur.' })
+      setToast({ type: 'danger', message: res.message || t('common.error') })
     }
   }
 
@@ -240,9 +236,9 @@ export default function TenantSettings() {
       setSiteForm({ name: '', structure_id: '', address: '', phone: '' })
       setEditingSiteId(null)
       loadStructuresAndSites()
-      setToast({ type: 'success', message: editingSiteId ? 'Site mis à jour.' : 'Site créé.' })
+      setToast({ type: 'success', message: editingSiteId ? t('settings.tenantSettings.siteUpdated') : t('settings.tenantSettings.siteCreated') })
     } else {
-      setToast({ type: 'danger', message: res.message || 'Erreur.' })
+      setToast({ type: 'danger', message: res.message || t('common.error') })
     }
   }
 
@@ -280,11 +276,11 @@ export default function TenantSettings() {
   return (
     <div>
       <div className="rv-breadcrumb">
-        <Link to="/dashboard">Accueil</Link>
+        <Link to="/dashboard">{t('nav.home')}</Link>
         <span className="separator"><i className="fas fa-chevron-right" /></span>
-        <Link to="/settings">Paramètres</Link>
+        <Link to="/settings">{t('nav.settings')}</Link>
         <span className="separator"><i className="fas fa-chevron-right" /></span>
-        <span>Établissement</span>
+        <span>{t('nav.tenant')}</span>
       </div>
       <div className="page-title-bar">
         <h4><i className="fas fa-building me-2" />{t('tenantSettings.title')}</h4>
@@ -305,7 +301,7 @@ export default function TenantSettings() {
               {resolveLogoSrc() ? (
                 <Image
                   src={resolveLogoSrc()}
-                  alt="Logo"
+                  alt={t('tenantSettings.logo')}
                   rounded
                   style={{ maxWidth: '180px', maxHeight: '180px', objectFit: 'contain' }}
                   className="mb-3"
@@ -455,13 +451,13 @@ export default function TenantSettings() {
 
       {/* ── Structures & Sites ── */}
       <hr className="my-4" />
-      <h5 className="mb-3"><i className="fas fa-sitemap me-2" />Structures & Sites</h5>
+      <h5 className="mb-3"><i className="fas fa-sitemap me-2" />{t('settings.tenantSettings.structuresAndSites')}</h5>
       <Row className="g-4">
         {/* Structures */}
         <Col lg={6}>
           <Card>
             <Card.Header className="d-flex justify-content-between align-items-center">
-              <span><i className="fas fa-building me-1" />Structures</span>
+              <span><i className="fas fa-building me-1" />{t('settings.tenantSettings.structures')}</span>
               <Badge bg="secondary">{structures.length}</Badge>
             </Card.Header>
             <Card.Body>
@@ -472,7 +468,7 @@ export default function TenantSettings() {
                       <div>
                         <strong>{s.name}</strong>
                         <div className="text-muted small">
-                          {STRUCTURE_TYPES.find(t => t.value === s.type)?.label || s.type}
+                          {STRUCTURE_TYPES.includes(s.type) ? t(`settings.tenantSettings.structureTypes.${s.type}`) : s.type}
                           {s.address && <> &mdash; {s.address}</>}
                         </div>
                         {/* Sites under this structure */}
@@ -483,7 +479,7 @@ export default function TenantSettings() {
                                 <Badge bg="light" text="dark" className="me-1">
                                   <i className="fas fa-map-marker-alt me-1" />{si.name}
                                 </Badge>
-                                <button className="btn btn-sm btn-link p-0 text-primary" onClick={() => startEditSite(si)} title="Modifier">
+                                <button className="btn btn-sm btn-link p-0 text-primary" onClick={() => startEditSite(si)} title={t('common.edit')}>
                                   <i className="fas fa-pen fa-xs" />
                                 </button>
                               </span>
@@ -500,40 +496,40 @@ export default function TenantSettings() {
               )}
               <Form onSubmit={handleStructureSubmit}>
                 <div className="small fw-bold mb-2">
-                  {editingStructureId ? 'Modifier la structure' : 'Ajouter une structure'}
+                  {editingStructureId ? t('settings.tenantSettings.editStructure') : t('settings.tenantSettings.addStructure')}
                 </div>
                 <Form.Group className="mb-2">
-                  <Form.Control size="sm" placeholder="Nom *" value={structureForm.name}
+                  <Form.Control size="sm" placeholder={t('settings.tenantSettings.nameRequired')} value={structureForm.name}
                     onChange={e => setStructureForm(p => ({ ...p, name: e.target.value }))} required />
                 </Form.Group>
                 <Row className="g-2 mb-2">
                   <Col>
                     <Form.Select size="sm" value={structureForm.type}
                       onChange={e => setStructureForm(p => ({ ...p, type: e.target.value }))}>
-                      {STRUCTURE_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
+                      {STRUCTURE_TYPES.map(st => <option key={st} value={st}>{t(`settings.tenantSettings.structureTypes.${st}`)}</option>)}
                     </Form.Select>
                   </Col>
                   <Col>
-                    <Form.Control size="sm" placeholder="Adresse" value={structureForm.address}
+                    <Form.Control size="sm" placeholder={t('tenantSettings.address')} value={structureForm.address}
                       onChange={e => setStructureForm(p => ({ ...p, address: e.target.value }))} />
                   </Col>
                 </Row>
                 <Row className="g-2 mb-2">
                   <Col>
-                    <Form.Control size="sm" placeholder="Téléphone" value={structureForm.phone}
+                    <Form.Control size="sm" placeholder={t('auth.phone')} value={structureForm.phone}
                       onChange={e => setStructureForm(p => ({ ...p, phone: e.target.value }))} />
                   </Col>
                   <Col>
-                    <Form.Control size="sm" type="email" placeholder="Email" value={structureForm.email}
+                    <Form.Control size="sm" type="email" placeholder={t('auth.email')} value={structureForm.email}
                       onChange={e => setStructureForm(p => ({ ...p, email: e.target.value }))} />
                   </Col>
                 </Row>
                 <div className="d-flex gap-2">
                   <Button type="submit" variant="success" size="sm" disabled={savingStructure}>
-                    {savingStructure ? <Spinner size="sm" /> : <><i className="fas fa-save me-1" />{editingStructureId ? 'Modifier' : 'Ajouter'}</>}
+                    {savingStructure ? <Spinner size="sm" /> : <><i className="fas fa-save me-1" />{editingStructureId ? t('common.edit') : t('common.add')}</>}
                   </Button>
                   {editingStructureId && (
-                    <Button variant="outline-secondary" size="sm" onClick={cancelEditStructure}>Annuler</Button>
+                    <Button variant="outline-secondary" size="sm" onClick={cancelEditStructure}>{t('common.cancel')}</Button>
                   )}
                 </div>
               </Form>
@@ -545,7 +541,7 @@ export default function TenantSettings() {
         <Col lg={6}>
           <Card>
             <Card.Header className="d-flex justify-content-between align-items-center">
-              <span><i className="fas fa-map-marker-alt me-1" />Sites</span>
+              <span><i className="fas fa-map-marker-alt me-1" />{t('settings.tenantSettings.sites')}</span>
               <Badge bg="secondary">{sites.length}</Badge>
             </Card.Header>
             <Card.Body>
@@ -568,39 +564,39 @@ export default function TenantSettings() {
                 </ListGroup>
               )}
               {structures.length === 0 ? (
-                <Alert variant="info" className="mb-0">Créez d'abord une structure pour pouvoir ajouter des sites.</Alert>
+                <Alert variant="info" className="mb-0">{t('settings.tenantSettings.createStructureFirst')}</Alert>
               ) : (
                 <Form onSubmit={handleSiteSubmit}>
                   <div className="small fw-bold mb-2">
-                    {editingSiteId ? 'Modifier le site' : 'Ajouter un site'}
+                    {editingSiteId ? t('settings.tenantSettings.editSite') : t('settings.tenantSettings.addSite')}
                   </div>
                   <Form.Group className="mb-2">
-                    <Form.Control size="sm" placeholder="Nom du site *" value={siteForm.name}
+                    <Form.Control size="sm" placeholder={t('settings.tenantSettings.siteNameRequired')} value={siteForm.name}
                       onChange={e => setSiteForm(p => ({ ...p, name: e.target.value }))} required />
                   </Form.Group>
                   <Row className="g-2 mb-2">
                     <Col>
                       <Form.Select size="sm" value={siteForm.structure_id}
                         onChange={e => setSiteForm(p => ({ ...p, structure_id: e.target.value }))} required>
-                        <option value="">-- Structure --</option>
+                        <option value="">{t('settings.tenantSettings.structureOption')}</option>
                         {structures.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
                       </Form.Select>
                     </Col>
                     <Col>
-                      <Form.Control size="sm" placeholder="Adresse" value={siteForm.address}
+                      <Form.Control size="sm" placeholder={t('tenantSettings.address')} value={siteForm.address}
                         onChange={e => setSiteForm(p => ({ ...p, address: e.target.value }))} />
                     </Col>
                   </Row>
                   <Form.Group className="mb-2">
-                    <Form.Control size="sm" placeholder="Téléphone" value={siteForm.phone}
+                    <Form.Control size="sm" placeholder={t('auth.phone')} value={siteForm.phone}
                       onChange={e => setSiteForm(p => ({ ...p, phone: e.target.value }))} />
                   </Form.Group>
                   <div className="d-flex gap-2">
                     <Button type="submit" variant="success" size="sm" disabled={savingSite}>
-                      {savingSite ? <Spinner size="sm" /> : <><i className="fas fa-save me-1" />{editingSiteId ? 'Modifier' : 'Ajouter'}</>}
+                      {savingSite ? <Spinner size="sm" /> : <><i className="fas fa-save me-1" />{editingSiteId ? t('common.edit') : t('common.add')}</>}
                     </Button>
                     {editingSiteId && (
-                      <Button variant="outline-secondary" size="sm" onClick={cancelEditSite}>Annuler</Button>
+                      <Button variant="outline-secondary" size="sm" onClick={cancelEditSite}>{t('common.cancel')}</Button>
                     )}
                   </div>
                 </Form>
@@ -612,14 +608,14 @@ export default function TenantSettings() {
 
       {/* ── White-Label / Personnalisation ── */}
       <hr className="my-4" />
-      <h5 className="mb-3"><i className="fas fa-palette me-2" />Personnalisation (White-Label)</h5>
+      <h5 className="mb-3"><i className="fas fa-palette me-2" />{t('settings.tenantSettings.whiteLabel')}</h5>
       <Card>
         <Card.Body>
           <Form onSubmit={handleSaveWhiteLabel}>
             <Row className="g-3">
               <Col md={3}>
                 <Form.Group>
-                  <Form.Label>Couleur principale</Form.Label>
+                  <Form.Label>{t('settings.tenantSettings.primaryColor')}</Form.Label>
                   <div className="d-flex align-items-center gap-2">
                     <Form.Control
                       type="color"
@@ -643,7 +639,7 @@ export default function TenantSettings() {
               </Col>
               <Col md={3}>
                 <Form.Group>
-                  <Form.Label>Couleur secondaire</Form.Label>
+                  <Form.Label>{t('settings.tenantSettings.secondaryColor')}</Form.Label>
                   <div className="d-flex align-items-center gap-2">
                     <Form.Control
                       type="color"
@@ -667,22 +663,22 @@ export default function TenantSettings() {
               </Col>
               <Col md={6}>
                 <Form.Group>
-                  <Form.Label>Domaine personnalis\u00e9</Form.Label>
+                  <Form.Label>{t('settings.tenantSettings.customDomain')}</Form.Label>
                   <Form.Control
                     type="text"
                     name="custom_domain"
                     value={whiteLabel.custom_domain}
                     onChange={handleWhiteLabelChange}
-                    placeholder="app.votreclinique.com"
+                    placeholder={t('settings.tenantSettings.customDomainPlaceholder')}
                   />
-                  <Form.Text className="text-muted">Contactez le support pour configurer le DNS.</Form.Text>
+                  <Form.Text className="text-muted">{t('settings.tenantSettings.customDomainHint')}</Form.Text>
                 </Form.Group>
               </Col>
             </Row>
             <Row className="g-3 mt-1">
               <Col md={6}>
                 <Form.Group>
-                  <Form.Label>URL banni\u00e8re de connexion</Form.Label>
+                  <Form.Label>{t('settings.tenantSettings.loginBannerUrl')}</Form.Label>
                   <Form.Control
                     type="url"
                     name="login_banner_url"
@@ -694,14 +690,14 @@ export default function TenantSettings() {
               </Col>
               <Col md={6}>
                 <Form.Group>
-                  <Form.Label>Pied de page des emails</Form.Label>
+                  <Form.Label>{t('settings.tenantSettings.emailFooter')}</Form.Label>
                   <Form.Control
                     as="textarea"
                     rows={2}
                     name="email_footer"
                     value={whiteLabel.email_footer}
                     onChange={handleWhiteLabelChange}
-                    placeholder="Texte personnalis\u00e9 en bas de vos emails..."
+                    placeholder={t('settings.tenantSettings.emailFooterPlaceholder')}
                   />
                 </Form.Group>
               </Col>
@@ -711,7 +707,7 @@ export default function TenantSettings() {
                 {savingWhiteLabel ? (
                   <><Spinner size="sm" className="me-1" />{t('common.loading')}</>
                 ) : (
-                  <><i className="fas fa-save me-1" />Sauvegarder la personnalisation</>
+                  <><i className="fas fa-save me-1" />{t('settings.tenantSettings.saveWhiteLabel')}</>
                 )}
               </Button>
             </div>

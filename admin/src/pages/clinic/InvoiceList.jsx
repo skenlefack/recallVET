@@ -4,8 +4,10 @@ import { api, getToken } from '../../services/api';
 import DownloadButton from '../../components/DownloadButton';
 import Pagination from '../../components/Pagination';
 import DetailOffcanvas from '../../components/DetailOffcanvas';
+import { useTranslation } from 'react-i18next';
 
 const InvoiceList = () => {
+    const { t, i18n } = useTranslation();
     const token = getToken();
     const [invoices, setInvoices] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -15,11 +17,13 @@ const InvoiceList = () => {
     const [totalItems, setTotalItems] = useState(0);
     const [detailId, setDetailId] = useState(null);
 
-    const statusColors = { draft: 'secondary', sent: 'primary', paid: 'success', partial: 'warning', overdue: 'danger', cancelled: 'dark' };
-    const statusLabels = { draft: 'Brouillon', sent: 'Envoyée', paid: 'Payée', partial: 'Partielle', overdue: 'En retard', cancelled: 'Annulée' };
+    const statusColors = { draft: 'secondary', sent: 'primary', paid: 'success', partially_paid: 'warning', overdue: 'danger', cancelled: 'dark', refunded: 'info' };
+    // INVOICE_STATUS (backend/validators/enums.js), labels in enums.invoiceStatus
+    const INVOICE_STATUSES = ['draft', 'sent', 'paid', 'partially_paid', 'overdue', 'cancelled', 'refunded'];
+    const statusLabel = (s) => (INVOICE_STATUSES.includes(s) ? t(`enums.invoiceStatus.${s}`) : s);
 
     const formatAmount = (amount, currency = 'XAF') => {
-        return new Intl.NumberFormat('fr-FR', { style: 'currency', currency }).format(amount || 0);
+        return new Intl.NumberFormat(i18n.language, { style: 'currency', currency }).format(amount || 0);
     };
 
     useEffect(() => {
@@ -41,21 +45,21 @@ const InvoiceList = () => {
     return (
         <div className="container-fluid">
             <div className="rv-breadcrumb">
-                <Link to="/dashboard">Accueil</Link>
+                <Link to="/dashboard">{t('nav.home')}</Link>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
-                <span>Clinique</span>
+                <span>{t('nav.clinic')}</span>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
-                <span>Factures</span>
+                <span>{t('nav.invoices')}</span>
             </div>
             <div className="page-title-bar">
-                <h4><i className="fas fa-file-invoice" />Factures <span className="badge bg-light text-dark ms-2" style={{fontSize:'0.75rem'}}>{totalItems}</span></h4>
+                <h4><i className="fas fa-file-invoice" />{t('nav.invoices')} <span className="badge bg-light text-dark ms-2" style={{fontSize:'0.75rem'}}>{totalItems}</span></h4>
                 <div className="d-flex gap-2">
                     <DownloadButton endpoint={`/v1/exports/invoices`} filename="factures.csv"
                        className="btn btn-outline-secondary btn-sm">
-                        <i className="fas fa-download me-1" />Exporter
+                        <i className="fas fa-download me-1" />{t('common.export')}
                     </DownloadButton>
                     <Link to="/clinic/invoices/new" className="btn btn-rv-primary">
-                        <i className="fas fa-plus me-1"></i>Nouvelle facture
+                        <i className="fas fa-plus me-1"></i>{t('care.invoiceList.new')}
                     </Link>
                 </div>
             </div>
@@ -64,8 +68,8 @@ const InvoiceList = () => {
                 <div className="row g-2">
                     <div className="col-md-3">
                         <select className="form-select" value={statusFilter} onChange={e => { setStatusFilter(e.target.value); setCurrentPage(1); }}>
-                            <option value="">Tous les statuts</option>
-                            {Object.entries(statusLabels).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                            <option value="">{t('care.common.allStatuses')}</option>
+                            {INVOICE_STATUSES.map(k => <option key={k} value={k}>{statusLabel(k)}</option>)}
                         </select>
                     </div>
                 </div>
@@ -74,13 +78,13 @@ const InvoiceList = () => {
             <div className="card">
                 <div className="card-body p-0">
                     {loading ? (
-                        <div className="loading-container"><div className="spinner-border text-success" /><p>Chargement...</p></div>
+                        <div className="loading-container"><div className="spinner-border text-success" /><p>{t('common.loading')}</p></div>
                     ) : invoices.length === 0 ? (
                         <div className="empty-state">
                             <i className="fas fa-file-invoice empty-icon" />
-                            <p>Aucune facture trouvée</p>
+                            <p>{t('care.invoiceList.empty')}</p>
                             <Link to="/clinic/invoices/new" className="btn btn-rv-primary btn-sm">
-                                <i className="fas fa-plus me-1" />Créer le premier
+                                <i className="fas fa-plus me-1" />{t('care.common.createFirstMasculine')}
                             </Link>
                         </div>
                     ) : (
@@ -88,28 +92,28 @@ const InvoiceList = () => {
                             <table className="table table-hover mb-0">
                                 <thead className="table-light">
                                     <tr>
-                                        <th>N°</th>
-                                        <th>Date</th>
-                                        <th>Client</th>
-                                        <th>Montant</th>
-                                        <th>Statut</th>
-                                        <th>Actions</th>
+                                        <th>{t('care.common.number')}</th>
+                                        <th>{t('common.date')}</th>
+                                        <th>{t('care.invoiceList.client')}</th>
+                                        <th>{t('care.invoiceList.amount')}</th>
+                                        <th>{t('common.status')}</th>
+                                        <th>{t('common.actions')}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     {invoices.map(inv => (
                                         <tr key={inv.id}>
                                             <td><code>{inv.invoice_number || inv.id}</code></td>
-                                            <td>{inv.invoice_date ? new Date(inv.invoice_date).toLocaleDateString('fr-FR') : '-'}</td>
+                                            <td>{inv.invoice_date ? new Date(inv.invoice_date).toLocaleDateString(i18n.language) : '-'}</td>
                                             <td><strong>{inv.party_name || '-'}</strong></td>
                                             <td className="fw-bold">{formatAmount(inv.total_amount, inv.currency)}</td>
-                                            <td><span className={`badge-status ${inv.status}`}>{statusLabels[inv.status] || inv.status}</span></td>
+                                            <td><span className={`badge-status ${inv.status}`}>{statusLabel(inv.status)}</span></td>
                                             <td>
                                                 <div className="btn-group-actions">
-                                                <button className="btn btn-sm btn-outline-info" title="Voir" onClick={() => setDetailId(inv.id)}>
+                                                <button className="btn btn-sm btn-outline-info" title={t('common.view')} onClick={() => setDetailId(inv.id)}>
                                                     <i className="fas fa-eye"></i>
                                                 </button>
-                                                <Link to={`/clinic/invoices/${inv.id}`} className="btn btn-sm btn-outline-primary" title="Modifier">
+                                                <Link to={`/clinic/invoices/${inv.id}`} className="btn btn-sm btn-outline-primary" title={t('common.edit')}>
                                                     <i className="fas fa-edit"></i>
                                                 </Link>
                                                 </div>
@@ -126,7 +130,7 @@ const InvoiceList = () => {
                         <Pagination currentPage={currentPage} totalPages={Math.ceil(totalItems / itemsPerPage)}
                             totalItems={totalItems} itemsPerPage={itemsPerPage}
                             onPageChange={setCurrentPage} onItemsPerPageChange={v => { setItemsPerPage(v); setCurrentPage(1); }}
-                            itemName="factures" />
+                            itemName={t('care.invoiceList.itemName')} />
                     </div>
                 )}
             </div>

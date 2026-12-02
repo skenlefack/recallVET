@@ -1,0 +1,128 @@
+{
+  "superAdmin": "Msimamizi Mkuu",
+  "subscriptionStatus": {
+    "active": "Hai",
+    "trialing": "Majaribio",
+    "past_due": "Haijalipwa",
+    "cancelled": "Imeghairiwa",
+    "expired": "Imeisha muda"
+  },
+  "toggle": {
+    "activateTitle": "Washa kliniki",
+    "deactivateTitle": "Zima kliniki",
+    "activateMessage": "Una uhakika unataka kuwasha “{{name}}”?",
+    "deactivateMessage": "Una uhakika unataka kuzima “{{name}}”?",
+    "activate": "Washa",
+    "deactivate": "Zima",
+    "failed": "Kitendo hakiwezekani"
+  },
+  "fields": {
+    "name": "Jina",
+    "email": "Barua pepe",
+    "plan": "Mpango",
+    "practice": "Kliniki",
+    "country": "Nchi",
+    "role": "Jukumu",
+    "createdOn": "Iliundwa tarehe",
+    "tenant": "Mpangaji"
+  },
+  "auditLog": {
+    "allTenants": "Wapangaji wote",
+    "allEntities": "Vitu vyote",
+    "allActions": "Vitendo vyote",
+    "from": "Kuanzia",
+    "to": "Hadi",
+    "empty": "Hakuna rekodi iliyopatikana",
+    "user": "Mtumiaji",
+    "action": "Kitendo",
+    "entity": "Kitu",
+    "oldValues": "Awali: {{fields}}",
+    "itemName": "rekodi"
+  },
+  "contactList": {
+    "title": "Ujumbe wa mawasiliano",
+    "searchPlaceholder": "Tafuta kwa jina, barua pepe au mada...",
+    "loading": "Inapakia ujumbe...",
+    "empty": "Hakuna ujumbe uliopatikana",
+    "subject": "Mada",
+    "message": "Ujumbe",
+    "itemName": "ujumbe"
+  },
+  "demoRequests": {
+    "title": "Maombi ya onyesho",
+    "searchPlaceholder": "Tafuta kwa jina au barua pepe...",
+    "loading": "Inapakia maombi...",
+    "empty": "Hakuna ombi lililopatikana",
+    "status": {
+      "new": "Mpya",
+      "contacted": "Amewasiliana",
+      "completed": "Imekamilika",
+      "converted": "Amejiunga",
+      "cancelled": "Imeghairiwa"
+    },
+    "markContacted": "Weka alama: amewasiliana",
+    "markCompleted": "Weka alama: imekamilika",
+    "itemName": "maombi"
+  },
+  "platform": {
+    "loadError": "Imeshindwa kupakia dashibodi",
+    "activeTenants": "Wapangaji hai",
+    "activeSubscriptions": "Usajili hai",
+    "trials": "Katika majaribio",
+    "recentSignups": "Usajili wa hivi karibuni"
+  },
+  "subscriptions": {
+    "searchPlaceholder": "Tafuta kwa mpangaji...",
+    "loading": "Inapakia usajili...",
+    "empty": "Hakuna usajili uliopatikana",
+    "start": "Mwanzo",
+    "end": "Mwisho",
+    "itemName": "usajili"
+  },
+  "tenantDetail": {
+    "loading": "Inapakia mpangaji...",
+    "loadError": "Imeshindwa kupakia maelezo ya mpangaji.",
+    "information": "Taarifa",
+    "slug": "Slug",
+    "address": "Anwani",
+    "trialStart": "Mwanzo wa majaribio",
+    "trialEnd": "Mwisho wa majaribio",
+    "periodStart": "Mwanzo wa kipindi",
+    "periodEnd": "Mwisho wa kipindi",
+    "billing": "Utozaji",
+    "yearly": "Kila mwaka",
+    "monthly": "Kila mwezi",
+    "price": "Bei",
+    "pricePerMonth": "{{price}} XAF/mwezi",
+    "noSubscription": "Hakuna usajili",
+    "members": "Wanachama wa timu",
+    "joinedOn": "Alijiunga tarehe",
+    "noMembers": "Hakuna mwanachama aliyepatikana",
+    "owner": "Mmiliki",
+    "admin": "Msimamizi"
+  },
+  "tenantList": {
+    "searchPlaceholder": "Tafuta kwa jina...",
+    "loading": "Inapakia wapangaji...",
+    "empty": "Hakuna mpangaji aliyepatikana",
+    "created": "Iliundwa",
+    "today": "Leo",
+    "yesterday": "Jana",
+    "daysAgo": "Siku {{days}} zilizopita",
+    "monthsAgo": "Miezi {{months}} iliyopita",
+    "itemName": "wapangaji"
+  },
+  "userList": {
+    "searchPlaceholder": "Tafuta kwa jina au barua pepe...",
+    "loading": "Inapakia watumiaji...",
+    "empty": "Hakuna mtumiaji aliyepatikana",
+    "roles": {
+      "superadmin": "Msimamizi Mkuu",
+      "admin": "Msimamizi",
+      "veterinarian": "Daktari wa mifugo",
+      "assistant": "Msaidizi",
+      "receptionist": "Mpokezi"
+    },
+    "itemName": "watumiaji"
+  }
+}

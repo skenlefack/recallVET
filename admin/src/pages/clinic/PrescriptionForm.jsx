@@ -3,10 +3,15 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, getToken } from '../../services/api';
 import DownloadButton from '../../components/DownloadButton';
 import AttachmentPanel from '../../components/AttachmentPanel';
+import { useTranslation } from 'react-i18next';
+
+// Administration routes, labels in care.prescriptionForm.route
+const ROUTES = ['oral', 'injectable', 'topical', 'ophthalmic', 'otic'];
 
 const emptyLine = () => ({ product_name: '', product_id: null, dosage: '', frequency: '', duration_days: '', quantity: '', route: 'oral', instructions: '' });
 
 const PrescriptionForm = () => {
+    const { t } = useTranslation();
     const { id } = useParams();
     const navigate = useNavigate();
     const token = getToken();
@@ -105,15 +110,15 @@ const PrescriptionForm = () => {
             ? await api.put(`/v1/clinic/prescriptions/${id}`, form, token)
             : await api.post('/v1/clinic/prescriptions', form, token);
         if (res.success) {
-            setToast({ type: 'success', message: isEdit ? 'Ordonnance mise à jour' : 'Ordonnance créée' });
+            setToast({ type: 'success', message: isEdit ? t('care.prescriptionForm.updated') : t('care.prescriptionForm.created') });
             setTimeout(() => navigate('/clinic/prescriptions'), 1000);
         } else {
-            setToast({ type: 'danger', message: res.message || 'Erreur lors de la sauvegarde' });
+            setToast({ type: 'danger', message: res.message || t('common.saveError') });
         }
         setSaving(false);
     };
 
-    if (loading) return <div className="loading-container"><div className="spinner-border text-success" /><p>Chargement...</p></div>;
+    if (loading) return <div className="loading-container"><div className="spinner-border text-success" /><p>{t('common.loading')}</p></div>;
 
     return (
         <div className="container-fluid">
@@ -126,14 +131,14 @@ const PrescriptionForm = () => {
             )}
 
             <div className="rv-breadcrumb">
-                <Link to="/dashboard">Accueil</Link>
+                <Link to="/dashboard">{t('nav.home')}</Link>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
-                <Link to="/clinic/prescriptions">Ordonnances</Link>
+                <Link to="/clinic/prescriptions">{t('nav.prescriptions')}</Link>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
-                <span>{isEdit ? 'Modifier' : 'Nouvelle'}</span>
+                <span>{isEdit ? t('common.edit') : t('care.common.newFeminine')}</span>
             </div>
             <div className="page-title-bar">
-                <h4><i className="fas fa-prescription me-2" />{isEdit ? 'Modifier l\'ordonnance' : 'Nouvelle ordonnance'}</h4>
+                <h4><i className="fas fa-prescription me-2" />{isEdit ? t('care.prescriptionForm.editTitle') : t('care.prescriptionForm.newTitle')}</h4>
                 <div className="d-flex gap-2">
                     {isEdit && (
                         <DownloadButton endpoint={`/v1/clinic/exports/prescriptions/${id}/pdf`} inline
@@ -142,22 +147,22 @@ const PrescriptionForm = () => {
                         </DownloadButton>
                     )}
                     <Link to="/clinic/prescriptions" className="btn btn-outline-secondary btn-sm">
-                        <i className="fas fa-arrow-left me-1" />Retour à la liste
+                        <i className="fas fa-arrow-left me-1" />{t('common.backToList')}
                     </Link>
                 </div>
             </div>
 
             <form onSubmit={handleSubmit}>
                 <div className="card form-card mb-3">
-                    <div className="card-header"><h6 className="mb-0"><i className="fas fa-paw me-2"></i>Patient & Dates</h6></div>
+                    <div className="card-header"><h6 className="mb-0"><i className="fas fa-paw me-2"></i>{t('care.prescriptionForm.patientAndDates')}</h6></div>
                     <div className="card-body">
                         <div className="row g-3">
                             <div className="col-md-6 position-relative">
-                                <label className="form-label">Rechercher l'animal *</label>
+                                <label className="form-label">{t('care.common.searchAnimal')}</label>
                                 <input type="text" className="form-control" value={animalSearch}
                                     onChange={e => searchAnimals(e.target.value)}
                                     onFocus={() => animalResults.length > 0 && setShowAnimalDropdown(true)}
-                                    placeholder="Tapez le nom de l'animal..." required={!form.animal_id} />
+                                    placeholder={t('care.common.animalPlaceholder')} required={!form.animal_id} />
                                 {selectedAnimal && <small className="text-success"><i className="fas fa-check me-1"></i>{selectedAnimal.name}</small>}
                                 {showAnimalDropdown && animalResults.length > 0 && (
                                     <ul className="list-group position-absolute w-100" style={{ zIndex: 1000, maxHeight: 200, overflowY: 'auto' }}>
@@ -171,11 +176,11 @@ const PrescriptionForm = () => {
                                 )}
                             </div>
                             <div className="col-md-3">
-                                <label className="form-label">Date de prescription *</label>
+                                <label className="form-label">{t('care.prescriptionForm.prescriptionDate')}</label>
                                 <input type="date" className="form-control" name="prescription_date" value={form.prescription_date} onChange={handleChange} required />
                             </div>
                             <div className="col-md-3">
-                                <label className="form-label">Valide jusqu'au</label>
+                                <label className="form-label">{t('care.prescriptionForm.validUntil')}</label>
                                 <input type="date" className="form-control" name="valid_until" value={form.valid_until} onChange={handleChange} />
                             </div>
                         </div>
@@ -184,16 +189,16 @@ const PrescriptionForm = () => {
 
                 <div className="card form-card mb-3">
                     <div className="card-header d-flex justify-content-between align-items-center">
-                        <h6 className="mb-0"><i className="fas fa-pills me-2"></i>Lignes de prescription</h6>
+                        <h6 className="mb-0"><i className="fas fa-pills me-2"></i>{t('care.prescriptionForm.lines')}</h6>
                         <button type="button" className="btn btn-sm btn-outline-primary" onClick={addLine}>
-                            <i className="fas fa-plus me-1"></i>Ajouter une ligne
+                            <i className="fas fa-plus me-1"></i>{t('care.prescriptionForm.addLine')}
                         </button>
                     </div>
                     <div className="card-body">
                         {form.lines.map((line, idx) => (
                             <div key={idx} className="border rounded p-3 mb-3 position-relative">
                                 <div className="d-flex justify-content-between mb-2">
-                                    <strong>Ligne {idx + 1}</strong>
+                                    <strong>{t('care.prescriptionForm.line', { number: idx + 1 })}</strong>
                                     {form.lines.length > 1 && (
                                         <button type="button" className="btn btn-sm btn-outline-danger" onClick={() => removeLine(idx)}>
                                             <i className="fas fa-trash"></i>
@@ -206,40 +211,36 @@ const PrescriptionForm = () => {
                                 <div className="row g-2">
                                     <div className="col-md-4">
                                         <div className="input-group">
-                                            <input type="text" className="form-control" placeholder="Produit *" value={line.product_name}
+                                            <input type="text" className="form-control" placeholder={t('care.prescriptionForm.product')} value={line.product_name}
                                                 list="rx-products" onChange={e => handleProductName(idx, e.target.value)} required />
                                             {line.product_id && (
-                                                <span className="input-group-text text-success" title="Lié au stock pharmacie"><i className="fas fa-link" /></span>
+                                                <span className="input-group-text text-success" title={t('care.prescriptionForm.linkedToStock')}><i className="fas fa-link" /></span>
                                             )}
                                         </div>
                                     </div>
                                     <div className="col-md-2">
-                                        <input type="text" className="form-control" placeholder="Dosage" value={line.dosage}
+                                        <input type="text" className="form-control" placeholder={t('care.prescriptionForm.dosage')} value={line.dosage}
                                             onChange={e => handleLineChange(idx, 'dosage', e.target.value)} />
                                     </div>
                                     <div className="col-md-2">
-                                        <input type="text" className="form-control" placeholder="Fréquence" value={line.frequency}
+                                        <input type="text" className="form-control" placeholder={t('care.prescriptionForm.frequency')} value={line.frequency}
                                             onChange={e => handleLineChange(idx, 'frequency', e.target.value)} />
                                     </div>
                                     <div className="col-md-2">
-                                        <input type="number" className="form-control" placeholder="Durée (j)" value={line.duration_days}
+                                        <input type="number" className="form-control" placeholder={t('care.prescriptionForm.durationDays')} value={line.duration_days}
                                             onChange={e => handleLineChange(idx, 'duration_days', e.target.value)} />
                                     </div>
                                     <div className="col-md-2">
-                                        <input type="number" className="form-control" placeholder="Quantité" value={line.quantity}
+                                        <input type="number" className="form-control" placeholder={t('care.prescriptionForm.quantity')} value={line.quantity}
                                             onChange={e => handleLineChange(idx, 'quantity', e.target.value)} />
                                     </div>
                                     <div className="col-md-3">
                                         <select className="form-select" value={line.route} onChange={e => handleLineChange(idx, 'route', e.target.value)}>
-                                            <option value="oral">Oral</option>
-                                            <option value="injectable">Injectable</option>
-                                            <option value="topical">Topique</option>
-                                            <option value="ophthalmic">Ophtalmique</option>
-                                            <option value="otic">Auriculaire</option>
+                                            {ROUTES.map(r => <option key={r} value={r}>{t(`care.prescriptionForm.route.${r}`)}</option>)}
                                         </select>
                                     </div>
                                     <div className="col-md-9">
-                                        <input type="text" className="form-control" placeholder="Instructions" value={line.instructions}
+                                        <input type="text" className="form-control" placeholder={t('care.prescriptionForm.instructions')} value={line.instructions}
                                             onChange={e => handleLineChange(idx, 'instructions', e.target.value)} />
                                     </div>
                                 </div>
@@ -250,9 +251,9 @@ const PrescriptionForm = () => {
 
                 <div className="d-flex gap-2">
                     <button type="submit" className="btn btn-rv-primary" disabled={saving}>
-                        {saving ? <><span className="spinner-border spinner-border-sm me-1"></span>Enregistrement...</> : <><i className="fas fa-save me-1"></i>Enregistrer</>}
+                        {saving ? <><span className="spinner-border spinner-border-sm me-1"></span>{t('common.saving')}</> : <><i className="fas fa-save me-1"></i>{t('common.save')}</>}
                     </button>
-                    <Link to="/clinic/prescriptions" className="btn btn-outline-secondary">Annuler</Link>
+                    <Link to="/clinic/prescriptions" className="btn btn-outline-secondary">{t('common.cancel')}</Link>
                 </div>
             </form>
 

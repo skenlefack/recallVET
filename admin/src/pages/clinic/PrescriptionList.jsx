@@ -3,8 +3,10 @@ import { Link } from 'react-router-dom';
 import { api, getToken } from '../../services/api';
 import Pagination from '../../components/Pagination';
 import DetailOffcanvas from '../../components/DetailOffcanvas';
+import { useTranslation } from 'react-i18next';
 
 const PrescriptionList = () => {
+    const { t, i18n } = useTranslation();
     const token = getToken();
     const [prescriptions, setPrescriptions] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -15,7 +17,9 @@ const PrescriptionList = () => {
     const [detailId, setDetailId] = useState(null);
 
     const statusColors = { draft: 'secondary', active: 'primary', dispensed: 'success', expired: 'danger', cancelled: 'warning' };
-    const statusLabels = { draft: 'Brouillon', active: 'Active', dispensed: 'Délivrée', expired: 'Expirée', cancelled: 'Annulée' };
+    // labels in enums.prescriptionStatus
+    const PRESCRIPTION_STATUSES = ['draft', 'active', 'partially_dispensed', 'dispensed', 'expired', 'cancelled'];
+    const statusLabel = (s) => (PRESCRIPTION_STATUSES.includes(s) ? t(`enums.prescriptionStatus.${s}`) : s);
 
     useEffect(() => {
         fetchPrescriptions();
@@ -36,16 +40,16 @@ const PrescriptionList = () => {
     return (
         <div className="container-fluid">
             <div className="rv-breadcrumb">
-                <Link to="/dashboard">Accueil</Link>
+                <Link to="/dashboard">{t('nav.home')}</Link>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
-                <span>Clinique</span>
+                <span>{t('nav.clinic')}</span>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
-                <span>Ordonnances</span>
+                <span>{t('nav.prescriptions')}</span>
             </div>
             <div className="page-title-bar">
-                <h4><i className="fas fa-prescription" />Ordonnances <span className="badge bg-light text-dark ms-2" style={{fontSize:'0.75rem'}}>{totalItems}</span></h4>
+                <h4><i className="fas fa-prescription" />{t('nav.prescriptions')} <span className="badge bg-light text-dark ms-2" style={{fontSize:'0.75rem'}}>{totalItems}</span></h4>
                 <Link to="/clinic/prescriptions/new" className="btn btn-rv-primary">
-                    <i className="fas fa-plus me-1"></i>Nouvelle ordonnance
+                    <i className="fas fa-plus me-1"></i>{t('care.prescriptionList.new')}
                 </Link>
             </div>
 
@@ -53,8 +57,8 @@ const PrescriptionList = () => {
                 <div className="row g-2">
                     <div className="col-md-3">
                         <select className="form-select" value={statusFilter} onChange={e => { setStatusFilter(e.target.value); setCurrentPage(1); }}>
-                            <option value="">Tous les statuts</option>
-                            {Object.entries(statusLabels).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                            <option value="">{t('care.common.allStatuses')}</option>
+                            {PRESCRIPTION_STATUSES.map(k => <option key={k} value={k}>{statusLabel(k)}</option>)}
                         </select>
                     </div>
                 </div>
@@ -63,13 +67,13 @@ const PrescriptionList = () => {
             <div className="card">
                 <div className="card-body p-0">
                     {loading ? (
-                        <div className="loading-container"><div className="spinner-border text-success" /><p>Chargement...</p></div>
+                        <div className="loading-container"><div className="spinner-border text-success" /><p>{t('common.loading')}</p></div>
                     ) : prescriptions.length === 0 ? (
                         <div className="empty-state">
                             <i className="fas fa-prescription empty-icon" />
-                            <p>Aucune ordonnance trouvée</p>
+                            <p>{t('care.prescriptionList.empty')}</p>
                             <Link to="/clinic/prescriptions/new" className="btn btn-rv-primary btn-sm">
-                                <i className="fas fa-plus me-1" />Créer le premier
+                                <i className="fas fa-plus me-1" />{t('care.common.createFirstMasculine')}
                             </Link>
                         </div>
                     ) : (
@@ -77,28 +81,28 @@ const PrescriptionList = () => {
                             <table className="table table-hover mb-0">
                                 <thead className="table-light">
                                     <tr>
-                                        <th>N°</th>
-                                        <th>Date</th>
-                                        <th>Patient</th>
-                                        <th>Prescripteur</th>
-                                        <th>Statut</th>
-                                        <th>Actions</th>
+                                        <th>{t('care.common.number')}</th>
+                                        <th>{t('common.date')}</th>
+                                        <th>{t('care.common.patient')}</th>
+                                        <th>{t('care.prescriptionList.prescriber')}</th>
+                                        <th>{t('common.status')}</th>
+                                        <th>{t('common.actions')}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     {prescriptions.map(p => (
                                         <tr key={p.id}>
                                             <td><code>{p.prescription_number || p.id}</code></td>
-                                            <td>{p.prescription_date ? new Date(p.prescription_date).toLocaleDateString('fr-FR') : '-'}</td>
+                                            <td>{p.prescription_date ? new Date(p.prescription_date).toLocaleDateString(i18n.language) : '-'}</td>
                                             <td><strong>{p.animal_name || '-'}</strong></td>
                                             <td>{p.prescriber_name || '-'}</td>
-                                            <td><span className={`badge-status ${p.status}`}>{statusLabels[p.status] || p.status}</span></td>
+                                            <td><span className={`badge-status ${p.status}`}>{statusLabel(p.status)}</span></td>
                                             <td>
                                                 <div className="btn-group-actions">
-                                                <button className="btn btn-sm btn-outline-info" title="Voir" onClick={() => setDetailId(p.id)}>
+                                                <button className="btn btn-sm btn-outline-info" title={t('common.view')} onClick={() => setDetailId(p.id)}>
                                                     <i className="fas fa-eye"></i>
                                                 </button>
-                                                <Link to={`/clinic/prescriptions/${p.id}`} className="btn btn-sm btn-outline-primary" title="Modifier">
+                                                <Link to={`/clinic/prescriptions/${p.id}`} className="btn btn-sm btn-outline-primary" title={t('common.edit')}>
                                                     <i className="fas fa-edit"></i>
                                                 </Link>
                                                 </div>
@@ -115,7 +119,7 @@ const PrescriptionList = () => {
                         <Pagination currentPage={currentPage} totalPages={Math.ceil(totalItems / itemsPerPage)}
                             totalItems={totalItems} itemsPerPage={itemsPerPage}
                             onPageChange={setCurrentPage} onItemsPerPageChange={v => { setItemsPerPage(v); setCurrentPage(1); }}
-                            itemName="ordonnances" />
+                            itemName={t('care.prescriptionList.itemName')} />
                     </div>
                 )}
             </div>

@@ -2,10 +2,12 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, getToken } from '../../services/api';
 import useConfirm from '../../hooks/useConfirm';
+import { useTranslation } from 'react-i18next';
 
 const emptyLine = () => ({ product_id: '', product_name: '', quantity: 1, unit_cost: 0 });
 
 const PurchaseOrderForm = () => {
+    const { t, i18n } = useTranslation();
     const { id } = useParams();
     const navigate = useNavigate();
     const token = getToken();
@@ -82,7 +84,7 @@ const PurchaseOrderForm = () => {
     };
 
     const total = form.lines.reduce((sum, l) => sum + l.quantity * l.unit_cost, 0);
-    const formatAmount = (amount) => new Intl.NumberFormat('fr-FR').format(Math.round(amount));
+    const formatAmount = (amount) => new Intl.NumberFormat(i18n.language).format(Math.round(amount));
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -101,10 +103,10 @@ const PurchaseOrderForm = () => {
             ? await api.put(`/v1/pharmacy/purchase-orders/${id}`, payload, token)
             : await api.post('/v1/pharmacy/purchase-orders', payload, token);
         if (res.success) {
-            setToast({ type: 'success', message: isEdit ? 'BC mis à jour' : 'BC créé' });
+            setToast({ type: 'success', message: isEdit ? t('pharmacy.purchaseOrderForm.updated') : t('pharmacy.purchaseOrderForm.created') });
             setTimeout(() => navigate('/pharmacy/purchase-orders'), 1000);
         } else {
-            setToast({ type: 'danger', message: res.message || 'Erreur' });
+            setToast({ type: 'danger', message: res.message || t('common.error') });
         }
         setSaving(false);
     };
@@ -113,25 +115,25 @@ const PurchaseOrderForm = () => {
         if (!id) return;
         const res = await api.post(`/v1/pharmacy/purchase-orders/${id}/submit`, {}, token);
         if (res.success) {
-            setToast({ type: 'success', message: 'BC envoyé au fournisseur' });
+            setToast({ type: 'success', message: t('pharmacy.purchaseOrderForm.submitted') });
             setTimeout(() => navigate('/pharmacy/purchase-orders'), 1000);
         } else {
-            setToast({ type: 'danger', message: res.message || 'Erreur' });
+            setToast({ type: 'danger', message: res.message || t('common.error') });
         }
     };
 
     const handleCancelPo = async () => {
-        if (!id || !(await confirm({ title: 'Annuler le bon de commande', message: 'Annuler ce bon de commande ? Cette action est définitive.', confirmLabel: 'Annuler le BC', cancelLabel: 'Retour' }))) return;
+        if (!id || !(await confirm({ title: t('pharmacy.purchaseOrderForm.cancelTitle'), message: t('pharmacy.purchaseOrderForm.cancelMessage'), confirmLabel: t('pharmacy.purchaseOrderForm.cancelPo'), cancelLabel: t('common.back') }))) return;
         const res = await api.post(`/v1/pharmacy/purchase-orders/${id}/cancel`, {}, token);
         if (res.success) {
-            setToast({ type: 'success', message: 'BC annulé' });
+            setToast({ type: 'success', message: t('pharmacy.purchaseOrderForm.cancelled') });
             setTimeout(() => navigate('/pharmacy/purchase-orders'), 1000);
         } else {
-            setToast({ type: 'danger', message: res.message || 'Erreur' });
+            setToast({ type: 'danger', message: res.message || t('common.error') });
         }
     };
 
-    if (loading) return <div className="loading-container"><div className="spinner-border text-success" /><p>Chargement...</p></div>;
+    if (loading) return <div className="loading-container"><div className="spinner-border text-success" /><p>{t('common.loading')}</p></div>;
 
     return (
         <div className="container-fluid">
@@ -145,37 +147,37 @@ const PurchaseOrderForm = () => {
             )}
 
             <div className="rv-breadcrumb">
-                <Link to="/dashboard">Accueil</Link>
+                <Link to="/dashboard">{t('nav.home')}</Link>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
-                <Link to="/pharmacy/purchase-orders">Commandes</Link>
+                <Link to="/pharmacy/purchase-orders">{t('pharmacy.common.orders')}</Link>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
-                <span>{isEdit ? 'Modifier' : 'Nouvelle'}</span>
+                <span>{isEdit ? t('common.edit') : t('pharmacy.common.newFeminine')}</span>
             </div>
             <div className="page-title-bar">
-                <h4><i className="fas fa-file-alt me-2" />{isEdit ? 'Modifier le BC' : 'Nouveau bon de commande'}</h4>
+                <h4><i className="fas fa-file-alt me-2" />{isEdit ? t('pharmacy.purchaseOrderForm.titleEdit') : t('pharmacy.purchaseOrderForm.titleNew')}</h4>
                 <Link to="/pharmacy/purchase-orders" className="btn btn-outline-secondary btn-sm">
-                    <i className="fas fa-arrow-left me-1" />Retour à la liste
+                    <i className="fas fa-arrow-left me-1" />{t('common.backToList')}
                 </Link>
             </div>
 
             <form onSubmit={handleSubmit}>
                 <div className="card form-card mb-3">
-                    <div className="card-header"><h6 className="mb-0"><i className="fas fa-truck me-2"></i>Fournisseur & Dates</h6></div>
+                    <div className="card-header"><h6 className="mb-0"><i className="fas fa-truck me-2"></i>{t('pharmacy.purchaseOrderForm.supplierAndDates')}</h6></div>
                     <div className="card-body">
                         <div className="row g-3">
                             <div className="col-md-4">
-                                <label className="form-label">Fournisseur *</label>
+                                <label className="form-label">{t('pharmacy.common.supplierRequired')}</label>
                                 <select className="form-select" name="supplier_id" value={form.supplier_id} onChange={handleChange} required>
-                                    <option value="">-- Sélectionner --</option>
+                                    <option value="">{t('common.select')}</option>
                                     {suppliers.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
                                 </select>
                             </div>
                             <div className="col-md-3">
-                                <label className="form-label">Date de commande *</label>
+                                <label className="form-label">{t('pharmacy.purchaseOrderForm.orderDate')}</label>
                                 <input type="date" className="form-control" name="order_date" value={form.order_date} onChange={handleChange} required />
                             </div>
                             <div className="col-md-3">
-                                <label className="form-label">Date prévue livraison</label>
+                                <label className="form-label">{t('pharmacy.purchaseOrderForm.expectedDate')}</label>
                                 <input type="date" className="form-control" name="expected_date" value={form.expected_date} onChange={handleChange} />
                             </div>
                         </div>
@@ -184,9 +186,9 @@ const PurchaseOrderForm = () => {
 
                 <div className="card form-card mb-3">
                     <div className="card-header d-flex justify-content-between align-items-center">
-                        <h6 className="mb-0"><i className="fas fa-list me-2"></i>Lignes</h6>
+                        <h6 className="mb-0"><i className="fas fa-list me-2"></i>{t('pharmacy.common.lines')}</h6>
                         <button type="button" className="btn btn-sm btn-outline-primary" onClick={addLine}>
-                            <i className="fas fa-plus me-1"></i>Ajouter
+                            <i className="fas fa-plus me-1"></i>{t('common.add')}
                         </button>
                     </div>
                     <div className="card-body p-0">
@@ -194,10 +196,10 @@ const PurchaseOrderForm = () => {
                             <table className="table mb-0">
                                 <thead className="table-light">
                                     <tr>
-                                        <th style={{ minWidth: 250 }}>Produit</th>
-                                        <th style={{ width: 100 }}>Quantité</th>
-                                        <th style={{ width: 130 }}>Coût unit.</th>
-                                        <th style={{ width: 130 }}>Total</th>
+                                        <th style={{ minWidth: 250 }}>{t('pharmacy.common.product')}</th>
+                                        <th style={{ width: 100 }}>{t('pharmacy.common.quantity')}</th>
+                                        <th style={{ width: 130 }}>{t('pharmacy.common.unitCost')}</th>
+                                        <th style={{ width: 130 }}>{t('common.total')}</th>
                                         <th style={{ width: 50 }}></th>
                                     </tr>
                                 </thead>
@@ -207,7 +209,7 @@ const PurchaseOrderForm = () => {
                                             <td>
                                                 <select className="form-select form-select-sm" value={line.product_id}
                                                     onChange={e => handleLineChange(idx, 'product_id', e.target.value)}>
-                                                    <option value="">-- Sélectionner --</option>
+                                                    <option value="">{t('common.select')}</option>
                                                     {products.map(p => <option key={p.id} value={p.id}>{p.name} ({p.sku})</option>)}
                                                 </select>
                                             </td>
@@ -225,7 +227,7 @@ const PurchaseOrderForm = () => {
                                     ))}
                                 </tbody>
                                 <tfoot className="table-light">
-                                    <tr><td colSpan="3" className="text-end fs-5">Total</td><td className="text-end fs-5 fw-bold">{formatAmount(total)} XAF</td><td></td></tr>
+                                    <tr><td colSpan="3" className="text-end fs-5">{t('common.total')}</td><td className="text-end fs-5 fw-bold">{formatAmount(total)} XAF</td><td></td></tr>
                                 </tfoot>
                             </table>
                         </div>
@@ -234,31 +236,31 @@ const PurchaseOrderForm = () => {
 
                 <div className="card form-card mb-3">
                     <div className="card-body">
-                        <label className="form-label">Notes</label>
+                        <label className="form-label">{t('common.notes')}</label>
                         <textarea className="form-control" name="notes" value={form.notes} onChange={handleChange} rows="2"></textarea>
                     </div>
                 </div>
 
                 <div className="d-flex gap-2">
                     <button type="submit" className="btn btn-rv-primary" disabled={saving}>
-                        {saving ? <><span className="spinner-border spinner-border-sm me-1"></span>Enregistrement...</> : <><i className="fas fa-save me-1"></i>Enregistrer</>}
+                        {saving ? <><span className="spinner-border spinner-border-sm me-1"></span>{t('common.saving')}</> : <><i className="fas fa-save me-1"></i>{t('common.save')}</>}
                     </button>
                     {isEdit && poStatus === 'draft' && (
                         <button type="button" className="btn btn-success" onClick={handleApprove}>
-                            <i className="fas fa-paper-plane me-1"></i>Valider et envoyer
+                            <i className="fas fa-paper-plane me-1"></i>{t('pharmacy.purchaseOrderForm.submit')}
                         </button>
                     )}
                     {isEdit && (poStatus === 'draft' || poStatus === 'submitted') && (
                         <button type="button" className="btn btn-outline-danger" onClick={handleCancelPo}>
-                            <i className="fas fa-ban me-1"></i>Annuler le BC
+                            <i className="fas fa-ban me-1"></i>{t('pharmacy.purchaseOrderForm.cancelPo')}
                         </button>
                     )}
                     {isEdit && (poStatus === 'submitted' || poStatus === 'partially_received') && (
                         <Link to={`/pharmacy/goods-receipts/new?po_id=${id}`} className="btn btn-outline-primary">
-                            <i className="fas fa-truck-loading me-1"></i>Réceptionner
+                            <i className="fas fa-truck-loading me-1"></i>{t('pharmacy.purchaseOrderForm.receive')}
                         </Link>
                     )}
-                    <Link to="/pharmacy/purchase-orders" className="btn btn-outline-secondary">Annuler</Link>
+                    <Link to="/pharmacy/purchase-orders" className="btn btn-outline-secondary">{t('common.cancel')}</Link>
                 </div>
             </form>
         </div>

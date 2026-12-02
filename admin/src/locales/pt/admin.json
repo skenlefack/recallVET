@@ -1,0 +1,128 @@
+{
+  "superAdmin": "Super Admin",
+  "subscriptionStatus": {
+    "active": "Ativo",
+    "trialing": "Teste",
+    "past_due": "Em atraso",
+    "cancelled": "Cancelado",
+    "expired": "Expirado"
+  },
+  "toggle": {
+    "activateTitle": "Ativar a clínica",
+    "deactivateTitle": "Desativar a clínica",
+    "activateMessage": "Tem a certeza de que pretende ativar «{{name}}»?",
+    "deactivateMessage": "Tem a certeza de que pretende desativar «{{name}}»?",
+    "activate": "Ativar",
+    "deactivate": "Desativar",
+    "failed": "Ação impossível"
+  },
+  "fields": {
+    "name": "Nome",
+    "email": "Email",
+    "plan": "Plano",
+    "practice": "Consultório",
+    "country": "País",
+    "role": "Função",
+    "createdOn": "Criado em",
+    "tenant": "Tenant"
+  },
+  "auditLog": {
+    "allTenants": "Todos os tenants",
+    "allEntities": "Todas as entidades",
+    "allActions": "Todas as ações",
+    "from": "De",
+    "to": "Até",
+    "empty": "Nenhuma entrada encontrada",
+    "user": "Utilizador",
+    "action": "Ação",
+    "entity": "Entidade",
+    "oldValues": "Anterior: {{fields}}",
+    "itemName": "entradas"
+  },
+  "contactList": {
+    "title": "Mensagens de contacto",
+    "searchPlaceholder": "Pesquisar por nome, email ou assunto...",
+    "loading": "A carregar mensagens...",
+    "empty": "Nenhuma mensagem encontrada",
+    "subject": "Assunto",
+    "message": "Mensagem",
+    "itemName": "mensagens"
+  },
+  "demoRequests": {
+    "title": "Pedidos de demonstração",
+    "searchPlaceholder": "Pesquisar por nome ou email...",
+    "loading": "A carregar pedidos...",
+    "empty": "Nenhum pedido encontrado",
+    "status": {
+      "new": "Novo",
+      "contacted": "Contactado",
+      "completed": "Concluído",
+      "converted": "Convertido",
+      "cancelled": "Cancelado"
+    },
+    "markContacted": "Marcar como contactado",
+    "markCompleted": "Marcar como concluído",
+    "itemName": "pedidos"
+  },
+  "platform": {
+    "loadError": "Não foi possível carregar o painel",
+    "activeTenants": "Tenants ativos",
+    "activeSubscriptions": "Assinaturas ativas",
+    "trials": "Em teste",
+    "recentSignups": "Registos recentes"
+  },
+  "subscriptions": {
+    "searchPlaceholder": "Pesquisar por tenant...",
+    "loading": "A carregar assinaturas...",
+    "empty": "Nenhuma assinatura encontrada",
+    "start": "Início",
+    "end": "Fim",
+    "itemName": "assinaturas"
+  },
+  "tenantDetail": {
+    "loading": "A carregar o tenant...",
+    "loadError": "Não foi possível carregar os detalhes do tenant.",
+    "information": "Informações",
+    "slug": "Slug",
+    "address": "Morada",
+    "trialStart": "Início do teste",
+    "trialEnd": "Fim do teste",
+    "periodStart": "Início do período",
+    "periodEnd": "Fim do período",
+    "billing": "Faturação",
+    "yearly": "Anual",
+    "monthly": "Mensal",
+    "price": "Preço",
+    "pricePerMonth": "{{price}} XAF/mês",
+    "noSubscription": "Nenhuma assinatura",
+    "members": "Membros da equipa",
+    "joinedOn": "Registado em",
+    "noMembers": "Nenhum membro encontrado",
+    "owner": "Proprietário",
+    "admin": "Admin"
+  },
+  "tenantList": {
+    "searchPlaceholder": "Pesquisar por nome...",
+    "loading": "A carregar tenants...",
+    "empty": "Nenhum tenant encontrado",
+    "created": "Criado",
+    "today": "Hoje",
+    "yesterday": "Ontem",
+    "daysAgo": "Há {{days}} d",
+    "monthsAgo": "Há {{months}} meses",
+    "itemName": "tenants"
+  },
+  "userList": {
+    "searchPlaceholder": "Pesquisar por nome ou email...",
+    "loading": "A carregar utilizadores...",
+    "empty": "Nenhum utilizador encontrado",
+    "roles": {
+      "superadmin": "Super Admin",
+      "admin": "Admin",
+      "veterinarian": "Veterinário",
+      "assistant": "Assistente",
+      "receptionist": "Rececionista"
+    },
+    "itemName": "utilizadores"
+  }
+}

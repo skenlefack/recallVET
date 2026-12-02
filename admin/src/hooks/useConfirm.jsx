@@ -1,5 +1,6 @@
 import React, { useCallback, useRef, useState } from 'react'
 import { Modal, Button } from 'react-bootstrap'
+import { useTranslation } from 'react-i18next'
 import ConfirmModal from '../components/ConfirmModal'
 
 /**
@@ -10,6 +11,7 @@ import ConfirmModal from '../components/ConfirmModal'
  *   return <>{dialog}...</>
  */
 export default function useConfirm() {
+  const { t } = useTranslation()
   const [state, setState] = useState(null)
   const resolver = useRef(null)
 
@@ -35,7 +37,7 @@ export default function useConfirm() {
         show
         title={state.title}
         message={state.message}
-        confirmLabel={state.confirmLabel || 'Confirmer'}
+        confirmLabel={state.confirmLabel || t('common.confirm')}
         cancelLabel={state.cancelLabel}
         variant={state.variant || 'danger'}
         icon={state.icon}
@@ -47,10 +49,10 @@ export default function useConfirm() {
     dialog = (
       <Modal show onHide={() => close(true)} centered>
         <Modal.Header closeButton>
-          <Modal.Title as="h5"><i className={`${state.icon || 'fas fa-exclamation-circle'} me-2 text-${state.variant || 'danger'}`} />{state.title || 'Information'}</Modal.Title>
+          <Modal.Title as="h5"><i className={`${state.icon || 'fas fa-exclamation-circle'} me-2 text-${state.variant || 'danger'}`} />{state.title || t('ui.confirm.information')}</Modal.Title>
         </Modal.Header>
         <Modal.Body><p className="mb-0">{state.message}</p></Modal.Body>
-        <Modal.Footer><Button variant="primary" onClick={() => close(true)}>OK</Button></Modal.Footer>
+        <Modal.Footer><Button variant="primary" onClick={() => close(true)}>{t('ui.confirm.ok')}</Button></Modal.Footer>
       </Modal>
     )
   }

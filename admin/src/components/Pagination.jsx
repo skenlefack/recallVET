@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+
 export default function Pagination({
   currentPage,
   totalPages,
@@ -5,11 +7,13 @@ export default function Pagination({
   itemsPerPage,
   onPageChange,
   onItemsPerPageChange,
-  itemName = 'éléments',
+  itemName,
   showItemsPerPage = true,
   itemsPerPageOptions = [10, 25, 50, 100]
 }) {
+  const { t } = useTranslation()
   if (totalPages <= 0 && totalItems <= 0) return null
+  if (itemName === undefined) itemName = t('ui.pagination.items')
 
   const pages = totalPages || Math.ceil(totalItems / itemsPerPage) || 1
 
@@ -36,7 +40,7 @@ export default function Pagination({
       <div className="rv-pagination-left">
         <span className="rv-pagination-summary">
           {totalItems > 0 ? (
-            <><strong>{start}</strong>–<strong>{end}</strong> sur <strong>{totalItems}</strong> {itemName}</>
+            <><strong>{start}</strong>–<strong>{end}</strong> {t('ui.pagination.of')} <strong>{totalItems}</strong> {itemName}</>
           ) : (
             <>0 {itemName}</>
           )}
@@ -48,7 +52,7 @@ export default function Pagination({
             onChange={(e) => onItemsPerPageChange(parseInt(e.target.value))}
           >
             {itemsPerPageOptions.map(n => (
-              <option key={n} value={n}>{n} / page</option>
+              <option key={n} value={n}>{t('ui.pagination.perPage', { n })}</option>
             ))}
           </select>
         )}
@@ -62,7 +66,7 @@ export default function Pagination({
             className="rv-page-btn"
             disabled={currentPage === 1}
             onClick={() => onPageChange(1)}
-            title="Première page"
+            title={t('ui.pagination.first')}
           >
             <i className="fas fa-angles-left" />
           </button>
@@ -72,7 +76,7 @@ export default function Pagination({
             className="rv-page-btn"
             disabled={currentPage === 1}
             onClick={() => onPageChange(currentPage - 1)}
-            title="Page précédente"
+            title={t('ui.pagination.previous')}
           >
             <i className="fas fa-chevron-left" />
           </button>
@@ -94,7 +98,7 @@ export default function Pagination({
             className="rv-page-btn"
             disabled={currentPage === pages}
             onClick={() => onPageChange(currentPage + 1)}
-            title="Page suivante"
+            title={t('ui.pagination.next')}
           >
             <i className="fas fa-chevron-right" />
           </button>
@@ -104,7 +108,7 @@ export default function Pagination({
             className="rv-page-btn"
             disabled={currentPage === pages}
             onClick={() => onPageChange(pages)}
-            title="Dernière page"
+            title={t('ui.pagination.last')}
           >
             <i className="fas fa-angles-right" />
           </button>

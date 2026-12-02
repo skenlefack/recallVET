@@ -2,16 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { api, getToken } from '../../services/api';
 import DownloadButton from '../../components/DownloadButton';
+import { useTranslation } from 'react-i18next';
 
-const LOCATION_TYPES = [
-    { value: 'main_store', label: 'Magasin principal' },
-    { value: 'dispensary', label: 'Dispensaire' },
-    { value: 'fridge', label: 'Réfrigérateur' },
-    { value: 'quarantine', label: 'Quarantaine' },
-    { value: 'mobile', label: 'Mobile' }
-];
+// LOCATION_TYPE enum (backend/validators/enums.js), labels in pharmacy.common.locationType
+const LOCATION_TYPES = ['main_store', 'dispensary', 'fridge', 'quarantine', 'mobile'];
 
 const StockOverview = () => {
+    const { t, i18n } = useTranslation();
     const token = getToken();
     const [levels, setLevels] = useState([]);
     const [lots, setLots] = useState([]);
@@ -72,7 +69,7 @@ const StockOverview = () => {
         setLocForm({ name: '', location_type: 'main_store', site_id: '' });
     };
 
-    const formatAmount = (amount) => new Intl.NumberFormat('fr-FR').format(amount || 0);
+    const formatAmount = (amount) => new Intl.NumberFormat(i18n.language).format(amount || 0);
 
     const getExpiryClass = (expiryDate) => {
         if (!expiryDate) return '';
@@ -93,32 +90,32 @@ const StockOverview = () => {
         (!locationFilter || (l.location || '').toLowerCase().includes(locationFilter.toLowerCase()))
     );
 
-    if (loading) return <div className="loading-container"><div className="spinner-border text-success" /><p>Chargement...</p></div>;
+    if (loading) return <div className="loading-container"><div className="spinner-border text-success" /><p>{t('common.loading')}</p></div>;
 
     return (
         <div className="container-fluid">
             <div className="rv-breadcrumb">
-                <Link to="/dashboard">Accueil</Link>
+                <Link to="/dashboard">{t('nav.home')}</Link>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
-                <span>Pharmacie</span>
+                <span>{t('nav.pharmacy')}</span>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
-                <span>Stock</span>
+                <span>{t('nav.stock')}</span>
             </div>
             <div className="page-title-bar">
-                <h4><i className="fas fa-warehouse" />Stock <span className="badge bg-light text-dark ms-2" style={{fontSize:'0.75rem'}}>{levels.length}</span></h4>
+                <h4><i className="fas fa-warehouse" />{t('nav.stock')} <span className="badge bg-light text-dark ms-2" style={{fontSize:'0.75rem'}}>{levels.length}</span></h4>
                 <div className="d-flex gap-2 align-items-center">
                     <DownloadButton endpoint={`/v1/exports/stock`} filename="stock.csv"
                        className="btn btn-outline-secondary btn-sm">
-                        <i className="fas fa-download me-1" />Exporter
+                        <i className="fas fa-download me-1" />{t('common.export')}
                     </DownloadButton>
                     <Link to="/pharmacy/goods-receipts" className="btn btn-outline-primary">
-                        <i className="fas fa-truck-loading me-1"></i>Réceptions
+                        <i className="fas fa-truck-loading me-1"></i>{t('nav.goodsReceipts')}
                     </Link>
                     <Link to="/pharmacy/goods-receipts/new" className="btn btn-rv-primary">
-                        <i className="fas fa-box-open me-1"></i>Réception
+                        <i className="fas fa-box-open me-1"></i>{t('pharmacy.stockOverview.receipt')}
                     </Link>
                     <Link to="/pharmacy/stock/movement" className="btn btn-outline-primary">
-                        <i className="fas fa-exchange-alt me-1"></i>Mouvement
+                        <i className="fas fa-exchange-alt me-1"></i>{t('pharmacy.common.movement')}
                     </Link>
                 </div>
             </div>
@@ -126,11 +123,11 @@ const StockOverview = () => {
             <div className="filter-bar">
                 <div className="row g-2">
                     <div className="col-md-4">
-                        <input type="text" className="form-control" placeholder="Filtrer par produit..."
+                        <input type="text" className="form-control" placeholder={t('pharmacy.stockOverview.filterProduct')}
                             value={productFilter} onChange={e => setProductFilter(e.target.value)} />
                     </div>
                     <div className="col-md-3">
-                        <input type="text" className="form-control" placeholder="Filtrer par emplacement..."
+                        <input type="text" className="form-control" placeholder={t('pharmacy.stockOverview.filterLocation')}
                             value={locationFilter} onChange={e => setLocationFilter(e.target.value)} />
                     </div>
                 </div>
@@ -139,17 +136,17 @@ const StockOverview = () => {
             <ul className="nav nav-tabs mb-3">
                 <li className="nav-item">
                     <button className={`nav-link ${activeTab === 'levels' ? 'active' : ''}`} onClick={() => setActiveTab('levels')}>
-                        <i className="fas fa-chart-bar me-1"></i>Niveaux de stock ({filteredLevels.length})
+                        <i className="fas fa-chart-bar me-1"></i>{t('pharmacy.stockOverview.tabLevels', { n: filteredLevels.length })}
                     </button>
                 </li>
                 <li className="nav-item">
                     <button className={`nav-link ${activeTab === 'lots' ? 'active' : ''}`} onClick={() => setActiveTab('lots')}>
-                        <i className="fas fa-boxes me-1"></i>Lots ({filteredLots.length})
+                        <i className="fas fa-boxes me-1"></i>{t('pharmacy.stockOverview.tabLots', { n: filteredLots.length })}
                     </button>
                 </li>
                 <li className="nav-item">
                     <button className={`nav-link ${activeTab === 'locations' ? 'active' : ''}`} onClick={() => setActiveTab('locations')}>
-                        <i className="fas fa-map-marker-alt me-1"></i>Emplacements ({locations.length})
+                        <i className="fas fa-map-marker-alt me-1"></i>{t('pharmacy.stockOverview.tabLocations', { n: locations.length })}
                     </button>
                 </li>
             </ul>
@@ -160,20 +157,20 @@ const StockOverview = () => {
                         {filteredLevels.length === 0 ? (
                             <div className="empty-state">
                                 <i className="fas fa-warehouse empty-icon" />
-                                <p>Aucune donnée de stock</p>
+                                <p>{t('pharmacy.stockOverview.emptyLevels')}</p>
                             </div>
                         ) : (
                             <div className="table-responsive">
                                 <table className="table table-hover mb-0">
                                     <thead className="table-light">
                                         <tr>
-                                            <th>Produit</th>
+                                            <th>{t('pharmacy.common.product')}</th>
                                             <th>SKU</th>
-                                            <th>Emplacement</th>
-                                            <th>Quantité</th>
-                                            <th>Seuil</th>
-                                            <th>Statut</th>
-                                            <th>Valeur</th>
+                                            <th>{t('pharmacy.common.location')}</th>
+                                            <th>{t('pharmacy.common.quantity')}</th>
+                                            <th>{t('pharmacy.stockOverview.threshold')}</th>
+                                            <th>{t('common.status')}</th>
+                                            <th>{t('pharmacy.common.value')}</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -181,13 +178,13 @@ const StockOverview = () => {
                                             <tr key={idx} className={(l.quantity || 0) <= (l.reorder_level || 0) ? 'table-warning' : ''}>
                                                 <td><strong>{l.product_name}</strong></td>
                                                 <td><code>{l.sku || '-'}</code></td>
-                                                <td>{l.location || 'Principal'}</td>
+                                                <td>{l.location || t('pharmacy.stockOverview.defaultLocation')}</td>
                                                 <td className="fw-bold">{l.quantity || 0}</td>
                                                 <td>{l.reorder_level || '-'}</td>
                                                 <td>
-                                                    {(l.quantity || 0) <= 0 ? <span className="badge bg-danger">Rupture</span>
-                                                        : (l.quantity || 0) <= (l.reorder_level || 0) ? <span className="badge bg-warning">Bas</span>
-                                                            : <span className="badge bg-success">OK</span>}
+                                                    {(l.quantity || 0) <= 0 ? <span className="badge bg-danger">{t('pharmacy.stockOverview.outOfStock')}</span>
+                                                        : (l.quantity || 0) <= (l.reorder_level || 0) ? <span className="badge bg-warning">{t('pharmacy.stockOverview.low')}</span>
+                                                            : <span className="badge bg-success">{t('pharmacy.stockOverview.ok')}</span>}
                                                 </td>
                                                 <td>{formatAmount((l.quantity || 0) * (l.unit_cost || l.unit_price || 0))} XAF</td>
                                             </tr>
@@ -206,20 +203,20 @@ const StockOverview = () => {
                         {filteredLots.length === 0 ? (
                             <div className="empty-state">
                                 <i className="fas fa-boxes empty-icon" />
-                                <p>Aucun lot trouvé</p>
+                                <p>{t('pharmacy.stockOverview.emptyLots')}</p>
                             </div>
                         ) : (
                             <div className="table-responsive">
                                 <table className="table table-hover mb-0">
                                     <thead className="table-light">
                                         <tr>
-                                            <th>Produit</th>
-                                            <th>N° lot</th>
-                                            <th>Batch</th>
-                                            <th>Expiration</th>
-                                            <th>Emplacement</th>
-                                            <th>Quantité</th>
-                                            <th>Coût unit.</th>
+                                            <th>{t('pharmacy.common.product')}</th>
+                                            <th>{t('pharmacy.common.lotNumber')}</th>
+                                            <th>{t('pharmacy.common.batch')}</th>
+                                            <th>{t('pharmacy.common.expiration')}</th>
+                                            <th>{t('pharmacy.common.location')}</th>
+                                            <th>{t('pharmacy.common.quantity')}</th>
+                                            <th>{t('pharmacy.common.unitCost')}</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -231,11 +228,11 @@ const StockOverview = () => {
                                                 <td>
                                                     {l.expiry_date ? (
                                                         <span className={new Date(l.expiry_date) < new Date() ? 'text-danger fw-bold' : ''}>
-                                                            {new Date(l.expiry_date).toLocaleDateString('fr-FR')}
+                                                            {new Date(l.expiry_date).toLocaleDateString(i18n.language)}
                                                         </span>
                                                     ) : '-'}
                                                 </td>
-                                                <td>{l.location || 'Principal'}</td>
+                                                <td>{l.location || t('pharmacy.stockOverview.defaultLocation')}</td>
                                                 <td className="fw-bold">{l.quantity || 0}</td>
                                                 <td>{formatAmount(l.unit_cost || 0)}</td>
                                             </tr>
@@ -255,9 +252,9 @@ const StockOverview = () => {
                                 <table className="table table-hover mb-0">
                                     <thead className="table-light">
                                         <tr>
-                                            <th>Nom</th>
-                                            <th>Type</th>
-                                            <th>Actions</th>
+                                            <th>{t('pharmacy.common.name')}</th>
+                                            <th>{t('pharmacy.common.type')}</th>
+                                            <th>{t('common.actions')}</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -266,7 +263,7 @@ const StockOverview = () => {
                                                 <td><strong>{loc.name}</strong></td>
                                                 <td>
                                                     <span className="badge bg-light text-dark">
-                                                        {LOCATION_TYPES.find(t => t.value === loc.location_type)?.label || loc.location_type}
+                                                        {LOCATION_TYPES.includes(loc.location_type) ? t(`pharmacy.common.locationType.${loc.location_type}`) : loc.location_type}
                                                     </span>
                                                 </td>
                                                 <td>
@@ -283,28 +280,28 @@ const StockOverview = () => {
                         <form onSubmit={handleLocSubmit} className="row g-2 align-items-end">
                             <div className="col-md-4">
                                 <label className="form-label small fw-bold">
-                                    {editingLocId ? 'Modifier l\'emplacement' : 'Ajouter un emplacement'}
+                                    {editingLocId ? t('pharmacy.stockOverview.editLocation') : t('pharmacy.stockOverview.addLocation')}
                                 </label>
-                                <input type="text" className="form-control form-control-sm" placeholder="Nom *"
+                                <input type="text" className="form-control form-control-sm" placeholder={t('pharmacy.common.nameRequired')}
                                     value={locForm.name} onChange={e => setLocForm(p => ({ ...p, name: e.target.value }))} required />
                             </div>
                             <div className="col-md-3">
-                                <label className="form-label small">Type</label>
+                                <label className="form-label small">{t('pharmacy.common.type')}</label>
                                 <select className="form-select form-select-sm" value={locForm.location_type}
                                     onChange={e => setLocForm(p => ({ ...p, location_type: e.target.value }))}>
-                                    {LOCATION_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
+                                    {LOCATION_TYPES.map(lt => <option key={lt} value={lt}>{t(`pharmacy.common.locationType.${lt}`)}</option>)}
                                 </select>
                             </div>
                             <div className="col-md-3">
                                 <div className="d-flex gap-2">
                                     <button type="submit" className="btn btn-sm btn-success" disabled={savingLoc}>
                                         {savingLoc ? <span className="spinner-border spinner-border-sm" /> : (
-                                            <><i className="fas fa-save me-1"></i>{editingLocId ? 'Modifier' : 'Ajouter'}</>
+                                            <><i className="fas fa-save me-1"></i>{editingLocId ? t('common.edit') : t('common.add')}</>
                                         )}
                                     </button>
                                     {editingLocId && (
                                         <button type="button" className="btn btn-sm btn-outline-secondary" onClick={cancelEditLoc}>
-                                            Annuler
+                                            {t('common.cancel')}
                                         </button>
                                     )}
                                 </div>

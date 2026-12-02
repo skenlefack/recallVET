@@ -1,0 +1,80 @@
+{
+  "common": {
+    "stockAlerts": "Alertes stock"
+  },
+  "analytics": {
+    "loading": "Chargement des analytiques...",
+    "title": "Tableau analytique",
+    "invoicesSub": "{{n}} factures",
+    "vetsSub": "{{n}} vétérinaires",
+    "periodSub": "sur la période",
+    "stockAlertsSub": "{{outOfStock}} ruptures · {{expiring}} péremptions",
+    "period": "Période :",
+    "periods": {
+      "d30": "30 jours",
+      "d90": "90 jours",
+      "m12": "12 mois",
+      "custom": "Personnalisé"
+    },
+    "revenueTrend": "Évolution du chiffre d'affaires",
+    "noDataPeriod": "Aucune donnée pour cette période",
+    "revenueSeries": "Revenu",
+    "monthAppointments": "Rendez-vous du mois",
+    "noAppointments": "Aucun rendez-vous",
+    "pie": {
+      "scheduled": "Planifiés",
+      "completed": "Terminés",
+      "cancelled": "Annulés",
+      "noShow": "Absents"
+    },
+    "encountersByVet": "Consultations par vétérinaire",
+    "noEncounters": "Aucune consultation",
+    "topProducts": "Top 10 produits vendus",
+    "noSales": "Aucune vente",
+    "quantity": "Quantité",
+    "noVaccinations": "Aucune vaccination",
+    "outOfStock": "Ruptures de stock",
+    "noOutOfStock": "Aucune rupture de stock",
+    "stock": "Stock",
+    "threshold": "Seuil",
+    "expiringSoon": "Péremptions proches",
+    "noExpiring": "Aucune péremption proche",
+    "expiry": "Péremption",
+    "qtyShort": "Qté"
+  },
+  "multiClinic": {
+    "title": "Vue Multi-Clinique",
+    "noStructures": "Aucune structure configurée. Ajoutez des structures dans",
+    "settingsLink": "Paramètres > Établissement",
+    "subtitle": "{{n}} structure(s) — Vue consolidée",
+    "todayAppointments": "RDV aujourd'hui",
+    "monthRevenue": "Revenus ce mois",
+    "activeAnimals": "Animaux actifs",
+    "sites": "{{n}} site(s)",
+    "alerts": "{{n}} alerte(s)",
+    "pending": "{{n}} en attente",
+    "completed": "{{n}} terminé(s)",
+    "currencyThisMonth": "{{currency}} ce mois",
+    "invoices": "{{n}} facture(s)",
+    "structureType": {
+      "clinic": "Clinique",
+      "pharmacy": "Pharmacie",
+      "farm_practice": "Élevage",
+      "mixed": "Mixte"
+    }
+  },
+  "notificationList": {
+    "loading": "Chargement des notifications...",
+    "allTypes": "Tous les types",
+    "types": {
+      "info": "Info",
+      "success": "Succès",
+      "warning": "Avertissement",
+      "error": "Erreur"
+    },
+    "allReadStates": "Toutes",
+    "unread": "Non lues",
+    "itemName": "notifications",
+    "read": "Lues"
+  }
+}

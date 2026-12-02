@@ -3,8 +3,10 @@ import { Link } from 'react-router-dom';
 import { api, getToken } from '../../services/api';
 import Pagination from '../../components/Pagination';
 import ConfirmModal, { apiErrorMessage } from '../../components/ConfirmModal';
+import { useTranslation } from 'react-i18next';
 
 const ProtocolList = () => {
+    const { t } = useTranslation();
     const token = getToken();
     const [protocols, setProtocols] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -69,11 +71,11 @@ const ProtocolList = () => {
             ? await api.put(`/v1/clinic/protocols/${editId}`, payload, token)
             : await api.post('/v1/clinic/protocols', payload, token);
         if (res.success) {
-            setToast({ type: 'success', message: editId ? 'Protocole mis à jour' : 'Protocole créé' });
+            setToast({ type: 'success', message: editId ? t('care.protocolList.updated') : t('care.protocolList.created') });
             setShowModal(false);
             fetchProtocols();
         } else {
-            setToast({ type: 'danger', message: res.message || 'Erreur' });
+            setToast({ type: 'danger', message: res.message || t('common.error') });
         }
         setSaving(false);
     };
@@ -89,9 +91,9 @@ const ProtocolList = () => {
         setDeleteError(null);
         const res = await api.delete(`/v1/clinic/protocols/${deleteId}`, token);
         setDeleting(false);
-        if (!res.success) { setDeleteError(apiErrorMessage(res, 'Suppression impossible')); return; }
+        if (!res.success) { setDeleteError(apiErrorMessage(res, t('care.protocolList.deleteFailed'))); return; }
         setDeleteId(null);
-        setToast({ type: 'success', message: 'Protocole supprimé' });
+        setToast({ type: 'success', message: t('care.protocolList.deleted') });
         fetchProtocols();
     };
 
@@ -106,29 +108,29 @@ const ProtocolList = () => {
             )}
 
             <div className="rv-breadcrumb">
-                <Link to="/dashboard">Accueil</Link>
+                <Link to="/dashboard">{t('nav.home')}</Link>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
-                <span>Clinique</span>
+                <span>{t('nav.clinic')}</span>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
-                <span>Protocoles vaccinaux</span>
+                <span>{t('care.protocolList.title')}</span>
             </div>
             <div className="page-title-bar">
-                <h4><i className="fas fa-clipboard-list" />Protocoles vaccinaux <span className="badge bg-light text-dark ms-2" style={{fontSize:'0.75rem'}}>{totalItems}</span></h4>
+                <h4><i className="fas fa-clipboard-list" />{t('care.protocolList.title')} <span className="badge bg-light text-dark ms-2" style={{fontSize:'0.75rem'}}>{totalItems}</span></h4>
                 <button className="btn btn-rv-primary" onClick={() => openModal()}>
-                    <i className="fas fa-plus me-1"></i>Nouveau protocole
+                    <i className="fas fa-plus me-1"></i>{t('care.protocolList.new')}
                 </button>
             </div>
 
             <div className="card">
                 <div className="card-body p-0">
                     {loading ? (
-                        <div className="loading-container"><div className="spinner-border text-success" /><p>Chargement...</p></div>
+                        <div className="loading-container"><div className="spinner-border text-success" /><p>{t('common.loading')}</p></div>
                     ) : protocols.length === 0 ? (
                         <div className="empty-state">
                             <i className="fas fa-clipboard-list empty-icon" />
-                            <p>Aucun protocole vaccinal trouvé</p>
+                            <p>{t('care.protocolList.empty')}</p>
                             <button className="btn btn-rv-primary btn-sm" onClick={() => openModal()}>
-                                <i className="fas fa-plus me-1" />Créer le premier
+                                <i className="fas fa-plus me-1" />{t('care.common.createFirstMasculine')}
                             </button>
                         </div>
                     ) : (
@@ -136,12 +138,12 @@ const ProtocolList = () => {
                             <table className="table table-hover mb-0">
                                 <thead className="table-light">
                                     <tr>
-                                        <th>Nom</th>
-                                        <th>Espèce</th>
-                                        <th>Vaccin</th>
-                                        <th>Dose</th>
-                                        <th>Intervalle (jours)</th>
-                                        <th>Actions</th>
+                                        <th>{t('care.protocolList.name')}</th>
+                                        <th>{t('care.protocolList.species')}</th>
+                                        <th>{t('care.protocolList.vaccine')}</th>
+                                        <th>{t('care.protocolList.dose')}</th>
+                                        <th>{t('care.protocolList.intervalDays')}</th>
+                                        <th>{t('common.actions')}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -154,10 +156,10 @@ const ProtocolList = () => {
                                             <td>{p.interval_days}</td>
                                             <td>
                                                 <div className="btn-group-actions">
-                                                    <button className="btn btn-sm btn-outline-primary" title="Modifier" onClick={() => openModal(p)}>
+                                                    <button className="btn btn-sm btn-outline-primary" title={t('common.edit')} onClick={() => openModal(p)}>
                                                         <i className="fas fa-edit"></i>
                                                     </button>
-                                                    <button className="btn btn-sm btn-outline-danger" title="Supprimer" onClick={() => handleDelete(p.id)}>
+                                                    <button className="btn btn-sm btn-outline-danger" title={t('common.delete')} onClick={() => handleDelete(p.id)}>
                                                         <i className="fas fa-trash"></i>
                                                     </button>
                                                 </div>
@@ -174,7 +176,7 @@ const ProtocolList = () => {
                         <Pagination currentPage={currentPage} totalPages={Math.ceil(totalItems / itemsPerPage)}
                             totalItems={totalItems} itemsPerPage={itemsPerPage}
                             onPageChange={setCurrentPage} onItemsPerPageChange={v => { setItemsPerPage(v); setCurrentPage(1); }}
-                            itemName="protocoles" />
+                            itemName={t('care.protocolList.itemName')} />
                     </div>
                 )}
             </div>
@@ -186,44 +188,44 @@ const ProtocolList = () => {
                         <div className="modal-content">
                             <form onSubmit={handleSubmit}>
                                 <div className="modal-header">
-                                    <h5 className="modal-title">{editId ? 'Modifier le protocole' : 'Nouveau protocole'}</h5>
+                                    <h5 className="modal-title">{editId ? t('care.protocolList.editTitle') : t('care.protocolList.new')}</h5>
                                     <button type="button" className="btn-close" onClick={() => setShowModal(false)}></button>
                                 </div>
                                 <div className="modal-body">
                                     <div className="mb-3">
-                                        <label className="form-label">Nom *</label>
+                                        <label className="form-label">{t('care.protocolList.nameRequired')}</label>
                                         <input type="text" className="form-control" name="name" value={form.name} onChange={handleChange} required />
                                     </div>
                                     <div className="mb-3">
-                                        <label className="form-label">Espèce</label>
+                                        <label className="form-label">{t('care.protocolList.species')}</label>
                                         <select className="form-select" name="species_id" value={form.species_id} onChange={handleChange}>
-                                            <option value="">-- Toutes --</option>
+                                            <option value="">{t('care.protocolList.allSpecies')}</option>
                                             {species.map(s => <option key={s.id} value={s.id}>{s.name_fr}</option>)}
                                         </select>
                                     </div>
                                     <div className="row g-3">
                                         <div className="col-md-4">
-                                            <label className="form-label">Dose N°</label>
+                                            <label className="form-label">{t('care.protocolList.doseNumber')}</label>
                                             <input type="number" className="form-control" name="dose_number" value={form.dose_number} onChange={handleChange} min="1" />
                                         </div>
                                         <div className="col-md-4">
-                                            <label className="form-label">Intervalle (jours)</label>
+                                            <label className="form-label">{t('care.protocolList.intervalDays')}</label>
                                             <input type="number" className="form-control" name="interval_days" value={form.interval_days} onChange={handleChange} min="0" />
                                         </div>
                                         <div className="col-md-4">
-                                            <label className="form-label">Age début (sem.)</label>
+                                            <label className="form-label">{t('care.protocolList.ageStartWeeks')}</label>
                                             <input type="number" className="form-control" name="age_start_weeks" value={form.age_start_weeks} onChange={handleChange} min="0" />
                                         </div>
                                     </div>
                                     <div className="mt-3">
-                                        <label className="form-label">Notes</label>
+                                        <label className="form-label">{t('common.notes')}</label>
                                         <textarea className="form-control" name="notes" value={form.notes} onChange={handleChange} rows="2"></textarea>
                                     </div>
                                 </div>
                                 <div className="modal-footer">
-                                    <button type="button" className="btn btn-outline-secondary" onClick={() => setShowModal(false)}>Annuler</button>
+                                    <button type="button" className="btn btn-outline-secondary" onClick={() => setShowModal(false)}>{t('common.cancel')}</button>
                                     <button type="submit" className="btn btn-rv-primary" disabled={saving}>
-                                        {saving ? <span className="spinner-border spinner-border-sm"></span> : <><i className="fas fa-save me-1"></i>Enregistrer</>}
+                                        {saving ? <span className="spinner-border spinner-border-sm"></span> : <><i className="fas fa-save me-1"></i>{t('common.save')}</>}
                                     </button>
                                 </div>
                             </form>
@@ -233,9 +235,9 @@ const ProtocolList = () => {
             )}
             <ConfirmModal
                 show={!!deleteId}
-                title="Supprimer le protocole"
-                message="Supprimer définitivement ce protocole ? Cette action est irréversible."
-                confirmLabel="Supprimer"
+                title={t('care.protocolList.deleteTitle')}
+                message={t('care.protocolList.deleteMessage')}
+                confirmLabel={t('common.delete')}
                 busy={deleting}
                 error={deleteError}
                 onConfirm={confirmDelete}

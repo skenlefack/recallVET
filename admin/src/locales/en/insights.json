@@ -1,0 +1,80 @@
+{
+  "common": {
+    "stockAlerts": "Stock alerts"
+  },
+  "analytics": {
+    "loading": "Loading analytics...",
+    "title": "Analytics dashboard",
+    "invoicesSub": "{{n}} invoices",
+    "vetsSub": "{{n}} veterinarians",
+    "periodSub": "over the period",
+    "stockAlertsSub": "{{outOfStock}} out of stock · {{expiring}} expiring",
+    "period": "Period:",
+    "periods": {
+      "d30": "30 days",
+      "d90": "90 days",
+      "m12": "12 months",
+      "custom": "Custom"
+    },
+    "revenueTrend": "Revenue trend",
+    "noDataPeriod": "No data for this period",
+    "revenueSeries": "Revenue",
+    "monthAppointments": "This month's appointments",
+    "noAppointments": "No appointments",
+    "pie": {
+      "scheduled": "Scheduled",
+      "completed": "Completed",
+      "cancelled": "Cancelled",
+      "noShow": "No-shows"
+    },
+    "encountersByVet": "Consultations by veterinarian",
+    "noEncounters": "No consultations",
+    "topProducts": "Top 10 products sold",
+    "noSales": "No sales",
+    "quantity": "Quantity",
+    "noVaccinations": "No vaccinations",
+    "outOfStock": "Out of stock",
+    "noOutOfStock": "No out-of-stock products",
+    "stock": "Stock",
+    "threshold": "Threshold",
+    "expiringSoon": "Expiring soon",
+    "noExpiring": "Nothing expiring soon",
+    "expiry": "Expiry",
+    "qtyShort": "Qty"
+  },
+  "multiClinic": {
+    "title": "Multi-clinic view",
+    "noStructures": "No structures configured. Add structures in",
+    "settingsLink": "Settings > Organization",
+    "subtitle": "{{n}} structure(s) — Consolidated view",
+    "todayAppointments": "Today's appointments",
+    "monthRevenue": "Revenue this month",
+    "activeAnimals": "Active animals",
+    "sites": "{{n}} site(s)",
+    "alerts": "{{n}} alert(s)",
+    "pending": "{{n}} pending",
+    "completed": "{{n}} completed",
+    "currencyThisMonth": "{{currency}} this month",
+    "invoices": "{{n}} invoice(s)",
+    "structureType": {
+      "clinic": "Clinic",
+      "pharmacy": "Pharmacy",
+      "farm_practice": "Livestock practice",
+      "mixed": "Mixed"
+    }
+  },
+  "notificationList": {
+    "loading": "Loading notifications...",
+    "allTypes": "All types",
+    "types": {
+      "info": "Info",
+      "success": "Success",
+      "warning": "Warning",
+      "error": "Error"
+    },
+    "allReadStates": "All",
+    "unread": "Unread",
+    "itemName": "notifications",
+    "read": "Read"
+  }
+}

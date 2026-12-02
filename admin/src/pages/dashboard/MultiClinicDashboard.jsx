@@ -2,8 +2,12 @@ import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import api from '../../services/api'
 import { useTenant } from '../../context/TenantContext'
+import { useTranslation } from 'react-i18next'
+
+const STRUCTURE_TYPES = ['clinic', 'pharmacy', 'farm_practice', 'mixed']
 
 export default function MultiClinicDashboard() {
+  const { t } = useTranslation()
   const { tenant } = useTenant()
   const navigate = useNavigate()
   const [data, setData] = useState(null)
@@ -31,11 +35,11 @@ export default function MultiClinicDashboard() {
   if (!data || data.structures.length === 0) {
     return (
       <div className="container-fluid py-4">
-        <h4>Vue Multi-Clinique</h4>
+        <h4>{t('insights.multiClinic.title')}</h4>
         <div className="alert alert-info">
           <i className="fas fa-info-circle me-2" />
-          Aucune structure configurée. Ajoutez des structures dans
-          <a href="/settings/tenant" className="ms-1">Paramètres &gt; Établissement</a>.
+          {t('insights.multiClinic.noStructures')}
+          <a href="/settings/tenant" className="ms-1">{t('insights.multiClinic.settingsLink')}</a>.
         </div>
       </div>
     )
@@ -67,12 +71,12 @@ export default function MultiClinicDashboard() {
         <div>
           <h4 className="mb-1">
             <i className="fas fa-building me-2 text-success" />
-            Vue Multi-Clinique
+            {t('insights.multiClinic.title')}
           </h4>
-          <p className="text-muted mb-0">{structures.length} structure(s) — Vue consolidée</p>
+          <p className="text-muted mb-0">{t('insights.multiClinic.subtitle', { n: structures.length })}</p>
         </div>
         <button className="btn btn-outline-success btn-sm" onClick={loadSummary}>
-          <i className="fas fa-sync me-1" />Actualiser
+          <i className="fas fa-sync me-1" />{t('common.refresh')}
         </button>
       </div>
 
@@ -85,7 +89,7 @@ export default function MultiClinicDashboard() {
             </div>
             <div className="rv-stat-content">
               <div className="rv-stat-value">{totalAppts}</div>
-              <div className="rv-stat-label">RDV aujourd'hui</div>
+              <div className="rv-stat-label">{t('insights.multiClinic.todayAppointments')}</div>
             </div>
           </div>
         </div>
@@ -96,7 +100,7 @@ export default function MultiClinicDashboard() {
             </div>
             <div className="rv-stat-content">
               <div className="rv-stat-value">{totalRevenue.toLocaleString()} {currency}</div>
-              <div className="rv-stat-label">Revenus ce mois</div>
+              <div className="rv-stat-label">{t('insights.multiClinic.monthRevenue')}</div>
             </div>
           </div>
         </div>
@@ -107,7 +111,7 @@ export default function MultiClinicDashboard() {
             </div>
             <div className="rv-stat-content">
               <div className="rv-stat-value">{totalAnimals}</div>
-              <div className="rv-stat-label">Animaux actifs</div>
+              <div className="rv-stat-label">{t('insights.multiClinic.activeAnimals')}</div>
             </div>
           </div>
         </div>
@@ -118,7 +122,7 @@ export default function MultiClinicDashboard() {
             </div>
             <div className="rv-stat-content">
               <div className="rv-stat-value">{totalAlerts}</div>
-              <div className="rv-stat-label">Alertes stock</div>
+              <div className="rv-stat-label">{t('insights.common.stockAlerts')}</div>
             </div>
           </div>
         </div>
@@ -131,7 +135,6 @@ export default function MultiClinicDashboard() {
           const rev = revMap[struct.id] || { revenue: 0, invoice_count: 0 }
           const anim = animalMap[struct.id] || { count: 0 }
           const alert = alertMap[struct.id] || { alert_count: 0 }
-          const typeLabels = { clinic: 'Clinique', pharmacy: 'Pharmacie', farm_practice: 'Élevage', mixed: 'Mixte' }
 
           return (
             <div key={struct.id} className="col-12 col-lg-6">
@@ -143,14 +146,14 @@ export default function MultiClinicDashboard() {
                       {struct.name}
                     </h6>
                     <small className="text-muted">
-                      {typeLabels[struct.type] || struct.type}
-                      {struct.site_count > 0 && ` — ${struct.site_count} site(s)`}
+                      {STRUCTURE_TYPES.includes(struct.type) ? t(`insights.multiClinic.structureType.${struct.type}`) : struct.type}
+                      {struct.site_count > 0 && ` — ${t('insights.multiClinic.sites', { n: struct.site_count })}`}
                     </small>
                   </div>
                   {alert.alert_count > 0 && (
                     <span className="badge bg-danger">
                       <i className="fas fa-exclamation-triangle me-1" />
-                      {alert.alert_count} alerte(s)
+                      {t('insights.multiClinic.alerts', { n: alert.alert_count })}
                     </span>
                   )}
                 </div>
@@ -159,11 +162,11 @@ export default function MultiClinicDashboard() {
                     <div className="col-6">
                       <div className="text-center p-2 rounded" style={{ background: 'rgba(13,110,63,0.05)' }}>
                         <div className="fs-4 fw-bold text-success">{appt.total}</div>
-                        <small className="text-muted">RDV aujourd'hui</small>
+                        <small className="text-muted">{t('insights.multiClinic.todayAppointments')}</small>
                         {appt.total > 0 && (
                           <div className="mt-1">
-                            <span className="badge bg-warning text-dark me-1">{appt.scheduled} en attente</span>
-                            <span className="badge bg-success">{appt.completed} terminé(s)</span>
+                            <span className="badge bg-warning text-dark me-1">{t('insights.multiClinic.pending', { n: appt.scheduled })}</span>
+                            <span className="badge bg-success">{t('insights.multiClinic.completed', { n: appt.completed })}</span>
                           </div>
                         )}
                       </div>
@@ -173,22 +176,22 @@ export default function MultiClinicDashboard() {
                         <div className="fs-4 fw-bold text-success">
                           {parseFloat(rev.revenue || 0).toLocaleString()}
                         </div>
-                        <small className="text-muted">{currency} ce mois</small>
+                        <small className="text-muted">{t('insights.multiClinic.currencyThisMonth', { currency })}</small>
                         <div className="mt-1">
-                          <span className="badge bg-secondary">{rev.invoice_count || 0} facture(s)</span>
+                          <span className="badge bg-secondary">{t('insights.multiClinic.invoices', { n: rev.invoice_count || 0 })}</span>
                         </div>
                       </div>
                     </div>
                     <div className="col-6">
                       <div className="text-center p-2 rounded" style={{ background: 'rgba(13,110,253,0.05)' }}>
                         <div className="fs-5 fw-bold text-primary">{anim.count}</div>
-                        <small className="text-muted">Animaux actifs</small>
+                        <small className="text-muted">{t('insights.multiClinic.activeAnimals')}</small>
                       </div>
                     </div>
                     <div className="col-6">
                       <div className="text-center p-2 rounded" style={{ background: alert.alert_count > 0 ? 'rgba(220,53,69,0.05)' : 'rgba(108,117,125,0.05)' }}>
                         <div className={`fs-5 fw-bold ${alert.alert_count > 0 ? 'text-danger' : 'text-muted'}`}>{alert.alert_count}</div>
-                        <small className="text-muted">Alertes stock</small>
+                        <small className="text-muted">{t('insights.common.stockAlerts')}</small>
                       </div>
                     </div>
                   </div>

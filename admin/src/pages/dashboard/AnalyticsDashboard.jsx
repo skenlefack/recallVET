@@ -5,14 +5,16 @@ import {
   XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, AreaChart, Area
 } from 'recharts'
 import { api, getToken } from '../../services/api'
+import { useTranslation } from 'react-i18next'
 
 const COLORS = ['#1a8b3f', '#2196F3', '#FF9800', '#9C27B0', '#00BCD4', '#E91E63']
 const PIE_COLORS = ['#1a8b3f', '#2196F3', '#e53e3e', '#FF9800']
 
-const formatXAF = (value) => new Intl.NumberFormat('fr-FR').format(value || 0) + ' XAF'
-const formatNumber = (value) => new Intl.NumberFormat('fr-FR').format(value || 0)
+const formatXAF = (value, lang) => new Intl.NumberFormat(lang).format(value || 0) + ' XAF'
+const formatNumber = (value, lang) => new Intl.NumberFormat(lang).format(value || 0)
 
 export default function AnalyticsDashboard() {
+  const { t, i18n } = useTranslation()
   const [period, setPeriod] = useState('12m')
   const [dateFrom, setDateFrom] = useState('')
   const [dateTo, setDateTo] = useState('')
@@ -74,23 +76,23 @@ export default function AnalyticsDashboard() {
   const totalAlerts = (stockAlerts.below_reorder?.length || 0) + (stockAlerts.expiring_soon?.length || 0)
 
   const pieData = appointmentStats ? [
-    { name: 'Planifiés', value: appointmentStats.scheduled || 0 },
-    { name: 'Terminés', value: appointmentStats.completed || 0 },
-    { name: 'Annulés', value: appointmentStats.cancelled || 0 },
-    { name: 'Absents', value: appointmentStats.no_show || 0 }
+    { name: t('insights.analytics.pie.scheduled'), value: appointmentStats.scheduled || 0 },
+    { name: t('insights.analytics.pie.completed'), value: appointmentStats.completed || 0 },
+    { name: t('insights.analytics.pie.cancelled'), value: appointmentStats.cancelled || 0 },
+    { name: t('insights.analytics.pie.noShow'), value: appointmentStats.no_show || 0 }
   ].filter(d => d.value > 0) : []
 
   if (loading) {
     return (
       <div>
         <div className="rv-breadcrumb">
-          <Link to="/dashboard">Accueil</Link>
+          <Link to="/dashboard">{t('nav.home')}</Link>
           <span className="separator"><i className="fas fa-chevron-right" /></span>
-          <span>Analytiques</span>
+          <span>{t('nav.analytics')}</span>
         </div>
         <div className="loading-container">
           <div className="spinner-border text-success" />
-          <p>Chargement des analytiques...</p>
+          <p>{t('insights.analytics.loading')}</p>
         </div>
       </div>
     )
@@ -99,21 +101,21 @@ export default function AnalyticsDashboard() {
   return (
     <div>
       <div className="rv-breadcrumb">
-        <Link to="/dashboard">Accueil</Link>
+        <Link to="/dashboard">{t('nav.home')}</Link>
         <span className="separator"><i className="fas fa-chevron-right" /></span>
-        <span>Analytiques</span>
+        <span>{t('nav.analytics')}</span>
       </div>
       <div className="page-title-bar">
-        <h4><i className="fas fa-chart-bar" />Tableau analytique</h4>
+        <h4><i className="fas fa-chart-bar" />{t('insights.analytics.title')}</h4>
       </div>
 
       {/* KPI Cards */}
       <div className="row g-3 mb-4">
         {[
-          { label: 'Chiffre d\'affaires', value: formatXAF(totalRevenue), sub: `${totalInvoices} factures`, icon: 'fas fa-coins', gradient: 'linear-gradient(135deg, #1a8b3f, #2db85a)' },
-          { label: 'Consultations', value: formatNumber(totalEncounters), sub: `${encountersByVet.length} vétérinaires`, icon: 'fas fa-stethoscope', gradient: 'linear-gradient(135deg, #2196F3, #64B5F6)' },
-          { label: 'Vaccinations', value: formatNumber(totalVaccinations), sub: 'sur la période', icon: 'fas fa-syringe', gradient: 'linear-gradient(135deg, #FF9800, #FFB74D)' },
-          { label: 'Alertes stock', value: totalAlerts, sub: `${stockAlerts.below_reorder?.length || 0} ruptures · ${stockAlerts.expiring_soon?.length || 0} péremptions`, icon: 'fas fa-exclamation-triangle', gradient: totalAlerts > 0 ? 'linear-gradient(135deg, #e53e3e, #fc8181)' : 'linear-gradient(135deg, #38a169, #68d391)' }
+          { label: t('analytics.revenue'), value: formatXAF(totalRevenue, i18n.language), sub: t('insights.analytics.invoicesSub', { n: totalInvoices }), icon: 'fas fa-coins', gradient: 'linear-gradient(135deg, #1a8b3f, #2db85a)' },
+          { label: t('nav.encounters'), value: formatNumber(totalEncounters, i18n.language), sub: t('insights.analytics.vetsSub', { n: encountersByVet.length }), icon: 'fas fa-stethoscope', gradient: 'linear-gradient(135deg, #2196F3, #64B5F6)' },
+          { label: t('nav.vaccinations'), value: formatNumber(totalVaccinations, i18n.language), sub: t('insights.analytics.periodSub'), icon: 'fas fa-syringe', gradient: 'linear-gradient(135deg, #FF9800, #FFB74D)' },
+          { label: t('insights.common.stockAlerts'), value: totalAlerts, sub: t('insights.analytics.stockAlertsSub', { outOfStock: stockAlerts.below_reorder?.length || 0, expiring: stockAlerts.expiring_soon?.length || 0 }), icon: 'fas fa-exclamation-triangle', gradient: totalAlerts > 0 ? 'linear-gradient(135deg, #e53e3e, #fc8181)' : 'linear-gradient(135deg, #38a169, #68d391)' }
         ].map((kpi, i) => (
           <div key={i} className="col-6 col-xl-3">
             <div className="dashboard-stat-card" style={{ background: kpi.gradient }}>
@@ -131,12 +133,12 @@ export default function AnalyticsDashboard() {
       {/* Period filter */}
       <div className="filter-bar mb-3">
         <div className="d-flex align-items-center gap-2 flex-wrap">
-          <span className="fw-bold" style={{ fontSize: '0.85rem' }}><i className="fas fa-calendar me-1" />Période :</span>
+          <span className="fw-bold" style={{ fontSize: '0.85rem' }}><i className="fas fa-calendar me-1" />{t('insights.analytics.period')}</span>
           {[
-            { key: '30d', label: '30 jours' },
-            { key: '90d', label: '90 jours' },
-            { key: '12m', label: '12 mois' },
-            { key: 'custom', label: 'Personnalisé' }
+            { key: '30d', label: t('insights.analytics.periods.d30') },
+            { key: '90d', label: t('insights.analytics.periods.d90') },
+            { key: '12m', label: t('insights.analytics.periods.m12') },
+            { key: 'custom', label: t('insights.analytics.periods.custom') }
           ].map(p => (
             <button key={p.key} className={`btn btn-sm ${period === p.key ? 'btn-rv-primary' : 'btn-outline-secondary'}`}
               onClick={() => setPeriod(p.key)}>
@@ -159,10 +161,10 @@ export default function AnalyticsDashboard() {
       <div className="row g-3 mb-3">
         <div className="col-12 col-lg-8">
           <div className="card form-card h-100">
-            <div className="card-header"><i className="fas fa-chart-area me-2" />Évolution du chiffre d'affaires</div>
+            <div className="card-header"><i className="fas fa-chart-area me-2" />{t('insights.analytics.revenueTrend')}</div>
             <div className="card-body">
               {revenue.length === 0 ? (
-                <div className="empty-state"><i className="fas fa-chart-line empty-icon" /><p>Aucune donnée pour cette période</p></div>
+                <div className="empty-state"><i className="fas fa-chart-line empty-icon" /><p>{t('insights.analytics.noDataPeriod')}</p></div>
               ) : (
                 <ResponsiveContainer width="100%" height={300}>
                   <AreaChart data={revenue}>
@@ -175,8 +177,8 @@ export default function AnalyticsDashboard() {
                     <CartesianGrid strokeDasharray="3 3" stroke="#edf2f7" />
                     <XAxis dataKey="period" tick={{ fontSize: 11 }} stroke="#a0aec0" />
                     <YAxis tick={{ fontSize: 11 }} stroke="#a0aec0" />
-                    <Tooltip formatter={(v) => formatXAF(v)} />
-                    <Area type="monotone" dataKey="total_revenue" stroke="#1a8b3f" strokeWidth={2.5} fill="url(#colorRevenue)" name="Revenu" />
+                    <Tooltip formatter={(v) => formatXAF(v, i18n.language)} />
+                    <Area type="monotone" dataKey="total_revenue" stroke="#1a8b3f" strokeWidth={2.5} fill="url(#colorRevenue)" name={t('insights.analytics.revenueSeries')} />
                   </AreaChart>
                 </ResponsiveContainer>
               )}
@@ -186,10 +188,10 @@ export default function AnalyticsDashboard() {
 
         <div className="col-12 col-lg-4">
           <div className="card form-card h-100">
-            <div className="card-header"><i className="fas fa-calendar-check me-2" />Rendez-vous du mois</div>
+            <div className="card-header"><i className="fas fa-calendar-check me-2" />{t('insights.analytics.monthAppointments')}</div>
             <div className="card-body d-flex align-items-center justify-content-center">
               {pieData.length === 0 ? (
-                <div className="empty-state"><i className="fas fa-calendar empty-icon" /><p>Aucun rendez-vous</p></div>
+                <div className="empty-state"><i className="fas fa-calendar empty-icon" /><p>{t('insights.analytics.noAppointments')}</p></div>
               ) : (
                 <ResponsiveContainer width="100%" height={280}>
                   <PieChart>
@@ -211,10 +213,10 @@ export default function AnalyticsDashboard() {
       <div className="row g-3 mb-3">
         <div className="col-12 col-lg-6">
           <div className="card form-card h-100">
-            <div className="card-header"><i className="fas fa-user-md me-2" />Consultations par vétérinaire</div>
+            <div className="card-header"><i className="fas fa-user-md me-2" />{t('insights.analytics.encountersByVet')}</div>
             <div className="card-body">
               {encountersByVet.length === 0 ? (
-                <div className="empty-state"><i className="fas fa-stethoscope empty-icon" /><p>Aucune consultation</p></div>
+                <div className="empty-state"><i className="fas fa-stethoscope empty-icon" /><p>{t('insights.analytics.noEncounters')}</p></div>
               ) : (
                 <ResponsiveContainer width="100%" height={280}>
                   <BarChart data={encountersByVet} layout="vertical">
@@ -222,7 +224,7 @@ export default function AnalyticsDashboard() {
                     <XAxis type="number" tick={{ fontSize: 11 }} stroke="#a0aec0" />
                     <YAxis dataKey="vet_name" type="category" width={110} tick={{ fontSize: 11 }} stroke="#a0aec0" />
                     <Tooltip />
-                    <Bar dataKey="count" fill="#2196F3" radius={[0, 6, 6, 0]} name="Consultations" />
+                    <Bar dataKey="count" fill="#2196F3" radius={[0, 6, 6, 0]} name={t('nav.encounters')} />
                   </BarChart>
                 </ResponsiveContainer>
               )}
@@ -232,10 +234,10 @@ export default function AnalyticsDashboard() {
 
         <div className="col-12 col-lg-6">
           <div className="card form-card h-100">
-            <div className="card-header"><i className="fas fa-capsules me-2" />Top 10 produits vendus</div>
+            <div className="card-header"><i className="fas fa-capsules me-2" />{t('insights.analytics.topProducts')}</div>
             <div className="card-body">
               {topProducts.length === 0 ? (
-                <div className="empty-state"><i className="fas fa-pills empty-icon" /><p>Aucune vente</p></div>
+                <div className="empty-state"><i className="fas fa-pills empty-icon" /><p>{t('insights.analytics.noSales')}</p></div>
               ) : (
                 <ResponsiveContainer width="100%" height={280}>
                   <BarChart data={topProducts}>
@@ -243,7 +245,7 @@ export default function AnalyticsDashboard() {
                     <XAxis dataKey="product_name" tick={{ fontSize: 9, angle: -25 }} height={60} stroke="#a0aec0" />
                     <YAxis tick={{ fontSize: 11 }} stroke="#a0aec0" />
                     <Tooltip />
-                    <Bar dataKey="total_quantity" fill="#FF9800" radius={[6, 6, 0, 0]} name="Quantité" />
+                    <Bar dataKey="total_quantity" fill="#FF9800" radius={[6, 6, 0, 0]} name={t('insights.analytics.quantity')} />
                   </BarChart>
                 </ResponsiveContainer>
               )}
@@ -256,10 +258,10 @@ export default function AnalyticsDashboard() {
       <div className="row g-3 mb-3">
         <div className="col-12">
           <div className="card form-card">
-            <div className="card-header"><i className="fas fa-syringe me-2" />Tendance des vaccinations (12 mois)</div>
+            <div className="card-header"><i className="fas fa-syringe me-2" />{t('analytics.vaccinationTrend')}</div>
             <div className="card-body">
               {vaccinationStats.length === 0 ? (
-                <div className="empty-state"><i className="fas fa-syringe empty-icon" /><p>Aucune vaccination</p></div>
+                <div className="empty-state"><i className="fas fa-syringe empty-icon" /><p>{t('insights.analytics.noVaccinations')}</p></div>
               ) : (
                 <ResponsiveContainer width="100%" height={220}>
                   <BarChart data={vaccinationStats}>
@@ -267,7 +269,7 @@ export default function AnalyticsDashboard() {
                     <XAxis dataKey="month" tick={{ fontSize: 11 }} stroke="#a0aec0" />
                     <YAxis tick={{ fontSize: 11 }} stroke="#a0aec0" />
                     <Tooltip />
-                    <Bar dataKey="count" fill="#9C27B0" radius={[6, 6, 0, 0]} name="Vaccinations" />
+                    <Bar dataKey="count" fill="#9C27B0" radius={[6, 6, 0, 0]} name={t('nav.vaccinations')} />
                   </BarChart>
                 </ResponsiveContainer>
               )}
@@ -281,7 +283,7 @@ export default function AnalyticsDashboard() {
         <div className="col-12 col-lg-6">
           <div className="card form-card">
             <div className="card-header d-flex justify-content-between align-items-center">
-              <span><i className="fas fa-exclamation-circle me-2 text-danger" />Ruptures de stock</span>
+              <span><i className="fas fa-exclamation-circle me-2 text-danger" />{t('insights.analytics.outOfStock')}</span>
               {stockAlerts.below_reorder?.length > 0 && (
                 <span className="badge bg-danger">{stockAlerts.below_reorder.length}</span>
               )}
@@ -290,12 +292,12 @@ export default function AnalyticsDashboard() {
               {!stockAlerts.below_reorder?.length ? (
                 <div className="empty-state" style={{ padding: '2rem' }}>
                   <i className="fas fa-check-circle" style={{ fontSize: '2rem', color: '#1a8b3f', opacity: 0.5 }} />
-                  <p>Aucune rupture de stock</p>
+                  <p>{t('insights.analytics.noOutOfStock')}</p>
                 </div>
               ) : (
                 <div className="table-responsive">
                   <table className="table table-hover mb-0">
-                    <thead className="table-light"><tr><th>Produit</th><th>SKU</th><th className="text-end">Stock</th><th className="text-end">Seuil</th></tr></thead>
+                    <thead className="table-light"><tr><th>{t('analytics.product')}</th><th>{t('analytics.sku')}</th><th className="text-end">{t('insights.analytics.stock')}</th><th className="text-end">{t('insights.analytics.threshold')}</th></tr></thead>
                     <tbody>
                       {stockAlerts.below_reorder.map((item, i) => (
                         <tr key={i}>
@@ -318,7 +320,7 @@ export default function AnalyticsDashboard() {
         <div className="col-12 col-lg-6">
           <div className="card form-card">
             <div className="card-header d-flex justify-content-between align-items-center">
-              <span><i className="fas fa-clock me-2 text-warning" />Péremptions proches</span>
+              <span><i className="fas fa-clock me-2 text-warning" />{t('insights.analytics.expiringSoon')}</span>
               {stockAlerts.expiring_soon?.length > 0 && (
                 <span className="badge bg-warning text-dark">{stockAlerts.expiring_soon.length}</span>
               )}
@@ -327,18 +329,18 @@ export default function AnalyticsDashboard() {
               {!stockAlerts.expiring_soon?.length ? (
                 <div className="empty-state" style={{ padding: '2rem' }}>
                   <i className="fas fa-check-circle" style={{ fontSize: '2rem', color: '#1a8b3f', opacity: 0.5 }} />
-                  <p>Aucune péremption proche</p>
+                  <p>{t('insights.analytics.noExpiring')}</p>
                 </div>
               ) : (
                 <div className="table-responsive">
                   <table className="table table-hover mb-0">
-                    <thead className="table-light"><tr><th>Produit</th><th>Lot</th><th>Péremption</th><th className="text-end">Qté</th></tr></thead>
+                    <thead className="table-light"><tr><th>{t('analytics.product')}</th><th>{t('analytics.lotNumber')}</th><th>{t('insights.analytics.expiry')}</th><th className="text-end">{t('insights.analytics.qtyShort')}</th></tr></thead>
                     <tbody>
                       {stockAlerts.expiring_soon.map((item, i) => (
                         <tr key={i}>
                           <td className="fw-bold">{item.product_name}</td>
                           <td><code>{item.lot_number}</code></td>
-                          <td><span className="badge-status draft">{item.expiry_date ? new Date(item.expiry_date).toLocaleDateString('fr-FR') : ''}</span></td>
+                          <td><span className="badge-status draft">{item.expiry_date ? new Date(item.expiry_date).toLocaleDateString(i18n.language) : ''}</span></td>
                           <td className="text-end">{item.quantity_on_hand}</td>
                         </tr>
                       ))}

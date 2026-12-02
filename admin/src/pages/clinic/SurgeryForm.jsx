@@ -2,8 +2,10 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, getToken } from '../../services/api';
 import useConfirm from '../../hooks/useConfirm';
+import { useTranslation } from 'react-i18next';
 
 const SurgeryForm = () => {
+    const { t } = useTranslation();
     const { id } = useParams();
     const navigate = useNavigate();
     const token = getToken();
@@ -27,7 +29,8 @@ const SurgeryForm = () => {
     const [toast, setToast] = useState(null);
     const { confirm, dialog } = useConfirm();
 
-    const statusLabels = { planned: 'Planifiée', in_progress: 'En cours', completed: 'Terminée', cancelled: 'Annulée' };
+    // labels in care.common.surgeryStatus
+    const SURGERY_STATUSES = ['planned', 'in_progress', 'completed', 'cancelled'];
 
     useEffect(() => {
         loadTeam();
@@ -87,27 +90,27 @@ const SurgeryForm = () => {
     };
 
     const handleComplete = async () => {
-        if (!(await confirm({ title: 'Fin de la chirurgie', message: 'Confirmer la fin de la chirurgie ?', confirmLabel: 'Terminer', variant: 'success', icon: 'fas fa-check-circle' }))) return;
+        if (!(await confirm({ title: t('care.surgeryForm.completeTitle'), message: t('care.surgeryForm.completeMessage'), confirmLabel: t('care.surgeryForm.complete'), variant: 'success', icon: 'fas fa-check-circle' }))) return;
         setSaving(true);
         const res = await api.post(`/v1/clinic/surgeries/${id}/complete`, {}, token);
         if (res.success) {
-            setToast({ type: 'success', message: 'Chirurgie terminée' });
+            setToast({ type: 'success', message: t('care.surgeryForm.completed') });
             setTimeout(() => navigate('/clinic/surgeries'), 1000);
         } else {
-            setToast({ type: 'danger', message: res.message || 'Erreur' });
+            setToast({ type: 'danger', message: res.message || t('common.error') });
         }
         setSaving(false);
     };
 
     const handleCancel = async () => {
-        if (!(await confirm({ title: 'Annuler la chirurgie', message: 'Confirmer l\'annulation de la chirurgie ?', confirmLabel: 'Annuler la chirurgie', cancelLabel: 'Retour' }))) return;
+        if (!(await confirm({ title: t('care.surgeryForm.cancelTitle'), message: t('care.surgeryForm.cancelMessage'), confirmLabel: t('care.surgeryForm.cancelConfirm'), cancelLabel: t('common.back') }))) return;
         setSaving(true);
         const res = await api.post(`/v1/clinic/surgeries/${id}/cancel`, {}, token);
         if (res.success) {
-            setToast({ type: 'success', message: 'Chirurgie annulée' });
+            setToast({ type: 'success', message: t('care.surgeryForm.cancelled') });
             setTimeout(() => navigate('/clinic/surgeries'), 1000);
         } else {
-            setToast({ type: 'danger', message: res.message || 'Erreur' });
+            setToast({ type: 'danger', message: res.message || t('common.error') });
         }
         setSaving(false);
     };
@@ -120,15 +123,15 @@ const SurgeryForm = () => {
             ? await api.put(`/v1/clinic/surgeries/${id}`, payload, token)
             : await api.post('/v1/clinic/surgeries', payload, token);
         if (res.success) {
-            setToast({ type: 'success', message: isEdit ? 'Chirurgie mise à jour' : 'Chirurgie créée' });
+            setToast({ type: 'success', message: isEdit ? t('care.surgeryForm.updated') : t('care.surgeryForm.created') });
             setTimeout(() => navigate('/clinic/surgeries'), 1000);
         } else {
-            setToast({ type: 'danger', message: res.message || 'Erreur lors de la sauvegarde' });
+            setToast({ type: 'danger', message: res.message || t('common.saveError') });
         }
         setSaving(false);
     };
 
-    if (loading) return <div className="loading-container"><div className="spinner-border text-success" /><p>Chargement...</p></div>;
+    if (loading) return <div className="loading-container"><div className="spinner-border text-success" /><p>{t('common.loading')}</p></div>;
 
     return (
         <div className="container-fluid">
@@ -142,32 +145,32 @@ const SurgeryForm = () => {
             )}
 
             <div className="rv-breadcrumb">
-                <Link to="/dashboard">Accueil</Link>
+                <Link to="/dashboard">{t('nav.home')}</Link>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
-                <Link to="/clinic/surgeries">Chirurgies</Link>
+                <Link to="/clinic/surgeries">{t('nav.surgeries')}</Link>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
-                <span>{isEdit ? 'Modifier' : 'Nouvelle'}</span>
+                <span>{isEdit ? t('common.edit') : t('care.common.newFeminine')}</span>
             </div>
             <div className="page-title-bar">
-                <h4><i className="fas fa-cut me-2" />{isEdit ? 'Modifier la chirurgie' : 'Nouvelle chirurgie'}</h4>
+                <h4><i className="fas fa-cut me-2" />{isEdit ? t('care.surgeryForm.editTitle') : t('care.surgeryForm.newTitle')}</h4>
                 <Link to="/clinic/surgeries" className="btn btn-outline-secondary btn-sm">
-                    <i className="fas fa-arrow-left me-1" />Retour à la liste
+                    <i className="fas fa-arrow-left me-1" />{t('common.backToList')}
                 </Link>
             </div>
 
             <form onSubmit={handleSubmit}>
                 {/* Patient */}
                 <div className="card form-card mb-3">
-                    <div className="card-header"><h6 className="mb-0"><i className="fas fa-paw me-2"></i>Patient</h6></div>
+                    <div className="card-header"><h6 className="mb-0"><i className="fas fa-paw me-2"></i>{t('care.common.patient')}</h6></div>
                     <div className="card-body">
                         <div className="row g-3">
                             <div className="col-md-6 position-relative">
-                                <label className="form-label">Rechercher l'animal *</label>
+                                <label className="form-label">{t('care.common.searchAnimal')}</label>
                                 <input type="text" className="form-control" value={animalSearch}
                                     onChange={e => searchAnimals(e.target.value)}
                                     onFocus={() => animalResults.length > 0 && setShowAnimalDropdown(true)}
-                                    placeholder="Tapez le nom de l'animal..." required={!form.animal_id} />
-                                {selectedAnimal && <small className="text-success"><i className="fas fa-check me-1"></i>{selectedAnimal.name} - Propriétaire: {selectedAnimal.owner_name || 'N/A'}</small>}
+                                    placeholder={t('care.common.animalPlaceholder')} required={!form.animal_id} />
+                                {selectedAnimal && <small className="text-success"><i className="fas fa-check me-1"></i>{t('care.common.selectedAnimalOwner', { name: selectedAnimal.name, owner: selectedAnimal.owner_name || t('care.common.notAvailable') })}</small>}
                                 {showAnimalDropdown && animalResults.length > 0 && (
                                     <ul className="list-group position-absolute w-100" style={{ zIndex: 1000, maxHeight: 200, overflowY: 'auto' }}>
                                         {animalResults.map(a => (
@@ -180,8 +183,8 @@ const SurgeryForm = () => {
                                 )}
                             </div>
                             <div className="col-md-6">
-                                <label className="form-label">Nom de la procédure *</label>
-                                <input type="text" className="form-control" name="procedure_name" value={form.procedure_name} onChange={handleChange} required placeholder="Ex: Ovariectomie" />
+                                <label className="form-label">{t('care.surgeryForm.procedureName')}</label>
+                                <input type="text" className="form-control" name="procedure_name" value={form.procedure_name} onChange={handleChange} required placeholder={t('care.surgeryForm.procedurePlaceholder')} />
                             </div>
                         </div>
                     </div>
@@ -189,43 +192,43 @@ const SurgeryForm = () => {
 
                 {/* Equipe et planification */}
                 <div className="card form-card mb-3">
-                    <div className="card-header"><h6 className="mb-0"><i className="fas fa-user-md me-2"></i>Equipe et planification</h6></div>
+                    <div className="card-header"><h6 className="mb-0"><i className="fas fa-user-md me-2"></i>{t('care.surgeryForm.teamAndSchedule')}</h6></div>
                     <div className="card-body">
                         <div className="row g-3">
                             <div className="col-md-4">
-                                <label className="form-label">Chirurgien</label>
+                                <label className="form-label">{t('care.surgeryForm.surgeon')}</label>
                                 <select className="form-select" name="surgeon_id" value={form.surgeon_id} onChange={handleChange}>
-                                    <option value="">-- Sélectionner --</option>
+                                    <option value="">{t('care.common.selectOption')}</option>
                                     {teamMembers.map(m => <option key={m.id} value={m.id}>{m.first_name} {m.last_name}</option>)}
                                 </select>
                             </div>
                             <div className="col-md-4">
-                                <label className="form-label">Assistant</label>
+                                <label className="form-label">{t('care.surgeryForm.assistant')}</label>
                                 <select className="form-select" name="assistant_id" value={form.assistant_id} onChange={handleChange}>
-                                    <option value="">-- Sélectionner --</option>
+                                    <option value="">{t('care.common.selectOption')}</option>
                                     {teamMembers.map(m => <option key={m.id} value={m.id}>{m.first_name} {m.last_name}</option>)}
                                 </select>
                             </div>
                             <div className="col-md-4">
-                                <label className="form-label">Type d'anesthésie</label>
-                                <input type="text" className="form-control" name="anesthesia_type" value={form.anesthesia_type} onChange={handleChange} placeholder="Ex: Générale" />
+                                <label className="form-label">{t('care.surgeryForm.anesthesiaType')}</label>
+                                <input type="text" className="form-control" name="anesthesia_type" value={form.anesthesia_type} onChange={handleChange} placeholder={t('care.surgeryForm.anesthesiaPlaceholder')} />
                             </div>
                             <div className="col-md-4">
-                                <label className="form-label">Date prévue</label>
+                                <label className="form-label">{t('care.surgeryForm.scheduledDate')}</label>
                                 <input type="datetime-local" className="form-control" name="scheduled_date" value={form.scheduled_date} onChange={handleChange} />
                             </div>
                             <div className="col-md-4">
-                                <label className="form-label">Heure de début</label>
+                                <label className="form-label">{t('care.surgeryForm.startTime')}</label>
                                 <input type="datetime-local" className="form-control" name="start_time" value={form.start_time} onChange={handleChange} />
                             </div>
                             <div className="col-md-4">
-                                <label className="form-label">Heure de fin</label>
+                                <label className="form-label">{t('care.surgeryForm.endTime')}</label>
                                 <input type="datetime-local" className="form-control" name="end_time" value={form.end_time} onChange={handleChange} />
                             </div>
                             <div className="col-md-4">
-                                <label className="form-label">Statut</label>
+                                <label className="form-label">{t('common.status')}</label>
                                 <select className="form-select" name="status" value={form.status} onChange={handleChange}>
-                                    {Object.entries(statusLabels).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                                    {SURGERY_STATUSES.map(k => <option key={k} value={k}>{t(`care.common.surgeryStatus.${k}`)}</option>)}
                                 </select>
                             </div>
                         </div>
@@ -234,19 +237,19 @@ const SurgeryForm = () => {
 
                 {/* Notes */}
                 <div className="card form-card mb-3">
-                    <div className="card-header"><h6 className="mb-0"><i className="fas fa-clipboard me-2"></i>Notes opératoires</h6></div>
+                    <div className="card-header"><h6 className="mb-0"><i className="fas fa-clipboard me-2"></i>{t('care.surgeryForm.operativeNotes')}</h6></div>
                     <div className="card-body">
                         <div className="row g-3">
                             <div className="col-12">
-                                <label className="form-label">Notes pré-opératoires</label>
+                                <label className="form-label">{t('care.surgeryForm.preOpNotes')}</label>
                                 <textarea className="form-control" name="pre_op_notes" value={form.pre_op_notes} onChange={handleChange} rows="3"></textarea>
                             </div>
                             <div className="col-12">
-                                <label className="form-label">Notes post-opératoires</label>
+                                <label className="form-label">{t('care.surgeryForm.postOpNotes')}</label>
                                 <textarea className="form-control" name="post_op_notes" value={form.post_op_notes} onChange={handleChange} rows="3"></textarea>
                             </div>
                             <div className="col-12">
-                                <label className="form-label">Complications</label>
+                                <label className="form-label">{t('care.surgeryForm.complications')}</label>
                                 <textarea className="form-control" name="complications" value={form.complications} onChange={handleChange} rows="3"></textarea>
                             </div>
                         </div>
@@ -255,19 +258,19 @@ const SurgeryForm = () => {
 
                 <div className="d-flex gap-2">
                     <button type="submit" className="btn btn-rv-primary" disabled={saving}>
-                        {saving ? <><span className="spinner-border spinner-border-sm me-1"></span>Enregistrement...</> : <><i className="fas fa-save me-1"></i>Enregistrer</>}
+                        {saving ? <><span className="spinner-border spinner-border-sm me-1"></span>{t('common.saving')}</> : <><i className="fas fa-save me-1"></i>{t('common.save')}</>}
                     </button>
                     {isEdit && (form.status === 'planned' || form.status === 'in_progress') && (
                         <button type="button" className="btn btn-success" disabled={saving} onClick={handleComplete}>
-                            <i className="fas fa-check me-1"></i>Terminer
+                            <i className="fas fa-check me-1"></i>{t('care.surgeryForm.complete')}
                         </button>
                     )}
                     {isEdit && (form.status === 'planned' || form.status === 'in_progress') && (
                         <button type="button" className="btn btn-danger" disabled={saving} onClick={handleCancel}>
-                            <i className="fas fa-times me-1"></i>Annuler chirurgie
+                            <i className="fas fa-times me-1"></i>{t('care.surgeryForm.cancelSurgery')}
                         </button>
                     )}
-                    <Link to="/clinic/surgeries" className="btn btn-outline-secondary">Annuler</Link>
+                    <Link to="/clinic/surgeries" className="btn btn-outline-secondary">{t('common.cancel')}</Link>
                 </div>
             </form>
         </div>

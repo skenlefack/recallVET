@@ -2,8 +2,10 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, getToken } from '../../services/api';
 import useConfirm from '../../hooks/useConfirm';
+import { useTranslation } from 'react-i18next';
 
 const HospitalizationForm = () => {
+    const { t, i18n } = useTranslation();
     const { id } = useParams();
     const navigate = useNavigate();
     const token = getToken();
@@ -26,7 +28,6 @@ const HospitalizationForm = () => {
     const [toast, setToast] = useState(null);
     const { confirm, dialog } = useConfirm();
 
-    const statusLabels = { admitted: 'Admis', discharged: 'Sorti', transferred: 'Transféré', deceased: 'Décédé' };
 
     useEffect(() => {
         if (isEdit) loadItem();
@@ -86,14 +87,14 @@ const HospitalizationForm = () => {
     };
 
     const handleDischarge = async () => {
-        if (!(await confirm({ title: 'Sortie du patient', message: "Confirmer la sortie du patient ? L'hospitalisation sera clôturée.", confirmLabel: 'Confirmer la sortie', variant: 'primary', icon: 'fas fa-sign-out-alt' }))) return;
+        if (!(await confirm({ title: t('care.hospitalizationForm.dischargeTitle'), message: t('care.hospitalizationForm.dischargeMessage'), confirmLabel: t('care.hospitalizationForm.dischargeConfirm'), variant: 'primary', icon: 'fas fa-sign-out-alt' }))) return;
         setSaving(true);
         const res = await api.post(`/v1/clinic/hospitalizations/${id}/discharge`, {}, token);
         if (res.success) {
-            setToast({ type: 'success', message: 'Patient sorti avec succès' });
+            setToast({ type: 'success', message: t('care.hospitalizationForm.discharged') });
             setTimeout(() => navigate('/clinic/hospitalizations'), 1000);
         } else {
-            setToast({ type: 'danger', message: res.message || 'Erreur' });
+            setToast({ type: 'danger', message: res.message || t('common.error') });
         }
         setSaving(false);
     };
@@ -106,15 +107,15 @@ const HospitalizationForm = () => {
             ? await api.put(`/v1/clinic/hospitalizations/${id}`, payload, token)
             : await api.post('/v1/clinic/hospitalizations', payload, token);
         if (res.success) {
-            setToast({ type: 'success', message: isEdit ? 'Hospitalisation mise à jour' : 'Hospitalisation créée' });
+            setToast({ type: 'success', message: isEdit ? t('care.hospitalizationForm.updated') : t('care.hospitalizationForm.created') });
             setTimeout(() => navigate('/clinic/hospitalizations'), 1000);
         } else {
-            setToast({ type: 'danger', message: res.message || 'Erreur lors de la sauvegarde' });
+            setToast({ type: 'danger', message: res.message || t('common.saveError') });
         }
         setSaving(false);
     };
 
-    if (loading) return <div className="loading-container"><div className="spinner-border text-success" /><p>Chargement...</p></div>;
+    if (loading) return <div className="loading-container"><div className="spinner-border text-success" /><p>{t('common.loading')}</p></div>;
 
     return (
         <div className="container-fluid">
@@ -128,32 +129,32 @@ const HospitalizationForm = () => {
             )}
 
             <div className="rv-breadcrumb">
-                <Link to="/dashboard">Accueil</Link>
+                <Link to="/dashboard">{t('nav.home')}</Link>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
-                <Link to="/clinic/hospitalizations">Hospitalisations</Link>
+                <Link to="/clinic/hospitalizations">{t('nav.hospitalizations')}</Link>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
-                <span>{isEdit ? 'Modifier' : 'Nouvelle'}</span>
+                <span>{isEdit ? t('common.edit') : t('care.common.newFeminine')}</span>
             </div>
             <div className="page-title-bar">
-                <h4><i className="fas fa-procedures me-2" />{isEdit ? 'Modifier l\'hospitalisation' : 'Nouvelle hospitalisation'}</h4>
+                <h4><i className="fas fa-procedures me-2" />{isEdit ? t('care.hospitalizationForm.editTitle') : t('care.hospitalizationForm.newTitle')}</h4>
                 <Link to="/clinic/hospitalizations" className="btn btn-outline-secondary btn-sm">
-                    <i className="fas fa-arrow-left me-1" />Retour à la liste
+                    <i className="fas fa-arrow-left me-1" />{t('common.backToList')}
                 </Link>
             </div>
 
             <form onSubmit={handleSubmit}>
                 {/* Patient */}
                 <div className="card form-card mb-3">
-                    <div className="card-header"><h6 className="mb-0"><i className="fas fa-paw me-2"></i>Patient</h6></div>
+                    <div className="card-header"><h6 className="mb-0"><i className="fas fa-paw me-2"></i>{t('care.common.patient')}</h6></div>
                     <div className="card-body">
                         <div className="row g-3">
                             <div className="col-md-6 position-relative">
-                                <label className="form-label">Rechercher l'animal *</label>
+                                <label className="form-label">{t('care.common.searchAnimal')}</label>
                                 <input type="text" className="form-control" value={animalSearch}
                                     onChange={e => searchAnimals(e.target.value)}
                                     onFocus={() => animalResults.length > 0 && setShowAnimalDropdown(true)}
-                                    placeholder="Tapez le nom de l'animal..." required={!form.animal_id} />
-                                {selectedAnimal && <small className="text-success"><i className="fas fa-check me-1"></i>{selectedAnimal.name} - Propriétaire: {selectedAnimal.owner_name || 'N/A'}</small>}
+                                    placeholder={t('care.common.animalPlaceholder')} required={!form.animal_id} />
+                                {selectedAnimal && <small className="text-success"><i className="fas fa-check me-1"></i>{t('care.common.selectedAnimalOwner', { name: selectedAnimal.name, owner: selectedAnimal.owner_name || t('care.common.notAvailable') })}</small>}
                                 {showAnimalDropdown && animalResults.length > 0 && (
                                     <ul className="list-group position-absolute w-100" style={{ zIndex: 1000, maxHeight: 200, overflowY: 'auto' }}>
                                         {animalResults.map(a => (
@@ -166,12 +167,12 @@ const HospitalizationForm = () => {
                                 )}
                             </div>
                             <div className="col-md-3">
-                                <label className="form-label">Date d'admission *</label>
+                                <label className="form-label">{t('care.hospitalizationForm.admissionDate')}</label>
                                 <input type="date" className="form-control" name="admission_date" value={form.admission_date} onChange={handleChange} required />
                             </div>
                             <div className="col-md-3">
-                                <label className="form-label">Numéro de cage</label>
-                                <input type="text" className="form-control" name="cage_number" value={form.cage_number} onChange={handleChange} placeholder="Ex: C-12" />
+                                <label className="form-label">{t('care.hospitalizationForm.cageNumber')}</label>
+                                <input type="text" className="form-control" name="cage_number" value={form.cage_number} onChange={handleChange} placeholder={t('care.hospitalizationForm.cagePlaceholder')} />
                             </div>
                         </div>
                     </div>
@@ -179,19 +180,19 @@ const HospitalizationForm = () => {
 
                 {/* Détails */}
                 <div className="card form-card mb-3">
-                    <div className="card-header"><h6 className="mb-0"><i className="fas fa-clipboard me-2"></i>Détails</h6></div>
+                    <div className="card-header"><h6 className="mb-0"><i className="fas fa-clipboard me-2"></i>{t('care.hospitalizationForm.details')}</h6></div>
                     <div className="card-body">
                         <div className="row g-3">
                             <div className="col-12">
-                                <label className="form-label">Motif d'hospitalisation *</label>
+                                <label className="form-label">{t('care.hospitalizationForm.reason')}</label>
                                 <textarea className="form-control" name="reason" value={form.reason} onChange={handleChange} rows="3" required></textarea>
                             </div>
                             <div className="col-md-6">
-                                <label className="form-label">Instructions diététiques</label>
+                                <label className="form-label">{t('care.hospitalizationForm.dietInstructions')}</label>
                                 <textarea className="form-control" name="diet_instructions" value={form.diet_instructions} onChange={handleChange} rows="3"></textarea>
                             </div>
                             <div className="col-md-6">
-                                <label className="form-label">Médicaments</label>
+                                <label className="form-label">{t('care.hospitalizationForm.medications')}</label>
                                 <textarea className="form-control" name="medications" value={form.medications} onChange={handleChange} rows="3"></textarea>
                             </div>
                         </div>
@@ -200,13 +201,13 @@ const HospitalizationForm = () => {
 
                 {/* Notes journalières */}
                 <div className="card form-card mb-3">
-                    <div className="card-header"><h6 className="mb-0"><i className="fas fa-list-alt me-2"></i>Notes journalières</h6></div>
+                    <div className="card-header"><h6 className="mb-0"><i className="fas fa-list-alt me-2"></i>{t('care.hospitalizationForm.dailyNotes')}</h6></div>
                     <div className="card-body">
                         {form.daily_notes && form.daily_notes.length > 0 && (
                             <div className="mb-3">
                                 {form.daily_notes.map((note, idx) => (
                                     <div key={idx} className="border-start border-3 border-success ps-3 mb-2">
-                                        <small className="text-muted">{note.date ? new Date(note.date).toLocaleString('fr-FR') : ''}</small>
+                                        <small className="text-muted">{note.date ? new Date(note.date).toLocaleString(i18n.language) : ''}</small>
                                         <p className="mb-0">{note.text}</p>
                                     </div>
                                 ))}
@@ -214,9 +215,9 @@ const HospitalizationForm = () => {
                         )}
                         <div className="input-group">
                             <input type="text" className="form-control" value={newNote} onChange={e => setNewNote(e.target.value)}
-                                placeholder="Ajouter une note..." onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), addDailyNote())} />
+                                placeholder={t('care.hospitalizationForm.notePlaceholder')} onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), addDailyNote())} />
                             <button type="button" className="btn btn-outline-success" onClick={addDailyNote}>
-                                <i className="fas fa-plus me-1"></i>Ajouter
+                                <i className="fas fa-plus me-1"></i>{t('common.add')}
                             </button>
                         </div>
                     </div>
@@ -224,14 +225,14 @@ const HospitalizationForm = () => {
 
                 <div className="d-flex gap-2">
                     <button type="submit" className="btn btn-rv-primary" disabled={saving}>
-                        {saving ? <><span className="spinner-border spinner-border-sm me-1"></span>Enregistrement...</> : <><i className="fas fa-save me-1"></i>Enregistrer</>}
+                        {saving ? <><span className="spinner-border spinner-border-sm me-1"></span>{t('common.saving')}</> : <><i className="fas fa-save me-1"></i>{t('common.save')}</>}
                     </button>
                     {isEdit && form.status === 'admitted' && (
                         <button type="button" className="btn btn-success" disabled={saving} onClick={handleDischarge}>
-                            <i className="fas fa-sign-out-alt me-1"></i>Donner congé
+                            <i className="fas fa-sign-out-alt me-1"></i>{t('care.hospitalizationForm.discharge')}
                         </button>
                     )}
-                    <Link to="/clinic/hospitalizations" className="btn btn-outline-secondary">Annuler</Link>
+                    <Link to="/clinic/hospitalizations" className="btn btn-outline-secondary">{t('common.cancel')}</Link>
                 </div>
             </form>
         </div>

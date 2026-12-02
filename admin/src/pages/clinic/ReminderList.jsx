@@ -2,16 +2,20 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { api, getToken } from '../../services/api';
 import Pagination from '../../components/Pagination';
+import { useTranslation } from 'react-i18next';
 
-const statusLabels = { pending: 'En cours', sent: 'Envoyé', failed: 'Échec', skipped: 'Non envoyé', confirmed: 'Confirmé' };
+// Labels in clinic.reminderList.status
+const STATUSES = ['pending', 'sent', 'failed', 'skipped', 'confirmed'];
 const statusColors = { pending: 'secondary', sent: 'info', failed: 'danger', skipped: 'warning', confirmed: 'success' };
 const channelIcons = { sms: 'fas fa-sms', whatsapp: 'fab fa-whatsapp', email: 'fas fa-envelope', push: 'fas fa-bell' };
-const stageLabels = { 'D-7': 'J-7', 'D-1': 'J-1', D0: 'Jour J', 'OVERDUE-7': 'Retard' };
+// Labels in clinic.reminderList.stage
+const STAGE_KEYS = { 'D-7': 'd7', 'D-1': 'd1', D0: 'd0', 'OVERDUE-7': 'overdue' };
 
-const formatDate = (d) => (d ? new Date(d).toLocaleDateString('fr-FR') : '-');
-const formatDateTime = (d) => (d ? new Date(d).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) : '-');
+const formatDate = (d, lang) => (d ? new Date(d).toLocaleDateString(lang) : '-');
+const formatDateTime = (d, lang) => (d ? new Date(d).toLocaleString(lang, { dateStyle: 'short', timeStyle: 'short' }) : '-');
 
 const ReminderList = () => {
+    const { t, i18n } = useTranslation();
     const token = getToken();
     const [tab, setTab] = useState('upcoming');
     const [stats, setStats] = useState(null);
@@ -57,7 +61,7 @@ const ReminderList = () => {
     const sendNow = async (vaccinationId) => {
         setSendingId(vaccinationId);
         const res = await api.post(`/v1/reminders/vaccinations/${vaccinationId}/send`, {}, token);
-        setToast({ type: res.success ? 'success' : 'warning', message: res.message || 'Erreur' });
+        setToast({ type: res.success ? 'success' : 'warning', message: res.message || t('common.error') });
         setSendingId(null);
         if (res.success) fetchUpcoming();
     };
@@ -76,29 +80,29 @@ const ReminderList = () => {
             )}
 
             <div className="rv-breadcrumb">
-                <Link to="/dashboard">Accueil</Link>
+                <Link to="/dashboard">{t('nav.home')}</Link>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
-                <span>Clinique</span>
+                <span>{t('nav.clinic')}</span>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
-                <span>Rappels</span>
+                <span>{t('nav.reminders')}</span>
             </div>
             <div className="page-title-bar">
-                <h4><i className="fas fa-bell" />Rappels clients</h4>
+                <h4><i className="fas fa-bell" />{t('clinic.reminderList.title')}</h4>
             </div>
 
             {stats && !channels.sms && !channels.whatsapp && (
                 <div className="alert alert-warning">
                     <i className="fas fa-exclamation-triangle me-2" />
-                    Aucun canal SMS ou WhatsApp n'est configuré : les rappels partent uniquement par email aux clients qui en ont un.
+                    {t('clinic.reminderList.noChannel')}
                 </div>
             )}
 
             <div className="row g-3 mb-3">
                 {[
-                    { label: 'Envoyés (30 j)', value: (counts.sent || 0) + (counts.confirmed || 0), icon: 'fas fa-paper-plane', color: 'info' },
-                    { label: 'Confirmés « OUI »', value: counts.confirmed || 0, icon: 'fas fa-check-circle', color: 'success' },
-                    { label: 'Échecs', value: counts.failed || 0, icon: 'fas fa-times-circle', color: 'danger' },
-                    { label: 'Sans contact', value: counts.skipped || 0, icon: 'fas fa-user-slash', color: 'warning' }
+                    { label: t('clinic.reminderList.sent30'), value: (counts.sent || 0) + (counts.confirmed || 0), icon: 'fas fa-paper-plane', color: 'info' },
+                    { label: t('clinic.reminderList.confirmedYes'), value: counts.confirmed || 0, icon: 'fas fa-check-circle', color: 'success' },
+                    { label: t('clinic.reminderList.failures'), value: counts.failed || 0, icon: 'fas fa-times-circle', color: 'danger' },
+                    { label: t('clinic.reminderList.noContactStat'), value: counts.skipped || 0, icon: 'fas fa-user-slash', color: 'warning' }
                 ].map(s => (
                     <div className="col-6 col-md-3" key={s.label}>
                         <div className="card h-100">
@@ -117,12 +121,12 @@ const ReminderList = () => {
             <ul className="nav nav-tabs mb-0">
                 <li className="nav-item">
                     <button className={`nav-link ${tab === 'upcoming' ? 'active' : ''}`} onClick={() => setTab('upcoming')}>
-                        <i className="fas fa-syringe me-1" />Vaccins à rappeler
+                        <i className="fas fa-syringe me-1" />{t('clinic.reminderList.upcomingTab')}
                     </button>
                 </li>
                 <li className="nav-item">
                     <button className={`nav-link ${tab === 'history' ? 'active' : ''}`} onClick={() => { setTab('history'); setCurrentPage(1); }}>
-                        <i className="fas fa-history me-1" />Historique des envois
+                        <i className="fas fa-history me-1" />{t('clinic.reminderList.historyTab')}
                     </button>
                 </li>
             </ul>
@@ -132,32 +136,32 @@ const ReminderList = () => {
                     <div className="card-header bg-white">
                         <select className="form-select form-select-sm" style={{ maxWidth: 250 }} value={statusFilter}
                             onChange={e => { setStatusFilter(e.target.value); setCurrentPage(1); }}>
-                            <option value="">Tous les statuts</option>
-                            {Object.entries(statusLabels).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-                            <option value="replied">Avec réponse du client</option>
+                            <option value="">{t('clinic.common.allStatuses')}</option>
+                            {STATUSES.map(k => <option key={k} value={k}>{t(`clinic.reminderList.status.${k}`)}</option>)}
+                            <option value="replied">{t('clinic.reminderList.replied')}</option>
                         </select>
                     </div>
                 )}
                 <div className="card-body p-0">
                     {loading ? (
-                        <div className="loading-container"><div className="spinner-border text-success" /><p>Chargement...</p></div>
+                        <div className="loading-container"><div className="spinner-border text-success" /><p>{t('common.loading')}</p></div>
                     ) : tab === 'upcoming' ? (
                         upcoming.length === 0 ? (
                             <div className="empty-state">
                                 <i className="fas fa-syringe empty-icon" />
-                                <p>Aucun vaccin à rappeler dans les 30 prochains jours</p>
+                                <p>{t('clinic.reminderList.emptyUpcoming')}</p>
                             </div>
                         ) : (
                             <div className="table-responsive">
                                 <table className="table table-hover mb-0">
                                     <thead className="table-light">
                                         <tr>
-                                            <th>Échéance</th>
-                                            <th>Patient</th>
-                                            <th>Propriétaire</th>
-                                            <th>Vaccin</th>
-                                            <th>Dernier rappel</th>
-                                            <th>Actions</th>
+                                            <th>{t('clinic.reminderList.dueDate')}</th>
+                                            <th>{t('clinic.common.patient')}</th>
+                                            <th>{t('clinic.common.owner')}</th>
+                                            <th>{t('clinic.common.vaccine')}</th>
+                                            <th>{t('clinic.reminderList.lastReminder')}</th>
+                                            <th>{t('common.actions')}</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -166,23 +170,23 @@ const ReminderList = () => {
                                             return (
                                                 <tr key={v.id}>
                                                     <td className={overdue ? 'text-danger fw-bold' : ''}>
-                                                        {formatDate(v.next_due_date)}{overdue && <span className="badge bg-danger ms-2">En retard</span>}
+                                                        {formatDate(v.next_due_date, i18n.language)}{overdue && <span className="badge bg-danger ms-2">{t('clinic.reminderList.overdue')}</span>}
                                                     </td>
                                                     <td><strong>{v.animal_name}</strong></td>
-                                                    <td>{v.owner_name}<br /><small className="text-muted">{v.phone_primary || v.email || 'Aucun contact'}</small></td>
+                                                    <td>{v.owner_name}<br /><small className="text-muted">{v.phone_primary || v.email || t('clinic.reminderList.noContact')}</small></td>
                                                     <td>{v.product_name}</td>
                                                     <td>
                                                         {Number(v.confirmed) > 0
-                                                            ? <span className="badge bg-success">Confirmé</span>
-                                                            : v.last_reminder_at ? formatDateTime(v.last_reminder_at) : <span className="text-muted">Jamais</span>}
+                                                            ? <span className="badge bg-success">{t('clinic.reminderList.status.confirmed')}</span>
+                                                            : v.last_reminder_at ? formatDateTime(v.last_reminder_at, i18n.language) : <span className="text-muted">{t('clinic.reminderList.never')}</span>}
                                                     </td>
                                                     <td>
                                                         <div className="btn-group-actions">
-                                                            <button className="btn btn-sm btn-outline-success" title="Envoyer un rappel maintenant"
+                                                            <button className="btn btn-sm btn-outline-success" title={t('clinic.reminderList.sendNow')}
                                                                 disabled={sendingId === v.id} onClick={() => sendNow(v.id)}>
                                                                 {sendingId === v.id ? <span className="spinner-border spinner-border-sm" /> : <i className="fas fa-paper-plane" />}
                                                             </button>
-                                                            <Link to={`/clinic/appointments/new`} className="btn btn-sm btn-outline-primary" title="Planifier un RDV">
+                                                            <Link to={`/clinic/appointments/new`} className="btn btn-sm btn-outline-primary" title={t('clinic.reminderList.scheduleAppointment')}>
                                                                 <i className="fas fa-calendar-plus" />
                                                             </Link>
                                                         </div>
@@ -197,36 +201,36 @@ const ReminderList = () => {
                     ) : history.length === 0 ? (
                         <div className="empty-state">
                             <i className="fas fa-history empty-icon" />
-                            <p>Aucun rappel envoyé pour le moment</p>
+                            <p>{t('clinic.reminderList.emptyHistory')}</p>
                         </div>
                     ) : (
                         <div className="table-responsive">
                             <table className="table table-hover mb-0">
                                 <thead className="table-light">
                                     <tr>
-                                        <th>Date</th>
-                                        <th>Type</th>
-                                        <th>Patient / Propriétaire</th>
-                                        <th>Canal</th>
-                                        <th>Statut</th>
-                                        <th>Réponse</th>
+                                        <th>{t('common.date')}</th>
+                                        <th>{t('clinic.common.type')}</th>
+                                        <th>{t('clinic.reminderList.patientOwner')}</th>
+                                        <th>{t('clinic.reminderList.channel')}</th>
+                                        <th>{t('common.status')}</th>
+                                        <th>{t('clinic.reminderList.reply')}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     {history.map(r => (
                                         <tr key={r.id}>
-                                            <td>{formatDateTime(r.sent_at || r.created_at)}</td>
+                                            <td>{formatDateTime(r.sent_at || r.created_at, i18n.language)}</td>
                                             <td>
-                                                {r.reminder_type === 'vaccination' ? 'Vaccin' : 'RDV'}
-                                                <small className="text-muted ms-1">({stageLabels[r.stage] || (r.stage.startsWith('MANUAL') ? 'Manuel' : r.stage)})</small>
+                                                {r.reminder_type === 'vaccination' ? t('clinic.common.vaccine') : t('nav.appointmentsShort')}
+                                                <small className="text-muted ms-1">({STAGE_KEYS[r.stage] ? t(`clinic.reminderList.stage.${STAGE_KEYS[r.stage]}`) : (r.stage.startsWith('MANUAL') ? t('clinic.reminderList.manual') : r.stage)})</small>
                                             </td>
                                             <td><strong>{r.animal_name || '-'}</strong><br /><small className="text-muted">{r.owner_name || '-'}</small></td>
                                             <td><i className={`${channelIcons[r.channel] || 'fas fa-comment'} me-1`} />{r.recipient || '-'}</td>
                                             <td>
-                                                <span className={`badge bg-${statusColors[r.status] || 'secondary'}`}>{statusLabels[r.status] || r.status}</span>
+                                                <span className={`badge bg-${statusColors[r.status] || 'secondary'}`}>{STATUSES.includes(r.status) ? t(`clinic.reminderList.status.${r.status}`) : r.status}</span>
                                                 {r.error && <><br /><small className="text-danger">{r.error}</small></>}
                                             </td>
-                                            <td>{r.reply_text ? <em>« {r.reply_text} »</em> : '-'}</td>
+                                            <td>{r.reply_text ? <em>{t('clinic.reminderList.replyQuote', { text: r.reply_text })}</em> : '-'}</td>
                                         </tr>
                                     ))}
                                 </tbody>
@@ -239,7 +243,7 @@ const ReminderList = () => {
                         <Pagination currentPage={currentPage} totalPages={Math.ceil(totalItems / itemsPerPage)}
                             totalItems={totalItems} itemsPerPage={itemsPerPage}
                             onPageChange={setCurrentPage} onItemsPerPageChange={v => { setItemsPerPage(v); setCurrentPage(1); }}
-                            itemName="rappels" />
+                            itemName={t('clinic.reminderList.itemName')} />
                     </div>
                 )}
             </div>

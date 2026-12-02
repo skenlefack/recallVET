@@ -2,8 +2,13 @@ import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { api, getToken } from '../../services/api'
 import Pagination from '../../components/Pagination'
+import { useTranslation } from 'react-i18next'
+
+// Subscription statuses, labels in admin.subscriptionStatus
+const SUBSCRIPTION_STATUSES = ['active', 'trialing', 'past_due', 'cancelled', 'expired']
 
 export default function SubscriptionList() {
+  const { t, i18n } = useTranslation()
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
@@ -33,29 +38,28 @@ export default function SubscriptionList() {
   }
 
   const statusLabel = (status) => {
-    const map = { active: 'Actif', trialing: 'Essai', past_due: 'Impayé', cancelled: 'Annulé', expired: 'Expiré' }
-    return map[status] || status || '-'
+    return SUBSCRIPTION_STATUSES.includes(status) ? t(`admin.subscriptionStatus.${status}`) : status || '-'
   }
 
-  const fmtDate = (date) => date ? new Date(date).toLocaleDateString('fr-FR') : '-'
+  const fmtDate = (date) => date ? new Date(date).toLocaleDateString(i18n.language) : '-'
 
   return (
     <div>
       <div className="rv-breadcrumb">
-        <Link to="/dashboard">Accueil</Link>
+        <Link to="/dashboard">{t('nav.home')}</Link>
         <span className="separator"><i className="fas fa-chevron-right" /></span>
-        <span>Super Admin</span>
+        <span>{t('admin.superAdmin')}</span>
         <span className="separator"><i className="fas fa-chevron-right" /></span>
-        <span>Abonnements</span>
+        <span>{t('nav.subscriptions')}</span>
       </div>
       <div className="page-title-bar">
-        <h4><i className="fas fa-credit-card" />Abonnements <span className="badge bg-light text-dark ms-2" style={{fontSize:'0.75rem'}}>{totalItems}</span></h4>
+        <h4><i className="fas fa-credit-card" />{t('nav.subscriptions')} <span className="badge bg-light text-dark ms-2" style={{fontSize:'0.75rem'}}>{totalItems}</span></h4>
       </div>
 
       <div className="filter-bar">
         <div className="row g-2">
           <div className="col-md-6">
-            <input type="text" className="form-control" placeholder="Rechercher par tenant..."
+            <input type="text" className="form-control" placeholder={t('admin.subscriptions.searchPlaceholder')}
               value={search} onChange={e => setSearch(e.target.value)} />
           </div>
         </div>
@@ -66,23 +70,23 @@ export default function SubscriptionList() {
           {loading ? (
             <div className="loading-container">
               <div className="spinner-border text-success" />
-              <p>Chargement des abonnements...</p>
+              <p>{t('admin.subscriptions.loading')}</p>
             </div>
           ) : filtered.length === 0 ? (
             <div className="empty-state">
               <i className="fas fa-credit-card empty-icon" />
-              <p>Aucun abonnement trouve</p>
+              <p>{t('admin.subscriptions.empty')}</p>
             </div>
           ) : (
             <div className="table-responsive">
               <table className="table table-hover mb-0">
                 <thead className="table-light">
                   <tr>
-                    <th>Tenant</th>
-                    <th>Plan</th>
-                    <th>Statut</th>
-                    <th>Debut</th>
-                    <th>Fin</th>
+                    <th>{t('admin.fields.tenant')}</th>
+                    <th>{t('admin.fields.plan')}</th>
+                    <th>{t('common.status')}</th>
+                    <th>{t('admin.subscriptions.start')}</th>
+                    <th>{t('admin.subscriptions.end')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -104,7 +108,7 @@ export default function SubscriptionList() {
       {totalItems > 0 && (
         <Pagination currentPage={currentPage} totalPages={Math.ceil(totalItems / itemsPerPage)}
           totalItems={totalItems} itemsPerPage={itemsPerPage}
-          onPageChange={setCurrentPage} itemName="abonnements" />
+          onPageChange={setCurrentPage} itemName={t('admin.subscriptions.itemName')} />
       )}
     </div>
   )

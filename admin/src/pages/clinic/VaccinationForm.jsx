@@ -2,8 +2,10 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, getToken } from '../../services/api';
 import DownloadButton from '../../components/DownloadButton';
+import { useTranslation } from 'react-i18next';
 
 const VaccinationForm = () => {
+    const { t } = useTranslation();
     const { id } = useParams();
     const navigate = useNavigate();
     const token = getToken();
@@ -78,15 +80,15 @@ const VaccinationForm = () => {
             ? await api.put(`/v1/clinic/vaccinations/${id}`, form, token)
             : await api.post('/v1/clinic/vaccinations', form, token);
         if (res.success) {
-            setToast({ type: 'success', message: isEdit ? 'Vaccination mise à jour' : 'Vaccination enregistrée' });
+            setToast({ type: 'success', message: isEdit ? t('clinic.vaccinationForm.updated') : t('clinic.vaccinationForm.created') });
             setTimeout(() => navigate('/clinic/vaccinations'), 1000);
         } else {
-            setToast({ type: 'danger', message: res.message || 'Erreur lors de la sauvegarde' });
+            setToast({ type: 'danger', message: res.message || t('common.saveError') });
         }
         setSaving(false);
     };
 
-    if (loading) return <div className="loading-container"><div className="spinner-border text-success" /><p>Chargement...</p></div>;
+    if (loading) return <div className="loading-container"><div className="spinner-border text-success" /><p>{t('common.loading')}</p></div>;
 
     return (
         <div className="container-fluid">
@@ -99,37 +101,37 @@ const VaccinationForm = () => {
             )}
 
             <div className="rv-breadcrumb">
-                <Link to="/dashboard">Accueil</Link>
+                <Link to="/dashboard">{t('nav.home')}</Link>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
-                <Link to="/clinic/vaccinations">Vaccinations</Link>
+                <Link to="/clinic/vaccinations">{t('nav.vaccinations')}</Link>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
-                <span>{isEdit ? 'Modifier' : 'Nouvelle'}</span>
+                <span>{isEdit ? t('common.edit') : t('clinic.common.newFeminine')}</span>
             </div>
             <div className="page-title-bar">
-                <h4><i className="fas fa-syringe me-2" />{isEdit ? 'Modifier la vaccination' : 'Nouvelle vaccination'}</h4>
+                <h4><i className="fas fa-syringe me-2" />{isEdit ? t('clinic.vaccinationForm.editTitle') : t('clinic.vaccinationForm.newTitle')}</h4>
                 <div className="d-flex gap-2">
                     {isEdit && (
                         <DownloadButton endpoint={`/v1/clinic/exports/vaccinations/${id}/certificate`} inline
                            className="btn btn-outline-secondary btn-sm">
-                            <i className="fas fa-file-pdf me-1" />Certificat
+                            <i className="fas fa-file-pdf me-1" />{t('clinic.vaccinationForm.certificate')}
                         </DownloadButton>
                     )}
                     <Link to="/clinic/vaccinations" className="btn btn-outline-secondary btn-sm">
-                        <i className="fas fa-arrow-left me-1" />Retour à la liste
+                        <i className="fas fa-arrow-left me-1" />{t('common.backToList')}
                     </Link>
                 </div>
             </div>
 
             <form onSubmit={handleSubmit}>
                 <div className="card form-card mb-3">
-                    <div className="card-header"><h6 className="mb-0"><i className="fas fa-paw me-2"></i>Patient</h6></div>
+                    <div className="card-header"><h6 className="mb-0"><i className="fas fa-paw me-2"></i>{t('clinic.common.patient')}</h6></div>
                     <div className="card-body">
                         <div className="position-relative">
-                            <label className="form-label">Rechercher l'animal *</label>
+                            <label className="form-label">{t('clinic.common.searchAnimal')} *</label>
                             <input type="text" className="form-control" value={animalSearch}
                                 onChange={e => searchAnimals(e.target.value)}
                                 onFocus={() => animalResults.length > 0 && setShowAnimalDropdown(true)}
-                                placeholder="Tapez le nom de l'animal..." required={!form.animal_id} />
+                                placeholder={t('clinic.common.animalPlaceholder')} required={!form.animal_id} />
                             {selectedAnimal && <small className="text-success"><i className="fas fa-check me-1"></i>{selectedAnimal.name}</small>}
                             {showAnimalDropdown && animalResults.length > 0 && (
                                 <ul className="list-group position-absolute w-100" style={{ zIndex: 1000, maxHeight: 200, overflowY: 'auto' }}>
@@ -146,42 +148,42 @@ const VaccinationForm = () => {
                 </div>
 
                 <div className="card form-card mb-3">
-                    <div className="card-header"><h6 className="mb-0"><i className="fas fa-syringe me-2"></i>Vaccin</h6></div>
+                    <div className="card-header"><h6 className="mb-0"><i className="fas fa-syringe me-2"></i>{t('clinic.common.vaccine')}</h6></div>
                     <div className="card-body">
                         <div className="row g-3">
                             <div className="col-md-6">
-                                <label className="form-label">Nom du vaccin *</label>
+                                <label className="form-label">{t('clinic.vaccinationForm.vaccineName')} *</label>
                                 <input type="text" className="form-control" name="product_name" value={form.product_name} onChange={handleChange} required />
                             </div>
                             <div className="col-md-6">
-                                <label className="form-label">Fabricant</label>
+                                <label className="form-label">{t('clinic.vaccinationForm.manufacturer')}</label>
                                 <input type="text" className="form-control" name="manufacturer" value={form.manufacturer} onChange={handleChange} />
                             </div>
                             <div className="col-md-4">
-                                <label className="form-label">N° de lot</label>
+                                <label className="form-label">{t('clinic.vaccinationForm.lotNumber')}</label>
                                 <input type="text" className="form-control" name="lot_number" value={form.lot_number} onChange={handleChange} />
                             </div>
                             <div className="col-md-4">
-                                <label className="form-label">Date de vaccination *</label>
+                                <label className="form-label">{t('clinic.vaccinationForm.vaccinationDate')} *</label>
                                 <input type="date" className="form-control" name="vaccination_date" value={form.vaccination_date} onChange={handleChange} required />
                             </div>
                             <div className="col-md-4">
-                                <label className="form-label">Dose (ml)</label>
-                                <input type="number" min="0" step="0.01" className="form-control" name="dose_administered" value={form.dose_administered} onChange={handleChange} placeholder="ex: 1" />
+                                <label className="form-label">{t('clinic.vaccinationForm.dose')}</label>
+                                <input type="number" min="0" step="0.01" className="form-control" name="dose_administered" value={form.dose_administered} onChange={handleChange} placeholder={t('clinic.vaccinationForm.dosePlaceholder')} />
                             </div>
                             <div className="col-md-4">
-                                <label className="form-label">Voie d'administration</label>
+                                <label className="form-label">{t('clinic.vaccinationForm.route')}</label>
                                 <select className="form-select" name="route" value={form.route} onChange={handleChange}>
-                                    <option value="SC">Sous-cutanée (SC)</option>
-                                    <option value="IM">Intramusculaire (IM)</option>
-                                    <option value="intranasal">Intranasale</option>
-                                    <option value="oral">Orale</option>
-                                    <option value="IV">Intraveineuse (IV)</option>
-                                    <option value="topical">Topique</option>
+                                    <option value="SC">{t('clinic.vaccinationForm.routes.SC')}</option>
+                                    <option value="IM">{t('clinic.vaccinationForm.routes.IM')}</option>
+                                    <option value="intranasal">{t('clinic.vaccinationForm.routes.intranasal')}</option>
+                                    <option value="oral">{t('clinic.vaccinationForm.routes.oral')}</option>
+                                    <option value="IV">{t('clinic.vaccinationForm.routes.IV')}</option>
+                                    <option value="topical">{t('clinic.vaccinationForm.routes.topical')}</option>
                                 </select>
                             </div>
                             <div className="col-md-4">
-                                <label className="form-label">Prochain rappel</label>
+                                <label className="form-label">{t('clinic.common.nextBooster')}</label>
                                 <input type="date" className="form-control" name="next_due_date" value={form.next_due_date} onChange={handleChange} />
                             </div>
                         </div>
@@ -189,15 +191,15 @@ const VaccinationForm = () => {
                 </div>
 
                 <div className="card form-card mb-3">
-                    <div className="card-header"><h6 className="mb-0"><i className="fas fa-exclamation-triangle me-2"></i>Effet indésirable</h6></div>
+                    <div className="card-header"><h6 className="mb-0"><i className="fas fa-exclamation-triangle me-2"></i>{t('clinic.vaccinationForm.adverseEvent')}</h6></div>
                     <div className="card-body">
                         <div className="form-check mb-3">
                             <input className="form-check-input" type="checkbox" name="adverse_event" checked={form.adverse_event} onChange={handleChange} id="adverseEvent" />
-                            <label className="form-check-label" htmlFor="adverseEvent">Effet indésirable observé</label>
+                            <label className="form-check-label" htmlFor="adverseEvent">{t('clinic.vaccinationForm.adverseObserved')}</label>
                         </div>
                         {form.adverse_event && (
                             <div>
-                                <label className="form-label">Description de l'effet indésirable</label>
+                                <label className="form-label">{t('clinic.vaccinationForm.adverseDescription')}</label>
                                 <textarea className="form-control" name="adverse_event_notes" value={form.adverse_event_notes} onChange={handleChange} rows="3"></textarea>
                             </div>
                         )}
@@ -206,9 +208,9 @@ const VaccinationForm = () => {
 
                 <div className="d-flex gap-2">
                     <button type="submit" className="btn btn-rv-primary" disabled={saving}>
-                        {saving ? <><span className="spinner-border spinner-border-sm me-1"></span>Enregistrement...</> : <><i className="fas fa-save me-1"></i>Enregistrer</>}
+                        {saving ? <><span className="spinner-border spinner-border-sm me-1"></span>{t('common.saving')}</> : <><i className="fas fa-save me-1"></i>{t('common.save')}</>}
                     </button>
-                    <Link to="/clinic/vaccinations" className="btn btn-outline-secondary">Annuler</Link>
+                    <Link to="/clinic/vaccinations" className="btn btn-outline-secondary">{t('common.cancel')}</Link>
                 </div>
             </form>
         </div>

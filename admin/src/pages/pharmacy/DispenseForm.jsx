@@ -1,8 +1,10 @@
 import React, { useState, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api, getToken } from '../../services/api';
+import { useTranslation } from 'react-i18next';
 
 const DispenseForm = () => {
+    const { t, i18n } = useTranslation();
     const navigate = useNavigate();
     const token = getToken();
     const searchTimeout = useRef(null);
@@ -79,10 +81,10 @@ const DispenseForm = () => {
         };
         const res = await api.post('/v1/pharmacy/dispensing', payload, token);
         if (res.success) {
-            setToast({ type: 'success', message: 'Délivrance enregistrée' });
+            setToast({ type: 'success', message: t('pharmacy.dispenseForm.saved') });
             setTimeout(() => navigate('/pharmacy/dispensing'), 1000);
         } else {
-            setToast({ type: 'danger', message: res.message || 'Erreur' });
+            setToast({ type: 'danger', message: res.message || t('common.error') });
         }
         setSaving(false);
     };
@@ -98,35 +100,35 @@ const DispenseForm = () => {
             )}
 
             <div className="rv-breadcrumb">
-                <Link to="/dashboard">Accueil</Link>
+                <Link to="/dashboard">{t('nav.home')}</Link>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
-                <Link to="/pharmacy/sales">Pharmacie</Link>
+                <Link to="/pharmacy/sales">{t('nav.pharmacy')}</Link>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
-                <Link to="/pharmacy/sales">Dispensation</Link>
+                <Link to="/pharmacy/dispensing">{t('nav.dispensing')}</Link>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
-                <span>Nouvelle</span>
+                <span>{t('pharmacy.common.newFeminine')}</span>
             </div>
             <div className="page-title-bar">
-                <h4><i className="fas fa-prescription-bottle-alt me-2" />Délivrance sur ordonnance</h4>
-                <Link to="/pharmacy/sales" className="btn btn-outline-secondary btn-sm">
-                    <i className="fas fa-arrow-left me-1" />Retour
+                <h4><i className="fas fa-prescription-bottle-alt me-2" />{t('pharmacy.dispenseForm.title')}</h4>
+                <Link to="/pharmacy/dispensing" className="btn btn-outline-secondary btn-sm">
+                    <i className="fas fa-arrow-left me-1" />{t('common.back')}
                 </Link>
             </div>
 
             <form onSubmit={handleSubmit}>
                 <div className="card form-card mb-3">
-                    <div className="card-header"><h6 className="mb-0"><i className="fas fa-prescription me-2"></i>Ordonnance</h6></div>
+                    <div className="card-header"><h6 className="mb-0"><i className="fas fa-prescription me-2"></i>{t('pharmacy.dispenseForm.prescription')}</h6></div>
                     <div className="card-body">
                         <div className="position-relative">
-                            <label className="form-label">Rechercher une ordonnance *</label>
+                            <label className="form-label">{t('pharmacy.dispenseForm.searchLabel')}</label>
                             <input type="text" className="form-control" value={prescriptionSearch}
                                 onChange={e => searchPrescriptions(e.target.value)}
                                 onFocus={() => prescriptionResults.length > 0 && setShowDropdown(true)}
-                                placeholder="N° ordonnance ou nom du patient..." required={!selectedPrescription} />
+                                placeholder={t('pharmacy.dispenseForm.searchPlaceholder')} required={!selectedPrescription} />
                             {selectedPrescription && (
                                 <small className="text-success">
                                     <i className="fas fa-check me-1"></i>
-                                    Ordonnance #{selectedPrescription.id} - {selectedPrescription.animal_name || 'N/A'}
+                                    {t('pharmacy.dispenseForm.selected', { id: selectedPrescription.id, animal: selectedPrescription.animal_name || t('pharmacy.common.na') })}
                                 </small>
                             )}
                             {showDropdown && prescriptionResults.length > 0 && (
@@ -134,8 +136,8 @@ const DispenseForm = () => {
                                     {prescriptionResults.map(p => (
                                         <li key={p.id} className="list-group-item list-group-item-action" style={{ cursor: 'pointer' }}
                                             onClick={() => selectPrescription(p)}>
-                                            #{p.prescription_number || p.id} - {p.animal_name || 'N/A'}
-                                            <small className="text-muted ms-2">{p.prescription_date ? new Date(p.prescription_date).toLocaleDateString('fr-FR') : ''}</small>
+                                            #{p.prescription_number || p.id} - {p.animal_name || t('pharmacy.common.na')}
+                                            <small className="text-muted ms-2">{p.prescription_date ? new Date(p.prescription_date).toLocaleDateString(i18n.language) : ''}</small>
                                         </li>
                                     ))}
                                 </ul>
@@ -146,15 +148,15 @@ const DispenseForm = () => {
 
                 {lines.length > 0 && (
                     <div className="card form-card mb-3">
-                        <div className="card-header"><h6 className="mb-0"><i className="fas fa-pills me-2"></i>Lignes à délivrer</h6></div>
+                        <div className="card-header"><h6 className="mb-0"><i className="fas fa-pills me-2"></i>{t('pharmacy.dispenseForm.lines')}</h6></div>
                         <div className="card-body p-0">
                             <div className="table-responsive">
                                 <table className="table mb-0">
                                     <thead className="table-light">
                                         <tr>
-                                            <th>Produit</th>
-                                            <th style={{ width: 100 }}>Quantité</th>
-                                            <th style={{ minWidth: 250 }}>Lot</th>
+                                            <th>{t('pharmacy.common.product')}</th>
+                                            <th style={{ width: 100 }}>{t('pharmacy.common.quantity')}</th>
+                                            <th style={{ minWidth: 250 }}>{t('pharmacy.common.lot')}</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -168,10 +170,12 @@ const DispenseForm = () => {
                                                 <td>
                                                     <select className="form-select form-select-sm" value={line.lot_id}
                                                         onChange={e => handleLineChange(idx, 'lot_id', e.target.value)}>
-                                                        <option value="">-- Sélectionner un lot --</option>
+                                                        <option value="">{t('pharmacy.dispenseForm.selectLot')}</option>
                                                         {(lotsMap[line.product_id] || []).map(lot => (
                                                             <option key={lot.id} value={lot.id}>
-                                                                {lot.lot_number || 'N/A'} - Qté: {lot.quantity_on_hand} {lot.expiry_date ? `- Exp: ${new Date(lot.expiry_date).toLocaleDateString('fr-FR')}` : ''}
+                                                                {lot.expiry_date
+                                                                    ? t('pharmacy.common.lotOptionExpiry', { lot: lot.lot_number || t('pharmacy.common.na'), qty: lot.quantity_on_hand, date: new Date(lot.expiry_date).toLocaleDateString(i18n.language) })
+                                                                    : t('pharmacy.common.lotOption', { lot: lot.lot_number || t('pharmacy.common.na'), qty: lot.quantity_on_hand })}
                                                             </option>
                                                         ))}
                                                     </select>
@@ -187,9 +191,9 @@ const DispenseForm = () => {
 
                 <div className="d-flex gap-2">
                     <button type="submit" className="btn btn-success" disabled={saving || lines.length === 0}>
-                        {saving ? <><span className="spinner-border spinner-border-sm me-1"></span>Délivrance...</> : <><i className="fas fa-check me-1"></i>Délivrer</>}
+                        {saving ? <><span className="spinner-border spinner-border-sm me-1"></span>{t('pharmacy.dispenseForm.dispensing')}</> : <><i className="fas fa-check me-1"></i>{t('pharmacy.dispenseForm.dispense')}</>}
                     </button>
-                    <Link to="/pharmacy/sales" className="btn btn-outline-secondary">Annuler</Link>
+                    <Link to="/pharmacy/dispensing" className="btn btn-outline-secondary">{t('common.cancel')}</Link>
                 </div>
             </form>
         </div>

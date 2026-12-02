@@ -1,10 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { api, getToken } from '../../services/api';
+import { useTranslation } from 'react-i18next';
 import Pagination from '../../components/Pagination';
 import DetailOffcanvas from '../../components/DetailOffcanvas';
 
+// FARM_TYPE enum (backend/validators/enums.js), labels in enums.farmType
+const FARM_TYPES = ['livestock', 'mixed', 'poultry', 'dairy', 'aquaculture', 'apiculture'];
+
 const FarmList = () => {
+    const { t } = useTranslation();
     const token = getToken();
     const [farms, setFarms] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -33,23 +38,23 @@ const FarmList = () => {
     return (
         <div className="container-fluid">
             <div className="rv-breadcrumb">
-                <Link to="/dashboard">Accueil</Link>
+                <Link to="/dashboard">{t('nav.home')}</Link>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
-                <span>Élevage</span>
+                <span>{t('nav.farm')}</span>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
-                <span>Exploitations</span>
+                <span>{t('nav.farms')}</span>
             </div>
             <div className="page-title-bar">
-                <h4><i className="fas fa-tractor" />Exploitations <span className="badge bg-light text-dark ms-2" style={{fontSize:'0.75rem'}}>{totalItems}</span></h4>
+                <h4><i className="fas fa-tractor" />{t('nav.farms')} <span className="badge bg-light text-dark ms-2" style={{fontSize:'0.75rem'}}>{totalItems}</span></h4>
                 <Link to="/farm/farms/new" className="btn btn-rv-primary">
-                    <i className="fas fa-plus me-1"></i>Nouvelle exploitation
+                    <i className="fas fa-plus me-1"></i>{t('farm.farmList.newFarm')}
                 </Link>
             </div>
 
             <div className="filter-bar">
                 <div className="row g-2">
                     <div className="col-md-6">
-                        <input type="text" className="form-control" placeholder="Rechercher par nom, code, propriétaire..."
+                        <input type="text" className="form-control" placeholder={t('farm.farmList.searchPlaceholder')}
                             value={search} onChange={e => { setSearch(e.target.value); setCurrentPage(1); }} />
                     </div>
                 </div>
@@ -58,13 +63,13 @@ const FarmList = () => {
             <div className="card">
                 <div className="card-body p-0">
                     {loading ? (
-                        <div className="loading-container"><div className="spinner-border text-success" /><p>Chargement...</p></div>
+                        <div className="loading-container"><div className="spinner-border text-success" /><p>{t('common.loading')}</p></div>
                     ) : farms.length === 0 ? (
                         <div className="empty-state">
                             <i className="fas fa-tractor empty-icon" />
-                            <p>Aucune exploitation trouvée</p>
+                            <p>{t('farm.farmList.empty')}</p>
                             <Link to="/farm/farms/new" className="btn btn-rv-primary btn-sm">
-                                <i className="fas fa-plus me-1" />Créer le premier
+                                <i className="fas fa-plus me-1" />{t('farm.common.createFirst')}
                             </Link>
                         </div>
                     ) : (
@@ -72,13 +77,13 @@ const FarmList = () => {
                             <table className="table table-hover mb-0">
                                 <thead className="table-light">
                                     <tr>
-                                        <th>Code</th>
-                                        <th>Nom</th>
-                                        <th>Type</th>
-                                        <th>Propriétaire</th>
-                                        <th>Région</th>
-                                        <th>Troupeaux</th>
-                                        <th>Actions</th>
+                                        <th>{t('farm.common.code')}</th>
+                                        <th>{t('farm.common.name')}</th>
+                                        <th>{t('farm.common.type')}</th>
+                                        <th>{t('farm.common.owner')}</th>
+                                        <th>{t('farm.common.region')}</th>
+                                        <th>{t('nav.herds')}</th>
+                                        <th>{t('common.actions')}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -86,16 +91,16 @@ const FarmList = () => {
                                         <tr key={f.id}>
                                             <td><code>{f.farm_code}</code></td>
                                             <td><strong>{f.name}</strong></td>
-                                            <td>{f.farm_type || '-'}</td>
+                                            <td>{f.farm_type ? (FARM_TYPES.includes(f.farm_type) ? t(`enums.farmType.${f.farm_type}`) : f.farm_type) : '-'}</td>
                                             <td>{f.owner_name || '-'}</td>
                                             <td>{f.region || '-'}</td>
                                             <td><span className="badge bg-light text-dark">{f.herd_count || 0}</span></td>
                                             <td>
                                                 <div className="btn-group-actions">
-                                                <button className="btn btn-sm btn-outline-info" title="Voir" onClick={() => setDetailId(f.id)}>
+                                                <button className="btn btn-sm btn-outline-info" title={t('common.view')} onClick={() => setDetailId(f.id)}>
                                                     <i className="fas fa-eye"></i>
                                                 </button>
-                                                <Link to={`/farm/farms/${f.id}`} className="btn btn-sm btn-outline-primary" title="Modifier">
+                                                <Link to={`/farm/farms/${f.id}/edit`} className="btn btn-sm btn-outline-primary" title={t('common.edit')}>
                                                     <i className="fas fa-edit"></i>
                                                 </Link>
                                                 </div>
@@ -112,7 +117,7 @@ const FarmList = () => {
                         <Pagination currentPage={currentPage} totalPages={Math.ceil(totalItems / itemsPerPage)}
                             totalItems={totalItems} itemsPerPage={itemsPerPage}
                             onPageChange={setCurrentPage} onItemsPerPageChange={v => { setItemsPerPage(v); setCurrentPage(1); }}
-                            itemName="exploitations" />
+                            itemName={t('farm.farmList.itemName')} />
                     </div>
                 )}
             </div>
@@ -121,7 +126,7 @@ const FarmList = () => {
                 onClose={() => setDetailId(null)}
                 entityType="farm"
                 entityId={detailId}
-                editUrl={detailId ? `/farm/farms/${detailId}` : null}
+                editUrl={detailId ? `/farm/farms/${detailId}/edit` : null}
             />
         </div>
     );

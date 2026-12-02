@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { MapContainer, TileLayer, CircleMarker, useMap, useMapEvents } from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
+import { useTranslation } from 'react-i18next'
 
 export const TILE_URL = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
 export const TILE_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
@@ -31,6 +32,7 @@ function Recenter({ position }) {
  * Calls onChange(lat, lng) with numbers rounded to 7 decimals, or (null, null) to clear.
  */
 export default function LocationPicker({ lat, lng, onChange }) {
+  const { t } = useTranslation()
   const [locating, setLocating] = useState(false)
   const [error, setError] = useState('')
   const latNum = parseCoord(lat, 90)
@@ -43,11 +45,11 @@ export default function LocationPicker({ lat, lng, onChange }) {
   }
 
   const locate = () => {
-    if (!navigator.geolocation) { setError("La géolocalisation n'est pas disponible sur cet appareil."); return }
+    if (!navigator.geolocation) { setError(t('ui.locationPicker.geoUnavailable')); return }
     setLocating(true)
     navigator.geolocation.getCurrentPosition(
       (pos) => { setLocating(false); pick(pos.coords.latitude, pos.coords.longitude) },
-      () => { setLocating(false); setError("Position indisponible. Vérifiez l'autorisation de localisation.") },
+      () => { setLocating(false); setError(t('ui.locationPicker.positionUnavailable')) },
       { enableHighAccuracy: true, timeout: 10000 }
     )
   }
@@ -56,22 +58,22 @@ export default function LocationPicker({ lat, lng, onChange }) {
     <div>
       <div className="row g-2 align-items-end mb-2">
         <div className="col-6 col-md-3">
-          <label className="form-label">Latitude</label>
+          <label className="form-label">{t('ui.locationPicker.latitude')}</label>
           <input type="number" step="any" min="-90" max="90" className="form-control" value={lat ?? ''}
-            onChange={e => onChange(e.target.value, lng ?? '')} placeholder="ex : 4.0511" />
+            onChange={e => onChange(e.target.value, lng ?? '')} placeholder={t('ui.locationPicker.example', { value: '4.0511' })} />
         </div>
         <div className="col-6 col-md-3">
-          <label className="form-label">Longitude</label>
+          <label className="form-label">{t('ui.locationPicker.longitude')}</label>
           <input type="number" step="any" min="-180" max="180" className="form-control" value={lng ?? ''}
-            onChange={e => onChange(lat ?? '', e.target.value)} placeholder="ex : 9.7679" />
+            onChange={e => onChange(lat ?? '', e.target.value)} placeholder={t('ui.locationPicker.example', { value: '9.7679' })} />
         </div>
         <div className="col-md-6 d-flex gap-2">
           <button type="button" className="btn btn-outline-secondary" onClick={locate} disabled={locating}>
-            <i className={`fas ${locating ? 'fa-spinner fa-spin' : 'fa-crosshairs'} me-1`} />Ma position
+            <i className={`fas ${locating ? 'fa-spinner fa-spin' : 'fa-crosshairs'} me-1`} />{t('ui.locationPicker.myPosition')}
           </button>
           {(lat || lng) ? (
             <button type="button" className="btn btn-outline-danger" onClick={() => onChange(null, null)}>
-              <i className="fas fa-times me-1" />Effacer
+              <i className="fas fa-times me-1" />{t('ui.locationPicker.clear')}
             </button>
           ) : null}
         </div>
@@ -85,7 +87,7 @@ export default function LocationPicker({ lat, lng, onChange }) {
           {position && <CircleMarker center={position} radius={9} pathOptions={{ color: '#1a8b3f', fillOpacity: 0.7 }} />}
         </MapContainer>
       </div>
-      <small className="text-muted">Cliquez sur la carte pour placer le point.</small>
+      <small className="text-muted">{t('ui.locationPicker.clickHint')}</small>
     </div>
   )
 }

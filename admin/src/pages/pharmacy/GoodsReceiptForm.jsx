@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { api, getToken } from '../../services/api';
+import { useTranslation } from 'react-i18next';
 
 const emptyLine = () => ({ product_id: '', po_line_id: null, lot_number: '', batch: '', expiry_date: '', quantity: 1, unit_cost: 0, location: '' });
 
 const GoodsReceiptForm = () => {
+    const { t } = useTranslation();
     const { id } = useParams();
     const navigate = useNavigate();
     const token = getToken();
@@ -114,7 +116,7 @@ const GoodsReceiptForm = () => {
         // A recorded receipt has already created stock lots and movements: it is read-only
         if (isEdit) return;
         if (form.lines.some(l => !l.location)) {
-            setToast({ type: 'danger', message: 'Chaque ligne doit avoir un emplacement de stockage' });
+            setToast({ type: 'danger', message: t('pharmacy.goodsReceiptForm.locationRequired') });
             return;
         }
         // Map form state to the API contract
@@ -137,15 +139,15 @@ const GoodsReceiptForm = () => {
         setSaving(true);
         const res = await api.post('/v1/pharmacy/goods-receipts', payload, token);
         if (res.success) {
-            setToast({ type: 'success', message: 'Réception enregistrée' });
+            setToast({ type: 'success', message: t('pharmacy.goodsReceiptForm.saved') });
             setTimeout(() => navigate('/pharmacy/goods-receipts'), 1000);
         } else {
-            setToast({ type: 'danger', message: res.message || 'Erreur' });
+            setToast({ type: 'danger', message: res.message || t('common.error') });
         }
         setSaving(false);
     };
 
-    if (loading) return <div className="loading-container"><div className="spinner-border text-success" /><p>Chargement...</p></div>;
+    if (loading) return <div className="loading-container"><div className="spinner-border text-success" /><p>{t('common.loading')}</p></div>;
 
     return (
         <div className="container-fluid">
@@ -158,42 +160,42 @@ const GoodsReceiptForm = () => {
             )}
 
             <div className="rv-breadcrumb">
-                <Link to="/dashboard">Accueil</Link>
+                <Link to="/dashboard">{t('nav.home')}</Link>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
-                <Link to="/pharmacy/stock">Pharmacie</Link>
+                <Link to="/pharmacy/stock">{t('nav.pharmacy')}</Link>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
-                <Link to="/pharmacy/goods-receipts">Réceptions</Link>
+                <Link to="/pharmacy/goods-receipts">{t('nav.goodsReceipts')}</Link>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
-                <span>Nouvelle</span>
+                <span>{t('pharmacy.common.newFeminine')}</span>
             </div>
             <div className="page-title-bar">
-                <h4><i className="fas fa-box-open me-2" />{isEdit ? 'Modifier la réception' : 'Réception de marchandises'}</h4>
+                <h4><i className="fas fa-box-open me-2" />{isEdit ? t('pharmacy.goodsReceiptForm.titleEdit') : t('pharmacy.goodsReceiptList.title')}</h4>
                 <Link to="/pharmacy/goods-receipts" className="btn btn-outline-secondary btn-sm">
-                    <i className="fas fa-arrow-left me-1" />Retour
+                    <i className="fas fa-arrow-left me-1" />{t('common.back')}
                 </Link>
             </div>
 
             <form onSubmit={handleSubmit}>
                 <div className="card form-card mb-3">
-                    <div className="card-header"><h6 className="mb-0"><i className="fas fa-file-alt me-2"></i>Référence</h6></div>
+                    <div className="card-header"><h6 className="mb-0"><i className="fas fa-file-alt me-2"></i>{t('pharmacy.goodsReceiptForm.reference')}</h6></div>
                     <div className="card-body">
                         <div className="row g-3">
                             <div className="col-md-4">
-                                <label className="form-label">Bon de commande (optionnel)</label>
+                                <label className="form-label">{t('pharmacy.goodsReceiptForm.purchaseOrderOptional')}</label>
                                 <select className="form-select" value={form.po_id} onChange={e => handlePOChange(e.target.value)}>
-                                    <option value="">-- Sans BC --</option>
+                                    <option value="">{t('pharmacy.goodsReceiptForm.noPo')}</option>
                                     {purchaseOrders.map(po => <option key={po.id} value={po.id}>{po.po_number || po.id} - {po.supplier_name}</option>)}
                                 </select>
                             </div>
                             <div className="col-md-4">
-                                <label className="form-label">Fournisseur *</label>
+                                <label className="form-label">{t('pharmacy.common.supplierRequired')}</label>
                                 <select className="form-select" name="supplier_id" value={form.supplier_id} onChange={handleChange} required>
-                                    <option value="">-- Sélectionner --</option>
+                                    <option value="">{t('common.select')}</option>
                                     {suppliers.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
                                 </select>
                             </div>
                             <div className="col-md-4">
-                                <label className="form-label">Date de réception *</label>
+                                <label className="form-label">{t('pharmacy.goodsReceiptForm.receiptDate')}</label>
                                 <input type="date" className="form-control" name="receipt_date" value={form.receipt_date} onChange={handleChange} required />
                             </div>
                         </div>
@@ -202,16 +204,16 @@ const GoodsReceiptForm = () => {
 
                 <div className="card form-card mb-3">
                     <div className="card-header d-flex justify-content-between align-items-center">
-                        <h6 className="mb-0"><i className="fas fa-list me-2"></i>Lignes de réception</h6>
+                        <h6 className="mb-0"><i className="fas fa-list me-2"></i>{t('pharmacy.goodsReceiptForm.lines')}</h6>
                         <button type="button" className="btn btn-sm btn-outline-primary" onClick={addLine}>
-                            <i className="fas fa-plus me-1"></i>Ajouter
+                            <i className="fas fa-plus me-1"></i>{t('common.add')}
                         </button>
                     </div>
                     <div className="card-body">
                         {form.lines.map((line, idx) => (
                             <div key={idx} className="border rounded p-3 mb-3">
                                 <div className="d-flex justify-content-between mb-2">
-                                    <strong>Ligne {idx + 1}</strong>
+                                    <strong>{t('pharmacy.goodsReceiptForm.line', { n: idx + 1 })}</strong>
                                     {form.lines.length > 1 && (
                                         <button type="button" className="btn btn-sm btn-outline-danger" onClick={() => removeLine(idx)}>
                                             <i className="fas fa-trash"></i>
@@ -222,34 +224,34 @@ const GoodsReceiptForm = () => {
                                     <div className="col-md-4">
                                         <select className="form-select form-select-sm" value={line.product_id}
                                             onChange={e => handleLineChange(idx, 'product_id', e.target.value)} required>
-                                            <option value="">Produit *</option>
+                                            <option value="">{t('pharmacy.common.productRequired')}</option>
                                             {products.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
                                         </select>
                                     </div>
                                     <div className="col-md-2">
-                                        <input type="text" className="form-control form-control-sm" placeholder="N° lot" value={line.lot_number}
+                                        <input type="text" className="form-control form-control-sm" placeholder={t('pharmacy.common.lotNumber')} value={line.lot_number}
                                             onChange={e => handleLineChange(idx, 'lot_number', e.target.value)} />
                                     </div>
                                     <div className="col-md-2">
-                                        <input type="text" className="form-control form-control-sm" placeholder="Batch" value={line.batch}
+                                        <input type="text" className="form-control form-control-sm" placeholder={t('pharmacy.common.batch')} value={line.batch}
                                             onChange={e => handleLineChange(idx, 'batch', e.target.value)} />
                                     </div>
                                     <div className="col-md-2">
-                                        <input type="date" className="form-control form-control-sm" placeholder="Expiration" value={line.expiry_date}
-                                            onChange={e => handleLineChange(idx, 'expiry_date', e.target.value)} title="Date d'expiration" />
+                                        <input type="date" className="form-control form-control-sm" placeholder={t('pharmacy.common.expiration')} value={line.expiry_date}
+                                            onChange={e => handleLineChange(idx, 'expiry_date', e.target.value)} title={t('pharmacy.common.expiryDate')} />
                                     </div>
                                     <div className="col-md-1">
-                                        <input type="number" className="form-control form-control-sm" placeholder="Qté" value={line.quantity}
+                                        <input type="number" className="form-control form-control-sm" placeholder={t('pharmacy.common.qtyShort')} value={line.quantity}
                                             onChange={e => handleLineChange(idx, 'quantity', e.target.value)} min="1" />
                                     </div>
                                     <div className="col-md-1">
-                                        <input type="number" className="form-control form-control-sm" placeholder="Coût" value={line.unit_cost}
+                                        <input type="number" className="form-control form-control-sm" placeholder={t('pharmacy.goodsReceiptForm.cost')} value={line.unit_cost}
                                             onChange={e => handleLineChange(idx, 'unit_cost', e.target.value)} min="0" />
                                     </div>
                                     <div className="col-md-3">
                                         <select className="form-select form-select-sm" value={line.location} required
                                             onChange={e => handleLineChange(idx, 'location', e.target.value)}>
-                                            <option value="">-- Emplacement * --</option>
+                                            <option value="">{t('pharmacy.goodsReceiptForm.locationPlaceholder')}</option>
                                             {locations.map(loc => <option key={loc.id} value={loc.id}>{loc.name}</option>)}
                                         </select>
                                     </div>
@@ -261,7 +263,7 @@ const GoodsReceiptForm = () => {
 
                 <div className="card form-card mb-3">
                     <div className="card-body">
-                        <label className="form-label">Notes</label>
+                        <label className="form-label">{t('common.notes')}</label>
                         <textarea className="form-control" name="notes" value={form.notes} onChange={handleChange} rows="2"></textarea>
                     </div>
                 </div>
@@ -269,11 +271,11 @@ const GoodsReceiptForm = () => {
                 <div className="d-flex gap-2">
                     {!isEdit && (
                         <button type="submit" className="btn btn-rv-primary" disabled={saving}>
-                            {saving ? <><span className="spinner-border spinner-border-sm me-1"></span>Enregistrement...</> : <><i className="fas fa-save me-1"></i>Enregistrer</>}
+                            {saving ? <><span className="spinner-border spinner-border-sm me-1"></span>{t('common.saving')}</> : <><i className="fas fa-save me-1"></i>{t('common.save')}</>}
                         </button>
                     )}
-                    {isEdit && <span className="text-muted align-self-center"><i className="fas fa-lock me-1"></i>Réception validée (lecture seule). Corrigez via un mouvement de stock.</span>}
-                    <Link to="/pharmacy/goods-receipts" className="btn btn-outline-secondary">{isEdit ? 'Retour' : 'Annuler'}</Link>
+                    {isEdit && <span className="text-muted align-self-center"><i className="fas fa-lock me-1"></i>{t('pharmacy.goodsReceiptForm.readOnly')}</span>}
+                    <Link to="/pharmacy/goods-receipts" className="btn btn-outline-secondary">{isEdit ? t('common.back') : t('common.cancel')}</Link>
                 </div>
             </form>
         </div>

@@ -3,8 +3,13 @@ import { Link } from 'react-router-dom';
 import { api, getToken } from '../../services/api';
 import Pagination from '../../components/Pagination';
 import DetailOffcanvas from '../../components/DetailOffcanvas';
+import { useTranslation } from 'react-i18next';
+
+// Types offered in the filter, labels in enums.movementType
+const FILTER_TYPES = ['adjustment_in', 'adjustment_out', 'transfer', 'damaged', 'expired', 'return', 'receipt', 'sale', 'dispense'];
 
 const StockMovementList = () => {
+    const { t, i18n } = useTranslation();
     const token = getToken();
     const [movements, setMovements] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -38,30 +43,25 @@ const StockMovementList = () => {
     const outgoingTypes = ['adjustment_out', 'transfer', 'damaged', 'expired', 'sale', 'dispense'];
 
     const movementTypeBadge = (type) => {
-        const labels = {
-            adjustment_in: 'Ajustement +', adjustment_out: 'Ajustement -',
-            transfer: 'Transfert', damaged: 'Endommage', expired: 'Expire',
-            return: 'Retour', receipt: 'Reception', sale: 'Vente', dispense: 'Dispensation'
-        };
         const color = incomingTypes.includes(type) ? 'success' : outgoingTypes.includes(type) ? 'danger' : 'secondary';
-        return <span className={`badge bg-${color}`}>{labels[type] || type}</span>;
+        return <span className={`badge bg-${color}`}>{FILTER_TYPES.includes(type) ? t(`enums.movementType.${type}`) : type}</span>;
     };
 
-    const formatDate = (d) => d ? new Date(d).toLocaleDateString('fr-FR') : '-';
+    const formatDate = (d) => d ? new Date(d).toLocaleDateString(i18n.language) : '-';
 
     return (
         <div className="container-fluid">
             <div className="rv-breadcrumb">
-                <Link to="/dashboard">Accueil</Link>
+                <Link to="/dashboard">{t('nav.home')}</Link>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
-                <span>Pharmacie</span>
+                <span>{t('nav.pharmacy')}</span>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
-                <span>Mouvements de stock</span>
+                <span>{t('nav.stockMovements')}</span>
             </div>
             <div className="page-title-bar">
-                <h4><i className="fas fa-exchange-alt" />Mouvements de stock <span className="badge bg-light text-dark ms-2" style={{fontSize:'0.75rem'}}>{totalItems}</span></h4>
+                <h4><i className="fas fa-exchange-alt" />{t('pharmacy.stockMovementList.title')} <span className="badge bg-light text-dark ms-2" style={{fontSize:'0.75rem'}}>{totalItems}</span></h4>
                 <Link to="/pharmacy/stock/movement" className="btn btn-rv-primary">
-                    <i className="fas fa-plus me-1"></i>Nouveau mouvement
+                    <i className="fas fa-plus me-1"></i>{t('pharmacy.stockMovementList.newMovement')}
                 </Link>
             </div>
 
@@ -69,24 +69,16 @@ const StockMovementList = () => {
                 <div className="row g-2">
                     <div className="col-md-3">
                         <select className="form-select" value={movementType} onChange={e => { setMovementType(e.target.value); setCurrentPage(1); }}>
-                            <option value="">Tous les types</option>
-                            <option value="adjustment_in">Ajustement +</option>
-                            <option value="adjustment_out">Ajustement -</option>
-                            <option value="transfer">Transfert</option>
-                            <option value="damaged">Endommage</option>
-                            <option value="expired">Expire</option>
-                            <option value="return">Retour</option>
-                            <option value="receipt">Reception</option>
-                            <option value="sale">Vente</option>
-                            <option value="dispense">Dispensation</option>
+                            <option value="">{t('pharmacy.stockMovementList.allTypes')}</option>
+                            {FILTER_TYPES.map(k => <option key={k} value={k}>{t(`enums.movementType.${k}`)}</option>)}
                         </select>
                     </div>
                     <div className="col-md-3">
-                        <input type="date" className="form-control" placeholder="Date debut"
+                        <input type="date" className="form-control" placeholder={t('pharmacy.common.dateFrom')}
                             value={dateFrom} onChange={e => { setDateFrom(e.target.value); setCurrentPage(1); }} />
                     </div>
                     <div className="col-md-3">
-                        <input type="date" className="form-control" placeholder="Date fin"
+                        <input type="date" className="form-control" placeholder={t('pharmacy.common.dateTo')}
                             value={dateTo} onChange={e => { setDateTo(e.target.value); setCurrentPage(1); }} />
                     </div>
                 </div>
@@ -95,13 +87,13 @@ const StockMovementList = () => {
             <div className="card">
                 <div className="card-body p-0">
                     {loading ? (
-                        <div className="loading-container"><div className="spinner-border text-success" /><p>Chargement...</p></div>
+                        <div className="loading-container"><div className="spinner-border text-success" /><p>{t('common.loading')}</p></div>
                     ) : movements.length === 0 ? (
                         <div className="empty-state">
                             <i className="fas fa-exchange-alt empty-icon" />
-                            <p>Aucun mouvement de stock trouve</p>
+                            <p>{t('pharmacy.stockMovementList.empty')}</p>
                             <Link to="/pharmacy/stock/movement" className="btn btn-rv-primary btn-sm">
-                                <i className="fas fa-plus me-1" />Creer le premier
+                                <i className="fas fa-plus me-1" />{t('pharmacy.common.createFirst')}
                             </Link>
                         </div>
                     ) : (
@@ -109,14 +101,14 @@ const StockMovementList = () => {
                             <table className="table table-hover mb-0">
                                 <thead className="table-light">
                                     <tr>
-                                        <th>Produit</th>
-                                        <th>Type</th>
-                                        <th>Quantite</th>
-                                        <th>Lot</th>
-                                        <th>Raison</th>
-                                        <th>Date</th>
-                                        <th>Par</th>
-                                        <th>Actions</th>
+                                        <th>{t('pharmacy.common.product')}</th>
+                                        <th>{t('pharmacy.common.type')}</th>
+                                        <th>{t('pharmacy.common.quantity')}</th>
+                                        <th>{t('pharmacy.common.lot')}</th>
+                                        <th>{t('pharmacy.stockMovementList.reason')}</th>
+                                        <th>{t('common.date')}</th>
+                                        <th>{t('pharmacy.stockMovementList.by')}</th>
+                                        <th>{t('common.actions')}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -134,7 +126,7 @@ const StockMovementList = () => {
                                             <td>{formatDate(m.created_at || m.movement_date)}</td>
                                             <td>{m.created_by_name || m.user_name || '-'}</td>
                                             <td>
-                                                <button className="btn btn-sm btn-outline-info" title="Voir" onClick={() => setDetailId(m.id)}>
+                                                <button className="btn btn-sm btn-outline-info" title={t('common.view')} onClick={() => setDetailId(m.id)}>
                                                     <i className="fas fa-eye"></i>
                                                 </button>
                                             </td>
@@ -150,7 +142,7 @@ const StockMovementList = () => {
                         <Pagination currentPage={currentPage} totalPages={Math.ceil(totalItems / itemsPerPage)}
                             totalItems={totalItems} itemsPerPage={itemsPerPage}
                             onPageChange={setCurrentPage} onItemsPerPageChange={v => { setItemsPerPage(v); setCurrentPage(1); }}
-                            itemName="mouvements" />
+                            itemName={t('pharmacy.stockMovementList.itemName')} />
                     </div>
                 )}
             </div>

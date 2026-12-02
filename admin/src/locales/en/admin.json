@@ -1,0 +1,128 @@
+{
+  "superAdmin": "Super Admin",
+  "subscriptionStatus": {
+    "active": "Active",
+    "trialing": "Trial",
+    "past_due": "Past due",
+    "cancelled": "Cancelled",
+    "expired": "Expired"
+  },
+  "toggle": {
+    "activateTitle": "Activate the clinic",
+    "deactivateTitle": "Deactivate the clinic",
+    "activateMessage": "Are you sure you want to activate “{{name}}”?",
+    "deactivateMessage": "Are you sure you want to deactivate “{{name}}”?",
+    "activate": "Activate",
+    "deactivate": "Deactivate",
+    "failed": "Action failed"
+  },
+  "fields": {
+    "name": "Name",
+    "email": "Email",
+    "plan": "Plan",
+    "practice": "Practice",
+    "country": "Country",
+    "role": "Role",
+    "createdOn": "Created on",
+    "tenant": "Tenant"
+  },
+  "auditLog": {
+    "allTenants": "All tenants",
+    "allEntities": "All entities",
+    "allActions": "All actions",
+    "from": "From",
+    "to": "To",
+    "empty": "No entries found",
+    "user": "User",
+    "action": "Action",
+    "entity": "Entity",
+    "oldValues": "Previous: {{fields}}",
+    "itemName": "entries"
+  },
+  "contactList": {
+    "title": "Contact messages",
+    "searchPlaceholder": "Search by name, email or subject...",
+    "loading": "Loading messages...",
+    "empty": "No messages found",
+    "subject": "Subject",
+    "message": "Message",
+    "itemName": "messages"
+  },
+  "demoRequests": {
+    "title": "Demo requests",
+    "searchPlaceholder": "Search by name or email...",
+    "loading": "Loading requests...",
+    "empty": "No requests found",
+    "status": {
+      "new": "New",
+      "contacted": "Contacted",
+      "completed": "Completed",
+      "converted": "Converted",
+      "cancelled": "Cancelled"
+    },
+    "markContacted": "Mark as contacted",
+    "markCompleted": "Mark as completed",
+    "itemName": "requests"
+  },
+  "platform": {
+    "loadError": "Failed to load the dashboard",
+    "activeTenants": "Active tenants",
+    "activeSubscriptions": "Active subscriptions",
+    "trials": "On trial",
+    "recentSignups": "Recent sign-ups"
+  },
+  "subscriptions": {
+    "searchPlaceholder": "Search by tenant...",
+    "loading": "Loading subscriptions...",
+    "empty": "No subscriptions found",
+    "start": "Start",
+    "end": "End",
+    "itemName": "subscriptions"
+  },
+  "tenantDetail": {
+    "loading": "Loading tenant...",
+    "loadError": "Unable to load the tenant details.",
+    "information": "Information",
+    "slug": "Slug",
+    "address": "Address",
+    "trialStart": "Trial start",
+    "trialEnd": "Trial end",
+    "periodStart": "Period start",
+    "periodEnd": "Period end",
+    "billing": "Billing",
+    "yearly": "Yearly",
+    "monthly": "Monthly",
+    "price": "Price",
+    "pricePerMonth": "{{price}} XAF/month",
+    "noSubscription": "No subscription",
+    "members": "Team members",
+    "joinedOn": "Joined on",
+    "noMembers": "No members found",
+    "owner": "Owner",
+    "admin": "Admin"
+  },
+  "tenantList": {
+    "searchPlaceholder": "Search by name...",
+    "loading": "Loading tenants...",
+    "empty": "No tenants found",
+    "created": "Created",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "daysAgo": "{{days}} d ago",
+    "monthsAgo": "{{months}} mo ago",
+    "itemName": "tenants"
+  },
+  "userList": {
+    "searchPlaceholder": "Search by name or email...",
+    "loading": "Loading users...",
+    "empty": "No users found",
+    "roles": {
+      "superadmin": "Super Admin",
+      "admin": "Admin",
+      "veterinarian": "Veterinarian",
+      "assistant": "Assistant",
+      "receptionist": "Receptionist"
+    },
+    "itemName": "users"
+  }
+}

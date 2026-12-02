@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { subscribe, syncAll } from '../services/syncEngine';
 
 export default function OfflineIndicator() {
+  const { t } = useTranslation();
   const [state, setState] = useState({
     isOnline: navigator.onLine,
     isSyncing: false,
@@ -20,9 +22,9 @@ export default function OfflineIndicator() {
   // Syncing
   if (state.isSyncing) {
     return (
-      <div className="rv-offline-indicator syncing" title="Synchronisation en cours...">
+      <div className="rv-offline-indicator syncing" title={t('ui.offline.syncing')}>
         <i className="fas fa-sync fa-spin" />
-        <span className="d-none d-md-inline ms-1">Sync...</span>
+        <span className="d-none d-md-inline ms-1">{t('ui.offline.syncShort')}</span>
       </div>
     );
   }
@@ -32,7 +34,7 @@ export default function OfflineIndicator() {
     return (
       <div
         className="rv-offline-indicator pending"
-        title={`${state.pendingCount} modification(s) en attente de sync`}
+        title={t('ui.offline.pending', { n: state.pendingCount })}
         onClick={() => syncAll()}
         role="button"
       >
@@ -44,9 +46,9 @@ export default function OfflineIndicator() {
 
   // Offline
   return (
-    <div className="rv-offline-indicator offline" title="Vous êtes hors-ligne — les données sont sauvegardées localement">
+    <div className="rv-offline-indicator offline" title={t('ui.offline.offlineTitle')}>
       <i className="fas fa-wifi-slash" />
-      <span className="d-none d-md-inline ms-1">Hors-ligne</span>
+      <span className="d-none d-md-inline ms-1">{t('ui.offline.offline')}</span>
       {state.pendingCount > 0 && (
         <span className="rv-offline-badge">{state.pendingCount}</span>
       )}

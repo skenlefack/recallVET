@@ -1,17 +1,22 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, getToken } from '../../services/api';
+import { useTranslation } from 'react-i18next';
 
+// value is what the API stores (French), labelKey the translation in care.common.labTestType
 const testTypes = [
-    { value: 'Hématologie', label: 'Hématologie' },
-    { value: 'Biochimie', label: 'Biochimie' },
-    { value: 'Parasitologie', label: 'Parasitologie' },
-    { value: 'Microbiologie', label: 'Microbiologie' },
-    { value: 'Imagerie', label: 'Imagerie' },
-    { value: 'Autre', label: 'Autre' }
+    { value: 'Hématologie', labelKey: 'hematology' },
+    { value: 'Biochimie', labelKey: 'biochemistry' },
+    { value: 'Parasitologie', labelKey: 'parasitology' },
+    { value: 'Microbiologie', labelKey: 'microbiology' },
+    { value: 'Imagerie', labelKey: 'imaging' },
+    { value: 'Autre', labelKey: 'other' }
 ];
+const LAB_STATUSES = ['requested', 'in_progress', 'completed', 'cancelled'];
+const PRIORITIES = ['routine', 'urgent'];
 
 const LabRequestForm = () => {
+    const { t } = useTranslation();
     const { id } = useParams();
     const navigate = useNavigate();
     const token = getToken();
@@ -84,10 +89,10 @@ const LabRequestForm = () => {
             ? await api.put(`/v1/clinic/lab/requests/${id}`, payload, token)
             : await api.post('/v1/clinic/lab/requests', payload, token);
         if (res.success) {
-            setToast({ type: 'success', message: isEdit ? 'Demande mise à jour' : 'Demande créée' });
+            setToast({ type: 'success', message: isEdit ? t('care.labRequestForm.updated') : t('care.labRequestForm.created') });
             setTimeout(() => navigate('/clinic/lab'), 1000);
         } else {
-            setToast({ type: 'danger', message: res.message || 'Erreur lors de la sauvegarde' });
+            setToast({ type: 'danger', message: res.message || t('common.saveError') });
         }
         setSaving(false);
     };
@@ -110,14 +115,14 @@ const LabRequestForm = () => {
             // Reload results
             const rr = await api.get(`/v1/clinic/lab/requests/${id}/results`, token);
             if (rr.success) setResults(rr.data || []);
-            setToast({ type: 'success', message: 'Résultat ajouté' });
+            setToast({ type: 'success', message: t('care.labRequestForm.resultAdded') });
         } else {
-            setToast({ type: 'danger', message: res.message || 'Erreur' });
+            setToast({ type: 'danger', message: res.message || t('common.error') });
         }
         setSavingResult(false);
     };
 
-    if (loading) return <div className="loading-container"><div className="spinner-border text-success" /><p>Chargement...</p></div>;
+    if (loading) return <div className="loading-container"><div className="spinner-border text-success" /><p>{t('common.loading')}</p></div>;
 
     return (
         <div className="container-fluid">
@@ -130,29 +135,29 @@ const LabRequestForm = () => {
             )}
 
             <div className="rv-breadcrumb">
-                <Link to="/dashboard">Accueil</Link>
+                <Link to="/dashboard">{t('nav.home')}</Link>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
-                <Link to="/clinic/lab">Laboratoire</Link>
+                <Link to="/clinic/lab">{t('nav.lab')}</Link>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
-                <span>{isEdit ? 'Modifier' : 'Nouvelle demande'}</span>
+                <span>{isEdit ? t('common.edit') : t('care.labRequestForm.breadcrumbNew')}</span>
             </div>
             <div className="page-title-bar">
-                <h4><i className="fas fa-flask me-2" />{isEdit ? 'Modifier la demande' : 'Nouvelle demande de labo'}</h4>
+                <h4><i className="fas fa-flask me-2" />{isEdit ? t('care.labRequestForm.editTitle') : t('care.labRequestForm.newTitle')}</h4>
                 <Link to="/clinic/lab" className="btn btn-outline-secondary btn-sm">
-                    <i className="fas fa-arrow-left me-1" />Retour à la liste
+                    <i className="fas fa-arrow-left me-1" />{t('common.backToList')}
                 </Link>
             </div>
 
             <form onSubmit={handleSubmit}>
                 <div className="card form-card mb-3">
-                    <div className="card-header"><h6 className="mb-0"><i className="fas fa-paw me-2"></i>Patient</h6></div>
+                    <div className="card-header"><h6 className="mb-0"><i className="fas fa-paw me-2"></i>{t('care.common.patient')}</h6></div>
                     <div className="card-body">
                         <div className="position-relative">
-                            <label className="form-label">Rechercher l'animal *</label>
+                            <label className="form-label">{t('care.common.searchAnimal')}</label>
                             <input type="text" className="form-control" value={animalSearch}
                                 onChange={e => searchAnimals(e.target.value)}
                                 onFocus={() => animalResults.length > 0 && setShowAnimalDropdown(true)}
-                                placeholder="Tapez le nom de l'animal..." required={!form.animal_id}
+                                placeholder={t('care.common.animalPlaceholder')} required={!form.animal_id}
                                 disabled={isEdit} />
                             {selectedAnimal && <small className="text-success"><i className="fas fa-check me-1"></i>{selectedAnimal.name}</small>}
                             {showAnimalDropdown && animalResults.length > 0 && (
@@ -170,39 +175,35 @@ const LabRequestForm = () => {
                 </div>
 
                 <div className="card form-card mb-3">
-                    <div className="card-header"><h6 className="mb-0"><i className="fas fa-vial me-2"></i>Analyse</h6></div>
+                    <div className="card-header"><h6 className="mb-0"><i className="fas fa-vial me-2"></i>{t('care.labRequestForm.analysis')}</h6></div>
                     <div className="card-body">
                         <div className="row g-3">
                             <div className="col-md-4">
-                                <label className="form-label">Type d'analyse *</label>
+                                <label className="form-label">{t('care.labRequestForm.testType')}</label>
                                 <select className="form-select" name="test_type" value={form.test_type} onChange={handleChange} required>
-                                    {testTypes.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
+                                    {testTypes.map(tt => <option key={tt.value} value={tt.value}>{t(`care.common.labTestType.${tt.labelKey}`)}</option>)}
                                 </select>
                             </div>
                             <div className="col-md-4">
-                                <label className="form-label">Nom du test *</label>
+                                <label className="form-label">{t('care.labRequestForm.testName')}</label>
                                 <input type="text" className="form-control" name="test_name" value={form.test_name} onChange={handleChange} required />
                             </div>
                             <div className="col-md-4">
-                                <label className="form-label">Priorité</label>
+                                <label className="form-label">{t('care.labRequestForm.priority')}</label>
                                 <select className="form-select" name="priority" value={form.priority} onChange={handleChange}>
-                                    <option value="routine">Routine</option>
-                                    <option value="urgent">Urgent</option>
+                                    {PRIORITIES.map(k => <option key={k} value={k}>{t(`care.common.labPriority.${k}`)}</option>)}
                                 </select>
                             </div>
                             {isEdit && (
                                 <div className="col-md-4">
-                                    <label className="form-label">Statut</label>
+                                    <label className="form-label">{t('common.status')}</label>
                                     <select className="form-select" name="status" value={form.status} onChange={handleChange}>
-                                        <option value="requested">Demandé</option>
-                                        <option value="in_progress">En cours</option>
-                                        <option value="completed">Terminé</option>
-                                        <option value="cancelled">Annulé</option>
+                                        {LAB_STATUSES.map(k => <option key={k} value={k}>{t(`care.common.labStatus.${k}`)}</option>)}
                                     </select>
                                 </div>
                             )}
                             <div className="col-12">
-                                <label className="form-label">Notes</label>
+                                <label className="form-label">{t('common.notes')}</label>
                                 <textarea className="form-control" name="notes" value={form.notes} onChange={handleChange} rows="3"></textarea>
                             </div>
                         </div>
@@ -211,16 +212,16 @@ const LabRequestForm = () => {
 
                 <div className="d-flex gap-2 mb-3">
                     <button type="submit" className="btn btn-rv-primary" disabled={saving}>
-                        {saving ? <><span className="spinner-border spinner-border-sm me-1"></span>Enregistrement...</> : <><i className="fas fa-save me-1"></i>Enregistrer</>}
+                        {saving ? <><span className="spinner-border spinner-border-sm me-1"></span>{t('common.saving')}</> : <><i className="fas fa-save me-1"></i>{t('common.save')}</>}
                     </button>
-                    <Link to="/clinic/lab" className="btn btn-outline-secondary">Annuler</Link>
+                    <Link to="/clinic/lab" className="btn btn-outline-secondary">{t('common.cancel')}</Link>
                 </div>
             </form>
 
             {isEdit && (
                 <div className="card form-card mb-3">
                     <div className="card-header d-flex justify-content-between align-items-center">
-                        <h6 className="mb-0"><i className="fas fa-poll me-2"></i>Résultats</h6>
+                        <h6 className="mb-0"><i className="fas fa-poll me-2"></i>{t('care.labRequestForm.results')}</h6>
                     </div>
                     <div className="card-body">
                         {results.length > 0 && (
@@ -228,11 +229,11 @@ const LabRequestForm = () => {
                                 <table className="table table-sm table-bordered mb-0">
                                     <thead className="table-light">
                                         <tr>
-                                            <th>Paramètre</th>
-                                            <th>Valeur</th>
-                                            <th>Unité</th>
-                                            <th>Réf.</th>
-                                            <th>Anormal</th>
+                                            <th>{t('care.labRequestForm.parameter')}</th>
+                                            <th>{t('care.labRequestForm.value')}</th>
+                                            <th>{t('care.labRequestForm.unit')}</th>
+                                            <th>{t('care.labRequestForm.reference')}</th>
+                                            <th>{t('care.labRequestForm.abnormal')}</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -250,33 +251,33 @@ const LabRequestForm = () => {
                             </div>
                         )}
 
-                        <h6 className="mt-3 mb-2">Ajouter un résultat</h6>
+                        <h6 className="mt-3 mb-2">{t('care.labRequestForm.addResult')}</h6>
                         <div className="row g-2 align-items-end">
                             <div className="col-md-3">
-                                <label className="form-label">Paramètre *</label>
+                                <label className="form-label">{t('care.labRequestForm.parameterRequired')}</label>
                                 <input type="text" className="form-control form-control-sm" name="parameter_name" value={newResult.parameter_name} onChange={handleResultChange} />
                             </div>
                             <div className="col-md-2">
-                                <label className="form-label">Valeur</label>
+                                <label className="form-label">{t('care.labRequestForm.value')}</label>
                                 <input type="text" className="form-control form-control-sm" name="result_value" value={newResult.result_value} onChange={handleResultChange} />
                             </div>
                             <div className="col-md-2">
-                                <label className="form-label">Unité</label>
+                                <label className="form-label">{t('care.labRequestForm.unit')}</label>
                                 <input type="text" className="form-control form-control-sm" name="unit" value={newResult.unit} onChange={handleResultChange} />
                             </div>
                             <div className="col-md-2">
-                                <label className="form-label">Réf.</label>
+                                <label className="form-label">{t('care.labRequestForm.reference')}</label>
                                 <input type="text" className="form-control form-control-sm" name="reference_range" value={newResult.reference_range} onChange={handleResultChange} />
                             </div>
                             <div className="col-md-1">
                                 <div className="form-check mt-4">
                                     <input className="form-check-input" type="checkbox" name="is_abnormal" checked={newResult.is_abnormal} onChange={handleResultChange} id="isAbnormal" />
-                                    <label className="form-check-label" htmlFor="isAbnormal">Anormal</label>
+                                    <label className="form-check-label" htmlFor="isAbnormal">{t('care.labRequestForm.abnormal')}</label>
                                 </div>
                             </div>
                             <div className="col-md-2">
                                 <button type="button" className="btn btn-sm btn-rv-primary w-100" onClick={addResult} disabled={savingResult || !newResult.parameter_name}>
-                                    {savingResult ? <span className="spinner-border spinner-border-sm"></span> : <><i className="fas fa-plus me-1"></i>Ajouter</>}
+                                    {savingResult ? <span className="spinner-border spinner-border-sm"></span> : <><i className="fas fa-plus me-1"></i>{t('common.add')}</>}
                                 </button>
                             </div>
                         </div>

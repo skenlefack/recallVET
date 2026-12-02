@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { api, getToken } from '../services/api';
 
 /**
@@ -9,12 +10,13 @@ import { api, getToken } from '../services/api';
  */
 
 const FINAL = ['success', 'failed', 'cancelled', 'expired'];
-const statusLabels = { pending: 'En attente de validation', success: 'Paiement reçu', failed: 'Échec', cancelled: 'Annulé', expired: 'Expiré' };
+// Status labels: ui.mobileMoney.status.<status>
 const statusColors = { pending: 'warning', success: 'success', failed: 'danger', cancelled: 'secondary', expired: 'secondary' };
 const POLL_MS = 5000;
 const POLL_MAX_MS = 10 * 60 * 1000;
 
 const MobileMoneyPayment = ({ invoiceId, balanceDue, currency, defaultPhone, onClose, onPaid }) => {
+    const { t, i18n } = useTranslation();
     const token = getToken();
     const [providers, setProviders] = useState(null);
     const [form, setForm] = useState({ integration_id: '', phone: defaultPhone || '', amount: balanceDue || '' });
@@ -60,9 +62,9 @@ const MobileMoneyPayment = ({ invoiceId, balanceDue, currency, defaultPhone, onC
 
     const submit = async () => {
         const amount = parseFloat(form.amount);
-        if (!amount || amount <= 0) { setError('Montant invalide'); return; }
-        if (amount > balanceDue + 0.001) { setError('Le montant dépasse le reste à payer'); return; }
-        if (provider?.flow === 'push' && !form.phone.trim()) { setError('Numéro Mobile Money obligatoire'); return; }
+        if (!amount || amount <= 0) { setError(t('ui.mobileMoney.invalidAmount')); return; }
+        if (amount > balanceDue + 0.001) { setError(t('ui.mobileMoney.amountTooHigh')); return; }
+        if (provider?.flow === 'push' && !form.phone.trim()) { setError(t('ui.mobileMoney.phoneRequired')); return; }
         setBusy(true);
         setError(null);
         startedAt.current = 0;
@@ -73,7 +75,7 @@ const MobileMoneyPayment = ({ invoiceId, balanceDue, currency, defaultPhone, onC
         setBusy(false);
         if (res.success) follow(res.data);
         else {
-            setError(res.message || 'Erreur');
+            setError(res.message || t('common.error'));
             if (res.data?.id && res.data.status === 'pending') follow(res.data); // request already in progress
         }
     };
@@ -87,7 +89,7 @@ const MobileMoneyPayment = ({ invoiceId, balanceDue, currency, defaultPhone, onC
             clearTimeout(timer.current);
             setTx(res.data);
             if (res.data.status === 'success') onPaid?.(res.data);
-        } else setError(res.message || 'Erreur');
+        } else setError(res.message || t('common.error'));
     };
 
     const reset = () => { clearTimeout(timer.current); setTx(null); setError(null); };
@@ -95,25 +97,25 @@ const MobileMoneyPayment = ({ invoiceId, balanceDue, currency, defaultPhone, onC
     return (
         <div className="card form-card mt-3 border-warning">
             <div className="card-header d-flex justify-content-between align-items-center">
-                <h6 className="mb-0"><i className="fas fa-mobile-alt me-2"></i>Paiement Mobile Money (reste à payer : {balanceDue.toLocaleString('fr-FR')} {currency})</h6>
-                <button type="button" className="btn-close" onClick={onClose} aria-label="Fermer" />
+                <h6 className="mb-0"><i className="fas fa-mobile-alt me-2"></i>{t('ui.mobileMoney.title', { amount: Number(balanceDue || 0).toLocaleString(i18n.language), currency })}</h6>
+                <button type="button" className="btn-close" onClick={onClose} aria-label={t('common.close')} />
             </div>
             <div className="card-body">
                 {providers === null ? (
-                    <div className="text-muted small"><span className="spinner-border spinner-border-sm me-2" />Chargement…</div>
+                    <div className="text-muted small"><span className="spinner-border spinner-border-sm me-2" />{t('common.loading')}</div>
                 ) : providers.length === 0 ? (
                     <div className="alert alert-warning mb-0">
-                        Aucun agrégateur de paiement n'est actif.{' '}
-                        <Link to="/settings/integrations">Configurer un agrégateur</Link> (accès propriétaire / administrateur).
+                        {t('ui.mobileMoney.noProvider')}{' '}
+                        <Link to="/settings/integrations">{t('ui.mobileMoney.configureProvider')}</Link> {t('ui.mobileMoney.ownerAdminOnly')}
                     </div>
                 ) : tx ? (
                     <div>
                         <div className="d-flex align-items-center gap-3 mb-2">
                             <span className={`badge fs-6 bg-${statusColors[tx.status]}`}>
                                 {tx.status === 'pending' && <span className="spinner-border spinner-border-sm me-2" style={{ width: 12, height: 12 }} />}
-                                {statusLabels[tx.status]}
+                                {t(`ui.mobileMoney.status.${tx.status}`)}
                             </span>
-                            <span>{Number(tx.amount).toLocaleString('fr-FR')} {tx.currency}{tx.phone ? ` — ${tx.phone}` : ''}</span>
+                            <span>{Number(tx.amount).toLocaleString(i18n.language)} {tx.currency}{tx.phone ? ` — ${tx.phone}` : ''}</span>
                             <small className="text-muted font-monospace">{tx.reference}</small>
                         </div>
                         {tx.status === 'pending' && (
@@ -121,60 +123,60 @@ const MobileMoneyPayment = ({ invoiceId, balanceDue, currency, defaultPhone, onC
                                 {tx.message && <p className="mb-2">{tx.message}</p>}
                                 {tx.payment_url ? (
                                     <div className="mb-2">
-                                        <p className="small text-muted mb-1">Ouvrez la page de paiement avec le client, ou envoyez-lui le lien :</p>
+                                        <p className="small text-muted mb-1">{t('ui.mobileMoney.openLinkHint')}</p>
                                         <div className="input-group input-group-sm" style={{ maxWidth: 640 }}>
                                             <input className="form-control font-monospace" readOnly value={tx.payment_url} />
                                             <button type="button" className="btn btn-outline-secondary" onClick={() => navigator.clipboard?.writeText(tx.payment_url)}>
                                                 <i className="fas fa-copy" />
                                             </button>
                                             <a className="btn btn-outline-primary" href={tx.payment_url} target="_blank" rel="noreferrer">
-                                                <i className="fas fa-external-link-alt me-1" />Ouvrir
+                                                <i className="fas fa-external-link-alt me-1" />{t('ui.mobileMoney.open')}
                                             </a>
                                         </div>
                                     </div>
-                                ) : !tx.message && <p className="mb-2">Le client doit confirmer le paiement sur son téléphone (code PIN Mobile Money).</p>}
-                                <small className="text-muted d-block mb-2">Le statut se met à jour automatiquement ; vous pouvez quitter cette page, le paiement sera enregistré dès sa confirmation.</small>
+                                ) : !tx.message && <p className="mb-2">{t('ui.mobileMoney.confirmOnPhone')}</p>}
+                                <small className="text-muted d-block mb-2">{t('ui.mobileMoney.autoUpdate')}</small>
                                 <button type="button" className="btn btn-sm btn-outline-danger" onClick={cancel} disabled={busy}>
-                                    <i className="fas fa-ban me-1" />Annuler la demande
+                                    <i className="fas fa-ban me-1" />{t('ui.mobileMoney.cancelRequest')}
                                 </button>
                             </>
                         )}
                         {tx.failure_reason && tx.status !== 'success' && <p className="text-danger small mb-2">{tx.failure_reason}</p>}
                         {FINAL.includes(tx.status) && tx.status !== 'success' && (
                             <button type="button" className="btn btn-sm btn-outline-primary" onClick={reset}>
-                                <i className="fas fa-redo me-1" />Nouvelle demande
+                                <i className="fas fa-redo me-1" />{t('ui.mobileMoney.newRequest')}
                             </button>
                         )}
-                        {tx.status === 'success' && <p className="text-success mb-0"><i className="fas fa-check-circle me-1" />Paiement enregistré sur la facture.</p>}
+                        {tx.status === 'success' && <p className="text-success mb-0"><i className="fas fa-check-circle me-1" />{t('ui.mobileMoney.recorded')}</p>}
                     </div>
                 ) : (
                     <div className="row g-3 align-items-end">
                         {providers.length > 1 && (
                             <div className="col-md-3">
-                                <label className="form-label">Agrégateur</label>
+                                <label className="form-label">{t('ui.mobileMoney.provider')}</label>
                                 <select className="form-select" value={form.integration_id} onChange={e => setForm(prev => ({ ...prev, integration_id: e.target.value }))}>
-                                    {providers.map(p => <option key={p.id} value={p.id}>{p.name}{p.environment === 'sandbox' ? ' (test)' : ''}</option>)}
+                                    {providers.map(p => <option key={p.id} value={p.id}>{p.name}{p.environment === 'sandbox' ? ` (${t('ui.mobileMoney.test')})` : ''}</option>)}
                                 </select>
                             </div>
                         )}
                         <div className="col-md-3">
-                            <label className="form-label">Numéro Mobile Money{provider?.flow === 'push' && <span className="text-danger"> *</span>}</label>
+                            <label className="form-label">{t('ui.mobileMoney.phone')}{provider?.flow === 'push' && <span className="text-danger"> *</span>}</label>
                             <input type="tel" className="form-control" value={form.phone} placeholder="6 90 12 34 56"
                                 onChange={e => setForm(prev => ({ ...prev, phone: e.target.value }))} />
                         </div>
                         <div className="col-md-3">
-                            <label className="form-label">Montant</label>
+                            <label className="form-label">{t('ui.mobileMoney.amount')}</label>
                             <input type="number" min="1" step="any" className="form-control" value={form.amount}
                                 onChange={e => setForm(prev => ({ ...prev, amount: e.target.value }))} />
                         </div>
                         <div className="col-md-3">
                             <button type="button" className="btn btn-warning" onClick={submit} disabled={busy}>
                                 {busy ? <span className="spinner-border spinner-border-sm me-1" /> : <i className="fas fa-paper-plane me-1" />}
-                                Envoyer la demande
+                                {t('ui.mobileMoney.send')}
                             </button>
                         </div>
                         {provider?.environment === 'sandbox' && (
-                            <div className="col-12"><small className="text-muted"><i className="fas fa-flask me-1" />Agrégateur en mode test : aucun argent réel ne sera encaissé.</small></div>
+                            <div className="col-12"><small className="text-muted"><i className="fas fa-flask me-1" />{t('ui.mobileMoney.sandboxHint')}</small></div>
                         )}
                     </div>
                 )}

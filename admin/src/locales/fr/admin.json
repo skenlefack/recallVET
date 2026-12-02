@@ -1,0 +1,128 @@
+{
+  "superAdmin": "Super Admin",
+  "subscriptionStatus": {
+    "active": "Actif",
+    "trialing": "Essai",
+    "past_due": "Impayé",
+    "cancelled": "Annulé",
+    "expired": "Expiré"
+  },
+  "toggle": {
+    "activateTitle": "Activer la clinique",
+    "deactivateTitle": "Désactiver la clinique",
+    "activateMessage": "Êtes-vous sûr de vouloir activer « {{name}} » ?",
+    "deactivateMessage": "Êtes-vous sûr de vouloir désactiver « {{name}} » ?",
+    "activate": "Activer",
+    "deactivate": "Désactiver",
+    "failed": "Action impossible"
+  },
+  "fields": {
+    "name": "Nom",
+    "email": "Email",
+    "plan": "Plan",
+    "practice": "Cabinet",
+    "country": "Pays",
+    "role": "Rôle",
+    "createdOn": "Créé le",
+    "tenant": "Tenant"
+  },
+  "auditLog": {
+    "allTenants": "Tous les tenants",
+    "allEntities": "Toutes entités",
+    "allActions": "Toutes actions",
+    "from": "Du",
+    "to": "Au",
+    "empty": "Aucune entrée trouvée",
+    "user": "Utilisateur",
+    "action": "Action",
+    "entity": "Entité",
+    "oldValues": "Ancien : {{fields}}",
+    "itemName": "entrées"
+  },
+  "contactList": {
+    "title": "Messages de contact",
+    "searchPlaceholder": "Rechercher par nom, email ou sujet...",
+    "loading": "Chargement des messages...",
+    "empty": "Aucun message trouvé",
+    "subject": "Sujet",
+    "message": "Message",
+    "itemName": "messages"
+  },
+  "demoRequests": {
+    "title": "Demandes de démo",
+    "searchPlaceholder": "Rechercher par nom ou email...",
+    "loading": "Chargement des demandes...",
+    "empty": "Aucune demande trouvée",
+    "status": {
+      "new": "Nouveau",
+      "contacted": "Contacté",
+      "completed": "Terminé",
+      "converted": "Converti",
+      "cancelled": "Annulé"
+    },
+    "markContacted": "Marquer contacté",
+    "markCompleted": "Marquer terminé",
+    "itemName": "demandes"
+  },
+  "platform": {
+    "loadError": "Impossible de charger le tableau de bord",
+    "activeTenants": "Tenants actifs",
+    "activeSubscriptions": "Abonnements actifs",
+    "trials": "En essai",
+    "recentSignups": "Inscriptions récentes"
+  },
+  "subscriptions": {
+    "searchPlaceholder": "Rechercher par tenant...",
+    "loading": "Chargement des abonnements...",
+    "empty": "Aucun abonnement trouvé",
+    "start": "Début",
+    "end": "Fin",
+    "itemName": "abonnements"
+  },
+  "tenantDetail": {
+    "loading": "Chargement du tenant...",
+    "loadError": "Impossible de charger les détails du tenant.",
+    "information": "Informations",
+    "slug": "Slug",
+    "address": "Adresse",
+    "trialStart": "Début essai",
+    "trialEnd": "Fin essai",
+    "periodStart": "Début période",
+    "periodEnd": "Fin période",
+    "billing": "Facturation",
+    "yearly": "Annuelle",
+    "monthly": "Mensuelle",
+    "price": "Prix",
+    "pricePerMonth": "{{price}} XAF/mois",
+    "noSubscription": "Aucun abonnement",
+    "members": "Membres de l'équipe",
+    "joinedOn": "Inscrit le",
+    "noMembers": "Aucun membre trouvé",
+    "owner": "Propriétaire",
+    "admin": "Admin"
+  },
+  "tenantList": {
+    "searchPlaceholder": "Rechercher par nom...",
+    "loading": "Chargement des tenants...",
+    "empty": "Aucun tenant trouvé",
+    "created": "Créé",
+    "today": "Aujourd'hui",
+    "yesterday": "Hier",
+    "daysAgo": "Il y a {{days}} j",
+    "monthsAgo": "Il y a {{months}} mois",
+    "itemName": "tenants"
+  },
+  "userList": {
+    "searchPlaceholder": "Rechercher par nom ou email...",
+    "loading": "Chargement des utilisateurs...",
+    "empty": "Aucun utilisateur trouvé",
+    "roles": {
+      "superadmin": "Super Admin",
+      "admin": "Admin",
+      "veterinarian": "Vétérinaire",
+      "assistant": "Assistant",
+      "receptionist": "Réceptionniste"
+    },
+    "itemName": "utilisateurs"
+  }
+}

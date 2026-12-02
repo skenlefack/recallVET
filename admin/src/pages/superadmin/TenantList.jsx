@@ -4,8 +4,13 @@ import { api, getToken } from '../../services/api'
 import Pagination from '../../components/Pagination'
 import useConfirm from '../../hooks/useConfirm'
 import { apiErrorMessage } from '../../components/ConfirmModal'
+import { useTranslation } from 'react-i18next'
+
+// Subscription statuses, labels in admin.subscriptionStatus
+const SUBSCRIPTION_STATUSES = ['active', 'trialing', 'past_due', 'cancelled', 'expired']
 
 export default function TenantList() {
+  const { t, i18n } = useTranslation()
   const [tenants, setTenants] = useState([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
@@ -27,15 +32,19 @@ export default function TenantList() {
   }
 
   const toggleTenant = async (id, name, isActive) => {
-    const action = isActive ? 'désactiver' : 'activer'
-    if (!(await confirm({ title: `${action[0].toUpperCase()}${action.slice(1)} la clinique`, message: `Êtes-vous sûr de vouloir ${action} "${name}" ?`, confirmLabel: action[0].toUpperCase() + action.slice(1), variant: isActive ? 'danger' : 'success' }))) return
+    if (!(await confirm({
+      title: t(isActive ? 'admin.toggle.deactivateTitle' : 'admin.toggle.activateTitle'),
+      message: t(isActive ? 'admin.toggle.deactivateMessage' : 'admin.toggle.activateMessage', { name }),
+      confirmLabel: t(isActive ? 'admin.toggle.deactivate' : 'admin.toggle.activate'),
+      variant: isActive ? 'danger' : 'success'
+    }))) return
     const res = await api.put(`/admin/tenants/${id}/toggle`, {}, getToken())
-    if (!res.success) alert(apiErrorMessage(res, 'Action impossible'))
+    if (!res.success) alert(apiErrorMessage(res, t('admin.toggle.failed')))
     loadTenants()
   }
 
-  const filteredTenants = tenants.filter(t =>
-    !search || t.name.toLowerCase().includes(search.toLowerCase())
+  const filteredTenants = tenants.filter(tn =>
+    !search || tn.name.toLowerCase().includes(search.toLowerCase())
   )
 
   const statusClass = (status) => {
@@ -44,8 +53,7 @@ export default function TenantList() {
   }
 
   const statusLabel = (status) => {
-    const map = { active: 'Actif', trialing: 'Essai', past_due: 'Impayé', cancelled: 'Annulé', expired: 'Expiré' }
-    return map[status] || status || '-'
+    return SUBSCRIPTION_STATUSES.includes(status) ? t(`admin.subscriptionStatus.${status}`) : status || '-'
   }
 
   const relativeDate = (date) => {
@@ -53,31 +61,31 @@ export default function TenantList() {
     const d = new Date(date)
     const now = new Date()
     const days = Math.floor((now - d) / (1000 * 60 * 60 * 24))
-    if (days === 0) return "Aujourd'hui"
-    if (days === 1) return 'Hier'
-    if (days < 30) return `Il y a ${days}j`
-    if (days < 365) return `Il y a ${Math.floor(days/30)} mois`
-    return d.toLocaleDateString('fr-FR')
+    if (days === 0) return t('admin.tenantList.today')
+    if (days === 1) return t('admin.tenantList.yesterday')
+    if (days < 30) return t('admin.tenantList.daysAgo', { days })
+    if (days < 365) return t('admin.tenantList.monthsAgo', { months: Math.floor(days/30) })
+    return d.toLocaleDateString(i18n.language)
   }
 
   return (
     <div>
       {dialog}
       <div className="rv-breadcrumb">
-        <Link to="/dashboard">Accueil</Link>
+        <Link to="/dashboard">{t('nav.home')}</Link>
         <span className="separator"><i className="fas fa-chevron-right" /></span>
-        <span>Super Admin</span>
+        <span>{t('admin.superAdmin')}</span>
         <span className="separator"><i className="fas fa-chevron-right" /></span>
-        <span>Tenants</span>
+        <span>{t('nav.tenants')}</span>
       </div>
       <div className="page-title-bar">
-        <h4><i className="fas fa-sitemap" />Tenants <span className="badge bg-light text-dark ms-2" style={{fontSize:'0.75rem'}}>{totalItems}</span></h4>
+        <h4><i className="fas fa-sitemap" />{t('nav.tenants')} <span className="badge bg-light text-dark ms-2" style={{fontSize:'0.75rem'}}>{totalItems}</span></h4>
       </div>
 
       <div className="filter-bar">
         <div className="row g-2">
           <div className="col-md-6">
-            <input type="text" className="form-control" placeholder="Rechercher par nom..."
+            <input type="text" className="form-control" placeholder={t('admin.tenantList.searchPlaceholder')}
               value={search} onChange={e => setSearch(e.target.value)} />
           </div>
         </div>
@@ -88,60 +96,60 @@ export default function TenantList() {
           {loading ? (
             <div className="loading-container">
               <div className="spinner-border text-success" />
-              <p>Chargement des tenants...</p>
+              <p>{t('admin.tenantList.loading')}</p>
             </div>
           ) : filteredTenants.length === 0 ? (
             <div className="empty-state">
               <i className="fas fa-sitemap empty-icon" />
-              <p>Aucun tenant trouvé</p>
+              <p>{t('admin.tenantList.empty')}</p>
             </div>
           ) : (
             <div className="table-responsive">
               <table className="table table-hover mb-0">
                 <thead className="table-light">
                   <tr>
-                    <th>Nom</th>
-                    <th>Plan</th>
-                    <th>Statut</th>
-                    <th>Utilisateurs</th>
-                    <th>Actif</th>
-                    <th>Créé</th>
-                    <th>Actions</th>
+                    <th>{t('admin.fields.name')}</th>
+                    <th>{t('admin.fields.plan')}</th>
+                    <th>{t('common.status')}</th>
+                    <th>{t('nav.users')}</th>
+                    <th>{t('common.active')}</th>
+                    <th>{t('admin.tenantList.created')}</th>
+                    <th>{t('common.actions')}</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredTenants.map(t => (
-                    <tr key={t.id}>
+                  {filteredTenants.map(tn => (
+                    <tr key={tn.id}>
                       <td>
-                        <Link to={`/superadmin/tenants/${t.id}`} className="text-decoration-none fw-bold">
-                          {t.name}
+                        <Link to={`/superadmin/tenants/${tn.id}`} className="text-decoration-none fw-bold">
+                          {tn.name}
                         </Link>
-                        <div className="text-muted" style={{fontSize:'0.75rem'}}>{t.slug}</div>
+                        <div className="text-muted" style={{fontSize:'0.75rem'}}>{tn.slug}</div>
                       </td>
-                      <td><span className="badge bg-light text-dark">{t.plan_name || '-'}</span></td>
-                      <td><span className={`badge-status ${statusClass(t.sub_status)}`}>{statusLabel(t.sub_status)}</span></td>
+                      <td><span className="badge bg-light text-dark">{tn.plan_name || '-'}</span></td>
+                      <td><span className={`badge-status ${statusClass(tn.sub_status)}`}>{statusLabel(tn.sub_status)}</span></td>
                       <td>
-                        <span className="fw-bold">{t.user_count}</span>
+                        <span className="fw-bold">{tn.user_count}</span>
                         <i className="fas fa-users ms-1 text-muted" style={{fontSize:'0.7rem'}} />
                       </td>
                       <td>
-                        {t.is_active
-                          ? <span className="badge-status active"><i className="fas fa-check me-1" />Actif</span>
-                          : <span className="badge-status cancelled"><i className="fas fa-ban me-1" />Inactif</span>
+                        {tn.is_active
+                          ? <span className="badge-status active"><i className="fas fa-check me-1" />{t('common.active')}</span>
+                          : <span className="badge-status cancelled"><i className="fas fa-ban me-1" />{t('common.inactive')}</span>
                         }
                       </td>
-                      <td><small className="text-muted">{relativeDate(t.created_at)}</small></td>
+                      <td><small className="text-muted">{relativeDate(tn.created_at)}</small></td>
                       <td>
                         <div className="btn-group-actions">
-                          <Link to={`/superadmin/tenants/${t.id}`} className="btn btn-sm btn-outline-info" title="Détails">
+                          <Link to={`/superadmin/tenants/${tn.id}`} className="btn btn-sm btn-outline-info" title={t('common.details')}>
                             <i className="fas fa-eye" />
                           </Link>
                           <button
-                            className={`btn btn-sm btn-outline-${t.is_active ? 'danger' : 'success'}`}
-                            onClick={() => toggleTenant(t.id, t.name, t.is_active)}
-                            title={t.is_active ? 'Désactiver' : 'Activer'}
+                            className={`btn btn-sm btn-outline-${tn.is_active ? 'danger' : 'success'}`}
+                            onClick={() => toggleTenant(tn.id, tn.name, tn.is_active)}
+                            title={tn.is_active ? t('admin.toggle.deactivate') : t('admin.toggle.activate')}
                           >
-                            <i className={`fas fa-${t.is_active ? 'ban' : 'check'}`} />
+                            <i className={`fas fa-${tn.is_active ? 'ban' : 'check'}`} />
                           </button>
                         </div>
                       </td>
@@ -156,7 +164,7 @@ export default function TenantList() {
       {totalItems > 0 && (
         <Pagination currentPage={currentPage} totalPages={Math.ceil(totalItems / itemsPerPage)}
           totalItems={totalItems} itemsPerPage={itemsPerPage}
-          onPageChange={setCurrentPage} itemName="tenants" />
+          onPageChange={setCurrentPage} itemName={t('admin.tenantList.itemName')} />
       )}
     </div>
   )

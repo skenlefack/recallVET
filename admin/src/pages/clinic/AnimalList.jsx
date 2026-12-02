@@ -5,8 +5,10 @@ import DownloadButton from '../../components/DownloadButton';
 import Pagination from '../../components/Pagination';
 import DetailOffcanvas from '../../components/DetailOffcanvas';
 import BulkImportModal from '../../components/BulkImportModal';
+import { useTranslation } from 'react-i18next';
 
 const AnimalList = () => {
+    const { t } = useTranslation();
     const [showImport, setShowImport] = useState(false);
     const token = getToken();
     const [animals, setAnimals] = useState([]);
@@ -48,24 +50,24 @@ const AnimalList = () => {
     return (
         <div className="container-fluid">
             <div className="rv-breadcrumb">
-                <Link to="/dashboard">Accueil</Link>
+                <Link to="/dashboard">{t('nav.home')}</Link>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
-                <span>Clinique</span>
+                <span>{t('nav.clinic')}</span>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
-                <span>Animaux</span>
+                <span>{t('nav.animals')}</span>
             </div>
             <div className="page-title-bar">
-                <h4><i className="fas fa-paw" />Animaux <span className="badge bg-light text-dark ms-2" style={{fontSize:'0.75rem'}}>{totalItems}</span></h4>
+                <h4><i className="fas fa-paw" />{t('nav.animals')} <span className="badge bg-light text-dark ms-2" style={{fontSize:'0.75rem'}}>{totalItems}</span></h4>
                 <div className="d-flex gap-2">
                     <button className="btn btn-outline-secondary btn-sm" onClick={() => setShowImport(true)}>
-                        <i className="fas fa-file-import me-1" />Importer
+                        <i className="fas fa-file-import me-1" />{t('common.import')}
                     </button>
                     <DownloadButton endpoint={`/v1/exports/animals`} filename="animaux.csv"
                        className="btn btn-outline-secondary btn-sm">
-                        <i className="fas fa-download me-1" />Exporter
+                        <i className="fas fa-download me-1" />{t('common.export')}
                     </DownloadButton>
                     <Link to="/clinic/animals/new" className="btn btn-rv-primary">
-                        <i className="fas fa-plus me-1"></i>Nouveau
+                        <i className="fas fa-plus me-1"></i>{t('common.new')}
                     </Link>
                 </div>
             </div>
@@ -73,12 +75,12 @@ const AnimalList = () => {
             <div className="filter-bar">
                 <div className="row g-2">
                     <div className="col-md-6">
-                        <input type="text" className="form-control" placeholder="Rechercher par nom, code, puce..."
+                        <input type="text" className="form-control" placeholder={t('clinic.animalList.searchPlaceholder')}
                             value={search} onChange={e => { setSearch(e.target.value); setCurrentPage(1); }} />
                     </div>
                     <div className="col-md-3">
                         <select className="form-select" value={species} onChange={e => { setSpecies(e.target.value); setCurrentPage(1); }}>
-                            <option value="">Toutes les espèces</option>
+                            <option value="">{t('clinic.animalList.allSpecies')}</option>
                             {speciesList.map(s => <option key={s.id || s.code} value={s.code || s.id}>{s.name_fr || s.name}</option>)}
                         </select>
                     </div>
@@ -88,13 +90,13 @@ const AnimalList = () => {
             <div className="card">
                 <div className="card-body p-0">
                     {loading ? (
-                        <div className="loading-container"><div className="spinner-border text-success" /><p>Chargement...</p></div>
+                        <div className="loading-container"><div className="spinner-border text-success" /><p>{t('common.loading')}</p></div>
                     ) : animals.length === 0 ? (
                         <div className="empty-state">
                             <i className="fas fa-paw empty-icon" />
-                            <p>Aucun animal trouvé</p>
+                            <p>{t('clinic.animalList.empty')}</p>
                             <Link to="/clinic/animals/new" className="btn btn-rv-primary btn-sm">
-                                <i className="fas fa-plus me-1" />Créer le premier
+                                <i className="fas fa-plus me-1" />{t('clinic.common.createFirst')}
                             </Link>
                         </div>
                     ) : (
@@ -102,13 +104,13 @@ const AnimalList = () => {
                             <table className="table table-hover mb-0">
                                 <thead className="table-light">
                                     <tr>
-                                        <th>Code</th>
-                                        <th>Nom</th>
-                                        <th>Espèce</th>
-                                        <th>Race</th>
-                                        <th>Sexe</th>
-                                        <th>Propriétaire</th>
-                                        <th>Actions</th>
+                                        <th>{t('clinic.common.code')}</th>
+                                        <th>{t('clinic.common.name')}</th>
+                                        <th>{t('clinic.common.species')}</th>
+                                        <th>{t('clinic.common.breed')}</th>
+                                        <th>{t('clinic.common.sex')}</th>
+                                        <th>{t('clinic.common.owner')}</th>
+                                        <th>{t('common.actions')}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -118,14 +120,14 @@ const AnimalList = () => {
                                             <td><strong>{a.name}</strong></td>
                                             <td>{a.species_name || a.species || '-'}</td>
                                             <td>{a.breed_name || a.breed || '-'}</td>
-                                            <td>{a.sex === 'M' ? 'Mâle' : a.sex === 'F' ? 'Femelle' : '-'}</td>
+                                            <td>{a.sex ? t(`enums.animalSex.${a.sex}`, { defaultValue: a.sex }) : '-'}</td>
                                             <td>{a.owner_name || '-'}</td>
                                             <td>
                                                 <div className="btn-group-actions">
-                                                <button className="btn btn-sm btn-outline-info" title="Voir" onClick={() => setDetailId(a.id)}>
+                                                <button className="btn btn-sm btn-outline-info" title={t('common.view')} onClick={() => setDetailId(a.id)}>
                                                     <i className="fas fa-eye"></i>
                                                 </button>
-                                                <Link to={`/clinic/animals/${a.id}`} className="btn btn-sm btn-outline-primary" title="Modifier">
+                                                <Link to={`/clinic/animals/${a.id}`} className="btn btn-sm btn-outline-primary" title={t('common.edit')}>
                                                     <i className="fas fa-edit"></i>
                                                 </Link>
                                                 </div>
@@ -142,7 +144,7 @@ const AnimalList = () => {
                         <Pagination currentPage={currentPage} totalPages={Math.ceil(totalItems / itemsPerPage)}
                             totalItems={totalItems} itemsPerPage={itemsPerPage}
                             onPageChange={setCurrentPage} onItemsPerPageChange={v => { setItemsPerPage(v); setCurrentPage(1); }}
-                            itemName="animaux" />
+                            itemName={t('clinic.animalList.itemName')} />
                     </div>
                 )}
             </div>

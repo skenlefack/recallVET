@@ -2,8 +2,12 @@ import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { api, getToken } from '../../services/api'
 import Pagination from '../../components/Pagination'
+import { useTranslation } from 'react-i18next'
+
+const DEMO_STATUSES = ['new', 'contacted', 'completed', 'converted', 'cancelled']
 
 export default function DemoRequestList() {
+  const { t, i18n } = useTranslation()
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
@@ -39,29 +43,28 @@ export default function DemoRequestList() {
   }
 
   const statusLabel = (status) => {
-    const map = { new: 'Nouveau', contacted: 'Contacte', completed: 'Termine', converted: 'Converti', cancelled: 'Annule' }
-    return map[status] || status || '-'
+    return DEMO_STATUSES.includes(status) ? t(`admin.demoRequests.status.${status}`) : status || '-'
   }
 
-  const fmtDate = (date) => date ? new Date(date).toLocaleDateString('fr-FR') : '-'
+  const fmtDate = (date) => date ? new Date(date).toLocaleDateString(i18n.language) : '-'
 
   return (
     <div>
       <div className="rv-breadcrumb">
-        <Link to="/dashboard">Accueil</Link>
+        <Link to="/dashboard">{t('nav.home')}</Link>
         <span className="separator"><i className="fas fa-chevron-right" /></span>
-        <span>Super Admin</span>
+        <span>{t('admin.superAdmin')}</span>
         <span className="separator"><i className="fas fa-chevron-right" /></span>
-        <span>Demandes demo</span>
+        <span>{t('nav.demoRequests')}</span>
       </div>
       <div className="page-title-bar">
-        <h4><i className="fas fa-envelope-open-text" />Demandes de demo <span className="badge bg-light text-dark ms-2" style={{fontSize:'0.75rem'}}>{totalItems}</span></h4>
+        <h4><i className="fas fa-envelope-open-text" />{t('admin.demoRequests.title')} <span className="badge bg-light text-dark ms-2" style={{fontSize:'0.75rem'}}>{totalItems}</span></h4>
       </div>
 
       <div className="filter-bar">
         <div className="row g-2">
           <div className="col-md-6">
-            <input type="text" className="form-control" placeholder="Rechercher par nom ou email..."
+            <input type="text" className="form-control" placeholder={t('admin.demoRequests.searchPlaceholder')}
               value={search} onChange={e => setSearch(e.target.value)} />
           </div>
         </div>
@@ -72,25 +75,25 @@ export default function DemoRequestList() {
           {loading ? (
             <div className="loading-container">
               <div className="spinner-border text-success" />
-              <p>Chargement des demandes...</p>
+              <p>{t('admin.demoRequests.loading')}</p>
             </div>
           ) : filtered.length === 0 ? (
             <div className="empty-state">
               <i className="fas fa-envelope-open-text empty-icon" />
-              <p>Aucune demande trouvee</p>
+              <p>{t('admin.demoRequests.empty')}</p>
             </div>
           ) : (
             <div className="table-responsive">
               <table className="table table-hover mb-0">
                 <thead className="table-light">
                   <tr>
-                    <th>Nom</th>
-                    <th>Email</th>
-                    <th>Cabinet</th>
-                    <th>Pays</th>
-                    <th>Statut</th>
-                    <th>Date</th>
-                    <th>Actions</th>
+                    <th>{t('admin.fields.name')}</th>
+                    <th>{t('admin.fields.email')}</th>
+                    <th>{t('admin.fields.practice')}</th>
+                    <th>{t('admin.fields.country')}</th>
+                    <th>{t('common.status')}</th>
+                    <th>{t('common.date')}</th>
+                    <th>{t('common.actions')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -105,13 +108,13 @@ export default function DemoRequestList() {
                       <td>
                         <div className="btn-group-actions">
                           {d.status === 'new' && (
-                            <button className="btn btn-sm btn-outline-warning" title="Marquer contacte"
+                            <button className="btn btn-sm btn-outline-warning" title={t('admin.demoRequests.markContacted')}
                               onClick={() => updateStatus(d.id, 'contacted')}>
                               <i className="fas fa-phone" />
                             </button>
                           )}
                           {(d.status === 'new' || d.status === 'contacted') && (
-                            <button className="btn btn-sm btn-outline-success" title="Marquer termine"
+                            <button className="btn btn-sm btn-outline-success" title={t('admin.demoRequests.markCompleted')}
                               onClick={() => updateStatus(d.id, 'completed')}>
                               <i className="fas fa-check" />
                             </button>
@@ -129,7 +132,7 @@ export default function DemoRequestList() {
       {totalItems > 0 && (
         <Pagination currentPage={currentPage} totalPages={Math.ceil(totalItems / itemsPerPage)}
           totalItems={totalItems} itemsPerPage={itemsPerPage}
-          onPageChange={setCurrentPage} itemName="demandes" />
+          onPageChange={setCurrentPage} itemName={t('admin.demoRequests.itemName')} />
       )}
     </div>
   )

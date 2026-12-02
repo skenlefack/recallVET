@@ -90,10 +90,10 @@ const AppointmentCalendar = () => {
     const newDate = info.event.start.toISOString().split('T')[0];
     const res = await api.put(`/v1/clinic/appointments/${appointmentId}`, { scheduled_date: newDate }, token);
     if (res.success) {
-      setToast({ type: 'success', message: 'Rendez-vous déplacé avec succès' });
+      setToast({ type: 'success', message: t('clinic.appointmentCalendar.moved') });
     } else {
       info.revert();
-      setToast({ type: 'danger', message: res.message || 'Erreur lors du déplacement' });
+      setToast({ type: 'danger', message: res.message || t('clinic.appointmentCalendar.moveError') });
     }
   };
 
@@ -106,18 +106,18 @@ const AppointmentCalendar = () => {
     const res = await api.put(`/v1/clinic/appointments/${appointmentId}`, payload, token);
     if (!res.success) {
       info.revert();
-      setToast({ type: 'danger', message: res.message || 'Erreur lors de la modification' });
+      setToast({ type: 'danger', message: res.message || t('clinic.appointmentCalendar.updateError') });
     }
   };
 
   return (
     <div className="container-fluid py-4">
       <div className="rv-breadcrumb">
-        <Link to="/dashboard">Accueil</Link>
+        <Link to="/dashboard">{t('nav.home')}</Link>
         <span className="separator"><i className="fas fa-chevron-right" /></span>
-        <Link to="/clinic/appointments">Clinique</Link>
+        <Link to="/clinic/appointments">{t('nav.clinic')}</Link>
         <span className="separator"><i className="fas fa-chevron-right" /></span>
-        <span>Calendrier</span>
+        <span>{t('nav.calendar')}</span>
       </div>
       <div className="page-title-bar">
         <h4><i className="fas fa-calendar-alt me-2" />{t('calendar.title')}</h4>

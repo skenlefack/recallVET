@@ -3,10 +3,15 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, getToken } from '../../services/api';
 import DownloadButton from '../../components/DownloadButton';
 import MobileMoneyPayment from '../../components/MobileMoneyPayment';
+import { useTranslation } from 'react-i18next';
+
+// PAYMENT_METHOD enum (backend/validators/enums.js), labels in enums.paymentMethod
+const PAYMENT_METHODS = ['cash', 'mobile_money', 'card', 'bank_transfer', 'cheque', 'credit'];
 
 const emptyLine = () => ({ description: '', quantity: 1, unit_price: 0, discount_percent: 0, tax_rate: 19.25 });
 
 const InvoiceForm = () => {
+    const { t, i18n } = useTranslation();
     const { id } = useParams();
     const navigate = useNavigate();
     const token = getToken();
@@ -106,7 +111,7 @@ const InvoiceForm = () => {
     }, 0);
     const grandTotal = subtotal - totalDiscount + totalTax;
 
-    const formatAmount = (amount) => new Intl.NumberFormat('fr-FR').format(Math.round(amount));
+    const formatAmount = (amount) => new Intl.NumberFormat(i18n.language).format(Math.round(amount));
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -119,10 +124,10 @@ const InvoiceForm = () => {
             ? await api.put(`/v1/clinic/invoices/${id}`, payload, token)
             : await api.post('/v1/clinic/invoices', payload, token);
         if (res.success) {
-            setToast({ type: 'success', message: isEdit ? 'Facture mise à jour' : 'Facture créée' });
+            setToast({ type: 'success', message: isEdit ? t('care.invoiceForm.updated') : t('care.invoiceForm.created') });
             setTimeout(() => navigate('/clinic/invoices'), 1000);
         } else {
-            setToast({ type: 'danger', message: res.message || 'Erreur lors de la sauvegarde' });
+            setToast({ type: 'danger', message: res.message || t('common.saveError') });
         }
         setSaving(false);
     };
@@ -136,20 +141,20 @@ const InvoiceForm = () => {
         if (!id || !payment) return;
         const amount = parseFloat(payment.amount);
         if (!amount || amount <= 0) {
-            setToast({ type: 'danger', message: 'Montant invalide' });
+            setToast({ type: 'danger', message: t('care.invoiceForm.invalidAmount') });
             return;
         }
         const res = await api.post(`/v1/clinic/invoices/${id}/pay`, { ...payment, amount }, token);
         if (res.success) {
-            setToast({ type: 'success', message: res.data?.status === 'paid' ? 'Facture soldée' : 'Paiement partiel enregistré' });
+            setToast({ type: 'success', message: res.data?.status === 'paid' ? t('care.invoiceForm.paidInFull') : t('care.invoiceForm.partialPayment') });
             setPayment(null);
             loadInvoice();
         } else {
-            setToast({ type: 'danger', message: res.message || 'Erreur' });
+            setToast({ type: 'danger', message: res.message || t('common.error') });
         }
     };
 
-    if (loading) return <div className="loading-container"><div className="spinner-border text-success" /><p>Chargement...</p></div>;
+    if (loading) return <div className="loading-container"><div className="spinner-border text-success" /><p>{t('common.loading')}</p></div>;
 
     return (
         <div className="container-fluid">
@@ -162,14 +167,14 @@ const InvoiceForm = () => {
             )}
 
             <div className="rv-breadcrumb">
-                <Link to="/dashboard">Accueil</Link>
+                <Link to="/dashboard">{t('nav.home')}</Link>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
-                <Link to="/clinic/invoices">Factures</Link>
+                <Link to="/clinic/invoices">{t('nav.invoices')}</Link>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
-                <span>{isEdit ? 'Modifier' : 'Nouvelle'}</span>
+                <span>{isEdit ? t('common.edit') : t('care.common.newFeminine')}</span>
             </div>
             <div className="page-title-bar">
-                <h4><i className="fas fa-file-invoice me-2" />{isEdit ? 'Modifier la facture' : 'Nouvelle facture'}</h4>
+                <h4><i className="fas fa-file-invoice me-2" />{isEdit ? t('care.invoiceForm.editTitle') : t('care.invoiceForm.newTitle')}</h4>
                 <div className="d-flex gap-2">
                     {isEdit && (
                         <DownloadButton endpoint={`/v1/clinic/exports/invoices/${id}/pdf`} inline
@@ -178,22 +183,22 @@ const InvoiceForm = () => {
                         </DownloadButton>
                     )}
                     <Link to="/clinic/invoices" className="btn btn-outline-secondary btn-sm">
-                        <i className="fas fa-arrow-left me-1" />Retour à la liste
+                        <i className="fas fa-arrow-left me-1" />{t('common.backToList')}
                     </Link>
                 </div>
             </div>
 
             <form onSubmit={handleSubmit}>
                 <div className="card form-card mb-3">
-                    <div className="card-header"><h6 className="mb-0"><i className="fas fa-user me-2"></i>Client & Dates</h6></div>
+                    <div className="card-header"><h6 className="mb-0"><i className="fas fa-user me-2"></i>{t('care.invoiceForm.clientAndDates')}</h6></div>
                     <div className="card-body">
                         <div className="row g-3">
                             <div className="col-md-5 position-relative">
-                                <label className="form-label">Client *</label>
+                                <label className="form-label">{t('care.invoiceForm.client')}</label>
                                 <input type="text" className="form-control" value={partySearch}
                                     onChange={e => searchParties(e.target.value)}
                                     onFocus={() => partyResults.length > 0 && setShowPartyDropdown(true)}
-                                    placeholder="Rechercher un client..." required={!form.party_id} />
+                                    placeholder={t('care.invoiceForm.clientPlaceholder')} required={!form.party_id} />
                                 {selectedParty && <small className="text-success"><i className="fas fa-check me-1"></i>{selectedParty.display_name}</small>}
                                 {showPartyDropdown && partyResults.length > 0 && (
                                     <ul className="list-group position-absolute w-100" style={{ zIndex: 1000, maxHeight: 200, overflowY: 'auto' }}>
@@ -207,19 +212,19 @@ const InvoiceForm = () => {
                                 )}
                             </div>
                             <div className="col-md-2">
-                                <label className="form-label">Animal (réf.)</label>
+                                <label className="form-label">{t('care.invoiceForm.animalRef')}</label>
                                 <input type="text" className="form-control" name="animal_id" value={form.animal_id} onChange={handleChange} placeholder="ID" />
                             </div>
                             <div className="col-md-2">
-                                <label className="form-label">Date facture *</label>
+                                <label className="form-label">{t('care.invoiceForm.invoiceDate')}</label>
                                 <input type="date" className="form-control" name="invoice_date" value={form.invoice_date} onChange={handleChange} required />
                             </div>
                             <div className="col-md-2">
-                                <label className="form-label">Échéance</label>
+                                <label className="form-label">{t('care.invoiceForm.dueDate')}</label>
                                 <input type="date" className="form-control" name="due_date" value={form.due_date} onChange={handleChange} />
                             </div>
                             <div className="col-md-1">
-                                <label className="form-label">Devise</label>
+                                <label className="form-label">{t('care.invoiceForm.currency')}</label>
                                 <select className="form-select" name="currency" value={form.currency} onChange={handleChange}>
                                     <option value="XAF">XAF</option>
                                     <option value="EUR">EUR</option>
@@ -232,9 +237,9 @@ const InvoiceForm = () => {
 
                 <div className="card form-card mb-3">
                     <div className="card-header d-flex justify-content-between align-items-center">
-                        <h6 className="mb-0"><i className="fas fa-list me-2"></i>Lignes</h6>
+                        <h6 className="mb-0"><i className="fas fa-list me-2"></i>{t('care.invoiceForm.lines')}</h6>
                         <button type="button" className="btn btn-sm btn-outline-primary" onClick={addLine}>
-                            <i className="fas fa-plus me-1"></i>Ajouter
+                            <i className="fas fa-plus me-1"></i>{t('common.add')}
                         </button>
                     </div>
                     <div className="card-body p-0">
@@ -242,12 +247,12 @@ const InvoiceForm = () => {
                             <table className="table mb-0">
                                 <thead className="table-light">
                                     <tr>
-                                        <th style={{ minWidth: 200 }}>Description</th>
-                                        <th style={{ width: 90 }}>Qté</th>
-                                        <th style={{ width: 120 }}>Prix unit.</th>
-                                        <th style={{ width: 90 }}>Remise %</th>
-                                        <th style={{ width: 90 }}>TVA %</th>
-                                        <th style={{ width: 120 }}>Total</th>
+                                        <th style={{ minWidth: 200 }}>{t('care.invoiceForm.description')}</th>
+                                        <th style={{ width: 90 }}>{t('care.invoiceForm.qty')}</th>
+                                        <th style={{ width: 120 }}>{t('care.invoiceForm.unitPrice')}</th>
+                                        <th style={{ width: 90 }}>{t('care.invoiceForm.discountPercent')}</th>
+                                        <th style={{ width: 90 }}>{t('care.invoiceForm.vatPercent')}</th>
+                                        <th style={{ width: 120 }}>{t('common.total')}</th>
                                         <th style={{ width: 50 }}></th>
                                     </tr>
                                 </thead>
@@ -271,10 +276,10 @@ const InvoiceForm = () => {
                                     ))}
                                 </tbody>
                                 <tfoot className="table-light">
-                                    <tr><td colSpan="5" className="text-end">Sous-total</td><td className="text-end fw-bold">{formatAmount(subtotal)}</td><td></td></tr>
-                                    <tr><td colSpan="5" className="text-end">Remise</td><td className="text-end text-danger">-{formatAmount(totalDiscount)}</td><td></td></tr>
-                                    <tr><td colSpan="5" className="text-end">TVA</td><td className="text-end">{formatAmount(totalTax)}</td><td></td></tr>
-                                    <tr><td colSpan="5" className="text-end fs-5">Total TTC</td><td className="text-end fs-5 fw-bold">{formatAmount(grandTotal)} {form.currency}</td><td></td></tr>
+                                    <tr><td colSpan="5" className="text-end">{t('care.invoiceForm.subtotal')}</td><td className="text-end fw-bold">{formatAmount(subtotal)}</td><td></td></tr>
+                                    <tr><td colSpan="5" className="text-end">{t('care.invoiceForm.discount')}</td><td className="text-end text-danger">-{formatAmount(totalDiscount)}</td><td></td></tr>
+                                    <tr><td colSpan="5" className="text-end">{t('care.invoiceForm.vat')}</td><td className="text-end">{formatAmount(totalTax)}</td><td></td></tr>
+                                    <tr><td colSpan="5" className="text-end fs-5">{t('care.invoiceForm.totalInclTax')}</td><td className="text-end fs-5 fw-bold">{formatAmount(grandTotal)} {form.currency}</td><td></td></tr>
                                 </tfoot>
                             </table>
                         </div>
@@ -283,26 +288,26 @@ const InvoiceForm = () => {
 
                 <div className="card form-card mb-3">
                     <div className="card-body">
-                        <label className="form-label">Notes</label>
+                        <label className="form-label">{t('common.notes')}</label>
                         <textarea className="form-control" name="notes" value={form.notes} onChange={handleChange} rows="2"></textarea>
                     </div>
                 </div>
 
                 <div className="d-flex gap-2">
                     <button type="submit" className="btn btn-rv-primary" disabled={saving}>
-                        {saving ? <><span className="spinner-border spinner-border-sm me-1"></span>Enregistrement...</> : <><i className="fas fa-save me-1"></i>Enregistrer</>}
+                        {saving ? <><span className="spinner-border spinner-border-sm me-1"></span>{t('common.saving')}</> : <><i className="fas fa-save me-1"></i>{t('common.save')}</>}
                     </button>
                     {isEdit && !['paid', 'cancelled', 'refunded'].includes(invoiceMeta.status) && !payment && !mobileMoney && (
                         <>
                             <button type="button" className="btn btn-success" onClick={openPayment}>
-                                <i className="fas fa-money-bill-wave me-1"></i>Enregistrer un paiement
+                                <i className="fas fa-money-bill-wave me-1"></i>{t('care.invoiceForm.recordPayment')}
                             </button>
                             <button type="button" className="btn btn-warning" onClick={() => setMobileMoney(true)} disabled={balanceDue <= 0}>
                                 <i className="fas fa-mobile-alt me-1"></i>Mobile Money
                             </button>
                         </>
                     )}
-                    <Link to="/clinic/invoices" className="btn btn-outline-secondary">Annuler</Link>
+                    <Link to="/clinic/invoices" className="btn btn-outline-secondary">{t('common.cancel')}</Link>
                 </div>
 
                 {isEdit && mobileMoney && (
@@ -312,41 +317,36 @@ const InvoiceForm = () => {
                         currency={form.currency}
                         defaultPhone={invoiceMeta.phone}
                         onClose={() => setMobileMoney(false)}
-                        onPaid={() => { setToast({ type: 'success', message: 'Paiement Mobile Money reçu et enregistré' }); setMobileMoney(false); loadInvoice(); }}
+                        onPaid={() => { setToast({ type: 'success', message: t('care.invoiceForm.mobileMoneyReceived') }); setMobileMoney(false); loadInvoice(); }}
                     />
                 )}
 
                 {isEdit && payment && (
                     <div className="card form-card mt-3">
-                        <div className="card-header"><h6 className="mb-0"><i className="fas fa-money-bill-wave me-2"></i>Paiement (reste à payer : {balanceDue.toLocaleString('fr-FR')} {form.currency})</h6></div>
+                        <div className="card-header"><h6 className="mb-0"><i className="fas fa-money-bill-wave me-2"></i>{t('care.invoiceForm.paymentBalance', { amount: balanceDue.toLocaleString(i18n.language), currency: form.currency })}</h6></div>
                         <div className="card-body">
                             <div className="row g-3 align-items-end">
                                 <div className="col-md-3">
-                                    <label className="form-label">Montant *</label>
+                                    <label className="form-label">{t('care.invoiceForm.amountRequired')}</label>
                                     <input type="number" min="0" step="any" className="form-control" value={payment.amount}
                                         onChange={e => setPayment(prev => ({ ...prev, amount: e.target.value }))} />
                                 </div>
                                 <div className="col-md-3">
-                                    <label className="form-label">Mode de paiement</label>
+                                    <label className="form-label">{t('care.invoiceForm.paymentMethod')}</label>
                                     <select className="form-select" value={payment.payment_method}
                                         onChange={e => setPayment(prev => ({ ...prev, payment_method: e.target.value }))}>
-                                        <option value="cash">Espèces</option>
-                                        <option value="mobile_money">Mobile Money</option>
-                                        <option value="card">Carte</option>
-                                        <option value="bank_transfer">Virement</option>
-                                        <option value="cheque">Chèque</option>
-                                        <option value="credit">Crédit</option>
+                                        {PAYMENT_METHODS.map(m => <option key={m} value={m}>{t(`enums.paymentMethod.${m}`)}</option>)}
                                     </select>
                                 </div>
                                 <div className="col-md-3">
-                                    <label className="form-label">Référence</label>
+                                    <label className="form-label">{t('care.invoiceForm.reference')}</label>
                                     <input type="text" className="form-control" value={payment.payment_reference}
                                         onChange={e => setPayment(prev => ({ ...prev, payment_reference: e.target.value }))}
-                                        placeholder="N° transaction..." />
+                                        placeholder={t('care.invoiceForm.referencePlaceholder')} />
                                 </div>
                                 <div className="col-md-3 d-flex gap-2">
-                                    <button type="button" className="btn btn-success" onClick={handlePay}><i className="fas fa-check me-1"></i>Valider</button>
-                                    <button type="button" className="btn btn-outline-secondary" onClick={() => setPayment(null)}>Fermer</button>
+                                    <button type="button" className="btn btn-success" onClick={handlePay}><i className="fas fa-check me-1"></i>{t('care.invoiceForm.validate')}</button>
+                                    <button type="button" className="btn btn-outline-secondary" onClick={() => setPayment(null)}>{t('common.close')}</button>
                                 </div>
                             </div>
                         </div>
@@ -355,17 +355,17 @@ const InvoiceForm = () => {
 
                 {isEdit && invoiceMeta.payments.length > 0 && (
                     <div className="card form-card mt-3">
-                        <div className="card-header"><h6 className="mb-0"><i className="fas fa-receipt me-2"></i>Paiements reçus ({totalPaid.toLocaleString('fr-FR')} {form.currency})</h6></div>
+                        <div className="card-header"><h6 className="mb-0"><i className="fas fa-receipt me-2"></i>{t('care.invoiceForm.paymentsReceived', { amount: totalPaid.toLocaleString(i18n.language), currency: form.currency })}</h6></div>
                         <div className="card-body p-0">
                             <table className="table table-sm mb-0">
-                                <thead><tr><th>Date</th><th>Mode</th><th>Référence</th><th className="text-end">Montant</th></tr></thead>
+                                <thead><tr><th>{t('common.date')}</th><th>{t('care.invoiceForm.mode')}</th><th>{t('care.invoiceForm.reference')}</th><th className="text-end">{t('care.invoiceForm.amount')}</th></tr></thead>
                                 <tbody>
                                     {invoiceMeta.payments.map(p => (
                                         <tr key={p.id}>
-                                            <td>{p.payment_date ? new Date(p.payment_date).toLocaleDateString('fr-FR') : '-'}</td>
-                                            <td>{p.payment_method}</td>
+                                            <td>{p.payment_date ? new Date(p.payment_date).toLocaleDateString(i18n.language) : '-'}</td>
+                                            <td>{PAYMENT_METHODS.includes(p.payment_method) ? t(`enums.paymentMethod.${p.payment_method}`) : p.payment_method}</td>
                                             <td>{p.payment_reference || '-'}</td>
-                                            <td className="text-end">{Number(p.amount).toLocaleString('fr-FR')}</td>
+                                            <td className="text-end">{Number(p.amount).toLocaleString(i18n.language)}</td>
                                         </tr>
                                     ))}
                                 </tbody>

@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import i18n from '../i18n';
 
 class ErrorBoundary extends React.Component {
   constructor(props) {
@@ -32,22 +33,22 @@ class ErrorBoundary extends React.Component {
             <div className="mb-4">
               <i className="fas fa-exclamation-triangle text-warning" style={{ fontSize: '4rem' }}></i>
             </div>
-            <h2 className="mb-3">Une erreur est survenue</h2>
+            <h2 className="mb-3">{i18n.t('ui.errorBoundary.title')}</h2>
             <p className="text-muted mb-4">
-              Quelque chose s'est mal passe. Veuillez recharger la page ou retourner au tableau de bord.
+              {i18n.t('ui.errorBoundary.text')}
             </p>
             <div className="d-flex gap-3 justify-content-center mb-4">
               <button className="btn btn-success" onClick={this.handleReload}>
-                <i className="fas fa-sync-alt me-2"></i>Recharger la page
+                <i className="fas fa-sync-alt me-2"></i>{i18n.t('ui.errorBoundary.reload')}
               </button>
               <Link to="/dashboard" className="btn btn-outline-secondary" onClick={() => this.setState({ hasError: false, error: null, errorInfo: null })}>
-                <i className="fas fa-home me-2"></i>Retour au tableau de bord
+                <i className="fas fa-home me-2"></i>{i18n.t('ui.errorBoundary.backToDashboard')}
               </Link>
             </div>
             <div className="mt-3">
               <button className="btn btn-sm btn-link text-muted" onClick={this.toggleDetails}>
                 <i className={`fas fa-chevron-${this.state.showDetails ? 'up' : 'down'} me-1`}></i>
-                Details techniques
+                {i18n.t('ui.errorBoundary.details')}
               </button>
               {this.state.showDetails && (
                 <div className="mt-2 text-start">

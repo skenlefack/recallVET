@@ -1,17 +1,20 @@
 import { useState, useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { api, getToken, API_URL } from '../../services/api'
 import { useAuth } from '../../context/AuthContext'
 
+// Labels in settings.profile.notificationTypes
 const NOTIFICATION_TYPES = [
-  { event_type: 'appointment_created', label: 'Rendez-vous cree' },
-  { event_type: 'appointment_cancelled', label: 'Rendez-vous annule' },
-  { event_type: 'encounter_signed', label: 'Consultation signee' },
-  { event_type: 'stock_low', label: 'Stock bas' },
-  { event_type: 'prescription_created', label: 'Ordonnance creee' }
+  { event_type: 'appointment_created' },
+  { event_type: 'appointment_cancelled' },
+  { event_type: 'encounter_signed' },
+  { event_type: 'stock_low' },
+  { event_type: 'prescription_created' }
 ]
 
 export default function Profile() {
+  const { t } = useTranslation()
   const { user } = useAuth()
   const [form, setForm] = useState({ first_name: '', last_name: '', phone: '', preferred_language: 'fr' })
   const [passwordForm, setPasswordForm] = useState({ current_password: '', new_password: '', confirm_password: '' })
@@ -63,7 +66,7 @@ export default function Profile() {
   const handlePasswordChange = async (e) => {
     e.preventDefault()
     if (passwordForm.new_password !== passwordForm.confirm_password) {
-      return setToast({ type: 'danger', message: 'Les mots de passe ne correspondent pas' })
+      return setToast({ type: 'danger', message: t('auth.passwordMismatch') })
     }
     setLoading(true)
     const res = await api.put('/account/password', passwordForm, getToken())
@@ -90,10 +93,10 @@ export default function Profile() {
     if (res.success) {
       setAvatarUrl(res.data.avatar_url)
       setAvatarPreview(null)
-      setToast({ type: 'success', message: 'Avatar mis a jour.' })
+      setToast({ type: 'success', message: t('settings.profile.avatarUpdated') })
     } else {
       setAvatarPreview(null)
-      setToast({ type: 'danger', message: res.message || 'Erreur lors du telechargement.' })
+      setToast({ type: 'danger', message: res.message || t('settings.profile.uploadError') })
     }
   }
 
@@ -128,7 +131,7 @@ export default function Profile() {
     }))
     const res = await api.put('/v1/notifications/preferences', { preferences }, getToken())
     setNotifLoading(false)
-    setToast({ type: res.success ? 'success' : 'danger', message: res.success ? 'Preferences mises a jour.' : (res.message || 'Erreur') })
+    setToast({ type: res.success ? 'success' : 'danger', message: res.success ? t('settings.profile.preferencesUpdated') : (res.message || t('common.error')) })
   }
 
   const avatarSrc = resolveAvatarSrc()
@@ -136,14 +139,14 @@ export default function Profile() {
   return (
     <div>
       <div className="rv-breadcrumb">
-        <Link to="/dashboard">Accueil</Link>
+        <Link to="/dashboard">{t('nav.home')}</Link>
         <span className="separator"><i className="fas fa-chevron-right" /></span>
-        <Link to="/settings">Parametres</Link>
+        <Link to="/settings">{t('nav.settings')}</Link>
         <span className="separator"><i className="fas fa-chevron-right" /></span>
-        <span>Profil</span>
+        <span>{t('nav.profile')}</span>
       </div>
       <div className="page-title-bar">
-        <h4><i className="fas fa-user-cog me-2" />Profil</h4>
+        <h4><i className="fas fa-user-cog me-2" />{t('nav.profile')}</h4>
       </div>
 
       {toast && (
@@ -156,12 +159,12 @@ export default function Profile() {
       <div className="row g-4">
         <div className="col-lg-6">
           <div className="card form-card">
-            <div className="card-header"><i className="fas fa-id-badge me-2"></i>Informations personnelles</div>
+            <div className="card-header"><i className="fas fa-id-badge me-2"></i>{t('settings.profile.personalInfo')}</div>
             <div className="card-body">
               <div className="text-center mb-4">
                 <div className="position-relative d-inline-block">
                   {avatarSrc ? (
-                    <img src={avatarSrc} alt="Avatar"
+                    <img src={avatarSrc} alt={t('settings.profile.avatar')}
                       className="rounded-circle object-fit-cover"
                       style={{ width: 80, height: 80, cursor: 'pointer' }}
                       onClick={() => avatarInputRef.current?.click()} />
@@ -181,7 +184,7 @@ export default function Profile() {
                     className="btn btn-sm btn-outline-secondary rounded-circle position-absolute"
                     style={{ bottom: -4, right: -4, width: 28, height: 28, padding: 0 }}
                     onClick={() => avatarInputRef.current?.click()}
-                    title="Changer l'avatar">
+                    title={t('settings.profile.changeAvatar')}>
                     <i className="fas fa-camera" style={{ fontSize: '0.7rem' }} />
                   </button>
                 </div>
@@ -191,30 +194,30 @@ export default function Profile() {
               </div>
               <form onSubmit={handleSave}>
                 <div className="mb-3">
-                  <label className="form-label">Prenom</label>
+                  <label className="form-label">{t('auth.firstName')}</label>
                   <input className="form-control" value={form.first_name || ''} onChange={e => setForm({ ...form, first_name: e.target.value })} required />
                 </div>
                 <div className="mb-3">
-                  <label className="form-label">Nom</label>
+                  <label className="form-label">{t('auth.lastName')}</label>
                   <input className="form-control" value={form.last_name || ''} onChange={e => setForm({ ...form, last_name: e.target.value })} required />
                 </div>
                 <div className="mb-3">
-                  <label className="form-label">Email</label>
+                  <label className="form-label">{t('auth.email')}</label>
                   <input className="form-control" value={form.email || ''} disabled />
                 </div>
                 <div className="mb-3">
-                  <label className="form-label">Telephone</label>
+                  <label className="form-label">{t('auth.phone')}</label>
                   <input className="form-control" value={form.phone || ''} onChange={e => setForm({ ...form, phone: e.target.value })} />
                 </div>
                 <div className="mb-3">
-                  <label className="form-label">Langue</label>
+                  <label className="form-label">{t('header.language')}</label>
                   <select className="form-select" value={form.preferred_language || 'fr'} onChange={e => setForm({ ...form, preferred_language: e.target.value })}>
-                    <option value="fr">Francais</option>
+                    <option value="fr">Français</option>
                     <option value="en">English</option>
                   </select>
                 </div>
                 <button type="submit" className="btn btn-rv-primary" disabled={loading}>
-                  <i className="fas fa-save me-2"></i>Enregistrer
+                  <i className="fas fa-save me-2"></i>{t('common.save')}
                 </button>
               </form>
             </div>
@@ -223,33 +226,33 @@ export default function Profile() {
 
         <div className="col-lg-6">
           <div className="card form-card">
-            <div className="card-header"><i className="fas fa-shield-alt me-2"></i>Changer le mot de passe</div>
+            <div className="card-header"><i className="fas fa-shield-alt me-2"></i>{t('settings.profile.changePassword')}</div>
             <div className="card-body">
               <form onSubmit={handlePasswordChange}>
                 <div className="mb-3">
-                  <label className="form-label">Mot de passe actuel</label>
+                  <label className="form-label">{t('settings.profile.currentPassword')}</label>
                   <input type="password" className="form-control" value={passwordForm.current_password}
                     onChange={e => setPasswordForm({ ...passwordForm, current_password: e.target.value })} required />
                 </div>
                 <div className="mb-3">
-                  <label className="form-label">Nouveau mot de passe</label>
+                  <label className="form-label">{t('auth.newPassword')}</label>
                   <input type="password" className="form-control" value={passwordForm.new_password}
                     onChange={e => setPasswordForm({ ...passwordForm, new_password: e.target.value })} required />
                 </div>
                 <div className="mb-3">
-                  <label className="form-label">Confirmer</label>
+                  <label className="form-label">{t('auth.confirmShort')}</label>
                   <input type="password" className="form-control" value={passwordForm.confirm_password}
                     onChange={e => setPasswordForm({ ...passwordForm, confirm_password: e.target.value })} required />
                 </div>
                 <button type="submit" className="btn btn-outline-warning" disabled={loading}>
-                  <i className="fas fa-key me-2"></i>Changer
+                  <i className="fas fa-key me-2"></i>{t('settings.profile.change')}
                 </button>
               </form>
             </div>
           </div>
 
           <div className="card form-card mt-4">
-            <div className="card-header"><i className="fas fa-bell me-2"></i>Preferences de notifications</div>
+            <div className="card-header"><i className="fas fa-bell me-2"></i>{t('settings.profile.notificationPreferences')}</div>
             <div className="card-body">
               {NOTIFICATION_TYPES.map(nt => (
                 <div key={nt.event_type} className="form-check form-switch mb-3">
@@ -258,13 +261,13 @@ export default function Profile() {
                     checked={notifPrefs[nt.event_type] !== false}
                     onChange={() => handleNotifToggle(nt.event_type)} />
                   <label className="form-check-label" htmlFor={`notif-${nt.event_type}`}>
-                    {nt.label}
+                    {t(`settings.profile.notificationTypes.${nt.event_type}`)}
                   </label>
                 </div>
               ))}
               <button type="button" className="btn btn-rv-primary" disabled={notifLoading}
                 onClick={saveNotifPreferences}>
-                <i className="fas fa-save me-2"></i>Enregistrer les preferences
+                <i className="fas fa-save me-2"></i>{t('settings.profile.savePreferences')}
               </button>
             </div>
           </div>

@@ -1,3 +1,7 @@
+import { useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
+
+// French names are the fallback when the browser cannot name a region in the current language
 const AFRICAN_COUNTRIES = [
   { code: 'DZ', name: 'Algerie' }, { code: 'AO', name: 'Angola' }, { code: 'BJ', name: 'Benin' },
   { code: 'BW', name: 'Botswana' }, { code: 'BF', name: 'Burkina Faso' }, { code: 'BI', name: 'Burundi' },
@@ -20,10 +24,23 @@ const AFRICAN_COUNTRIES = [
 ]
 
 export default function CountrySelect({ value, onChange, className = 'form-select', disabled = false }) {
+  const { t, i18n } = useTranslation()
+  const lang = i18n.language
+  // Country names in the interface language (Intl.DisplayNames), sorted in that language
+  const countries = useMemo(() => {
+    let names = null
+    try { names = new Intl.DisplayNames([lang, 'fr'], { type: 'region' }) } catch { /* unsupported: keep French names */ }
+    const list = AFRICAN_COUNTRIES.map(c => {
+      let name = c.name
+      try { name = names?.of(c.code) || c.name } catch { /* keep the fallback */ }
+      return { code: c.code, name }
+    })
+    return list.sort((a, b) => a.name.localeCompare(b.name, lang))
+  }, [lang])
   return (
     <select className={className} value={value || 'CM'} onChange={onChange} disabled={disabled}>
-      <option value="">-- Pays --</option>
-      {AFRICAN_COUNTRIES.sort((a, b) => a.name.localeCompare(b.name)).map(c => (
+      <option value="">{t('ui.countrySelect.placeholder')}</option>
+      {countries.map(c => (
         <option key={c.code} value={c.code}>{c.name}</option>
       ))}
     </select>

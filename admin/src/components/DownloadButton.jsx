@@ -1,12 +1,14 @@
 import React, { useState } from 'react'
 import { api } from '../services/api'
 import useConfirm from '../hooks/useConfirm'
+import { useTranslation } from 'react-i18next'
 
 /**
  * Button that downloads an authenticated API resource (CSV/PDF/attachment).
  * Use instead of <a href={apiUrl}>, which cannot send the Authorization header.
  */
 export default function DownloadButton({ endpoint, filename, inline = false, className = 'btn btn-outline-secondary btn-sm', title, children }) {
+  const { t } = useTranslation()
   const [busy, setBusy] = useState(false)
   const { alert, dialog } = useConfirm()
 
@@ -18,7 +20,7 @@ export default function DownloadButton({ endpoint, filename, inline = false, cla
     setBusy(false)
     if (!res.success) {
       if (targetWindow) targetWindow.close()
-      alert({ title: 'Téléchargement', message: res.message || 'Téléchargement impossible' })
+      alert({ title: t('ui.download.title'), message: res.message || t('ui.download.failed') })
     }
   }
 

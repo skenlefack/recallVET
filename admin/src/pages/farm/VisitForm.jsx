@@ -1,10 +1,17 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { api, getToken } from '../../services/api';
+import { useTranslation } from 'react-i18next';
 import ConfirmModal, { apiErrorMessage } from '../../components/ConfirmModal';
 import DownloadButton from '../../components/DownloadButton';
 
+// VISIT_TYPE / VISIT_STATUS enums (backend/validators/enums.js), labels in enums.visitType / enums.visitStatus
+const VISIT_TYPES = ['routine', 'emergency', 'vaccination_campaign', 'inspection', 'follow_up', 'advisory'];
+const VISIT_STATUSES = ['planned', 'in_progress', 'completed', 'report_sent'];
+const FARM_TYPES = ['livestock', 'mixed', 'poultry', 'dairy', 'aquaculture', 'apiculture'];
+
 const VisitForm = () => {
+    const { t } = useTranslation();
     const { id } = useParams();
     const [searchParams] = useSearchParams();
     const navigate = useNavigate();
@@ -94,10 +101,10 @@ const VisitForm = () => {
             ? await api.put(`/v1/farm/visits/${id}`, payload, token)
             : await api.post('/v1/farm/visits', payload, token);
         if (res.success) {
-            setToast({ type: 'success', message: isEdit ? 'Visite mise à jour' : 'Visite enregistrée' });
+            setToast({ type: 'success', message: isEdit ? t('farm.visitForm.updated') : t('farm.visitForm.created') });
             setTimeout(() => navigate(form.farm_id ? `/farm/farms/${form.farm_id}` : '/farm/farms'), 1000);
         } else {
-            setToast({ type: 'danger', message: res.message || 'Erreur lors de la sauvegarde' });
+            setToast({ type: 'danger', message: res.message || t('common.saveError') });
         }
         setSaving(false);
     };
@@ -114,14 +121,14 @@ const VisitForm = () => {
             follow_up_date: form.follow_up_date || null
         }, token);
         setClosing(false);
-        if (!res.success) { setCloseError(apiErrorMessage(res, 'Impossible de clôturer la visite')); return; }
+        if (!res.success) { setCloseError(apiErrorMessage(res, t('farm.common.closeVisitFailed'))); return; }
         setShowClose(false);
         setSavedStatus('completed');
         setForm(prev => ({ ...prev, status: 'completed' }));
-        setToast({ type: 'success', message: res._queued ? 'Clôture enregistrée hors ligne' : 'Visite clôturée' });
+        setToast({ type: 'success', message: res._queued ? t('farm.visitForm.closedOffline') : t('farm.common.visitClosed') });
     };
 
-    if (loading) return <div className="loading-container"><div className="spinner-border text-success" /><p>Chargement...</p></div>;
+    if (loading) return <div className="loading-container"><div className="spinner-border text-success" /><p>{t('common.loading')}</p></div>;
 
     return (
         <div className="container-fluid">
@@ -134,36 +141,36 @@ const VisitForm = () => {
             )}
 
             <div className="rv-breadcrumb">
-                <Link to="/dashboard">Accueil</Link>
+                <Link to="/dashboard">{t('nav.home')}</Link>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
-                <Link to="/farm/farms">Visites</Link>
+                <Link to="/farm/visits">{t('nav.visits')}</Link>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
-                <span>{isEdit ? 'Modifier' : 'Nouvelle'}</span>
+                <span>{isEdit ? t('common.edit') : t('farm.common.newFeminine')}</span>
             </div>
             <div className="page-title-bar">
-                <h4><i className="fas fa-clipboard-check me-2" />{isEdit ? 'Modifier la visite' : 'Nouvelle visite'}</h4>
-                <Link to="/farm/farms" className="btn btn-outline-secondary btn-sm">
-                    <i className="fas fa-arrow-left me-1" />Retour à la liste
+                <h4><i className="fas fa-clipboard-check me-2" />{isEdit ? t('farm.visitForm.editTitle') : t('farm.visitForm.newTitle')}</h4>
+                <Link to="/farm/visits" className="btn btn-outline-secondary btn-sm">
+                    <i className="fas fa-arrow-left me-1" />{t('common.backToList')}
                 </Link>
             </div>
 
             <form onSubmit={handleSubmit}>
                 <div className="card form-card mb-3">
-                    <div className="card-header"><h6 className="mb-0"><i className="fas fa-tractor me-2"></i>Exploitation</h6></div>
+                    <div className="card-header"><h6 className="mb-0"><i className="fas fa-tractor me-2"></i>{t('farm.common.farm')}</h6></div>
                     <div className="card-body">
                         <div className="position-relative">
-                            <label className="form-label">Rechercher l'exploitation *</label>
+                            <label className="form-label">{t('farm.visitForm.searchFarm')} *</label>
                             <input type="text" className="form-control" value={farmSearch}
                                 onChange={e => searchFarms(e.target.value)}
                                 onFocus={() => farmResults.length > 0 && setShowFarmDropdown(true)}
-                                placeholder="Tapez le nom de l'exploitation..." required={!form.farm_id} />
+                                placeholder={t('farm.visitForm.farmPlaceholder')} required={!form.farm_id} />
                             {selectedFarm && <small className="text-success"><i className="fas fa-check me-1"></i>{selectedFarm.name}</small>}
                             {showFarmDropdown && farmResults.length > 0 && (
                                 <ul className="list-group position-absolute w-100" style={{ zIndex: 1000, maxHeight: 200, overflowY: 'auto' }}>
                                     {farmResults.map(f => (
                                         <li key={f.id} className="list-group-item list-group-item-action" style={{ cursor: 'pointer' }}
                                             onClick={() => selectFarm(f)}>
-                                            {f.name} <small className="text-muted">({f.farm_type || ''}) - {f.region || ''}</small>
+                                            {f.name} <small className="text-muted">({f.farm_type ? (FARM_TYPES.includes(f.farm_type) ? t(`enums.farmType.${f.farm_type}`) : f.farm_type) : ''}) - {f.region || ''}</small>
                                         </li>
                                     ))}
                                 </ul>
@@ -173,43 +180,35 @@ const VisitForm = () => {
                 </div>
 
                 <div className="card form-card mb-3">
-                    <div className="card-header"><h6 className="mb-0"><i className="fas fa-info-circle me-2"></i>Détails de la visite</h6></div>
+                    <div className="card-header"><h6 className="mb-0"><i className="fas fa-info-circle me-2"></i>{t('farm.visitForm.details')}</h6></div>
                     <div className="card-body">
                         <div className="row g-3">
                             <div className="col-md-3">
-                                <label className="form-label">Date de visite *</label>
+                                <label className="form-label">{t('farm.visitForm.visitDate')} *</label>
                                 <input type="date" className="form-control" name="visit_date" value={form.visit_date} onChange={handleChange} required />
                             </div>
                             <div className="col-md-3">
-                                <label className="form-label">Type de visite</label>
+                                <label className="form-label">{t('farm.visitForm.visitType')}</label>
                                 <select className="form-select" name="visit_type" value={form.visit_type} onChange={handleChange}>
-                                    <option value="routine">Routine</option>
-                                    <option value="emergency">Urgence</option>
-                                    <option value="vaccination_campaign">Campagne de vaccination</option>
-                                    <option value="inspection">Inspection</option>
-                                    <option value="follow_up">Suivi</option>
-                                    <option value="advisory">Conseil</option>
+                                    {VISIT_TYPES.map(k => <option key={k} value={k}>{t(`enums.visitType.${k}`)}</option>)}
                                 </select>
                             </div>
                             <div className="col-md-3">
-                                <label className="form-label">Statut</label>
+                                <label className="form-label">{t('common.status')}</label>
                                 <select className="form-select" name="status" value={form.status} onChange={handleChange}>
-                                    <option value="planned">Planifiée</option>
-                                    <option value="in_progress">En cours</option>
-                                    <option value="completed">Terminée</option>
-                                    <option value="report_sent">Rapport envoyé</option>
+                                    {VISIT_STATUSES.map(k => <option key={k} value={k}>{t(`enums.visitStatus.${k}`)}</option>)}
                                 </select>
                             </div>
                             <div className="col-md-3">
-                                <label className="form-label">Date de suivi</label>
+                                <label className="form-label">{t('farm.visitForm.followUpDate')}</label>
                                 <input type="date" className="form-control" name="follow_up_date" value={form.follow_up_date} onChange={handleChange} />
                             </div>
                             <div className="col-12">
-                                <label className="form-label">Constatations</label>
+                                <label className="form-label">{t('farm.visitForm.findings')}</label>
                                 <textarea className="form-control" name="findings" value={form.findings} onChange={handleChange} rows="4"></textarea>
                             </div>
                             <div className="col-12">
-                                <label className="form-label">Recommandations</label>
+                                <label className="form-label">{t('farm.visitForm.recommendations')}</label>
                                 <textarea className="form-control" name="recommendations" value={form.recommendations} onChange={handleChange} rows="4"></textarea>
                             </div>
                         </div>
@@ -218,27 +217,27 @@ const VisitForm = () => {
 
                 <div className="d-flex gap-2">
                     <button type="submit" className="btn btn-rv-primary" disabled={saving}>
-                        {saving ? <><span className="spinner-border spinner-border-sm me-1"></span>Enregistrement...</> : <><i className="fas fa-save me-1"></i>Enregistrer</>}
+                        {saving ? <><span className="spinner-border spinner-border-sm me-1"></span>{t('common.saving')}</> : <><i className="fas fa-save me-1"></i>{t('common.save')}</>}
                     </button>
                     {isEdit && !isClosed && (
                         <button type="button" className="btn btn-success" onClick={() => { setCloseError(null); setShowClose(true); }} disabled={saving || closing}>
-                            <i className="fas fa-check-double me-1"></i>Clôturer la visite
+                            <i className="fas fa-check-double me-1"></i>{t('farm.common.closeVisit')}
                         </button>
                     )}
                     {isEdit && (
                         <DownloadButton endpoint={`/v1/farm/exports/visits/${id}/pdf`} inline className="btn btn-outline-secondary">
-                            <i className="fas fa-file-pdf me-1"></i>Rapport PDF
+                            <i className="fas fa-file-pdf me-1"></i>{t('farm.common.pdfReport')}
                         </DownloadButton>
                     )}
-                    <Link to="/farm/farms" className="btn btn-outline-secondary">Annuler</Link>
+                    <Link to="/farm/visits" className="btn btn-outline-secondary">{t('common.cancel')}</Link>
                 </div>
             </form>
 
             <ConfirmModal
                 show={showClose}
-                title="Clôturer la visite"
-                message="La visite passera au statut « Terminée » avec les constatations et recommandations saisies ci-dessus."
-                confirmLabel="Clôturer"
+                title={t('farm.common.closeVisit')}
+                message={t('farm.visitForm.closeMessage')}
+                confirmLabel={t('farm.common.close')}
                 variant="success"
                 icon="fas fa-check-double"
                 busy={closing}

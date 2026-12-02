@@ -1,0 +1,128 @@
+{
+  "superAdmin": "Super Admin",
+  "subscriptionStatus": {
+    "active": "Activo",
+    "trialing": "Prueba",
+    "past_due": "Impagado",
+    "cancelled": "Cancelado",
+    "expired": "Caducado"
+  },
+  "toggle": {
+    "activateTitle": "Activar la clínica",
+    "deactivateTitle": "Desactivar la clínica",
+    "activateMessage": "¿Seguro que desea activar «{{name}}»?",
+    "deactivateMessage": "¿Seguro que desea desactivar «{{name}}»?",
+    "activate": "Activar",
+    "deactivate": "Desactivar",
+    "failed": "Acción imposible"
+  },
+  "fields": {
+    "name": "Nombre",
+    "email": "Email",
+    "plan": "Plan",
+    "practice": "Consultorio",
+    "country": "País",
+    "role": "Rol",
+    "createdOn": "Creado el",
+    "tenant": "Tenant"
+  },
+  "auditLog": {
+    "allTenants": "Todos los tenants",
+    "allEntities": "Todas las entidades",
+    "allActions": "Todas las acciones",
+    "from": "Desde",
+    "to": "Hasta",
+    "empty": "No se encontraron entradas",
+    "user": "Usuario",
+    "action": "Acción",
+    "entity": "Entidad",
+    "oldValues": "Anterior: {{fields}}",
+    "itemName": "entradas"
+  },
+  "contactList": {
+    "title": "Mensajes de contacto",
+    "searchPlaceholder": "Buscar por nombre, email o asunto...",
+    "loading": "Cargando mensajes...",
+    "empty": "No se encontraron mensajes",
+    "subject": "Asunto",
+    "message": "Mensaje",
+    "itemName": "mensajes"
+  },
+  "demoRequests": {
+    "title": "Solicitudes de demostración",
+    "searchPlaceholder": "Buscar por nombre o email...",
+    "loading": "Cargando solicitudes...",
+    "empty": "No se encontraron solicitudes",
+    "status": {
+      "new": "Nuevo",
+      "contacted": "Contactado",
+      "completed": "Completado",
+      "converted": "Convertido",
+      "cancelled": "Cancelado"
+    },
+    "markContacted": "Marcar como contactado",
+    "markCompleted": "Marcar como completado",
+    "itemName": "solicitudes"
+  },
+  "platform": {
+    "loadError": "No se pudo cargar el panel",
+    "activeTenants": "Tenants activos",
+    "activeSubscriptions": "Suscripciones activas",
+    "trials": "En prueba",
+    "recentSignups": "Registros recientes"
+  },
+  "subscriptions": {
+    "searchPlaceholder": "Buscar por tenant...",
+    "loading": "Cargando suscripciones...",
+    "empty": "No se encontraron suscripciones",
+    "start": "Inicio",
+    "end": "Fin",
+    "itemName": "suscripciones"
+  },
+  "tenantDetail": {
+    "loading": "Cargando el tenant...",
+    "loadError": "No se pudieron cargar los detalles del tenant.",
+    "information": "Información",
+    "slug": "Slug",
+    "address": "Dirección",
+    "trialStart": "Inicio de la prueba",
+    "trialEnd": "Fin de la prueba",
+    "periodStart": "Inicio del período",
+    "periodEnd": "Fin del período",
+    "billing": "Facturación",
+    "yearly": "Anual",
+    "monthly": "Mensual",
+    "price": "Precio",
+    "pricePerMonth": "{{price}} XAF/mes",
+    "noSubscription": "Sin suscripción",
+    "members": "Miembros del equipo",
+    "joinedOn": "Registrado el",
+    "noMembers": "No se encontraron miembros",
+    "owner": "Propietario",
+    "admin": "Admin"
+  },
+  "tenantList": {
+    "searchPlaceholder": "Buscar por nombre...",
+    "loading": "Cargando tenants...",
+    "empty": "No se encontraron tenants",
+    "created": "Creado",
+    "today": "Hoy",
+    "yesterday": "Ayer",
+    "daysAgo": "Hace {{days}} d",
+    "monthsAgo": "Hace {{months}} meses",
+    "itemName": "tenants"
+  },
+  "userList": {
+    "searchPlaceholder": "Buscar por nombre o email...",
+    "loading": "Cargando usuarios...",
+    "empty": "No se encontraron usuarios",
+    "roles": {
+      "superadmin": "Super Admin",
+      "admin": "Admin",
+      "veterinarian": "Veterinario",
+      "assistant": "Asistente",
+      "receptionist": "Recepcionista"
+    },
+    "itemName": "usuarios"
+  }
+}

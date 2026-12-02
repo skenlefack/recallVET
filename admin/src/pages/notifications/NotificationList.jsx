@@ -2,20 +2,21 @@ import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { api, getToken } from '../../services/api'
 import Pagination from '../../components/Pagination'
+import { useTranslation } from 'react-i18next'
 
-function timeAgo(dateStr) {
+function timeAgo(dateStr, t) {
   const now = new Date()
   const date = new Date(dateStr)
   const seconds = Math.floor((now - date) / 1000)
 
-  if (seconds < 60) return "A l'instant"
+  if (seconds < 60) return t('notifications.justNow')
   const minutes = Math.floor(seconds / 60)
-  if (minutes < 60) return `Il y a ${minutes} min`
+  if (minutes < 60) return t('notifications.minutesAgo', { count: minutes })
   const hours = Math.floor(minutes / 60)
-  if (hours < 24) return `Il y a ${hours}h`
+  if (hours < 24) return t('notifications.hoursAgo', { count: hours })
   const days = Math.floor(hours / 24)
-  if (days === 1) return 'Hier'
-  return `Il y a ${days} jours`
+  if (days === 1) return t('dashboard.yesterday')
+  return t('dashboard.daysAgo', { count: days })
 }
 
 function typeIcon(type) {
@@ -28,6 +29,7 @@ function typeIcon(type) {
 }
 
 export default function NotificationList() {
+  const { t } = useTranslation()
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)
   const [currentPage, setCurrentPage] = useState(1)
@@ -80,16 +82,16 @@ export default function NotificationList() {
   return (
     <div>
       <div className="rv-breadcrumb">
-        <Link to="/dashboard">Accueil</Link>
+        <Link to="/dashboard">{t('nav.home')}</Link>
         <span className="separator"><i className="fas fa-chevron-right" /></span>
-        <span>Notifications</span>
+        <span>{t('notifications.title')}</span>
       </div>
       <div className="page-title-bar">
-        <h4><i className="fas fa-bell" />Notifications <span className="badge bg-light text-dark ms-2" style={{fontSize:'0.75rem'}}>{totalItems}</span></h4>
+        <h4><i className="fas fa-bell" />{t('notifications.title')} <span className="badge bg-light text-dark ms-2" style={{fontSize:'0.75rem'}}>{totalItems}</span></h4>
         {unreadCount > 0 && (
           <button className="btn btn-outline-success btn-sm" onClick={handleMarkAllRead} disabled={markingAll}>
             <i className={`fas ${markingAll ? 'fa-spinner fa-spin' : 'fa-check-double'} me-1`} />
-            Marquer tout comme lu
+            {t('notifications.markAllRead')}
           </button>
         )}
       </div>
@@ -98,18 +100,18 @@ export default function NotificationList() {
         <div className="row g-2">
           <div className="col-md-3">
             <select className="form-select" value={filterType} onChange={handleFilterChange(setFilterType)}>
-              <option value="">Tous les types</option>
-              <option value="info">Info</option>
-              <option value="success">Succès</option>
-              <option value="warning">Avertissement</option>
-              <option value="error">Erreur</option>
+              <option value="">{t('insights.notificationList.allTypes')}</option>
+              <option value="info">{t('insights.notificationList.types.info')}</option>
+              <option value="success">{t('insights.notificationList.types.success')}</option>
+              <option value="warning">{t('insights.notificationList.types.warning')}</option>
+              <option value="error">{t('insights.notificationList.types.error')}</option>
             </select>
           </div>
           <div className="col-md-3">
             <select className="form-select" value={filterRead} onChange={handleFilterChange(setFilterRead)}>
-              <option value="">Toutes</option>
-              <option value="unread">Non lues</option>
-              <option value="read">Lues</option>
+              <option value="">{t('insights.notificationList.allReadStates')}</option>
+              <option value="unread">{t('insights.notificationList.unread')}</option>
+              <option value="read">{t('insights.notificationList.read')}</option>
             </select>
           </div>
         </div>
@@ -120,12 +122,12 @@ export default function NotificationList() {
           {loading ? (
             <div className="loading-container">
               <div className="spinner-border text-success" />
-              <p>Chargement des notifications...</p>
+              <p>{t('insights.notificationList.loading')}</p>
             </div>
           ) : items.length === 0 ? (
             <div className="empty-state">
               <i className="fas fa-bell-slash empty-icon" />
-              <p>Aucune notification</p>
+              <p>{t('notifications.empty')}</p>
             </div>
           ) : (
             <div className="list-group list-group-flush">
@@ -142,7 +144,7 @@ export default function NotificationList() {
                   <div className="flex-grow-1" style={{ minWidth: 0 }}>
                     <div className="d-flex justify-content-between align-items-start">
                       <div className={`${!n.is_read ? 'fw-bold' : ''}`}>{n.title}</div>
-                      <small className="text-muted ms-3 text-nowrap">{timeAgo(n.created_at)}</small>
+                      <small className="text-muted ms-3 text-nowrap">{timeAgo(n.created_at, t)}</small>
                     </div>
                     {n.body && (
                       <div className="text-muted small mt-1">{n.body}</div>
@@ -160,7 +162,7 @@ export default function NotificationList() {
       {totalItems > 0 && (
         <Pagination currentPage={currentPage} totalPages={Math.ceil(totalItems / itemsPerPage)}
           totalItems={totalItems} itemsPerPage={itemsPerPage}
-          onPageChange={setCurrentPage} itemName="notifications" />
+          onPageChange={setCurrentPage} itemName={t('insights.notificationList.itemName')} />
       )}
     </div>
   )

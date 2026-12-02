@@ -1,0 +1,80 @@
+{
+  "common": {
+    "stockAlerts": "تنبيهات المخزون"
+  },
+  "analytics": {
+    "loading": "جارٍ تحميل التحليلات...",
+    "title": "لوحة التحليلات",
+    "invoicesSub": "{{n}} فواتير",
+    "vetsSub": "{{n}} أطباء بيطريين",
+    "periodSub": "خلال الفترة",
+    "stockAlertsSub": "{{outOfStock}} نفاد · {{expiring}} قرب انتهاء الصلاحية",
+    "period": "الفترة:",
+    "periods": {
+      "d30": "30 يومًا",
+      "d90": "90 يومًا",
+      "m12": "12 شهرًا",
+      "custom": "مخصص"
+    },
+    "revenueTrend": "تطور رقم الأعمال",
+    "noDataPeriod": "لا توجد بيانات لهذه الفترة",
+    "revenueSeries": "الإيراد",
+    "monthAppointments": "مواعيد الشهر",
+    "noAppointments": "لا توجد مواعيد",
+    "pie": {
+      "scheduled": "مجدولة",
+      "completed": "مكتملة",
+      "cancelled": "ملغاة",
+      "noShow": "لم يحضروا"
+    },
+    "encountersByVet": "الاستشارات حسب الطبيب البيطري",
+    "noEncounters": "لا توجد استشارات",
+    "topProducts": "أكثر 10 منتجات مبيعًا",
+    "noSales": "لا توجد مبيعات",
+    "quantity": "الكمية",
+    "noVaccinations": "لا توجد تطعيمات",
+    "outOfStock": "نفاد المخزون",
+    "noOutOfStock": "لا يوجد نفاد في المخزون",
+    "stock": "المخزون",
+    "threshold": "الحد الأدنى",
+    "expiringSoon": "قرب انتهاء الصلاحية",
+    "noExpiring": "لا توجد منتجات قريبة من انتهاء الصلاحية",
+    "expiry": "انتهاء الصلاحية",
+    "qtyShort": "الكمية"
+  },
+  "multiClinic": {
+    "title": "عرض متعدد العيادات",
+    "noStructures": "لا توجد هياكل مهيأة. أضف هياكل من",
+    "settingsLink": "الإعدادات > المنشأة",
+    "subtitle": "{{n}} هيكل — عرض موحّد",
+    "todayAppointments": "مواعيد اليوم",
+    "monthRevenue": "إيرادات هذا الشهر",
+    "activeAnimals": "الحيوانات النشطة",
+    "sites": "{{n}} موقع",
+    "alerts": "{{n}} تنبيه",
+    "pending": "{{n}} قيد الانتظار",
+    "completed": "{{n}} مكتمل",
+    "currencyThisMonth": "{{currency}} هذا الشهر",
+    "invoices": "{{n}} فاتورة",
+    "structureType": {
+      "clinic": "عيادة",
+      "pharmacy": "صيدلية",
+      "farm_practice": "تربية المواشي",
+      "mixed": "مختلط"
+    }
+  },
+  "notificationList": {
+    "loading": "جارٍ تحميل الإشعارات...",
+    "allTypes": "جميع الأنواع",
+    "types": {
+      "info": "معلومات",
+      "success": "نجاح",
+      "warning": "تحذير",
+      "error": "خطأ"
+    },
+    "allReadStates": "الكل",
+    "unread": "غير مقروءة",
+    "itemName": "إشعارات",
+    "read": "مقروءة"
+  }
+}

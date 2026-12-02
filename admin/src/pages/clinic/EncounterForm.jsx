@@ -2,8 +2,10 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { api, getToken } from '../../services/api';
 import AttachmentPanel from '../../components/AttachmentPanel';
+import { useTranslation } from 'react-i18next';
 
 const EncounterForm = () => {
+    const { t } = useTranslation();
     const { id } = useParams();
     const [searchParams] = useSearchParams();
     const navigate = useNavigate();
@@ -140,10 +142,10 @@ const EncounterForm = () => {
             res = await api.post(`/v1/clinic/encounters/${encounterId}/sign`, {}, token);
         }
         if (res.success) {
-            setToast({ type: 'success', message: sign ? 'Consultation signée' : (isEdit ? 'Consultation mise à jour' : 'Consultation créée') });
+            setToast({ type: 'success', message: sign ? t('clinic.encounterForm.signed') : (isEdit ? t('clinic.encounterForm.updated') : t('clinic.encounterForm.created')) });
             setTimeout(() => navigate('/clinic/encounters'), 1000);
         } else {
-            setToast({ type: 'danger', message: res.message || 'Erreur lors de la sauvegarde' });
+            setToast({ type: 'danger', message: res.message || t('common.saveError') });
         }
         setSaving(false);
     };
@@ -210,7 +212,7 @@ const EncounterForm = () => {
         return { label: 'Faible', color: 'secondary', percent: Math.round(ratio * 100) };
     };
 
-    if (loading) return <div className="loading-container"><div className="spinner-border text-success" /><p>Chargement...</p></div>;
+    if (loading) return <div className="loading-container"><div className="spinner-border text-success" /><p>{t('common.loading')}</p></div>;
 
     return (
         <div className="container-fluid">
@@ -223,32 +225,32 @@ const EncounterForm = () => {
             )}
 
             <div className="rv-breadcrumb">
-                <Link to="/dashboard">Accueil</Link>
+                <Link to="/dashboard">{t('nav.home')}</Link>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
-                <Link to="/clinic/encounters">Consultations</Link>
+                <Link to="/clinic/encounters">{t('nav.encounters')}</Link>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
-                <span>{isEdit ? 'Modifier' : 'Nouvelle'}</span>
+                <span>{isEdit ? t('common.edit') : t('clinic.common.newFeminine')}</span>
             </div>
             <div className="page-title-bar">
-                <h4><i className="fas fa-notes-medical me-2" />{isEdit ? 'Modifier la consultation' : 'Nouvelle consultation'}</h4>
+                <h4><i className="fas fa-notes-medical me-2" />{isEdit ? t('clinic.encounterForm.editTitle') : t('clinic.encounterForm.newTitle')}</h4>
                 <Link to="/clinic/encounters" className="btn btn-outline-secondary btn-sm">
-                    <i className="fas fa-arrow-left me-1" />Retour à la liste
+                    <i className="fas fa-arrow-left me-1" />{t('common.backToList')}
                 </Link>
             </div>
 
             <form onSubmit={handleSubmit}>
                 {/* Patient */}
                 <div className="card form-card mb-3">
-                    <div className="card-header"><h6 className="mb-0"><i className="fas fa-paw me-2"></i>Patient</h6></div>
+                    <div className="card-header"><h6 className="mb-0"><i className="fas fa-paw me-2"></i>{t('clinic.common.patient')}</h6></div>
                     <div className="card-body">
                         <div className="row g-3">
                             <div className="col-md-6 position-relative">
-                                <label className="form-label">Rechercher l'animal *</label>
+                                <label className="form-label">{t('clinic.common.searchAnimal')} *</label>
                                 <input type="text" className="form-control" value={animalSearch}
                                     onChange={e => searchAnimals(e.target.value)}
                                     onFocus={() => animalResults.length > 0 && setShowAnimalDropdown(true)}
-                                    placeholder="Tapez le nom de l'animal..." required={!form.animal_id} />
-                                {selectedAnimal && <small className="text-success"><i className="fas fa-check me-1"></i>{selectedAnimal.name} - Propriétaire: {selectedAnimal.owner_name || 'N/A'}</small>}
+                                    placeholder={t('clinic.common.animalPlaceholder')} required={!form.animal_id} />
+                                {selectedAnimal && <small className="text-success"><i className="fas fa-check me-1"></i>{t('clinic.common.selectedAnimalOwner', { name: selectedAnimal.name, owner: selectedAnimal.owner_name || t('clinic.common.notAvailable') })}</small>}
                                 {showAnimalDropdown && animalResults.length > 0 && (
                                     <ul className="list-group position-absolute w-100" style={{ zIndex: 1000, maxHeight: 200, overflowY: 'auto' }}>
                                         {animalResults.map(a => (
@@ -261,24 +263,24 @@ const EncounterForm = () => {
                                 )}
                             </div>
                             <div className="col-md-3">
-                                <label className="form-label">Date *</label>
+                                <label className="form-label">{t('common.date')} *</label>
                                 <input type="date" className="form-control" name="encounter_date" value={form.encounter_date} onChange={handleChange} required />
                             </div>
                             <div className="col-md-3">
-                                <label className="form-label">Vétérinaire</label>
+                                <label className="form-label">{t('clinic.common.vet')}</label>
                                 <select className="form-select" name="vet_user_id" value={form.vet_user_id} onChange={handleChange}>
-                                    <option value="">Moi-même</option>
+                                    <option value="">{t('clinic.encounterForm.myself')}</option>
                                     {vets.map(v => <option key={v.id} value={v.id}>{v.first_name} {v.last_name}</option>)}
                                 </select>
                             </div>
                             <div className="col-md-3">
-                                <label className="form-label">Type</label>
+                                <label className="form-label">{t('clinic.common.type')}</label>
                                 <select className="form-select" name="encounter_type" value={form.encounter_type} onChange={handleChange}>
-                                    <option value="consultation">Consultation</option>
-                                    <option value="emergency">Urgence</option>
-                                    <option value="follow_up">Suivi</option>
-                                    <option value="surgery">Chirurgie</option>
-                                    <option value="vaccination">Vaccination</option>
+                                    <option value="consultation">{t('enums.appointmentType.consultation')}</option>
+                                    <option value="emergency">{t('enums.appointmentType.emergency')}</option>
+                                    <option value="follow_up">{t('enums.appointmentType.follow_up')}</option>
+                                    <option value="surgery">{t('enums.appointmentType.surgery')}</option>
+                                    <option value="vaccination">{t('enums.appointmentType.vaccination')}</option>
                                 </select>
                             </div>
                         </div>
@@ -287,23 +289,23 @@ const EncounterForm = () => {
 
                 {/* Signes vitaux */}
                 <div className="card form-card mb-3">
-                    <div className="card-header"><h6 className="mb-0"><i className="fas fa-heartbeat me-2"></i>Signes vitaux</h6></div>
+                    <div className="card-header"><h6 className="mb-0"><i className="fas fa-heartbeat me-2"></i>{t('clinic.encounterForm.vitals')}</h6></div>
                     <div className="card-body">
                         <div className="row g-3">
                             <div className="col-md-3">
-                                <label className="form-label">Température (°C)</label>
+                                <label className="form-label">{t('clinic.encounterForm.temperature')}</label>
                                 <input type="number" className="form-control" name="temperature" value={form.temperature} onChange={handleChange} step="0.1" />
                             </div>
                             <div className="col-md-3">
-                                <label className="form-label">Fréq. cardiaque (bpm)</label>
+                                <label className="form-label">{t('clinic.encounterForm.heartRate')}</label>
                                 <input type="number" className="form-control" name="heart_rate" value={form.heart_rate} onChange={handleChange} />
                             </div>
                             <div className="col-md-3">
-                                <label className="form-label">Fréq. respiratoire</label>
+                                <label className="form-label">{t('clinic.encounterForm.respRate')}</label>
                                 <input type="number" className="form-control" name="respiratory_rate" value={form.respiratory_rate} onChange={handleChange} />
                             </div>
                             <div className="col-md-3">
-                                <label className="form-label">Poids (kg)</label>
+                                <label className="form-label">{t('clinic.common.weightKg')}</label>
                                 <input type="number" className="form-control" name="weight_kg" value={form.weight_kg} onChange={handleChange} step="0.1" />
                             </div>
                         </div>
@@ -312,37 +314,37 @@ const EncounterForm = () => {
 
                 {/* Examen clinique */}
                 <div className="card form-card mb-3">
-                    <div className="card-header"><h6 className="mb-0"><i className="fas fa-stethoscope me-2"></i>Examen clinique</h6></div>
+                    <div className="card-header"><h6 className="mb-0"><i className="fas fa-stethoscope me-2"></i>{t('clinic.encounterForm.clinicalExam')}</h6></div>
                     <div className="card-body">
                         <div className="row g-3">
                             <div className="col-12">
-                                <label className="form-label">Constatations cliniques</label>
+                                <label className="form-label">{t('clinic.encounterForm.findings')}</label>
                                 <textarea className="form-control" name="clinical_findings" value={form.clinical_findings} onChange={handleChange} rows="4"></textarea>
                             </div>
                             <div className="col-12">
-                                <label className="form-label">Diagnostic</label>
+                                <label className="form-label">{t('clinic.encounterForm.diagnosis')}</label>
                                 <textarea className="form-control" name="diagnosis" value={form.diagnosis} onChange={handleChange} rows="3"></textarea>
                             </div>
                             <div className="col-12">
-                                <label className="form-label">Plan de traitement</label>
+                                <label className="form-label">{t('clinic.encounterForm.plan')}</label>
                                 <textarea className="form-control" name="plan" value={form.plan} onChange={handleChange} rows="3"></textarea>
                             </div>
                             <div className="col-md-4">
                                 <div className="form-check">
                                     <input className="form-check-input" type="checkbox" name="prescription_needed" checked={form.prescription_needed} onChange={handleChange} id="prescNeeded" />
-                                    <label className="form-check-label" htmlFor="prescNeeded">Ordonnance nécessaire</label>
+                                    <label className="form-check-label" htmlFor="prescNeeded">{t('clinic.encounterForm.prescriptionNeeded')}</label>
                                 </div>
                             </div>
                             <div className="col-md-4">
                                 <div className="form-check">
                                     <input className="form-check-input" type="checkbox" name="hospitalization_needed" checked={form.hospitalization_needed} onChange={handleChange} id="hospNeeded" />
-                                    <label className="form-check-label" htmlFor="hospNeeded">Hospitalisation nécessaire</label>
+                                    <label className="form-check-label" htmlFor="hospNeeded">{t('clinic.encounterForm.hospitalizationNeeded')}</label>
                                 </div>
                             </div>
                             <div className="col-md-4">
                                 <div className="form-check">
                                     <input className="form-check-input" type="checkbox" name="surgery_needed" checked={form.surgery_needed} onChange={handleChange} id="surgNeeded" />
-                                    <label className="form-check-label" htmlFor="surgNeeded">Chirurgie nécessaire</label>
+                                    <label className="form-check-label" htmlFor="surgNeeded">{t('clinic.encounterForm.surgeryNeeded')}</label>
                                 </div>
                             </div>
                         </div>
@@ -355,7 +357,7 @@ const EncounterForm = () => {
                          style={{ cursor: 'pointer' }}
                          onClick={handleAiToggle}>
                         <h6 className="mb-0 text-info">
-                            <i className="fas fa-robot me-2"></i>Aide au diagnostic IA
+                            <i className="fas fa-robot me-2"></i>{t('clinic.encounterForm.aiTitle')}
                         </h6>
                         <i className={`fas fa-chevron-${aiOpen ? 'up' : 'down'} text-muted`}></i>
                     </div>
@@ -364,16 +366,16 @@ const EncounterForm = () => {
                             {/* Clinical signs selector */}
                             <div className="mb-3">
                                 <label className="form-label fw-semibold">
-                                    <i className="fas fa-search-plus me-1"></i>Signes cliniques observés
+                                    <i className="fas fa-search-plus me-1"></i>{t('clinic.encounterForm.observedSigns')}
                                 </label>
                                 {loadingSigns ? (
                                     <div className="text-center py-2 text-muted">
-                                        <i className="fas fa-spinner fa-spin me-1"></i>Chargement des signes cliniques...
+                                        <i className="fas fa-spinner fa-spin me-1"></i>{t('clinic.encounterForm.loadingSigns')}
                                     </div>
                                 ) : (
                                     <div className="border rounded p-2" style={{ maxHeight: 200, overflowY: 'auto' }}>
                                         {clinicalSigns.length === 0 ? (
-                                            <div className="text-muted small text-center py-2">Aucun signe clinique disponible</div>
+                                            <div className="text-muted small text-center py-2">{t('clinic.encounterForm.noSigns')}</div>
                                         ) : (
                                             <div className="d-flex flex-wrap gap-1">
                                                 {clinicalSigns.map(sign => (
@@ -393,10 +395,10 @@ const EncounterForm = () => {
                                 )}
                                 {selectedSigns.length > 0 && (
                                     <small className="text-muted mt-1 d-block">
-                                        {selectedSigns.length} signe(s) sélectionné(s)
+                                        {t('clinic.encounterForm.selectedSigns', { count: selectedSigns.length })}
                                         <button type="button" className="btn btn-link btn-sm p-0 ms-2 text-decoration-none"
                                                 onClick={() => { setSelectedSigns([]); setSuggestions([]); }}>
-                                            Effacer tout
+                                            {t('clinic.encounterForm.clearAll')}
                                         </button>
                                     </small>
                                 )}
@@ -406,16 +408,16 @@ const EncounterForm = () => {
                             {selectedSigns.length > 0 && (
                                 <div>
                                     <label className="form-label fw-semibold">
-                                        <i className="fas fa-lightbulb me-1 text-warning"></i>Diagnostics suggérés
+                                        <i className="fas fa-lightbulb me-1 text-warning"></i>{t('clinic.encounterForm.suggested')}
                                     </label>
                                     {loadingSuggestions ? (
                                         <div className="text-center py-2 text-muted">
-                                            <i className="fas fa-spinner fa-spin me-1"></i>Analyse en cours...
+                                            <i className="fas fa-spinner fa-spin me-1"></i>{t('clinic.encounterForm.analyzing')}
                                         </div>
                                     ) : suggestions.length === 0 ? (
                                         <div className="text-muted small border rounded p-3 text-center">
                                             <i className="fas fa-info-circle me-1"></i>
-                                            Aucun diagnostic correspondant trouvé pour les signes sélectionnés.
+                                            {t('clinic.encounterForm.noSuggestion')}
                                         </div>
                                     ) : (
                                         <div className="list-group">
@@ -427,10 +429,10 @@ const EncounterForm = () => {
                                                             <div className="fw-semibold">{disease.name_fr || disease.name_en}</div>
                                                             <div className="d-flex align-items-center gap-2 mt-1">
                                                                 <small className="text-muted">
-                                                                    Correspondance: {disease.match_count}/{selectedSigns.length} signes
+                                                                    {t('clinic.encounterForm.match', { matched: disease.match_count, total: selectedSigns.length })}
                                                                 </small>
                                                                 <span className={`badge bg-${conf.color}`}>
-                                                                    Confiance: {conf.percent}%
+                                                                    {t('clinic.encounterForm.confidence', { percent: conf.percent })}
                                                                 </span>
                                                             </div>
                                                             <div className="progress mt-1" style={{ height: 4 }}>
@@ -442,9 +444,9 @@ const EncounterForm = () => {
                                                             type="button"
                                                             className="btn btn-sm btn-outline-success ms-3"
                                                             onClick={() => useSuggestion(disease)}
-                                                            title="Utiliser ce diagnostic"
+                                                            title={t('clinic.encounterForm.useDiagnosis')}
                                                         >
-                                                            <i className="fas fa-plus me-1"></i>Utiliser
+                                                            <i className="fas fa-plus me-1"></i>{t('clinic.encounterForm.use')}
                                                         </button>
                                                     </div>
                                                 );
@@ -453,7 +455,7 @@ const EncounterForm = () => {
                                     )}
                                     <small className="text-muted d-block mt-2">
                                         <i className="fas fa-exclamation-circle me-1"></i>
-                                        Ces suggestions sont basées sur les correspondances signes-maladies et ne remplacent pas le jugement clinique.
+                                        {t('clinic.encounterForm.disclaimer')}
                                     </small>
                                 </div>
                             )}
@@ -463,25 +465,25 @@ const EncounterForm = () => {
 
                 {/* Suivi */}
                 <div className="card form-card mb-3">
-                    <div className="card-header"><h6 className="mb-0"><i className="fas fa-redo me-2"></i>Suivi</h6></div>
+                    <div className="card-header"><h6 className="mb-0"><i className="fas fa-redo me-2"></i>{t('clinic.encounterForm.followUp')}</h6></div>
                     <div className="card-body">
                         <div className="row g-3">
                             <div className="col-md-4">
-                                <label className="form-label">Statut du cas</label>
+                                <label className="form-label">{t('clinic.encounterForm.caseStatus')}</label>
                                 <select className="form-select" name="case_status" value={form.case_status} onChange={handleChange}>
-                                    <option value="open">Ouvert</option>
-                                    <option value="monitoring">En surveillance</option>
-                                    <option value="resolved">Résolu</option>
-                                    <option value="referred">Référé</option>
-                                    <option value="deceased">Décédé</option>
+                                    <option value="open">{t('enums.caseStatus.open')}</option>
+                                    <option value="monitoring">{t('enums.caseStatus.monitoring')}</option>
+                                    <option value="resolved">{t('enums.caseStatus.resolved')}</option>
+                                    <option value="referred">{t('enums.caseStatus.referred')}</option>
+                                    <option value="deceased">{t('enums.caseStatus.deceased')}</option>
                                 </select>
                             </div>
                             <div className="col-md-4">
-                                <label className="form-label">Date de suivi</label>
+                                <label className="form-label">{t('clinic.encounterForm.followUpDate')}</label>
                                 <input type="date" className="form-control" name="follow_up_date" value={form.follow_up_date} onChange={handleChange} />
                             </div>
                             <div className="col-12">
-                                <label className="form-label">Notes de suivi</label>
+                                <label className="form-label">{t('clinic.encounterForm.followUpNotes')}</label>
                                 <textarea className="form-control" name="follow_up_notes" value={form.follow_up_notes} onChange={handleChange} rows="2"></textarea>
                             </div>
                         </div>
@@ -490,18 +492,18 @@ const EncounterForm = () => {
 
                 <div className="d-flex gap-2">
                     {isSigned ? (
-                        <span className="text-success align-self-center"><i className="fas fa-lock me-1"></i>Consultation signée : elle ne peut plus être modifiée.</span>
+                        <span className="text-success align-self-center"><i className="fas fa-lock me-1"></i>{t('clinic.encounterForm.signedLocked')}</span>
                     ) : (
                         <>
                             <button type="submit" className="btn btn-rv-primary" disabled={saving}>
-                                {saving ? <><span className="spinner-border spinner-border-sm me-1"></span>Enregistrement...</> : <><i className="fas fa-save me-1"></i>Enregistrer</>}
+                                {saving ? <><span className="spinner-border spinner-border-sm me-1"></span>{t('common.saving')}</> : <><i className="fas fa-save me-1"></i>{t('common.save')}</>}
                             </button>
                             <button type="button" className="btn btn-success" disabled={saving} onClick={(e) => handleSubmit(e, true)}>
-                                <i className="fas fa-signature me-1"></i>Enregistrer et signer
+                                <i className="fas fa-signature me-1"></i>{t('clinic.encounterForm.saveAndSign')}
                             </button>
                         </>
                     )}
-                    <Link to="/clinic/encounters" className="btn btn-outline-secondary">{isSigned ? 'Retour' : 'Annuler'}</Link>
+                    <Link to="/clinic/encounters" className="btn btn-outline-secondary">{isSigned ? t('common.back') : t('common.cancel')}</Link>
                 </div>
             </form>
 

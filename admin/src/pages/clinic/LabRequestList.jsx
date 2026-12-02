@@ -3,12 +3,17 @@ import { Link } from 'react-router-dom';
 import { api, getToken } from '../../services/api';
 import Pagination from '../../components/Pagination';
 import DetailOffcanvas from '../../components/DetailOffcanvas';
+import { useTranslation } from 'react-i18next';
 
-const statusLabels = { requested: 'Demandé', in_progress: 'En cours', completed: 'Terminé', cancelled: 'Annulé' };
+// Labels in care.common.labStatus / labPriority / labTestType
+const LAB_STATUSES = ['requested', 'in_progress', 'completed', 'cancelled'];
 const statusColors = { requested: 'warning', in_progress: 'info', completed: 'success', cancelled: 'secondary' };
-const priorityLabels = { routine: 'Routine', urgent: 'Urgent' };
+const PRIORITIES = ['routine', 'urgent'];
+// test_type values are stored in French by the API (see LabRequestForm)
+const TEST_TYPE_KEYS = { 'Hématologie': 'hematology', 'Biochimie': 'biochemistry', 'Parasitologie': 'parasitology', 'Microbiologie': 'microbiology', 'Imagerie': 'imaging', 'Autre': 'other' };
 
 const LabRequestList = () => {
+    const { t, i18n } = useTranslation();
     const token = getToken();
     const [requests, setRequests] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -37,16 +42,16 @@ const LabRequestList = () => {
     return (
         <div className="container-fluid">
             <div className="rv-breadcrumb">
-                <Link to="/dashboard">Accueil</Link>
+                <Link to="/dashboard">{t('nav.home')}</Link>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
-                <span>Clinique</span>
+                <span>{t('nav.clinic')}</span>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
-                <span>Laboratoire</span>
+                <span>{t('nav.lab')}</span>
             </div>
             <div className="page-title-bar">
-                <h4><i className="fas fa-flask" />Laboratoire <span className="badge bg-light text-dark ms-2" style={{fontSize:'0.75rem'}}>{totalItems}</span></h4>
+                <h4><i className="fas fa-flask" />{t('nav.lab')} <span className="badge bg-light text-dark ms-2" style={{fontSize:'0.75rem'}}>{totalItems}</span></h4>
                 <Link to="/clinic/lab/new" className="btn btn-rv-primary">
-                    <i className="fas fa-plus me-1"></i>Nouvelle demande
+                    <i className="fas fa-plus me-1"></i>{t('care.labRequestList.new')}
                 </Link>
             </div>
 
@@ -54,11 +59,8 @@ const LabRequestList = () => {
                 <div className="row g-2">
                     <div className="col-md-4">
                         <select className="form-select" value={statusFilter} onChange={e => { setStatusFilter(e.target.value); setCurrentPage(1); }}>
-                            <option value="">Tous les statuts</option>
-                            <option value="requested">Demandé</option>
-                            <option value="in_progress">En cours</option>
-                            <option value="completed">Terminé</option>
-                            <option value="cancelled">Annulé</option>
+                            <option value="">{t('care.common.allStatuses')}</option>
+                            {LAB_STATUSES.map(k => <option key={k} value={k}>{t(`care.common.labStatus.${k}`)}</option>)}
                         </select>
                     </div>
                 </div>
@@ -67,13 +69,13 @@ const LabRequestList = () => {
             <div className="card">
                 <div className="card-body p-0">
                     {loading ? (
-                        <div className="loading-container"><div className="spinner-border text-success" /><p>Chargement...</p></div>
+                        <div className="loading-container"><div className="spinner-border text-success" /><p>{t('common.loading')}</p></div>
                     ) : requests.length === 0 ? (
                         <div className="empty-state">
                             <i className="fas fa-flask empty-icon" />
-                            <p>Aucune demande de laboratoire trouvée</p>
+                            <p>{t('care.labRequestList.empty')}</p>
                             <Link to="/clinic/lab/new" className="btn btn-rv-primary btn-sm">
-                                <i className="fas fa-plus me-1" />Créer la première
+                                <i className="fas fa-plus me-1" />{t('care.common.createFirstFeminine')}
                             </Link>
                         </div>
                     ) : (
@@ -81,38 +83,38 @@ const LabRequestList = () => {
                             <table className="table table-hover mb-0">
                                 <thead className="table-light">
                                     <tr>
-                                        <th>Animal</th>
-                                        <th>Type</th>
-                                        <th>Test</th>
-                                        <th>Priorité</th>
-                                        <th>Statut</th>
-                                        <th>Date</th>
-                                        <th>Actions</th>
+                                        <th>{t('care.common.animal')}</th>
+                                        <th>{t('care.labRequestList.type')}</th>
+                                        <th>{t('care.labRequestList.test')}</th>
+                                        <th>{t('care.labRequestList.priority')}</th>
+                                        <th>{t('common.status')}</th>
+                                        <th>{t('common.date')}</th>
+                                        <th>{t('common.actions')}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     {requests.map(r => (
                                         <tr key={r.id}>
                                             <td><strong>{r.animal_name || '-'}</strong></td>
-                                            <td>{r.test_type || '-'}</td>
+                                            <td>{TEST_TYPE_KEYS[r.test_type] ? t(`care.common.labTestType.${TEST_TYPE_KEYS[r.test_type]}`) : (r.test_type || '-')}</td>
                                             <td>{r.test_name || '-'}</td>
                                             <td>
                                                 <span className={`badge bg-${r.priority === 'urgent' ? 'danger' : 'secondary'}`}>
-                                                    {priorityLabels[r.priority] || r.priority}
+                                                    {PRIORITIES.includes(r.priority) ? t(`care.common.labPriority.${r.priority}`) : r.priority}
                                                 </span>
                                             </td>
                                             <td>
                                                 <span className={`badge bg-${statusColors[r.status] || 'secondary'}`}>
-                                                    {statusLabels[r.status] || r.status}
+                                                    {LAB_STATUSES.includes(r.status) ? t(`care.common.labStatus.${r.status}`) : r.status}
                                                 </span>
                                             </td>
-                                            <td>{r.requested_at ? new Date(r.requested_at).toLocaleDateString('fr-FR') : '-'}</td>
+                                            <td>{r.requested_at ? new Date(r.requested_at).toLocaleDateString(i18n.language) : '-'}</td>
                                             <td>
                                                 <div className="btn-group-actions">
-                                                    <button className="btn btn-sm btn-outline-info" title="Voir" onClick={() => setDetailId(r.id)}>
+                                                    <button className="btn btn-sm btn-outline-info" title={t('common.view')} onClick={() => setDetailId(r.id)}>
                                                         <i className="fas fa-eye"></i>
                                                     </button>
-                                                    <Link to={`/clinic/lab/${r.id}`} className="btn btn-sm btn-outline-primary" title="Modifier">
+                                                    <Link to={`/clinic/lab/${r.id}`} className="btn btn-sm btn-outline-primary" title={t('common.edit')}>
                                                         <i className="fas fa-edit"></i>
                                                     </Link>
                                                 </div>
@@ -129,7 +131,7 @@ const LabRequestList = () => {
                         <Pagination currentPage={currentPage} totalPages={Math.ceil(totalItems / itemsPerPage)}
                             totalItems={totalItems} itemsPerPage={itemsPerPage}
                             onPageChange={setCurrentPage} onItemsPerPageChange={v => { setItemsPerPage(v); setCurrentPage(1); }}
-                            itemName="demandes" />
+                            itemName={t('care.labRequestList.itemName')} />
                     </div>
                 )}
             </div>

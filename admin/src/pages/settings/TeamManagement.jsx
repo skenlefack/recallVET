@@ -105,11 +105,11 @@ export default function TeamManagement() {
   return (
     <div className="container-fluid py-4">
       <div className="rv-breadcrumb">
-        <Link to="/dashboard">Accueil</Link>
+        <Link to="/dashboard">{t('nav.home')}</Link>
         <span className="separator"><i className="fas fa-chevron-right" /></span>
-        <Link to="/settings">Paramètres</Link>
+        <Link to="/settings">{t('nav.settings')}</Link>
         <span className="separator"><i className="fas fa-chevron-right" /></span>
-        <span>Équipe</span>
+        <span>{t('settings.teamManagement.breadcrumb')}</span>
       </div>
       <div className="page-title-bar">
         <h4><i className="fas fa-users-cog me-2" />{t('team.title')}</h4>

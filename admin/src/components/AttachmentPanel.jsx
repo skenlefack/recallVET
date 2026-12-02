@@ -5,7 +5,7 @@ import DownloadButton from './DownloadButton'
 import ConfirmModal, { apiErrorMessage } from './ConfirmModal'
 
 export default function AttachmentPanel({ entityType, entityId }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const token = getToken()
   const fileInputRef = useRef(null)
 
@@ -70,7 +70,7 @@ export default function AttachmentPanel({ entityType, entityId }) {
 
   const formatDate = (d) => {
     if (!d) return '-'
-    return new Date(d).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' })
+    return new Date(d).toLocaleDateString(i18n.language, { day: '2-digit', month: 'short', year: 'numeric' })
   }
 
   return (
