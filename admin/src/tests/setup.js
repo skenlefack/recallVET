@@ -2,7 +2,8 @@ import '@testing-library/jest-dom';
 
 // Mock i18next: resolve keys from the French translations so tests see real labels
 vi.mock('react-i18next', async () => {
-  const fr = (await import('../locales/fr/translation.json')).default;
+  const { buildResources } = await import('../locales');
+  const fr = buildResources().fr.translation;
   const t = (key, vars = {}) => {
     const value = key.split('.').reduce((node, part) => node?.[part], fr);
     if (typeof value !== 'string') return key;

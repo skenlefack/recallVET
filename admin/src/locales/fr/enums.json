@@ -1,0 +1,161 @@
+{
+  "partyType": {
+    "individual": "Particulier",
+    "organization": "Organisation",
+    "institution": "Institution",
+    "association": "Association"
+  },
+  "customerSegment": {
+    "private": "Particulier",
+    "farm": "Élevage",
+    "institution": "Institution",
+    "association": "Association"
+  },
+  "channel": {
+    "sms": "SMS",
+    "whatsapp": "WhatsApp",
+    "email": "Email",
+    "phone": "Téléphone",
+    "walk_in": "Sur place",
+    "web": "Web",
+    "referral": "Référence"
+  },
+  "animalSex": {
+    "M": "Mâle",
+    "F": "Femelle",
+    "unknown": "Inconnu",
+    "neutered_M": "Mâle castré",
+    "neutered_F": "Femelle stérilisée"
+  },
+  "appointmentType": {
+    "consultation": "Consultation",
+    "vaccination": "Vaccination",
+    "surgery": "Chirurgie",
+    "follow_up": "Suivi",
+    "grooming": "Toilettage",
+    "emergency": "Urgence",
+    "other": "Autre"
+  },
+  "urgency": {
+    "normal": "Normale",
+    "urgent": "Urgente",
+    "emergency": "Urgence vitale"
+  },
+  "appointmentStatus": {
+    "scheduled": "Planifié",
+    "confirmed": "Confirmé",
+    "checked_in": "Arrivé",
+    "in_progress": "En cours",
+    "completed": "Terminé",
+    "cancelled": "Annulé",
+    "no_show": "Absent"
+  },
+  "caseStatus": {
+    "open": "Ouvert",
+    "monitoring": "Surveillance",
+    "resolved": "Résolu",
+    "referred": "Référé",
+    "deceased": "Décédé"
+  },
+  "encounterStatus": {
+    "draft": "Brouillon",
+    "in_progress": "En cours",
+    "completed": "Terminée",
+    "signed": "Signée"
+  },
+  "prescriptionStatus": {
+    "draft": "Brouillon",
+    "active": "Active",
+    "dispensed": "Délivrée",
+    "partially_dispensed": "Partiellement délivrée",
+    "cancelled": "Annulée",
+    "expired": "Expirée"
+  },
+  "productUnit": {
+    "unit": "Unité",
+    "box": "Boîte",
+    "bottle": "Flacon",
+    "vial": "Fiole",
+    "kg": "kg",
+    "g": "g",
+    "ml": "ml",
+    "l": "l",
+    "dose": "Dose",
+    "tablet": "Comprimé",
+    "sachet": "Sachet"
+  },
+  "movementType": {
+    "receipt": "Réception",
+    "dispense": "Délivrance",
+    "sale": "Vente",
+    "transfer": "Transfert",
+    "adjustment_in": "Ajustement (+)",
+    "adjustment_out": "Ajustement (−)",
+    "return": "Retour",
+    "expired": "Périmé",
+    "damaged": "Endommagé"
+  },
+  "paymentMethod": {
+    "cash": "Espèces",
+    "card": "Carte",
+    "mobile_money": "Mobile Money",
+    "credit": "Crédit",
+    "cheque": "Chèque",
+    "bank_transfer": "Virement"
+  },
+  "invoiceStatus": {
+    "draft": "Brouillon",
+    "sent": "Envoyée",
+    "paid": "Payée",
+    "partially_paid": "Partiellement payée",
+    "overdue": "En retard",
+    "cancelled": "Annulée",
+    "refunded": "Remboursée"
+  },
+  "farmType": {
+    "livestock": "Bétail",
+    "mixed": "Mixte",
+    "poultry": "Volaille",
+    "dairy": "Laitier",
+    "aquaculture": "Aquaculture",
+    "apiculture": "Apiculture"
+  },
+  "herdPurpose": {
+    "breeding": "Reproduction",
+    "fattening": "Engraissement",
+    "dairy": "Laitier",
+    "layer": "Ponte",
+    "mixed": "Mixte",
+    "other": "Autre"
+  },
+  "visitType": {
+    "routine": "Routine",
+    "emergency": "Urgence",
+    "vaccination_campaign": "Campagne de vaccination",
+    "inspection": "Inspection",
+    "follow_up": "Suivi",
+    "advisory": "Conseil"
+  },
+  "visitStatus": {
+    "planned": "Planifiée",
+    "in_progress": "En cours",
+    "completed": "Terminée",
+    "report_sent": "Rapport envoyé"
+  },
+  "healthEventType": {
+    "disease_outbreak": "Foyer de maladie",
+    "mortality": "Mortalité",
+    "abortion": "Avortement",
+    "treatment": "Traitement",
+    "vaccination_mass": "Vaccination de masse",
+    "quarantine": "Quarantaine",
+    "test_result": "Résultat de test",
+    "observation": "Observation"
+  },
+  "healthEventStatus": {
+    "active": "Actif",
+    "monitoring": "Surveillance",
+    "resolved": "Résolu",
+    "escalated": "Escaladé"
+  }
+}

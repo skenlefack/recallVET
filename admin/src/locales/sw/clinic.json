@@ -1,0 +1,22 @@
+{
+  "partyList": {
+    "title": "Wateja",
+    "deleteFailed": "Imeshindwa kufuta",
+    "archivedOffline": "Kuhifadhi kumbukumbu kumehifadhiwa nje ya mtandao",
+    "archived": "Mteja amehifadhiwa kwenye kumbukumbu",
+    "searchPlaceholder": "Tafuta kwa jina, barua pepe, simu...",
+    "allTypes": "Aina zote",
+    "showArchived": "Wateja waliohifadhiwa",
+    "empty": "Hakuna wateja waliopatikana",
+    "createFirst": "Unda wa kwanza",
+    "code": "Msimbo",
+    "name": "Jina",
+    "type": "Aina",
+    "phone": "Simu",
+    "email": "Barua pepe",
+    "city": "Mji",
+    "itemName": "wateja",
+    "deleteTitle": "Futa mteja",
+    "deleteMessage": "Hifadhi \"{{name}}\" kwenye kumbukumbu? Mteja hataonekana tena kwenye orodha; historia yake (wanyama, ankara) inahifadhiwa."
+  }
+}

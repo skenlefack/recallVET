@@ -1,0 +1,161 @@
+{
+  "partyType": {
+    "individual": "Particular",
+    "organization": "Organización",
+    "institution": "Institución",
+    "association": "Asociación"
+  },
+  "customerSegment": {
+    "private": "Particular",
+    "farm": "Ganadería",
+    "institution": "Institución",
+    "association": "Asociación"
+  },
+  "channel": {
+    "sms": "SMS",
+    "whatsapp": "WhatsApp",
+    "email": "Correo electrónico",
+    "phone": "Teléfono",
+    "walk_in": "Presencial",
+    "web": "Web",
+    "referral": "Derivación"
+  },
+  "animalSex": {
+    "M": "Macho",
+    "F": "Hembra",
+    "unknown": "Desconocido",
+    "neutered_M": "Macho castrado",
+    "neutered_F": "Hembra esterilizada"
+  },
+  "appointmentType": {
+    "consultation": "Consulta",
+    "vaccination": "Vacunación",
+    "surgery": "Cirugía",
+    "follow_up": "Seguimiento",
+    "grooming": "Peluquería",
+    "emergency": "Urgencia",
+    "other": "Otro"
+  },
+  "urgency": {
+    "normal": "Normal",
+    "urgent": "Urgente",
+    "emergency": "Emergencia"
+  },
+  "appointmentStatus": {
+    "scheduled": "Programada",
+    "confirmed": "Confirmada",
+    "checked_in": "Llegó",
+    "in_progress": "En curso",
+    "completed": "Completada",
+    "cancelled": "Cancelada",
+    "no_show": "No se presentó"
+  },
+  "caseStatus": {
+    "open": "Abierto",
+    "monitoring": "Seguimiento",
+    "resolved": "Resuelto",
+    "referred": "Derivado",
+    "deceased": "Fallecido"
+  },
+  "encounterStatus": {
+    "draft": "Borrador",
+    "in_progress": "En curso",
+    "completed": "Completada",
+    "signed": "Firmada"
+  },
+  "prescriptionStatus": {
+    "draft": "Borrador",
+    "active": "Activa",
+    "dispensed": "Dispensada",
+    "partially_dispensed": "Parcialmente dispensada",
+    "cancelled": "Cancelada",
+    "expired": "Caducada"
+  },
+  "productUnit": {
+    "unit": "Unidad",
+    "box": "Caja",
+    "bottle": "Frasco",
+    "vial": "Vial",
+    "kg": "kg",
+    "g": "g",
+    "ml": "ml",
+    "l": "l",
+    "dose": "Dosis",
+    "tablet": "Comprimido",
+    "sachet": "Sobre"
+  },
+  "movementType": {
+    "receipt": "Recepción",
+    "dispense": "Dispensación",
+    "sale": "Venta",
+    "transfer": "Transferencia",
+    "adjustment_in": "Ajuste (+)",
+    "adjustment_out": "Ajuste (−)",
+    "return": "Devolución",
+    "expired": "Caducado",
+    "damaged": "Dañado"
+  },
+  "paymentMethod": {
+    "cash": "Efectivo",
+    "card": "Tarjeta",
+    "mobile_money": "Mobile Money",
+    "credit": "Crédito",
+    "cheque": "Cheque",
+    "bank_transfer": "Transferencia bancaria"
+  },
+  "invoiceStatus": {
+    "draft": "Borrador",
+    "sent": "Enviada",
+    "paid": "Pagada",
+    "partially_paid": "Parcialmente pagada",
+    "overdue": "Vencida",
+    "cancelled": "Cancelada",
+    "refunded": "Reembolsada"
+  },
+  "farmType": {
+    "livestock": "Ganado",
+    "mixed": "Mixta",
+    "poultry": "Avicultura",
+    "dairy": "Lechera",
+    "aquaculture": "Acuicultura",
+    "apiculture": "Apicultura"
+  },
+  "herdPurpose": {
+    "breeding": "Cría",
+    "fattening": "Engorde",
+    "dairy": "Lechera",
+    "layer": "Postura",
+    "mixed": "Mixto",
+    "other": "Otro"
+  },
+  "visitType": {
+    "routine": "Rutina",
+    "emergency": "Urgencia",
+    "vaccination_campaign": "Campaña de vacunación",
+    "inspection": "Inspección",
+    "follow_up": "Seguimiento",
+    "advisory": "Asesoría"
+  },
+  "visitStatus": {
+    "planned": "Planificada",
+    "in_progress": "En curso",
+    "completed": "Completada",
+    "report_sent": "Informe enviado"
+  },
+  "healthEventType": {
+    "disease_outbreak": "Brote de enfermedad",
+    "mortality": "Mortalidad",
+    "abortion": "Aborto",
+    "treatment": "Tratamiento",
+    "vaccination_mass": "Vacunación masiva",
+    "quarantine": "Cuarentena",
+    "test_result": "Resultado de prueba",
+    "observation": "Observación"
+  },
+  "healthEventStatus": {
+    "active": "Activo",
+    "monitoring": "Seguimiento",
+    "resolved": "Resuelto",
+    "escalated": "Escalado"
+  }
+}

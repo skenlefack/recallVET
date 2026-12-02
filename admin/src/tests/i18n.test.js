@@ -1,21 +1,23 @@
 import { describe, it, expect } from 'vitest'
-import fr from '../locales/fr/translation.json'
-import en from '../locales/en/translation.json'
-import pt from '../locales/pt/translation.json'
-import es from '../locales/es/translation.json'
-import ar from '../locales/ar/translation.json'
-import sw from '../locales/sw/translation.json'
+import { buildResources, LANGUAGES } from '../locales'
 
 const flatten = (obj, prefix = '') =>
   Object.entries(obj).flatMap(([k, v]) => (v && typeof v === 'object' ? flatten(v, `${prefix}${k}.`) : [[`${prefix}${k}`, v]]))
 
-const reference = Object.fromEntries(flatten(fr))
+const resources = buildResources()
+const reference = Object.fromEntries(flatten(resources.fr.translation))
 const placeholders = (s) => (String(s).match(/{{\s*\w+\s*}}/g) || []).sort()
 
 describe('translations', () => {
-  it.each([['en', en], ['pt', pt], ['es', es], ['ar', ar], ['sw', sw]])('%s has exactly the French keys, all non-empty', (_, locale) => {
-    const entries = Object.fromEntries(flatten(locale))
-    expect(Object.keys(entries).sort()).toEqual(Object.keys(reference).sort())
+  it('every language has its files', () => {
+    expect(Object.keys(resources).sort()).toEqual([...LANGUAGES].sort())
+  })
+
+  it.each(LANGUAGES.filter(l => l !== 'fr'))('%s has exactly the French keys, all non-empty, same placeholders', (lang) => {
+    const entries = Object.fromEntries(flatten(resources[lang].translation))
+    const missing = Object.keys(reference).filter(k => !(k in entries))
+    const extra = Object.keys(entries).filter(k => !(k in reference))
+    expect({ missing, extra }).toEqual({ missing: [], extra: [] })
     for (const [key, value] of Object.entries(entries)) {
       expect(String(value).trim(), key).not.toBe('')
       expect(placeholders(value), key).toEqual(placeholders(reference[key]))

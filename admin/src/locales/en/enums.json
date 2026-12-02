@@ -1,0 +1,161 @@
+{
+  "partyType": {
+    "individual": "Individual",
+    "organization": "Organization",
+    "institution": "Institution",
+    "association": "Association"
+  },
+  "customerSegment": {
+    "private": "Private",
+    "farm": "Farm",
+    "institution": "Institution",
+    "association": "Association"
+  },
+  "channel": {
+    "sms": "SMS",
+    "whatsapp": "WhatsApp",
+    "email": "Email",
+    "phone": "Phone",
+    "walk_in": "Walk-in",
+    "web": "Web",
+    "referral": "Referral"
+  },
+  "animalSex": {
+    "M": "Male",
+    "F": "Female",
+    "unknown": "Unknown",
+    "neutered_M": "Neutered male",
+    "neutered_F": "Spayed female"
+  },
+  "appointmentType": {
+    "consultation": "Consultation",
+    "vaccination": "Vaccination",
+    "surgery": "Surgery",
+    "follow_up": "Follow-up",
+    "grooming": "Grooming",
+    "emergency": "Emergency",
+    "other": "Other"
+  },
+  "urgency": {
+    "normal": "Normal",
+    "urgent": "Urgent",
+    "emergency": "Emergency"
+  },
+  "appointmentStatus": {
+    "scheduled": "Scheduled",
+    "confirmed": "Confirmed",
+    "checked_in": "Checked in",
+    "in_progress": "In progress",
+    "completed": "Completed",
+    "cancelled": "Cancelled",
+    "no_show": "No-show"
+  },
+  "caseStatus": {
+    "open": "Open",
+    "monitoring": "Monitoring",
+    "resolved": "Resolved",
+    "referred": "Referred",
+    "deceased": "Deceased"
+  },
+  "encounterStatus": {
+    "draft": "Draft",
+    "in_progress": "In progress",
+    "completed": "Completed",
+    "signed": "Signed"
+  },
+  "prescriptionStatus": {
+    "draft": "Draft",
+    "active": "Active",
+    "dispensed": "Dispensed",
+    "partially_dispensed": "Partially dispensed",
+    "cancelled": "Cancelled",
+    "expired": "Expired"
+  },
+  "productUnit": {
+    "unit": "Unit",
+    "box": "Box",
+    "bottle": "Bottle",
+    "vial": "Vial",
+    "kg": "kg",
+    "g": "g",
+    "ml": "ml",
+    "l": "l",
+    "dose": "Dose",
+    "tablet": "Tablet",
+    "sachet": "Sachet"
+  },
+  "movementType": {
+    "receipt": "Receipt",
+    "dispense": "Dispensing",
+    "sale": "Sale",
+    "transfer": "Transfer",
+    "adjustment_in": "Adjustment (+)",
+    "adjustment_out": "Adjustment (−)",
+    "return": "Return",
+    "expired": "Expired",
+    "damaged": "Damaged"
+  },
+  "paymentMethod": {
+    "cash": "Cash",
+    "card": "Card",
+    "mobile_money": "Mobile Money",
+    "credit": "Credit",
+    "cheque": "Cheque",
+    "bank_transfer": "Bank transfer"
+  },
+  "invoiceStatus": {
+    "draft": "Draft",
+    "sent": "Sent",
+    "paid": "Paid",
+    "partially_paid": "Partially paid",
+    "overdue": "Overdue",
+    "cancelled": "Cancelled",
+    "refunded": "Refunded"
+  },
+  "farmType": {
+    "livestock": "Livestock",
+    "mixed": "Mixed",
+    "poultry": "Poultry",
+    "dairy": "Dairy",
+    "aquaculture": "Aquaculture",
+    "apiculture": "Beekeeping"
+  },
+  "herdPurpose": {
+    "breeding": "Breeding",
+    "fattening": "Fattening",
+    "dairy": "Dairy",
+    "layer": "Laying",
+    "mixed": "Mixed",
+    "other": "Other"
+  },
+  "visitType": {
+    "routine": "Routine",
+    "emergency": "Emergency",
+    "vaccination_campaign": "Vaccination campaign",
+    "inspection": "Inspection",
+    "follow_up": "Follow-up",
+    "advisory": "Advisory"
+  },
+  "visitStatus": {
+    "planned": "Planned",
+    "in_progress": "In progress",
+    "completed": "Completed",
+    "report_sent": "Report sent"
+  },
+  "healthEventType": {
+    "disease_outbreak": "Disease outbreak",
+    "mortality": "Mortality",
+    "abortion": "Abortion",
+    "treatment": "Treatment",
+    "vaccination_mass": "Mass vaccination",
+    "quarantine": "Quarantine",
+    "test_result": "Test result",
+    "observation": "Observation"
+  },
+  "healthEventStatus": {
+    "active": "Active",
+    "monitoring": "Monitoring",
+    "resolved": "Resolved",
+    "escalated": "Escalated"
+  }
+}

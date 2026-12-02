@@ -1,0 +1,161 @@
+{
+  "partyType": {
+    "individual": "Mtu binafsi",
+    "organization": "Shirika",
+    "institution": "Taasisi",
+    "association": "Chama"
+  },
+  "customerSegment": {
+    "private": "Binafsi",
+    "farm": "Shamba",
+    "institution": "Taasisi",
+    "association": "Chama"
+  },
+  "channel": {
+    "sms": "SMS",
+    "whatsapp": "WhatsApp",
+    "email": "Barua pepe",
+    "phone": "Simu",
+    "walk_in": "Kufika moja kwa moja",
+    "web": "Wavuti",
+    "referral": "Rufaa"
+  },
+  "animalSex": {
+    "M": "Dume",
+    "F": "Jike",
+    "unknown": "Haijulikani",
+    "neutered_M": "Dume aliyehasiwa",
+    "neutered_F": "Jike aliyefungwa uzazi"
+  },
+  "appointmentType": {
+    "consultation": "Ushauri",
+    "vaccination": "Chanjo",
+    "surgery": "Upasuaji",
+    "follow_up": "Ufuatiliaji",
+    "grooming": "Usafi wa mnyama",
+    "emergency": "Dharura",
+    "other": "Nyingine"
+  },
+  "urgency": {
+    "normal": "Kawaida",
+    "urgent": "Haraka",
+    "emergency": "Dharura"
+  },
+  "appointmentStatus": {
+    "scheduled": "Imepangwa",
+    "confirmed": "Imethibitishwa",
+    "checked_in": "Amefika",
+    "in_progress": "Inaendelea",
+    "completed": "Imekamilika",
+    "cancelled": "Imeghairiwa",
+    "no_show": "Hakufika"
+  },
+  "caseStatus": {
+    "open": "Wazi",
+    "monitoring": "Ufuatiliaji",
+    "resolved": "Imetatuliwa",
+    "referred": "Imepewa rufaa",
+    "deceased": "Amekufa"
+  },
+  "encounterStatus": {
+    "draft": "Rasimu",
+    "in_progress": "Inaendelea",
+    "completed": "Imekamilika",
+    "signed": "Imesainiwa"
+  },
+  "prescriptionStatus": {
+    "draft": "Rasimu",
+    "active": "Hai",
+    "dispensed": "Imetolewa",
+    "partially_dispensed": "Imetolewa kwa sehemu",
+    "cancelled": "Imeghairiwa",
+    "expired": "Imeisha muda"
+  },
+  "productUnit": {
+    "unit": "Kipande",
+    "box": "Boksi",
+    "bottle": "Chupa",
+    "vial": "Kichupa",
+    "kg": "kg",
+    "g": "g",
+    "ml": "ml",
+    "l": "l",
+    "dose": "Dozi",
+    "tablet": "Kidonge",
+    "sachet": "Pakiti"
+  },
+  "movementType": {
+    "receipt": "Mapokezi",
+    "dispense": "Utoaji",
+    "sale": "Mauzo",
+    "transfer": "Uhamisho",
+    "adjustment_in": "Marekebisho (+)",
+    "adjustment_out": "Marekebisho (−)",
+    "return": "Kurudisha",
+    "expired": "Imeisha muda",
+    "damaged": "Imeharibika"
+  },
+  "paymentMethod": {
+    "cash": "Taslimu",
+    "card": "Kadi",
+    "mobile_money": "Pesa kwa simu",
+    "credit": "Mkopo",
+    "cheque": "Hundi",
+    "bank_transfer": "Uhamisho wa benki"
+  },
+  "invoiceStatus": {
+    "draft": "Rasimu",
+    "sent": "Imetumwa",
+    "paid": "Imelipwa",
+    "partially_paid": "Imelipwa kwa sehemu",
+    "overdue": "Imechelewa",
+    "cancelled": "Imeghairiwa",
+    "refunded": "Imerejeshwa"
+  },
+  "farmType": {
+    "livestock": "Mifugo",
+    "mixed": "Mchanganyiko",
+    "poultry": "Kuku",
+    "dairy": "Maziwa",
+    "aquaculture": "Ufugaji wa samaki",
+    "apiculture": "Ufugaji nyuki"
+  },
+  "herdPurpose": {
+    "breeding": "Kuzaliana",
+    "fattening": "Kunenepesha",
+    "dairy": "Maziwa",
+    "layer": "Kutaga",
+    "mixed": "Mchanganyiko",
+    "other": "Nyingine"
+  },
+  "visitType": {
+    "routine": "Ya kawaida",
+    "emergency": "Dharura",
+    "vaccination_campaign": "Kampeni ya chanjo",
+    "inspection": "Ukaguzi",
+    "follow_up": "Ufuatiliaji",
+    "advisory": "Ushauri"
+  },
+  "visitStatus": {
+    "planned": "Imepangwa",
+    "in_progress": "Inaendelea",
+    "completed": "Imekamilika",
+    "report_sent": "Ripoti imetumwa"
+  },
+  "healthEventType": {
+    "disease_outbreak": "Mlipuko wa ugonjwa",
+    "mortality": "Vifo",
+    "abortion": "Kutupa mimba",
+    "treatment": "Matibabu",
+    "vaccination_mass": "Chanjo ya jumla",
+    "quarantine": "Karantini",
+    "test_result": "Matokeo ya kipimo",
+    "observation": "Uchunguzi"
+  },
+  "healthEventStatus": {
+    "active": "Hai",
+    "monitoring": "Ufuatiliaji",
+    "resolved": "Imetatuliwa",
+    "escalated": "Imepandishwa"
+  }
+}

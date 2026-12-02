@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import fs from 'fs'
 import path from 'path'
-import fr from '../locales/fr/translation.json'
+import { buildResources } from '../locales'
 
 const SRC = path.resolve(__dirname, '..')
 
@@ -13,6 +13,7 @@ function sourceFiles(dir) {
   })
 }
 
+const fr = buildResources().fr.translation
 const lookup = (key) => key.split('.').reduce((node, part) => (node && typeof node === 'object' ? node[part] : undefined), fr)
 
 describe('translation keys used in the code', () => {

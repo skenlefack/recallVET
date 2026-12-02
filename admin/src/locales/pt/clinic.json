@@ -1,0 +1,22 @@
+{
+  "partyList": {
+    "title": "Clientes",
+    "deleteFailed": "Não foi possível excluir",
+    "archivedOffline": "Arquivamento salvo offline",
+    "archived": "Cliente arquivado",
+    "searchPlaceholder": "Pesquisar por nome, email, telefone...",
+    "allTypes": "Todos os tipos",
+    "showArchived": "Clientes arquivados",
+    "empty": "Nenhum cliente encontrado",
+    "createFirst": "Criar o primeiro",
+    "code": "Código",
+    "name": "Nome",
+    "type": "Tipo",
+    "phone": "Telefone",
+    "email": "Email",
+    "city": "Cidade",
+    "itemName": "clientes",
+    "deleteTitle": "Excluir cliente",
+    "deleteMessage": "Arquivar \"{{name}}\"? O cliente não aparecerá mais na lista; o histórico (animais, faturas) é mantido."
+  }
+}

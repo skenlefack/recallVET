@@ -1,0 +1,22 @@
+{
+  "partyList": {
+    "title": "Clients",
+    "deleteFailed": "Could not delete",
+    "archivedOffline": "Archiving saved offline",
+    "archived": "Client archived",
+    "searchPlaceholder": "Search by name, email, phone...",
+    "allTypes": "All types",
+    "showArchived": "Archived clients",
+    "empty": "No clients found",
+    "createFirst": "Create the first one",
+    "code": "Code",
+    "name": "Name",
+    "type": "Type",
+    "phone": "Phone",
+    "email": "Email",
+    "city": "City",
+    "itemName": "clients",
+    "deleteTitle": "Delete client",
+    "deleteMessage": "Archive \"{{name}}\"? The client will no longer appear in the list; their history (animals, invoices) is kept."
+  }
+}

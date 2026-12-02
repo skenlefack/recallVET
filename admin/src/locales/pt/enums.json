@@ -1,0 +1,161 @@
+{
+  "partyType": {
+    "individual": "Pessoa física",
+    "organization": "Organização",
+    "institution": "Instituição",
+    "association": "Associação"
+  },
+  "customerSegment": {
+    "private": "Particular",
+    "farm": "Pecuária",
+    "institution": "Instituição",
+    "association": "Associação"
+  },
+  "channel": {
+    "sms": "SMS",
+    "whatsapp": "WhatsApp",
+    "email": "Email",
+    "phone": "Telefone",
+    "walk_in": "Presencial",
+    "web": "Web",
+    "referral": "Encaminhamento"
+  },
+  "animalSex": {
+    "M": "Macho",
+    "F": "Fêmea",
+    "unknown": "Desconhecido",
+    "neutered_M": "Macho castrado",
+    "neutered_F": "Fêmea castrada"
+  },
+  "appointmentType": {
+    "consultation": "Consulta",
+    "vaccination": "Vacinação",
+    "surgery": "Cirurgia",
+    "follow_up": "Retorno",
+    "grooming": "Banho e tosa",
+    "emergency": "Emergência",
+    "other": "Outro"
+  },
+  "urgency": {
+    "normal": "Normal",
+    "urgent": "Urgente",
+    "emergency": "Emergência"
+  },
+  "appointmentStatus": {
+    "scheduled": "Agendado",
+    "confirmed": "Confirmado",
+    "checked_in": "Chegou",
+    "in_progress": "Em andamento",
+    "completed": "Concluído",
+    "cancelled": "Cancelado",
+    "no_show": "Não compareceu"
+  },
+  "caseStatus": {
+    "open": "Aberto",
+    "monitoring": "Monitoramento",
+    "resolved": "Resolvido",
+    "referred": "Encaminhado",
+    "deceased": "Óbito"
+  },
+  "encounterStatus": {
+    "draft": "Rascunho",
+    "in_progress": "Em andamento",
+    "completed": "Concluído",
+    "signed": "Assinado"
+  },
+  "prescriptionStatus": {
+    "draft": "Rascunho",
+    "active": "Ativa",
+    "dispensed": "Dispensada",
+    "partially_dispensed": "Parcialmente dispensada",
+    "cancelled": "Cancelada",
+    "expired": "Expirada"
+  },
+  "productUnit": {
+    "unit": "Unidade",
+    "box": "Caixa",
+    "bottle": "Frasco",
+    "vial": "Ampola",
+    "kg": "kg",
+    "g": "g",
+    "ml": "ml",
+    "l": "l",
+    "dose": "Dose",
+    "tablet": "Comprimido",
+    "sachet": "Sachê"
+  },
+  "movementType": {
+    "receipt": "Recebimento",
+    "dispense": "Dispensação",
+    "sale": "Venda",
+    "transfer": "Transferência",
+    "adjustment_in": "Ajuste (+)",
+    "adjustment_out": "Ajuste (−)",
+    "return": "Devolução",
+    "expired": "Vencido",
+    "damaged": "Danificado"
+  },
+  "paymentMethod": {
+    "cash": "Dinheiro",
+    "card": "Cartão",
+    "mobile_money": "Mobile Money",
+    "credit": "Crédito",
+    "cheque": "Cheque",
+    "bank_transfer": "Transferência bancária"
+  },
+  "invoiceStatus": {
+    "draft": "Rascunho",
+    "sent": "Enviada",
+    "paid": "Paga",
+    "partially_paid": "Parcialmente paga",
+    "overdue": "Vencida",
+    "cancelled": "Cancelada",
+    "refunded": "Reembolsada"
+  },
+  "farmType": {
+    "livestock": "Gado",
+    "mixed": "Mista",
+    "poultry": "Avicultura",
+    "dairy": "Leiteira",
+    "aquaculture": "Aquicultura",
+    "apiculture": "Apicultura"
+  },
+  "herdPurpose": {
+    "breeding": "Reprodução",
+    "fattening": "Engorda",
+    "dairy": "Leite",
+    "layer": "Postura",
+    "mixed": "Misto",
+    "other": "Outro"
+  },
+  "visitType": {
+    "routine": "Rotina",
+    "emergency": "Emergência",
+    "vaccination_campaign": "Campanha de vacinação",
+    "inspection": "Inspeção",
+    "follow_up": "Acompanhamento",
+    "advisory": "Consultoria"
+  },
+  "visitStatus": {
+    "planned": "Planejada",
+    "in_progress": "Em andamento",
+    "completed": "Concluída",
+    "report_sent": "Relatório enviado"
+  },
+  "healthEventType": {
+    "disease_outbreak": "Surto de doença",
+    "mortality": "Mortalidade",
+    "abortion": "Aborto",
+    "treatment": "Tratamento",
+    "vaccination_mass": "Vacinação em massa",
+    "quarantine": "Quarentena",
+    "test_result": "Resultado de teste",
+    "observation": "Observação"
+  },
+  "healthEventStatus": {
+    "active": "Ativo",
+    "monitoring": "Monitoramento",
+    "resolved": "Resolvido",
+    "escalated": "Escalonado"
+  }
+}

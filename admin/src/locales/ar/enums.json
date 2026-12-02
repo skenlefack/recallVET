@@ -1,0 +1,161 @@
+{
+  "partyType": {
+    "individual": "فرد",
+    "organization": "منظمة",
+    "institution": "مؤسسة",
+    "association": "جمعية"
+  },
+  "customerSegment": {
+    "private": "خاص",
+    "farm": "مزرعة",
+    "institution": "مؤسسة",
+    "association": "جمعية"
+  },
+  "channel": {
+    "sms": "رسالة نصية",
+    "whatsapp": "واتساب",
+    "email": "البريد الإلكتروني",
+    "phone": "الهاتف",
+    "walk_in": "حضور مباشر",
+    "web": "الويب",
+    "referral": "إحالة"
+  },
+  "animalSex": {
+    "M": "ذكر",
+    "F": "أنثى",
+    "unknown": "غير معروف",
+    "neutered_M": "ذكر مخصي",
+    "neutered_F": "أنثى معقمة"
+  },
+  "appointmentType": {
+    "consultation": "استشارة",
+    "vaccination": "تطعيم",
+    "surgery": "جراحة",
+    "follow_up": "متابعة",
+    "grooming": "تجميل",
+    "emergency": "طوارئ",
+    "other": "أخرى"
+  },
+  "urgency": {
+    "normal": "عادي",
+    "urgent": "عاجل",
+    "emergency": "طارئ"
+  },
+  "appointmentStatus": {
+    "scheduled": "مجدول",
+    "confirmed": "مؤكد",
+    "checked_in": "وصل",
+    "in_progress": "قيد التنفيذ",
+    "completed": "مكتمل",
+    "cancelled": "ملغى",
+    "no_show": "لم يحضر"
+  },
+  "caseStatus": {
+    "open": "مفتوح",
+    "monitoring": "مراقبة",
+    "resolved": "تم الحل",
+    "referred": "محال",
+    "deceased": "متوفى"
+  },
+  "encounterStatus": {
+    "draft": "مسودة",
+    "in_progress": "قيد التنفيذ",
+    "completed": "مكتملة",
+    "signed": "موقعة"
+  },
+  "prescriptionStatus": {
+    "draft": "مسودة",
+    "active": "نشطة",
+    "dispensed": "تم الصرف",
+    "partially_dispensed": "صرف جزئي",
+    "cancelled": "ملغاة",
+    "expired": "منتهية"
+  },
+  "productUnit": {
+    "unit": "وحدة",
+    "box": "علبة",
+    "bottle": "زجاجة",
+    "vial": "قارورة",
+    "kg": "كغ",
+    "g": "غ",
+    "ml": "مل",
+    "l": "ل",
+    "dose": "جرعة",
+    "tablet": "قرص",
+    "sachet": "كيس"
+  },
+  "movementType": {
+    "receipt": "استلام",
+    "dispense": "صرف",
+    "sale": "بيع",
+    "transfer": "نقل",
+    "adjustment_in": "تسوية (+)",
+    "adjustment_out": "تسوية (−)",
+    "return": "إرجاع",
+    "expired": "منتهي الصلاحية",
+    "damaged": "تالف"
+  },
+  "paymentMethod": {
+    "cash": "نقداً",
+    "card": "بطاقة",
+    "mobile_money": "الدفع عبر الهاتف",
+    "credit": "آجل",
+    "cheque": "شيك",
+    "bank_transfer": "تحويل بنكي"
+  },
+  "invoiceStatus": {
+    "draft": "مسودة",
+    "sent": "مرسلة",
+    "paid": "مدفوعة",
+    "partially_paid": "مدفوعة جزئياً",
+    "overdue": "متأخرة",
+    "cancelled": "ملغاة",
+    "refunded": "مستردة"
+  },
+  "farmType": {
+    "livestock": "ماشية",
+    "mixed": "مختلطة",
+    "poultry": "دواجن",
+    "dairy": "ألبان",
+    "aquaculture": "استزراع مائي",
+    "apiculture": "تربية النحل"
+  },
+  "herdPurpose": {
+    "breeding": "تربية",
+    "fattening": "تسمين",
+    "dairy": "ألبان",
+    "layer": "بيض",
+    "mixed": "مختلط",
+    "other": "أخرى"
+  },
+  "visitType": {
+    "routine": "روتينية",
+    "emergency": "طوارئ",
+    "vaccination_campaign": "حملة تطعيم",
+    "inspection": "تفتيش",
+    "follow_up": "متابعة",
+    "advisory": "استشارة"
+  },
+  "visitStatus": {
+    "planned": "مخططة",
+    "in_progress": "قيد التنفيذ",
+    "completed": "مكتملة",
+    "report_sent": "تم إرسال التقرير"
+  },
+  "healthEventType": {
+    "disease_outbreak": "تفشي مرض",
+    "mortality": "نفوق",
+    "abortion": "إجهاض",
+    "treatment": "علاج",
+    "vaccination_mass": "تطعيم جماعي",
+    "quarantine": "حجر صحي",
+    "test_result": "نتيجة فحص",
+    "observation": "ملاحظة"
+  },
+  "healthEventStatus": {
+    "active": "نشط",
+    "monitoring": "مراقبة",
+    "resolved": "تم الحل",
+    "escalated": "تم التصعيد"
+  }
+}
