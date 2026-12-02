@@ -3,6 +3,7 @@ const router = express.Router();
 const db = require('../../../config/db');
 const { logAudit } = require('../../../services/auditService');
 const asyncHandler = require('../../../utils/asyncHandler');
+const { refName } = require('../../../utils/lang');
 const validate = require('../../../middleware/validate');
 const { assertOwned, assertMember } = require('../../../utils/tenantGuard');
 const { createProtocol, updateProtocol } = require('../../../validators/clinic');
@@ -17,7 +18,7 @@ router.get('/', asyncHandler(async (req, res) => {
   const [[{ total }]] = await db.query(
     'SELECT COUNT(*) as total FROM rv_vaccination_protocol WHERE tenant_id = ? AND is_active = 1', [tenantId]);
   const [rows] = await db.query(
-    `SELECT p.*, sp.name_fr as species_name
+    `SELECT p.*, ${refName(req, 'sp')} as species_name
      FROM rv_vaccination_protocol p
      LEFT JOIN rv_species sp ON p.species_id = sp.id
      WHERE p.tenant_id = ? AND p.is_active = 1

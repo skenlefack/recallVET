@@ -200,7 +200,7 @@ const ProtocolList = () => {
                                         <label className="form-label">{t('care.protocolList.species')}</label>
                                         <select className="form-select" name="species_id" value={form.species_id} onChange={handleChange}>
                                             <option value="">{t('care.protocolList.allSpecies')}</option>
-                                            {species.map(s => <option key={s.id} value={s.id}>{s.name_fr}</option>)}
+                                            {species.map(s => <option key={s.id} value={s.id}>{s.name || s.name_fr}</option>)}
                                         </select>
                                     </div>
                                     <div className="row g-3">

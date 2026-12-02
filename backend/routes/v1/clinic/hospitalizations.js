@@ -3,6 +3,7 @@ const router = express.Router();
 const db = require('../../../config/db');
 const { logAudit } = require('../../../services/auditService');
 const asyncHandler = require('../../../utils/asyncHandler');
+const { refName } = require('../../../utils/lang');
 const validate = require('../../../middleware/validate');
 const { assertOwned, assertMember } = require('../../../utils/tenantGuard');
 const { createHospitalization, updateHospitalization } = require('../../../validators/clinic');
@@ -36,7 +37,7 @@ router.get('/', asyncHandler(async (req, res) => {
 // GET /api/v1/clinic/hospitalizations/:id
 router.get('/:id', asyncHandler(async (req, res) => {
   const [rows] = await db.query(
-    `SELECT h.*, a.name as animal_name, a.animal_code, sp.name_fr as species_name,
+    `SELECT h.*, a.name as animal_name, a.animal_code, ${refName(req, 'sp')} as species_name,
             a.weight_kg as animal_weight, a.date_of_birth, a.sex as animal_sex,
             p.display_name as owner_name, p.phone_primary as owner_phone
      FROM rv_hospitalization h

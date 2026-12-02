@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const db = require('../../config/db');
 const asyncHandler = require('../../utils/asyncHandler');
+const { refName } = require('../../utils/lang');
 const { can } = require('../../middleware/permissions');
 
 // ============================================================
@@ -11,7 +12,7 @@ const { can } = require('../../middleware/permissions');
 // GET /species — list global + tenant
 router.get('/species', asyncHandler(async (req, res) => {
   const [rows] = await db.query(
-    'SELECT * FROM rv_species WHERE tenant_id IS NULL OR tenant_id = ? ORDER BY sort_order, name_fr',
+    `SELECT *, ${refName(req, 'rv_species')} AS name FROM rv_species WHERE tenant_id IS NULL OR tenant_id = ? ORDER BY sort_order, name`,
     [req.tenant.id]
   );
   res.json({ success: true, data: rows });
@@ -55,13 +56,13 @@ router.delete('/species/:id', can('editReference'), asyncHandler(async (req, res
 
 // GET /breeds — list global + tenant (optionally filter by species_id)
 router.get('/breeds', asyncHandler(async (req, res) => {
-  let query = 'SELECT * FROM rv_breed WHERE (tenant_id IS NULL OR tenant_id = ?)';
+  let query = `SELECT *, ${refName(req, 'rv_breed')} AS name FROM rv_breed WHERE (tenant_id IS NULL OR tenant_id = ?)`;
   const params = [req.tenant.id];
   if (req.query.species_id) {
     query += ' AND species_id = ?';
     params.push(req.query.species_id);
   }
-  query += ' ORDER BY name_fr';
+  query += ' ORDER BY name';
   const [rows] = await db.query(query, params);
   res.json({ success: true, data: rows });
 }));
@@ -104,7 +105,7 @@ router.delete('/breeds/:id', can('editReference'), asyncHandler(async (req, res)
 
 // GET /diseases — list global + tenant
 router.get('/diseases', asyncHandler(async (req, res) => {
-  let query = 'SELECT * FROM rv_disease WHERE (tenant_id IS NULL OR tenant_id = ?)';
+  let query = `SELECT *, ${refName(req, 'rv_disease')} AS name FROM rv_disease WHERE (tenant_id IS NULL OR tenant_id = ?)`;
   const params = [req.tenant.id];
   if (req.query.category) {
     query += ' AND category = ?';
@@ -114,7 +115,7 @@ router.get('/diseases', asyncHandler(async (req, res) => {
     query += ' AND is_notifiable = ?';
     params.push(req.query.is_notifiable);
   }
-  query += ' ORDER BY name_fr';
+  query += ' ORDER BY name';
   const [rows] = await db.query(query, params);
   res.json({ success: true, data: rows });
 }));
@@ -157,13 +158,13 @@ router.delete('/diseases/:id', can('editReference'), asyncHandler(async (req, re
 
 // GET /clinical-signs — list global + tenant
 router.get('/clinical-signs', asyncHandler(async (req, res) => {
-  let query = 'SELECT * FROM rv_clinical_sign WHERE (tenant_id IS NULL OR tenant_id = ?)';
+  let query = `SELECT *, ${refName(req, 'rv_clinical_sign')} AS name FROM rv_clinical_sign WHERE (tenant_id IS NULL OR tenant_id = ?)`;
   const params = [req.tenant.id];
   if (req.query.category) {
     query += ' AND category = ?';
     params.push(req.query.category);
   }
-  query += ' ORDER BY name_fr';
+  query += ' ORDER BY name';
   const [rows] = await db.query(query, params);
   res.json({ success: true, data: rows });
 }));
@@ -207,7 +208,7 @@ router.delete('/clinical-signs/:id', can('editReference'), asyncHandler(async (r
 // GET /vaccine-types — list global + tenant
 router.get('/vaccine-types', asyncHandler(async (req, res) => {
   const [rows] = await db.query(
-    'SELECT * FROM rv_vaccine_type WHERE tenant_id IS NULL OR tenant_id = ? ORDER BY name_fr',
+    `SELECT *, ${refName(req, 'rv_vaccine_type')} AS name FROM rv_vaccine_type WHERE tenant_id IS NULL OR tenant_id = ? ORDER BY name`,
     [req.tenant.id]
   );
   res.json({ success: true, data: rows });
@@ -251,7 +252,7 @@ router.delete('/vaccine-types/:id', can('editReference'), asyncHandler(async (re
 
 // GET /diagnosis-codes — list global + tenant
 router.get('/diagnosis-codes', asyncHandler(async (req, res) => {
-  let query = 'SELECT * FROM rv_diagnosis_code WHERE (tenant_id IS NULL OR tenant_id = ?)';
+  let query = `SELECT *, ${refName(req, 'rv_diagnosis_code')} AS name FROM rv_diagnosis_code WHERE (tenant_id IS NULL OR tenant_id = ?)`;
   const params = [req.tenant.id];
   if (req.query.category) {
     query += ' AND category = ?';
@@ -300,13 +301,13 @@ router.delete('/diagnosis-codes/:id', can('editReference'), asyncHandler(async (
 
 // GET /units — list global + tenant
 router.get('/units', asyncHandler(async (req, res) => {
-  let query = 'SELECT * FROM rv_unit WHERE (tenant_id IS NULL OR tenant_id = ?)';
+  let query = `SELECT *, ${refName(req, 'rv_unit')} AS name FROM rv_unit WHERE (tenant_id IS NULL OR tenant_id = ?)`;
   const params = [req.tenant.id];
   if (req.query.category) {
     query += ' AND category = ?';
     params.push(req.query.category);
   }
-  query += ' ORDER BY category, name_fr';
+  query += ' ORDER BY category, name';
   const [rows] = await db.query(query, params);
   res.json({ success: true, data: rows });
 }));
@@ -350,7 +351,7 @@ router.delete('/units/:id', can('editReference'), asyncHandler(async (req, res) 
 // GET /diseases/:id/signs — clinical signs linked to a disease
 router.get('/diseases/:id/signs', asyncHandler(async (req, res) => {
   const [rows] = await db.query(
-    `SELECT cs.* FROM rv_clinical_sign cs
+    `SELECT cs.*, ${refName(req, 'cs')} AS name FROM rv_clinical_sign cs
      JOIN rv_disease_sign ds ON cs.id = ds.clinical_sign_id
      JOIN rv_disease d ON d.id = ds.disease_id
      WHERE ds.disease_id = ?
@@ -413,7 +414,7 @@ router.get('/suggestions', asyncHandler(async (req, res) => {
   }
 
   const [rows] = await db.query(
-    `SELECT d.*, COUNT(ds.clinical_sign_id) as match_count
+    `SELECT d.*, ${refName(req, 'd')} AS name, COUNT(ds.clinical_sign_id) as match_count
      FROM rv_disease d
      JOIN rv_disease_sign ds ON d.id = ds.disease_id
      WHERE ds.clinical_sign_id IN (?)

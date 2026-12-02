@@ -5,6 +5,7 @@ const { logAudit } = require('../../../services/auditService');
 const notificationService = require('../../../services/notificationService');
 const validate = require('../../../middleware/validate');
 const asyncHandler = require('../../../utils/asyncHandler');
+const { refName } = require('../../../utils/lang');
 const { createEncounter, updateEncounter } = require('../../../validators/clinic');
 const { can } = require('../../../middleware/permissions');
 const { assertOwned, assertMember } = require('../../../utils/tenantGuard');
@@ -28,7 +29,7 @@ router.get('/', asyncHandler(async (req, res) => {
 
   const [[{ total }]] = await db.query(`SELECT COUNT(*) as total FROM rv_encounter e ${where}`, params);
   const [rows] = await db.query(
-    `SELECT e.*, a.name as animal_name, a.animal_code, sp.name_fr as species_name,
+    `SELECT e.*, a.name as animal_name, a.animal_code, ${refName(req, 'sp')} as species_name,
             p.display_name as owner_name, CONCAT(u.first_name, ' ', u.last_name) as vet_name
      FROM rv_encounter e
      LEFT JOIN rv_animal a ON e.animal_id = a.id LEFT JOIN rv_species sp ON a.species_id = sp.id
@@ -42,7 +43,7 @@ router.get('/', asyncHandler(async (req, res) => {
 // GET /api/v1/clinic/encounters/:id
 router.get('/:id', asyncHandler(async (req, res) => {
   const [rows] = await db.query(
-    `SELECT e.*, a.name as animal_name, a.animal_code, a.species_id, sp.name_fr as species_name,
+    `SELECT e.*, a.name as animal_name, a.animal_code, a.species_id, ${refName(req, 'sp')} as species_name,
             a.weight_kg as animal_weight, a.date_of_birth, a.sex as animal_sex,
             p.display_name as owner_name, p.phone_primary as owner_phone,
             CONCAT(u.first_name, ' ', u.last_name) as vet_name

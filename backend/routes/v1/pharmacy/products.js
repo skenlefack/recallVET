@@ -4,12 +4,13 @@ const db = require('../../../config/db');
 const { logAudit } = require('../../../services/auditService');
 const validate = require('../../../middleware/validate');
 const asyncHandler = require('../../../utils/asyncHandler');
+const { refName } = require('../../../utils/lang');
 const { createProduct, updateProduct, createCategory } = require('../../../validators/pharmacy');
 const { can } = require('../../../middleware/permissions');
 
 // GET /categories
 router.get('/categories', asyncHandler(async (req, res) => {
-  const [rows] = await db.query('SELECT * FROM rv_product_category WHERE tenant_id = ? OR tenant_id IS NULL ORDER BY sort_order, name_fr', [req.tenant.id]);
+  const [rows] = await db.query(`SELECT *, ${refName(req, 'rv_product_category')} AS name FROM rv_product_category WHERE tenant_id = ? OR tenant_id IS NULL ORDER BY sort_order, name`, [req.tenant.id]);
   res.json({ success: true, data: rows });
 }));
 
@@ -33,7 +34,7 @@ router.get('/', asyncHandler(async (req, res) => {
 
   const [[{ total }]] = await db.query(`SELECT COUNT(*) as total FROM rv_product p ${where}`, params);
   const [rows] = await db.query(
-    `SELECT p.*, c.name_fr as category_name, c.name_en as category_name_en,
+    `SELECT p.*, ${refName(req, 'c')} as category_name,
             COALESCE((SELECT SUM(sl.quantity_on_hand) FROM rv_stock_lot sl WHERE sl.product_id = p.id AND sl.status = 'available'), 0) as total_stock
      FROM rv_product p LEFT JOIN rv_product_category c ON p.category_id = c.id
      ${where} ORDER BY p.name LIMIT ? OFFSET ?`,
@@ -44,7 +45,7 @@ router.get('/', asyncHandler(async (req, res) => {
 
 router.get('/:id', asyncHandler(async (req, res) => {
   const [rows] = await db.query(
-    `SELECT p.*, c.name_fr as category_name FROM rv_product p LEFT JOIN rv_product_category c ON p.category_id = c.id
+    `SELECT p.*, ${refName(req, 'c')} as category_name FROM rv_product p LEFT JOIN rv_product_category c ON p.category_id = c.id
      WHERE p.id = ? AND p.tenant_id = ?`, [req.params.id, req.tenant.id]);
   if (!rows.length) return res.status(404).json({ success: false, message: 'Not found' });
   const [suppliers] = await db.query(

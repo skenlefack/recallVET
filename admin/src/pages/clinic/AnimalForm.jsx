@@ -181,7 +181,7 @@ const AnimalForm = () => {
                                 <label className="form-label">{t('clinic.common.species')} *</label>
                                 <select className={`form-select ${errors.species_id ? 'is-invalid' : ''}`} name="species_id" value={form.species_id} onChange={handleChange}>
                                     <option value="">{t('clinic.common.selectPlaceholder')}</option>
-                                    {speciesList.map(s => <option key={s.id} value={s.id}>{s.name_fr || s.name}</option>)}
+                                    {speciesList.map(s => <option key={s.id} value={s.id}>{s.name || s.name_fr}</option>)}
                                 </select>
                                 {errors.species_id && <div className="invalid-feedback">{errors.species_id}</div>}
                             </div>
@@ -189,7 +189,7 @@ const AnimalForm = () => {
                                 <label className="form-label">{t('clinic.common.breed')}</label>
                                 <select className="form-select" name="breed_id" value={form.breed_id} onChange={handleChange}>
                                     <option value="">{t('clinic.common.selectPlaceholder')}</option>
-                                    {breedList.map(b => <option key={b.id} value={b.id}>{b.name_fr || b.name}</option>)}
+                                    {breedList.map(b => <option key={b.id} value={b.id}>{b.name || b.name_fr}</option>)}
                                 </select>
                             </div>
                             <div className="col-md-3">

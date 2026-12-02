@@ -4,6 +4,7 @@ const db = require('../../../config/db');
 const { logAudit } = require('../../../services/auditService');
 const validate = require('../../../middleware/validate');
 const asyncHandler = require('../../../utils/asyncHandler');
+const { refName } = require('../../../utils/lang');
 const { createAnimal, updateAnimal } = require('../../../validators/clinic');
 const { checkPlanLimit } = require('../../../middleware/planLimits');
 
@@ -76,7 +77,7 @@ router.get('/', asyncHandler(async (req, res) => {
   );
 
   const [rows] = await db.query(
-    `SELECT a.*, s.name_fr as species_name, s.code as species_code, b.name_fr as breed_name,
+    `SELECT a.*, ${refName(req, 's')} as species_name, s.code as species_code, ${refName(req, 'b')} as breed_name,
             p.display_name as owner_name, p.phone_primary as owner_phone
      FROM rv_animal a
      LEFT JOIN rv_species s ON a.species_id = s.id
@@ -120,7 +121,7 @@ router.get('/', asyncHandler(async (req, res) => {
  */
 router.get('/:id', asyncHandler(async (req, res) => {
   const [rows] = await db.query(
-    `SELECT a.*, s.name_fr as species_name, s.code as species_code, b.name_fr as breed_name,
+    `SELECT a.*, ${refName(req, 's')} as species_name, s.code as species_code, ${refName(req, 'b')} as breed_name,
             p.display_name as owner_name, p.phone_primary as owner_phone, p.id as owner_id
      FROM rv_animal a
      LEFT JOIN rv_species s ON a.species_id = s.id

@@ -4,6 +4,7 @@ const db = require('../../../config/db');
 const { logAudit } = require('../../../services/auditService');
 const validate = require('../../../middleware/validate');
 const asyncHandler = require('../../../utils/asyncHandler');
+const { refName } = require('../../../utils/lang');
 const { createFarm, updateFarm } = require('../../../validators/farm');
 
 router.get('/', asyncHandler(async (req, res) => {
@@ -67,7 +68,7 @@ router.get('/:id', asyncHandler(async (req, res) => {
      WHERE f.id = ? AND f.tenant_id = ?`, [req.params.id, req.tenant.id]);
   if (!rows.length) return res.status(404).json({ success: false, message: 'Not found' });
   const [herds] = await db.query(
-    `SELECT h.*, s.name_fr as species_name FROM rv_herd_lot h LEFT JOIN rv_species s ON h.species_id = s.id WHERE h.farm_id = ?`, [req.params.id]);
+    `SELECT h.*, ${refName(req, 's')} as species_name FROM rv_herd_lot h LEFT JOIN rv_species s ON h.species_id = s.id WHERE h.farm_id = ?`, [req.params.id]);
   res.json({ success: true, data: { ...rows[0], herds } });
 }));
 

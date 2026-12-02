@@ -132,14 +132,14 @@ const HerdForm = () => {
                                 <label className="form-label">{t('farm.common.species')} *</label>
                                 <select className="form-select" name="species_id" value={form.species_id} onChange={handleChange} required>
                                     <option value="">{t('farm.common.selectPlaceholder')}</option>
-                                    {speciesList.map(s => <option key={s.id} value={s.id}>{s.name_fr || s.name}</option>)}
+                                    {speciesList.map(s => <option key={s.id} value={s.id}>{s.name || s.name_fr}</option>)}
                                 </select>
                             </div>
                             <div className="col-md-4">
                                 <label className="form-label">{t('farm.common.breed')}</label>
                                 <select className="form-select" name="breed_id" value={form.breed_id} onChange={handleChange}>
                                     <option value="">{t('farm.common.selectPlaceholder')}</option>
-                                    {breedList.map(b => <option key={b.id} value={b.id}>{b.name_fr || b.name}</option>)}
+                                    {breedList.map(b => <option key={b.id} value={b.id}>{b.name || b.name_fr}</option>)}
                                 </select>
                             </div>
                             <div className="col-md-4">

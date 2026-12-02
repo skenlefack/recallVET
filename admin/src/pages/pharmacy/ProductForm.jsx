@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 const FORM_UNITS = ['unit', 'box', 'bottle', 'vial', 'sachet', 'kg', 'l', 'ml'];
 
 const ProductForm = () => {
-    const { t, i18n } = useTranslation();
+    const { t } = useTranslation();
     const { id } = useParams();
     const navigate = useNavigate();
     const token = getToken();
@@ -104,7 +104,7 @@ const ProductForm = () => {
                                 <label className="form-label">{t('pharmacy.common.category')}</label>
                                 <select className="form-select" name="category_id" value={form.category_id} onChange={handleChange}>
                                     <option value="">{t('common.select')}</option>
-                                    {categories.map(c => <option key={c.id} value={c.id}>{(i18n.language !== 'fr' && c.name_en) || c.name_fr}</option>)}
+                                    {categories.map(c => <option key={c.id} value={c.id}>{c.name || c.name_fr}</option>)}
                                 </select>
                             </div>
                             <div className="col-md-4">

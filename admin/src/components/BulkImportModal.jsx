@@ -98,7 +98,7 @@ export default function BulkImportModal({ type, show, onClose, onImported }) {
               </ul>
               {type === 'animals' && species.length > 0 && (
                 <div className="mt-2">
-                  {t('ui.bulkImport.speciesCodes')} {species.map(s => <span key={s.id} className="badge bg-light text-dark me-1">{s.code} = {s.name_fr || s.name_en}</span>)}
+                  {t('ui.bulkImport.speciesCodes')} {species.map(s => <span key={s.id} className="badge bg-light text-dark me-1">{s.code} = {s.name || s.name_fr}</span>)}
                 </div>
               )}
               <div className="mt-2">{t('ui.bulkImport.excelTip')}</div>

@@ -81,7 +81,7 @@ const AnimalList = () => {
                     <div className="col-md-3">
                         <select className="form-select" value={species} onChange={e => { setSpecies(e.target.value); setCurrentPage(1); }}>
                             <option value="">{t('clinic.animalList.allSpecies')}</option>
-                            {speciesList.map(s => <option key={s.id || s.code} value={s.code || s.id}>{s.name_fr || s.name}</option>)}
+                            {speciesList.map(s => <option key={s.id || s.code} value={s.code || s.id}>{s.name || s.name_fr}</option>)}
                         </select>
                     </div>
                 </div>

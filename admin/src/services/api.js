@@ -53,6 +53,8 @@ function buildHeaders(token, isJson = true) {
   if (isJson) headers['Content-Type'] = 'application/json';
   const tenantId = getTenantId();
   if (tenantId) headers['X-Tenant-Id'] = tenantId;
+  // The API returns reference names (species, breeds, diseases…) in this language; i18n.js keeps <html lang> current
+  headers['Accept-Language'] = document.documentElement.lang || 'fr';
   return headers;
 }
 

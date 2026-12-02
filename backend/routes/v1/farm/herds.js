@@ -4,6 +4,7 @@ const db = require('../../../config/db');
 const { logAudit } = require('../../../services/auditService');
 const validate = require('../../../middleware/validate');
 const asyncHandler = require('../../../utils/asyncHandler');
+const { refName } = require('../../../utils/lang');
 const { createHerd, updateHerd, adjustHeadcount } = require('../../../validators/farm');
 
 router.get('/', asyncHandler(async (req, res) => {
@@ -16,7 +17,7 @@ router.get('/', asyncHandler(async (req, res) => {
 
   const [[{ total }]] = await db.query(`SELECT COUNT(*) as total FROM rv_herd_lot h ${where}`, params);
   const [rows] = await db.query(
-    `SELECT h.*, f.name as farm_name, s.name_fr as species_name, b.name_fr as breed_name
+    `SELECT h.*, f.name as farm_name, ${refName(req, 's')} as species_name, ${refName(req, 'b')} as breed_name
      FROM rv_herd_lot h LEFT JOIN rv_farm f ON h.farm_id = f.id
      LEFT JOIN rv_species s ON h.species_id = s.id LEFT JOIN rv_breed b ON h.breed_id = b.id
      ${where} ORDER BY h.created_at DESC LIMIT ? OFFSET ?`,
@@ -27,7 +28,7 @@ router.get('/', asyncHandler(async (req, res) => {
 
 router.get('/:id', asyncHandler(async (req, res) => {
   const [rows] = await db.query(
-    `SELECT h.*, f.name as farm_name, s.name_fr as species_name, b.name_fr as breed_name
+    `SELECT h.*, f.name as farm_name, ${refName(req, 's')} as species_name, ${refName(req, 'b')} as breed_name
      FROM rv_herd_lot h LEFT JOIN rv_farm f ON h.farm_id = f.id
      LEFT JOIN rv_species s ON h.species_id = s.id LEFT JOIN rv_breed b ON h.breed_id = b.id
      WHERE h.id = ? AND h.tenant_id = ?`, [req.params.id, req.tenant.id]);

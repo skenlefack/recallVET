@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const db = require('../../config/db');
 const asyncHandler = require('../../utils/asyncHandler');
+const { refName } = require('../../utils/lang');
 const { generateCSV } = require('../../services/exportService');
 
 // GET /api/v1/exports/animals
@@ -13,7 +14,7 @@ router.get('/animals', asyncHandler(async (req, res) => {
   if (species_id) { where += ' AND a.species_id = ?'; params.push(species_id); }
 
   const [rows] = await db.query(
-    `SELECT a.animal_code, a.name, sp.name_fr as species, b.name as breed,
+    `SELECT a.animal_code, a.name, ${refName(req, 'sp')} as species, b.name as breed,
             p.display_name as owner, a.sex, a.date_of_birth as dob, a.microchip_number as microchip, a.status
      FROM rv_animal a
      LEFT JOIN rv_species sp ON a.species_id = sp.id

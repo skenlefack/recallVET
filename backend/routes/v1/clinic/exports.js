@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const db = require('../../../config/db');
 const asyncHandler = require('../../../utils/asyncHandler');
+const { refName } = require('../../../utils/lang');
 const { generateInvoicePDF, generatePrescriptionPDF, generateVaccinationCertificatePDF } = require('../../../services/pdfService');
 
 /**
@@ -39,7 +40,7 @@ router.get('/invoices/:id/pdf', asyncHandler(async (req, res) => {
 router.get('/prescriptions/:id/pdf', asyncHandler(async (req, res) => {
   const tenant = await getTenantData(req.tenant.id);
   const [rows] = await db.query(
-    `SELECT rx.*, a.name as animal_name, a.animal_code, sp.name_fr as species_name,
+    `SELECT rx.*, a.name as animal_name, a.animal_code, ${refName(req, 'sp')} as species_name,
             p.display_name as owner_name, CONCAT(u.first_name, ' ', u.last_name) as prescriber_name
      FROM rv_prescription rx
      LEFT JOIN rv_animal a ON rx.animal_id = a.id
@@ -67,7 +68,7 @@ router.get('/vaccinations/:id/certificate', asyncHandler(async (req, res) => {
   const tenant = await getTenantData(req.tenant.id);
   const [rows] = await db.query(
     `SELECT v.*, a.name as animal_name, a.animal_code, a.microchip_number,
-            sp.name_fr as species_name, b.name as breed_name,
+            ${refName(req, 'sp')} as species_name, b.name as breed_name,
             p.display_name as owner_name, CONCAT(u.first_name, ' ', u.last_name) as vet_name
      FROM rv_vaccination_event v
      LEFT JOIN rv_animal a ON v.animal_id = a.id

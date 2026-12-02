@@ -266,7 +266,7 @@ function RefForm({ tab, item, speciesList, onSave, onCancel }) {
         <div className="col-md-3"><label className="form-label">{t('settings.referenceData.speciesRequired')}</label>
           <select className="form-select" name="species_id" value={form.species_id || ''} onChange={handleChange} required>
             <option value="">--</option>
-            {speciesList.map(s => <option key={s.id} value={s.id}>{s.name_fr}</option>)}
+            {speciesList.map(s => <option key={s.id} value={s.id}>{s.name || s.name_fr}</option>)}
           </select>
         </div>
         <div className="col-md-3"><label className="form-label">{t('settings.referenceData.codeRequired')}</label><input className="form-control" name="code" value={form.code || ''} onChange={handleChange} required /></div>
@@ -361,7 +361,7 @@ function RefTable({ tab, data, speciesFilter, onSpeciesFilterChange, speciesList
           <select className="form-select form-select-sm" style={{ maxWidth: 250 }}
             value={speciesFilter} onChange={e => onSpeciesFilterChange(e.target.value)}>
             <option value="">{t('settings.referenceData.allSpecies')}</option>
-            {speciesList.map(s => <option key={s.id} value={s.id}>{s.name_fr}</option>)}
+            {speciesList.map(s => <option key={s.id} value={s.id}>{s.name || s.name_fr}</option>)}
           </select>
         </div>
       )}
@@ -384,42 +384,42 @@ function RefTable({ tab, data, speciesFilter, onSpeciesFilterChange, speciesList
                 {/* Species */}
                 {tab === 'species' && <>
                   <td><code>{item.code}</code></td>
-                  <td><strong>{item.name_fr}</strong>{item.name_en && <small className="text-muted ms-1">({item.name_en})</small>}</td>
+                  <td><strong>{item.name || item.name_fr}</strong>{item.name && item.name !== item.name_fr && <small className="text-muted ms-1">({item.name_fr})</small>}</td>
                   <td><span className="badge bg-light text-dark">{categoryLabel(item.category)}</span></td>
                 </>}
                 {/* Breeds */}
                 {tab === 'breeds' && <>
                   <td><code>{item.code}</code></td>
-                  <td><strong>{item.name_fr}</strong>{item.name_en && <small className="text-muted ms-1">({item.name_en})</small>}</td>
-                  <td>{speciesList.find(s => s.id === item.species_id)?.name_fr || '-'}</td>
+                  <td><strong>{item.name || item.name_fr}</strong>{item.name && item.name !== item.name_fr && <small className="text-muted ms-1">({item.name_fr})</small>}</td>
+                  <td>{speciesList.find(s => s.id === item.species_id)?.name || '-'}</td>
                 </>}
                 {/* Diseases */}
                 {tab === 'diseases' && <>
                   <td><code>{item.code}</code></td>
-                  <td><strong>{item.name_fr}</strong></td>
+                  <td><strong>{item.name || item.name_fr}</strong></td>
                   <td><span className="badge bg-light text-dark">{categoryLabel(item.category)}</span></td>
                   <td>{item.is_notifiable ? <i className="fas fa-exclamation-triangle text-warning" title={t('settings.referenceData.notifiableTitle')} /> : '-'}</td>
                 </>}
                 {/* Signs */}
                 {tab === 'signs' && <>
-                  <td><strong>{item.name_fr}</strong>{item.name_en && <small className="text-muted ms-1">({item.name_en})</small>}</td>
+                  <td><strong>{item.name || item.name_fr}</strong>{item.name && item.name !== item.name_fr && <small className="text-muted ms-1">({item.name_fr})</small>}</td>
                   <td><span className="badge bg-light text-dark">{categoryLabel(item.category)}</span></td>
                 </>}
                 {/* Vaccines */}
                 {tab === 'vaccines' && <>
-                  <td><strong>{item.name_fr}</strong></td>
+                  <td><strong>{item.name || item.name_fr}</strong></td>
                   <td><small className="text-muted">{item.species_applicable ? (typeof item.species_applicable === 'string' ? JSON.parse(item.species_applicable) : item.species_applicable).join(', ') : t('settings.referenceData.allSpeciesShort')}</small></td>
                 </>}
                 {/* Diagnoses */}
                 {tab === 'diagnoses' && <>
                   <td><code>{item.code}</code></td>
-                  <td><strong>{item.name_fr}</strong></td>
+                  <td><strong>{item.name || item.name_fr}</strong></td>
                   <td><span className="badge bg-light text-dark">{categoryLabel(item.category) || '-'}</span></td>
                 </>}
                 {/* Units */}
                 {tab === 'units' && <>
                   <td><code>{item.code}</code></td>
-                  <td><strong>{item.name_fr}</strong></td>
+                  <td><strong>{item.name || item.name_fr}</strong></td>
                   <td><span className="badge bg-light text-dark">{categoryLabel(item.category)}</span></td>
                 </>}
 

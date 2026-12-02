@@ -5,6 +5,7 @@ const { logAudit } = require('../../../services/auditService');
 const notificationService = require('../../../services/notificationService');
 const validate = require('../../../middleware/validate');
 const asyncHandler = require('../../../utils/asyncHandler');
+const { refName } = require('../../../utils/lang');
 const { createAppointment, updateAppointment } = require('../../../validators/clinic');
 
 /**
@@ -74,7 +75,7 @@ router.get('/', asyncHandler(async (req, res) => {
 
   const [[{ total }]] = await db.query(`SELECT COUNT(*) as total FROM rv_appointment ap ${where}`, params);
   const [rows] = await db.query(
-    `SELECT ap.*, a.name as animal_name, a.animal_code, s.name_fr as species_name,
+    `SELECT ap.*, a.name as animal_name, a.animal_code, ${refName(req, 's')} as species_name,
             p.display_name as owner_name, CONCAT(u.first_name, ' ', u.last_name) as vet_name
      FROM rv_appointment ap
      LEFT JOIN rv_animal a ON ap.animal_id = a.id
@@ -90,7 +91,7 @@ router.get('/', asyncHandler(async (req, res) => {
 // GET /api/v1/clinic/appointments/:id
 router.get('/:id', asyncHandler(async (req, res) => {
   const [rows] = await db.query(
-    `SELECT ap.*, a.name as animal_name, a.animal_code, s.name_fr as species_name,
+    `SELECT ap.*, a.name as animal_name, a.animal_code, ${refName(req, 's')} as species_name,
             p.display_name as owner_name, p.phone_primary as owner_phone, CONCAT(u.first_name, ' ', u.last_name) as vet_name
      FROM rv_appointment ap
      LEFT JOIN rv_animal a ON ap.animal_id = a.id LEFT JOIN rv_species s ON a.species_id = s.id

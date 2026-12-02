@@ -4,6 +4,7 @@ const db = require('../../../config/db');
 const { logAudit } = require('../../../services/auditService');
 const validate = require('../../../middleware/validate');
 const asyncHandler = require('../../../utils/asyncHandler');
+const { refName } = require('../../../utils/lang');
 const { createParty, updateParty } = require('../../../validators/clinic');
 const { can } = require('../../../middleware/permissions');
 
@@ -152,7 +153,7 @@ router.get('/:id', asyncHandler(async (req, res) => {
   const [addresses] = await db.query('SELECT * FROM rv_address WHERE party_id = ?', [req.params.id]);
   // Get animals
   const [animals] = await db.query(
-    `SELECT a.*, s.name_fr as species_name, b.name_fr as breed_name
+    `SELECT a.*, ${refName(req, 's')} as species_name, ${refName(req, 'b')} as breed_name
      FROM rv_animal a
      LEFT JOIN rv_species s ON a.species_id = s.id
      LEFT JOIN rv_breed b ON a.breed_id = b.id

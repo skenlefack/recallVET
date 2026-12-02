@@ -197,7 +197,7 @@ const EncounterForm = () => {
 
     const useSuggestion = (disease) => {
         const current = form.diagnosis.trim();
-        const diseaseName = disease.name_fr || disease.name_en || '';
+        const diseaseName = disease.name || disease.name_fr || '';
         if (current && !current.includes(diseaseName)) {
             setForm(prev => ({ ...prev, diagnosis: current + '\n' + diseaseName }));
         } else if (!current) {
@@ -386,7 +386,7 @@ const EncounterForm = () => {
                                                         onClick={() => handleSignToggle(sign.id)}
                                                     >
                                                         {selectedSigns.includes(sign.id) && <i className="fas fa-check me-1"></i>}
-                                                        {sign.name_fr || sign.name_en}
+                                                        {sign.name || sign.name_fr}
                                                     </button>
                                                 ))}
                                             </div>
@@ -426,7 +426,7 @@ const EncounterForm = () => {
                                                 return (
                                                     <div key={disease.id} className="list-group-item d-flex justify-content-between align-items-center">
                                                         <div className="flex-grow-1">
-                                                            <div className="fw-semibold">{disease.name_fr || disease.name_en}</div>
+                                                            <div className="fw-semibold">{disease.name || disease.name_fr}</div>
                                                             <div className="d-flex align-items-center gap-2 mt-1">
                                                                 <small className="text-muted">
                                                                     {t('clinic.encounterForm.match', { matched: disease.match_count, total: selectedSigns.length })}

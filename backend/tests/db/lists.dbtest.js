@@ -61,11 +61,13 @@ describe('product list and appointment scheduling', () => {
     await db.query(`INSERT INTO rv_product (tenant_id, name, unit_price) VALUES (?, 'Seringue', 100)`, [ctx.tenantId]);
   });
 
-  it('filters products by category_id and returns both category names', async () => {
+  it('filters products by category_id, category name in the user language', async () => {
     const res = await ctx.auth(request(app).get(`/api/v1/pharmacy/products?category_id=${categoryId}`));
     expect(res.status).toBe(200);
     expect(res.body.data.map(p => p.name)).toEqual(['Vaccin rage']);
-    expect(res.body.data[0]).toMatchObject({ category_name: 'Vaccins', category_name_en: 'Vaccines' });
+    expect(res.body.data[0].category_name).toBe('Vaccins');
+    const en = await ctx.auth(request(app).get(`/api/v1/pharmacy/products?category_id=${categoryId}`).set('Accept-Language', 'en'));
+    expect(en.body.data[0].category_name).toBe('Vaccines');
   });
 
   it('keeps the time when an appointment is moved in the calendar', async () => {
@@ -90,5 +92,35 @@ describe('product list and appointment scheduling', () => {
     const list = await ctx.auth(request(app).get(`/api/v1/clinic/appointments?date_from=2026-12-01&date_to=2026-12-31&vet_user_id=${ctx.userId}&limit=500`));
     expect(list.body.data.map(r => r.id)).toEqual([ap.insertId]);
     expect(list.body.pagination.limit).toBe(500);
+  });
+});
+
+describe('reference names follow the user language', () => {
+  let ctx;
+  beforeAll(async () => { ctx = await createTenant('Clinique langues'); });
+
+  const species = (lang) => ctx.auth(request(app).get('/api/v1/reference/species').set('Accept-Language', lang));
+
+  it('returns name in the requested language with fallbacks', async () => {
+    const fr = await species('fr');
+    expect(fr.body.data.find(s => s.code === 'CAN').name).toBe('Chien');
+    const ar = await species('ar');
+    expect(ar.body.data.find(s => s.code === 'CAN').name).toBe('كلب');
+    const sw = await species('sw');
+    expect(sw.body.data.find(s => s.code === 'CAN').name).toBe('Mbwa');
+    // a clinic's own species with only French and English names falls back to English
+    await ctx.auth(request(app).post('/api/v1/reference/species').send({ code: `Z${Date.now() % 100000}`, name_fr: 'Hérisson', name_en: 'Hedgehog', category: 'exotic' }));
+    const pt = await species('pt');
+    expect(pt.body.data.find(s => s.name_fr === 'Hérisson').name).toBe('Hedgehog');
+  });
+
+  it('localizes joined names in lists', async () => {
+    const [p] = await db.query(`INSERT INTO rv_party (tenant_id, client_code, party_type, display_name) VALUES (?, ?, 'individual', 'Client langue')`,
+      [ctx.tenantId, `LG-${Date.now()}`]);
+    const [[cat]] = await db.query("SELECT id FROM rv_species WHERE code = 'FEL' AND tenant_id IS NULL");
+    await db.query(`INSERT INTO rv_animal (tenant_id, owner_party_id, species_id, name, animal_code) VALUES (?, ?, ?, 'Minou', ?)`,
+      [ctx.tenantId, p.insertId, cat.id, `LG-${Date.now()}`]);
+    const res = await ctx.auth(request(app).get('/api/v1/clinic/animals').set('Accept-Language', 'es'));
+    expect(res.body.data.find(a => a.name === 'Minou').species_name).toBe('Gato');
   });
 });

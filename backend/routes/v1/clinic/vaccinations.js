@@ -4,6 +4,7 @@ const db = require('../../../config/db');
 const { logAudit } = require('../../../services/auditService');
 const validate = require('../../../middleware/validate');
 const asyncHandler = require('../../../utils/asyncHandler');
+const { refName } = require('../../../utils/lang');
 const { createVaccination, updateVaccination } = require('../../../validators/clinic');
 
 const toMysqlDatetime = (v) => v ? new Date(v).toISOString().slice(0, 19).replace('T', ' ') : null;
@@ -22,7 +23,7 @@ router.get('/', asyncHandler(async (req, res) => {
 
   const [[{ total }]] = await db.query(`SELECT COUNT(*) as total FROM rv_vaccination_event v ${where}`, params);
   const [rows] = await db.query(
-    `SELECT v.*, a.name as animal_name, a.animal_code, sp.name_fr as species_name, CONCAT(u.first_name, ' ', u.last_name) as vet_name
+    `SELECT v.*, a.name as animal_name, a.animal_code, ${refName(req, 'sp')} as species_name, CONCAT(u.first_name, ' ', u.last_name) as vet_name
      FROM rv_vaccination_event v
      LEFT JOIN rv_animal a ON v.animal_id = a.id LEFT JOIN rv_species sp ON a.species_id = sp.id
      LEFT JOIN rv_users u ON v.administered_by = u.id
