@@ -10,21 +10,17 @@
     "demo": "Request a Demo"
   },
   "hero": {
-    "badge": "New · Version 2.0 available",
+    "badge": "New · Built-in Mobile Money payments",
     "headline": "The veterinary solution",
-    "headline_accent": "#1 in Africa",
+    "headline_accent": "built for Africa",
     "subtext": "RecallVET centralizes your veterinary clinic, farm, and pharmacy management. Say goodbye to paper records, stock shortages, and missed appointments.",
     "cta_primary": "Start free trial",
     "cta_secondary": "Watch the demo",
-    "no_card": "No credit card required · 30 days free",
-    "stat_clinics": "Active clinics",
-    "stat_animals": "Animals tracked",
-    "stat_countries": "Countries covered",
-    "stat_uptime": "Uptime"
-  },
-  "trusted": {
-    "title": "They trust us",
-    "subtitle": "Hundreds of veterinary professionals across Africa use RecallVET every day"
+    "no_card": "No credit card required · 14 days free",
+    "stat_modules": "Modules",
+    "stat_languages": "Languages",
+    "stat_platforms": "Web + mobile",
+    "stat_trial": "Trial days"
   },
   "problems": {
     "title": "Challenges you know all too well",
@@ -112,7 +108,7 @@
     "popular": "Most popular",
     "cta": "Get started",
     "cta_enterprise": "Contact us",
-    "trial_note": "30-day free trial on all plans",
+    "trial_note": "14-day free trial on all plans",
     "starter_name": "Starter",
     "starter_price": "15,000",
     "starter_currency": "XAF",
@@ -150,7 +146,7 @@
       "Full customization",
       "Dedicated account manager",
       "On-site training",
-      "99.9% SLA guarantee",
+      "Dedicated SLA",
       "Custom integration"
     ],
     "faq_title": "Pricing FAQ",
@@ -164,7 +160,7 @@
         "a": "Yes! We accept Orange Money, MTN Mobile Money, Wave, Airtel Money as well as Visa/Mastercard and bank transfers."
       },
       {
-        "q": "What happens after the 30-day trial?",
+        "q": "What happens after the 14-day trial?",
         "a": "At the end of your trial, you choose a paid plan or your account becomes read-only. Your data is retained for 60 days."
       },
       {
@@ -173,30 +169,16 @@
       }
     ]
   },
-  "testimonials": {
-    "title": "What our customers say",
-    "subtitle": "Over 500 veterinary professionals trust RecallVET",
-    "badge": "Testimonials",
-    "t1_quote": "RecallVET completely transformed our practice. We save 2 hours a day on admin and our clients are better monitored. I would never go back.",
-    "t1_name": "Dr. Aminata Diallo",
-    "t1_title": "Veterinarian, Clinique Animalia – Dakar, Senegal",
-    "t2_quote": "Managing drug stock was our nightmare. Now with RecallVET, we have zero shortages and perfect traceability. An indispensable tool.",
-    "t2_name": "Dr. Kwame Asante",
-    "t2_title": "Director, VetPlus Clinic – Accra, Ghana",
-    "t3_quote": "For our network of 8 clinics in Côte d'Ivoire, RecallVET was the solution we were missing. The centralized data and consolidated reports are excellent.",
-    "t3_name": "Dr. Estelle Konan",
-    "t3_title": "CEO, AfriVet Group – Abidjan, Côte d'Ivoire"
-  },
   "stats": {
-    "title": "RecallVET by the numbers",
-    "clinics": "Active clinics",
-    "animals": "Animals tracked",
-    "countries": "Countries",
-    "uptime": "Uptime"
+    "title": "RecallVET at a glance",
+    "modules": "Modules: clinic, livestock, pharmacy",
+    "languages": "Languages available",
+    "platforms": "Platforms: web and mobile app",
+    "trial": "Free trial days, no credit card"
   },
   "cta_banner": {
     "title": "Ready to transform your practice?",
-    "subtitle": "Join hundreds of African veterinarians who have already digitized their practice with RecallVET.",
+    "subtitle": "Digitize your veterinary practice with RecallVET: clinic, livestock and pharmacy in one tool.",
     "btn_primary": "Start free trial",
     "btn_secondary": "Request a demo"
   },
@@ -212,7 +194,6 @@
     "form_success": "Your message was sent successfully. We'll reply within 24 hours.",
     "form_error": "An error occurred. Please try again.",
     "info_email": "contact@recallvet.com",
-    "info_phone": "+237 6XX XXX XXX",
     "info_address": "Yaoundé, Cameroon",
     "info_hours": "Mon–Fri · 8am–6pm (WAT)",
     "social_title": "Follow us"
@@ -255,10 +236,22 @@
     "vision_text": "To be the reference platform for animal health in Africa by 2030, covering 50 countries and contributing to improved food security and animal welfare.",
     "values_title": "Our Values",
     "values": [
-      { "title": "Innovation", "desc": "We develop modern solutions adapted to local constraints (connectivity, languages, currencies)." },
-      { "title": "Reliability", "desc": "Your data is sacred. Bank-level security, automatic backups, guaranteed uptime." },
-      { "title": "Proximity", "desc": "Local support in your language, with a team that understands your daily challenges." },
-      { "title": "Impact", "desc": "Every vet we help contributes to animal health and African food security." }
+      {
+        "title": "Innovation",
+        "desc": "We develop modern solutions adapted to local constraints (connectivity, languages, currencies)."
+      },
+      {
+        "title": "Reliability",
+        "desc": "Your data is sacred. Bank-level security, automatic backups, guaranteed uptime."
+      },
+      {
+        "title": "Proximity",
+        "desc": "Local support in your language, with a team that understands your daily challenges."
+      },
+      {
+        "title": "Impact",
+        "desc": "Every vet we help contributes to animal health and African food security."
+      }
     ],
     "team_title": "The RecallVET Team",
     "team_subtitle": "A team passionate about technology and animal health"
@@ -385,9 +378,9 @@
       "Discount and loyalty program management"
     ],
     "cta_title": "Ready to manage everything from one tool?",
-    "cta_subtitle": "Join the 500+ clinics that trust RecallVET to simplify their daily work.",
+    "cta_subtitle": "Simplify your clinic's daily work with RecallVET.",
     "cta_banner_title": "Ready to test all these features?",
-    "cta_banner_subtitle": "30-day free trial, no commitment, no credit card required."
+    "cta_banner_subtitle": "14-day free trial, no commitment, no credit card required."
   },
   "faq": {
     "badge": "FAQ",
@@ -453,7 +446,7 @@
       "account_manager": "Dedicated account manager",
       "online_training": "Online training",
       "onsite_training": "On-site training",
-      "sla": "99.9% SLA guarantee",
+      "sla": "Dedicated SLA",
       "custom_integration": "Custom integration"
     },
     "cta_title": "Questions about our pricing?",
@@ -481,42 +474,6 @@
       "Tanzania",
       "Rwanda"
     ],
-    "key_numbers": [
-      { "value": "2022", "label": "Year founded" },
-      { "value": "500+", "label": "Active clinics" },
-      { "value": "50K+", "label": "Animals tracked" },
-      { "value": "15", "label": "Countries in Africa" },
-      { "value": "99.9%", "label": "Uptime" },
-      { "value": "24h", "label": "Response time" }
-    ],
-    "key_numbers_icons": [
-      "fa-calendar",
-      "fa-hospital",
-      "fa-paw",
-      "fa-earth-africa",
-      "fa-shield-halved",
-      "fa-headset"
-    ],
-    "values_badge": "What guides us",
-    "timeline_badge": "Our journey",
-    "timeline_title": "The RecallVET story",
-    "timeline": [
-      { "year": "2022", "title": "The idea", "desc": "A Cameroonian vet frustrated by paper records shared his experience with a developer. The idea for RecallVET was born." },
-      { "year": "2023 Q1", "title": "The prototype", "desc": "First version of the clinic module tested in 3 veterinary practices in Yaounde. 94% satisfaction." },
-      { "year": "2023 Q3", "title": "Beta launch", "desc": "Beta opened to 50 clinics in 5 countries (Cameroon, Senegal, Ivory Coast, Ghana, Nigeria)." },
-      { "year": "2024 Q1", "title": "Version 1.0", "desc": "Official launch with all 3 complete modules. 150 active clinics in the first month." },
-      { "year": "2025", "title": "Expansion", "desc": "500+ clinics, 15 countries, new funding round to accelerate mobile development." },
-      { "year": "2026", "title": "Version 2.0", "desc": "Artificial intelligence, offline mobile app, partner lab integration and public API." }
-    ],
-    "team_title": "The RecallVET Team",
-    "team_subtitle": "A team passionate about technology and animal health",
-    "team_roles": {
-      "ceo": "CEO & Co-founder",
-      "cto": "CTO & Co-founder",
-      "product": "Head of Product",
-      "vet": "Lead Veterinarian",
-      "bizdev": "Business Development",
-      "success": "Customer Success"
-    }
+    "values_badge": "What guides us"
   }
 }

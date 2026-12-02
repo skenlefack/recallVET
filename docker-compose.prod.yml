@@ -138,7 +138,7 @@ services:
     environment:
       MYSQL_PWD: ${DB_ROOT_PASSWORD}
       DB_NAME: ${DB_NAME}
-      KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
+      KEEP_DAYS: ${BACKUP_KEEP_DAYS:-30}
     volumes:
       - ./backups:/backups
       - uploads_data:/uploads:ro

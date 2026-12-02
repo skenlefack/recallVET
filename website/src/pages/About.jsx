@@ -4,22 +4,10 @@ import SEO from '../components/seo/SEO';
 
 const VALUE_ICONS = ['fa-lightbulb', 'fa-shield-halved', 'fa-handshake', 'fa-earth-africa'];
 
-const TEAM = [
-  { initial: 'KT', name: 'Kenfack Tchinda', roleKey: 'ceo', bg: 'linear-gradient(135deg,#1a8b3f,#2db85a)' },
-  { initial: 'AF', name: 'Amara Fofana', roleKey: 'cto', bg: 'linear-gradient(135deg,#354e84,#4a6ab8)' },
-  { initial: 'EA', name: 'Estelle Akoua', roleKey: 'product', bg: 'linear-gradient(135deg,#f5a623,#e8870f)' },
-  { initial: 'BN', name: 'Boubacar Ndiaye', roleKey: 'vet', bg: 'linear-gradient(135deg,#6c3483,#9b59b6)' },
-  { initial: 'OA', name: 'Oluwaseun Adeyemi', roleKey: 'bizdev', bg: 'linear-gradient(135deg,#1a5276,#2980b9)' },
-  { initial: 'MK', name: 'Marie Kouassi', roleKey: 'success', bg: 'linear-gradient(135deg,#922b21,#e74c3c)' },
-];
-
 export default function About() {
   const { t } = useTranslation();
   const values = t('about.values', { returnObjects: true });
-  const keyNumbers = t('about_page.key_numbers', { returnObjects: true });
-  const keyNumberIcons = t('about_page.key_numbers_icons', { returnObjects: true });
   const countriesList = t('about_page.countries_list', { returnObjects: true });
-  const timeline = t('about_page.timeline', { returnObjects: true });
 
   return (
     <>
@@ -123,27 +111,6 @@ export default function About() {
         </div>
       </section>
 
-      {/* Key numbers */}
-      <section style={{ padding: '3rem 0', background: '#fff' }}>
-        <div className="container">
-          <div className="row g-4 text-center">
-            {Array.isArray(keyNumbers) && keyNumbers.map((s, i) => (
-              <div key={i} className="col-6 col-md-4 col-lg-2">
-                <div style={{
-                  padding: '1.5rem 0.5rem',
-                  borderRadius: 16,
-                  transition: 'all 0.3s',
-                }}>
-                  <i className={`fas ${Array.isArray(keyNumberIcons) ? keyNumberIcons[i] : 'fa-star'}`} style={{ fontSize: '1.5rem', color: '#1a8b3f', marginBottom: '0.75rem', display: 'block' }} />
-                  <div style={{ fontSize: '1.8rem', fontWeight: 900, color: '#0f1c2e', lineHeight: 1 }}>{s.value}</div>
-                  <div style={{ fontSize: '0.82rem', color: '#6c757d', marginTop: '0.3rem' }}>{s.label}</div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* Values */}
       <section style={{ padding: '4rem 0', background: '#f8fafb' }}>
         <div className="container">
@@ -163,84 +130,6 @@ export default function About() {
                   </div>
                   <h3>{v.title}</h3>
                   <p>{v.desc}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Team */}
-      <section style={{ padding: '4rem 0', background: '#fff' }}>
-        <div className="container">
-          <div className="text-center mb-5">
-            <span className="badge-green mb-3">
-              <i className="fas fa-users me-2" />
-              {t('about_page.team_title')}
-            </span>
-            <h2 className="section-title">{t('about_page.team_title')}</h2>
-            <p className="section-subtitle">{t('about_page.team_subtitle')}</p>
-          </div>
-          <div className="row g-4 justify-content-center">
-            {TEAM.map((member) => (
-              <div key={member.initial} className="col-6 col-md-4 col-lg-2">
-                <div style={{ textAlign: 'center' }}>
-                  <div style={{
-                    width: 80,
-                    height: 80,
-                    borderRadius: '50%',
-                    background: member.bg,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    color: '#fff',
-                    fontSize: '1.4rem',
-                    fontWeight: 800,
-                    margin: '0 auto 1rem',
-                    boxShadow: '0 4px 15px rgba(0,0,0,0.15)',
-                  }}>
-                    {member.initial}
-                  </div>
-                  <h5 style={{ fontWeight: 700, fontSize: '0.95rem', marginBottom: '0.25rem', color: '#0f1c2e' }}>
-                    {member.name}
-                  </h5>
-                  <p style={{ fontSize: '0.82rem', color: '#6c757d', margin: 0 }}>
-                    {t(`about_page.team_roles.${member.roleKey}`)}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Timeline */}
-      <section style={{ padding: '4rem 0', background: '#f8fafb' }}>
-        <div className="container">
-          <div className="text-center mb-5">
-            <span className="badge-green mb-3">
-              <i className="fas fa-history me-2" />
-              {t('about_page.timeline_badge')}
-            </span>
-            <h2 className="section-title">{t('about_page.timeline_title')}</h2>
-          </div>
-          <div style={{ maxWidth: 700, margin: '0 auto', position: 'relative' }}>
-            <div style={{ position: 'absolute', left: 20, top: 0, bottom: 0, width: 2, background: 'linear-gradient(to bottom,#1a8b3f,#2db85a)', opacity: 0.3 }} />
-            {Array.isArray(timeline) && timeline.map((event, i) => (
-              <div key={i} style={{ display: 'flex', gap: '1.5rem', marginBottom: '2rem', paddingLeft: '2.5rem', position: 'relative' }}>
-                <div style={{
-                  position: 'absolute', left: 0, top: '0.25rem',
-                  width: 42, height: 42, borderRadius: '50%',
-                  background: 'linear-gradient(135deg,#1a8b3f,#2db85a)',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  color: '#fff', fontSize: '0.65rem', fontWeight: 700, textAlign: 'center', lineHeight: 1.2,
-                  zIndex: 1,
-                }}>
-                  {event.year}
-                </div>
-                <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: '1rem 1.25rem', flex: 1 }}>
-                  <h5 style={{ fontWeight: 700, marginBottom: '0.3rem', color: '#0f1c2e' }}>{event.title}</h5>
-                  <p style={{ margin: 0, color: '#6c757d', fontSize: '0.9rem', lineHeight: 1.6 }}>{event.desc}</p>
                 </div>
               </div>
             ))}

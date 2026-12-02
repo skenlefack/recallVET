@@ -79,33 +79,34 @@ nano .env
 | `SMTP_PASS` | SMTP authentication password |
 | `SMTP_FROM` | Sender email address |
 
-## Backup Setup
+## Backups
 
-### Install the Cron Job
+Backups run inside Docker, there is no cron job to install:
 
-Run the setup script on the server to schedule daily backups at 2:00 AM:
-
-```bash
-cd /home/ubuntu/recallvet
-bash docker/scripts/setup-cron.sh
-```
-
-### Manual Backup
-
-To run a backup manually:
+- **`db-backup`** dumps the database and archives the uploads every day into `/home/ubuntu/recallvet/backups/` (`mysql/` and `uploads/`), keeping `BACKUP_KEEP_DAYS` days (default 30).
+- **`backup-offsite`** copies that folder to remote storage with rclone every 6 hours and keeps `BACKUP_REMOTE_KEEP_DAYS` days there (default 60). It stays inactive until a remote named `offsite` is configured:
 
 ```bash
 cd /home/ubuntu/recallvet
-source .env
-bash docker/scripts/backup.sh
+docker run --rm -it -v "$PWD/rclone:/config/rclone" rclone/rclone:1.68 config
+docker compose -f docker-compose.prod.yml restart backup-offsite
+docker logs recallvet-backup-offsite   # "[offsite] ... copy OK"
 ```
 
-Backups are stored in `/home/ubuntu/backups/mysql/` as gzipped SQL dumps. Files older than 30 days are automatically deleted.
+Check that backups are produced:
+
+```bash
+docker logs --tail 5 recallvet-db-backup   # "[backup] <date> OK"
+ls -lh /home/ubuntu/recallvet/backups/mysql | tail -3
+```
 
 ### Restore from Backup
 
 ```bash
-gunzip < /home/ubuntu/backups/mysql/recallvet_YYYY-MM-DD_HH-MM.sql.gz | docker exec -i recallvet-db mysql -u root -p"${DB_ROOT_PASSWORD}" ${DB_NAME}
+cd /home/ubuntu/recallvet && set -a && . ./.env && set +a
+gunzip -c backups/mysql/<file>.sql.gz | docker exec -i -e MYSQL_PWD="$DB_ROOT_PASSWORD" recallvet-db mysql -u root "$DB_NAME"
+# Uploads
+docker run --rm -v recallvet_uploads_data:/uploads -v "$PWD/backups/uploads:/b:ro" alpine tar -xzf /b/<file>.tar.gz -C /uploads
 ```
 
 ## Health Check

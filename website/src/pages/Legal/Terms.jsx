@@ -37,7 +37,7 @@ export default function Terms() {
           <h2>2. Accès au service</h2>
           <p>
             RecallVET est un service SaaS (Software as a Service) accessible via internet. Vous êtes responsable de
-            la connexion internet nécessaire à l'utilisation du service. Un essai gratuit de 30 jours est offert sans
+            la connexion internet nécessaire à l'utilisation du service. Un essai gratuit de 14 jours (30 jours pour le plan Enterprise) est offert sans
             engagement ni carte bancaire requise.
           </p>
 

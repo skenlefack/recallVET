@@ -10,21 +10,17 @@
     "demo": "Demander une démo"
   },
   "hero": {
-    "badge": "Nouveau · Version 2.0 disponible",
+    "badge": "Nouveau · Paiement Mobile Money intégré",
     "headline": "La solution vétérinaire",
-    "headline_accent": "#1 en Afrique",
+    "headline_accent": "pensée pour l'Afrique",
     "subtext": "RecallVET centralise la gestion de votre clinique vétérinaire, élevage et pharmacie. Dites adieu aux dossiers papier, aux ruptures de stock et aux rendez-vous manqués.",
     "cta_primary": "Démarrer l'essai gratuit",
     "cta_secondary": "Voir la démo",
-    "no_card": "Aucune carte requise · 30 jours gratuits",
-    "stat_clinics": "Cliniques actives",
-    "stat_animals": "Animaux suivis",
-    "stat_countries": "Pays couverts",
-    "stat_uptime": "Disponibilité"
-  },
-  "trusted": {
-    "title": "Ils nous font confiance",
-    "subtitle": "Des centaines de professionnels vétérinaires à travers l'Afrique utilisent RecallVET chaque jour"
+    "no_card": "Aucune carte requise · 14 jours gratuits",
+    "stat_modules": "Modules",
+    "stat_languages": "Langues",
+    "stat_platforms": "Web + mobile",
+    "stat_trial": "Jours d'essai"
   },
   "problems": {
     "title": "Les défis que vous connaissez bien",
@@ -112,7 +108,7 @@
     "popular": "Le plus populaire",
     "cta": "Commencer maintenant",
     "cta_enterprise": "Nous contacter",
-    "trial_note": "30 jours d'essai gratuit sur tous les plans",
+    "trial_note": "14 jours d'essai gratuit sur tous les plans",
     "starter_name": "Starter",
     "starter_price": "15 000",
     "starter_currency": "XAF",
@@ -150,7 +146,7 @@
       "Personnalisation complète",
       "Account manager dédié",
       "Formation sur site",
-      "SLA garanti 99.9%",
+      "SLA dédié",
       "Intégration sur mesure"
     ],
     "faq_title": "Questions fréquentes sur les tarifs",
@@ -164,7 +160,7 @@
         "a": "Oui ! Nous acceptons Orange Money, MTN Mobile Money, Wave, Airtel Money ainsi que les cartes Visa/Mastercard et les virements bancaires."
       },
       {
-        "q": "Que se passe-t-il après les 30 jours d'essai ?",
+        "q": "Que se passe-t-il après les 14 jours d'essai ?",
         "a": "À la fin de votre essai, vous choisissez un plan payant ou votre compte passe en lecture seule. Vos données sont conservées 60 jours."
       },
       {
@@ -173,30 +169,16 @@
       }
     ]
   },
-  "testimonials": {
-    "title": "Ce que disent nos clients",
-    "subtitle": "Plus de 500 professionnels vétérinaires font confiance à RecallVET",
-    "badge": "Témoignages",
-    "t1_quote": "RecallVET a complètement transformé notre cabinet. Nous gagnons 2 heures par jour sur l'administratif et nos clients sont mieux suivis. Je ne reviendrais pas en arrière.",
-    "t1_name": "Dr. Aminata Diallo",
-    "t1_title": "Vétérinaire, Clinique Animalia – Dakar, Sénégal",
-    "t2_quote": "La gestion du stock de médicaments était notre cauchemar. Aujourd'hui avec RecallVET, nous avons zéro rupture et une traçabilité parfaite. Un outil indispensable.",
-    "t2_name": "Dr. Kwame Asante",
-    "t2_title": "Directeur, VetPlus Clinic – Accra, Ghana",
-    "t3_quote": "Pour notre réseau de 8 cliniques en Côte d'Ivoire, RecallVET est la solution qui nous manquait. La centralisation des données et les rapports consolidés sont excellents.",
-    "t3_name": "Dr. Estelle Konan",
-    "t3_title": "PDG, AfriVet Group – Abidjan, Côte d'Ivoire"
-  },
   "stats": {
-    "title": "RecallVET en chiffres",
-    "clinics": "Cliniques actives",
-    "animals": "Animaux suivis",
-    "countries": "Pays",
-    "uptime": "Disponibilité"
+    "title": "RecallVET en bref",
+    "modules": "Modules : clinique, élevage, pharmacie",
+    "languages": "Langues disponibles",
+    "platforms": "Plateformes : web et application mobile",
+    "trial": "Jours d'essai gratuit, sans carte bancaire"
   },
   "cta_banner": {
     "title": "Prêt à transformer votre pratique ?",
-    "subtitle": "Rejoignez des centaines de vétérinaires africains qui ont déjà digitalisé leur pratique avec RecallVET.",
+    "subtitle": "Digitalisez votre pratique vétérinaire avec RecallVET : clinique, élevage et pharmacie dans un seul outil.",
     "btn_primary": "Démarrer l'essai gratuit",
     "btn_secondary": "Demander une démo"
   },
@@ -212,7 +194,6 @@
     "form_success": "Votre message a été envoyé avec succès. Nous vous répondrons dans les 24 heures.",
     "form_error": "Une erreur est survenue. Veuillez réessayer.",
     "info_email": "contact@recallvet.com",
-    "info_phone": "+237 6XX XXX XXX",
     "info_address": "Yaoundé, Cameroun",
     "info_hours": "Lun–Ven · 8h–18h (WAT)",
     "social_title": "Suivez-nous"
@@ -255,10 +236,22 @@
     "vision_text": "Être la plateforme de référence pour la santé animale en Afrique d'ici 2030, en couvrant 50 pays et en contribuant à l'amélioration de la sécurité alimentaire et du bien-être animal.",
     "values_title": "Nos Valeurs",
     "values": [
-      { "title": "Innovation", "desc": "Nous développons des solutions modernes adaptées aux contraintes locales (connectivité, langues, devises)." },
-      { "title": "Fiabilité", "desc": "Vos données sont sacrées. Sécurité de niveau bancaire, sauvegardes automatiques, disponibilité garantie." },
-      { "title": "Proximité", "desc": "Support local dans votre langue, avec une équipe qui comprend vos défis quotidiens." },
-      { "title": "Impact", "desc": "Chaque vétérinaire que nous aidons contribue à la santé animale et à la sécurité alimentaire africaine." }
+      {
+        "title": "Innovation",
+        "desc": "Nous développons des solutions modernes adaptées aux contraintes locales (connectivité, langues, devises)."
+      },
+      {
+        "title": "Fiabilité",
+        "desc": "Vos données sont sacrées. Sécurité de niveau bancaire, sauvegardes automatiques, disponibilité garantie."
+      },
+      {
+        "title": "Proximité",
+        "desc": "Support local dans votre langue, avec une équipe qui comprend vos défis quotidiens."
+      },
+      {
+        "title": "Impact",
+        "desc": "Chaque vétérinaire que nous aidons contribue à la santé animale et à la sécurité alimentaire africaine."
+      }
     ],
     "team_title": "L'équipe RecallVET",
     "team_subtitle": "Une équipe passionnée par la technologie et la santé animale"
@@ -385,9 +378,9 @@
       "Gestion des remises et programmes de fidélité"
     ],
     "cta_title": "Prêt à tout gérer depuis un seul outil ?",
-    "cta_subtitle": "Rejoignez les 500+ cliniques qui font confiance à RecallVET pour simplifier leur quotidien.",
+    "cta_subtitle": "Simplifiez le quotidien de votre clinique avec RecallVET.",
     "cta_banner_title": "Prêt à tester toutes ces fonctionnalités ?",
-    "cta_banner_subtitle": "30 jours d'essai gratuit, sans engagement, sans carte bancaire."
+    "cta_banner_subtitle": "14 jours d'essai gratuit, sans engagement, sans carte bancaire."
   },
   "faq": {
     "badge": "Questions fréquentes",
@@ -453,7 +446,7 @@
       "account_manager": "Account manager dédié",
       "online_training": "Formation en ligne",
       "onsite_training": "Formation sur site",
-      "sla": "SLA garanti 99.9%",
+      "sla": "SLA dédié",
       "custom_integration": "Intégration sur mesure"
     },
     "cta_title": "Des questions sur nos tarifs ?",
@@ -471,36 +464,16 @@
     "vision_2030": "Objectif continental",
     "vision_countries": "Pays cibles",
     "vision_clinics": "Cliniques visées",
-    "countries_list": ["Cameroun", "Sénégal", "Côte d'Ivoire", "Ghana", "Nigeria", "Kenya", "Tanzanie", "Rwanda"],
-    "key_numbers": [
-      { "value": "2022", "label": "Année de création" },
-      { "value": "500+", "label": "Cliniques actives" },
-      { "value": "50K+", "label": "Animaux suivis" },
-      { "value": "15", "label": "Pays en Afrique" },
-      { "value": "99.9%", "label": "Disponibilité" },
-      { "value": "24h", "label": "Temps de réponse" }
+    "countries_list": [
+      "Cameroun",
+      "Sénégal",
+      "Côte d'Ivoire",
+      "Ghana",
+      "Nigeria",
+      "Kenya",
+      "Tanzanie",
+      "Rwanda"
     ],
-    "key_numbers_icons": ["fa-calendar", "fa-hospital", "fa-paw", "fa-earth-africa", "fa-shield-halved", "fa-headset"],
-    "values_badge": "Ce qui nous guide",
-    "timeline_badge": "Notre parcours",
-    "timeline_title": "L'histoire RecallVET",
-    "timeline": [
-      { "year": "2022", "title": "L'idée", "desc": "Un vétérinaire camerounais frustré par les dossiers papier partage son vécu avec un développeur. L'idée de RecallVET est née." },
-      { "year": "2023 T1", "title": "Le prototype", "desc": "Première version du module clinique testée dans 3 cabinets vétérinaires à Yaoundé. 94% de satisfaction." },
-      { "year": "2023 T3", "title": "Lancement bêta", "desc": "Ouverture du bêta à 50 cliniques dans 5 pays (Cameroun, Sénégal, CI, Ghana, Nigeria)." },
-      { "year": "2024 T1", "title": "Version 1.0", "desc": "Lancement officiel avec les 3 modules complets. 150 cliniques actives dès le premier mois." },
-      { "year": "2025", "title": "Expansion", "desc": "500+ cliniques, 15 pays, nouvelle levée de fonds pour accélérer le développement mobile." },
-      { "year": "2026", "title": "Version 2.0", "desc": "Intelligence artificielle, app mobile hors-ligne, intégration labs partenaires et API publique." }
-    ],
-    "team_title": "L'équipe RecallVET",
-    "team_subtitle": "Une équipe passionnée par la technologie et la santé animale",
-    "team_roles": {
-      "ceo": "CEO & Co-fondateur",
-      "cto": "CTO & Co-fondateur",
-      "product": "Head of Product",
-      "vet": "Lead Vétérinaire",
-      "bizdev": "Business Development",
-      "success": "Customer Success"
-    }
+    "values_badge": "Ce qui nous guide"
   }
 }

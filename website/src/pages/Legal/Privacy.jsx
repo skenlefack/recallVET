@@ -57,12 +57,11 @@ export default function Privacy() {
             RecallVET met en œuvre des mesures de sécurité techniques et organisationnelles de niveau professionnel pour protéger vos données :
           </p>
           <ul>
-            <li>Chiffrement SSL/TLS pour toutes les communications</li>
-            <li>Chiffrement des données sensibles au repos (AES-256)</li>
+            <li>Chiffrement TLS pour toutes les communications</li>
+            <li>Mots de passe hachés (bcrypt) et identifiants d'intégration chiffrés (AES-256-GCM)</li>
             <li>Sauvegardes automatiques quotidiennes avec rétention 30 jours</li>
-            <li>Accès aux données restreint par rôles et authentification à deux facteurs</li>
-            <li>Audits de sécurité réguliers et tests de pénétration</li>
-            <li>Hébergement sur des serveurs certifiés ISO 27001</li>
+            <li>Données isolées par établissement et accès restreint par rôles</li>
+            <li>Journal d'audit des actions sensibles</li>
           </ul>
 
           <h2>5. Conservation des données</h2>

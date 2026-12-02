@@ -153,14 +153,6 @@ export default function Contact() {
                 </div>
 
                 <div className="info-item">
-                  <div className="info-icon"><i className="fas fa-phone" /></div>
-                  <div className="info-text">
-                    <div className="label">Téléphone</div>
-                    <div className="value">{t('contact.info_phone')}</div>
-                  </div>
-                </div>
-
-                <div className="info-item">
                   <div className="info-icon"><i className="fas fa-map-marker-alt" /></div>
                   <div className="info-text">
                     <div className="label">Adresse</div>
@@ -185,7 +177,6 @@ export default function Contact() {
                     { icon: 'fa-x-twitter', href: 'https://x.com/recallvet', label: 'Twitter/X' },
                     { icon: 'fa-linkedin-in', href: 'https://linkedin.com/company/recallvet', label: 'LinkedIn' },
                     { icon: 'fa-instagram', href: 'https://instagram.com/recallvet', label: 'Instagram' },
-                    { icon: 'fa-whatsapp', href: 'https://wa.me/237XXXXXXXXX', label: 'WhatsApp' },
                   ].map((s) => (
                     <a
                       key={s.label}

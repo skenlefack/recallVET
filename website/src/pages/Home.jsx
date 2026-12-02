@@ -18,46 +18,19 @@ function useScrollReveal() {
   return [ref, revealed];
 }
 
-// ── Animated counter hook ────────────────────────────────────
-function useCountUp(target, duration = 2000, start = false) {
-  const [count, setCount] = useState(0);
-  useEffect(() => {
-    if (!start) return;
-    let startTime = null;
-    const step = (timestamp) => {
-      if (!startTime) startTime = timestamp;
-      const progress = Math.min((timestamp - startTime) / duration, 1);
-      setCount(Math.floor(progress * target));
-      if (progress < 1) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-  }, [target, duration, start]);
-  return count;
-}
-
-// ── Stats Counter ────────────────────────────────────────────
+// ── Stats ────────────────────────────────────────────────────
 function StatsSection() {
   const { t } = useTranslation();
-  const [visible, setVisible] = useState(false);
-  const ref = useRef(null);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => { if (entry.isIntersecting) setVisible(true); },
-      { threshold: 0.3 }
-    );
-    if (ref.current) observer.observe(ref.current);
-    return () => observer.disconnect();
-  }, []);
-
-  const clinics = useCountUp(500, 2000, visible);
-  const animals = useCountUp(50000, 2200, visible);
-  const countries = useCountUp(15, 1500, visible);
-
   const [revealRef, revealed] = useScrollReveal();
+  const facts = [
+    { icon: 'fa-layer-group', value: '3', label: 'stats.modules' },
+    { icon: 'fa-language', value: '6', label: 'stats.languages' },
+    { icon: 'fa-mobile-screen', value: '2', label: 'stats.platforms' },
+    { icon: 'fa-gift', value: '14', label: 'stats.trial' },
+  ];
 
   return (
-    <section className={`stats-section reveal-section ${revealed ? 'revealed' : ''}`} ref={(el) => { ref.current = el; revealRef.current = el; }}>
+    <section className={`stats-section reveal-section ${revealed ? 'revealed' : ''}`} ref={revealRef}>
       <div className="container">
         <div className="text-center mb-5">
           <span className="badge-green mb-3">
@@ -67,34 +40,15 @@ function StatsSection() {
           <h2 className="section-title">{t('stats.title')}</h2>
         </div>
         <div className="row g-4 justify-content-center">
-          <div className="col-6 col-md-3">
-            <div className="stat-block">
-              <div className="stat-icon"><i className="fas fa-hospital" /></div>
-              <div className="stat-number">{clinics}<span className="stat-suffix">+</span></div>
-              <div className="stat-desc">{t('stats.clinics')}</div>
+          {facts.map(f => (
+            <div key={f.label} className="col-6 col-md-3">
+              <div className="stat-block">
+                <div className="stat-icon"><i className={`fas ${f.icon}`} /></div>
+                <div className="stat-number">{f.value}</div>
+                <div className="stat-desc">{t(f.label)}</div>
+              </div>
             </div>
-          </div>
-          <div className="col-6 col-md-3">
-            <div className="stat-block">
-              <div className="stat-icon"><i className="fas fa-paw" /></div>
-              <div className="stat-number">{animals.toLocaleString()}<span className="stat-suffix">+</span></div>
-              <div className="stat-desc">{t('stats.animals')}</div>
-            </div>
-          </div>
-          <div className="col-6 col-md-3">
-            <div className="stat-block">
-              <div className="stat-icon"><i className="fas fa-earth-africa" /></div>
-              <div className="stat-number">{countries}</div>
-              <div className="stat-desc">{t('stats.countries')}</div>
-            </div>
-          </div>
-          <div className="col-6 col-md-3">
-            <div className="stat-block">
-              <div className="stat-icon"><i className="fas fa-shield-halved" /></div>
-              <div className="stat-number">99.9<span className="stat-suffix">%</span></div>
-              <div className="stat-desc">{t('stats.uptime')}</div>
-            </div>
-          </div>
+          ))}
         </div>
       </div>
     </section>
@@ -181,22 +135,12 @@ function HeroSection() {
             </p>
 
             <div className="hero-stats">
-              <div className="stat-item">
-                <span className="stat-value">500+</span>
-                <span className="stat-label">{t('hero.stat_clinics')}</span>
-              </div>
-              <div className="stat-item">
-                <span className="stat-value">50K+</span>
-                <span className="stat-label">{t('hero.stat_animals')}</span>
-              </div>
-              <div className="stat-item">
-                <span className="stat-value">15</span>
-                <span className="stat-label">{t('hero.stat_countries')}</span>
-              </div>
-              <div className="stat-item">
-                <span className="stat-value">99.9%</span>
-                <span className="stat-label">{t('hero.stat_uptime')}</span>
-              </div>
+              {[['3', 'hero.stat_modules'], ['6', 'hero.stat_languages'], ['2', 'hero.stat_platforms'], ['14', 'hero.stat_trial']].map(([value, label]) => (
+                <div key={label} className="stat-item">
+                  <span className="stat-value">{value}</span>
+                  <span className="stat-label">{t(label)}</span>
+                </div>
+              ))}
             </div>
           </div>
 
@@ -243,35 +187,6 @@ function FAQSection() {
               <div className="faq-answer">{faq.a}</div>
             </div>
           ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// ── Trusted By ───────────────────────────────────────────────
-function TrustedBy() {
-  const { t } = useTranslation();
-  const [ref, revealed] = useScrollReveal();
-  const logos = [
-    'VetClinic Dakar', 'AfriVet Group', 'FarmHealth CI',
-    'PanaVet Ghana', 'KenyaVet Pro', 'SahelStock CM',
-    'MaliVet Plus', 'TropicVet Togo', 'NigerVet Solutions',
-    'ChadVet Services', 'BurkinaVet Pro', 'GuinéeVet Lab',
-  ];
-  return (
-    <section className={`trusted-section reveal-section ${revealed ? 'revealed' : ''}`} ref={ref}>
-      <div className="container">
-        <p className="trusted-title">{t('trusted.title')}</p>
-        <div className="trusted-logos">
-          <div className="trusted-logos-track">
-            {[...logos, ...logos].map((l, i) => (
-              <div key={`${l}-${i}`} className="logo-placeholder">
-                <i className="fas fa-paw" style={{ marginRight: '0.4rem', color: '#1a8b3f' }} />
-                {l}
-              </div>
-            ))}
-          </div>
         </div>
       </div>
     </section>
@@ -538,50 +453,6 @@ function PricingPreview() {
   );
 }
 
-// ── Testimonials ─────────────────────────────────────────────
-function TestimonialsSection() {
-  const { t } = useTranslation();
-  const [ref, revealed] = useScrollReveal();
-  const testimonials = ['t1', 't2', 't3'];
-  const initials = ['AD', 'KA', 'EK'];
-  return (
-    <section className={`testimonials-section reveal-section ${revealed ? 'revealed' : ''}`} ref={ref}>
-      <div className="container">
-        <div className="text-center mb-5">
-          <span className="badge-green mb-3">
-            <i className="fas fa-quote-left me-2" />
-            {t('testimonials.badge')}
-          </span>
-          <h2 className="section-title">{t('testimonials.title')}</h2>
-          <p className="section-subtitle">{t('testimonials.subtitle')}</p>
-        </div>
-        <div className="row g-4">
-          {testimonials.map((t_key, idx) => (
-            <div key={t_key} className="col-lg-4">
-              <div className="testimonial-card">
-                <div className="stars">
-                  {[...Array(5)].map((_, i) => (
-                    <i key={i} className="fas fa-star" />
-                  ))}
-                </div>
-                <div className="quote-mark">"</div>
-                <p className="quote-text">{t(`testimonials.${t_key}_quote`)}</p>
-                <div className="reviewer">
-                  <div className="avatar">{initials[idx]}</div>
-                  <div className="reviewer-info">
-                    <div className="name">{t(`testimonials.${t_key}_name`)}</div>
-                    <div className="role">{t(`testimonials.${t_key}_title`)}</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
 // ── CTA Banner ───────────────────────────────────────────────
 function CTABanner() {
   const { t } = useTranslation();
@@ -617,7 +488,7 @@ export default function Home() {
   return (
     <>
       <SEO
-        description="RecallVET est la plateforme SaaS vétérinaire #1 en Afrique. Gérez votre clinique, élevage et pharmacie en un seul outil. Essai gratuit 30 jours."
+        description="RecallVET est la plateforme SaaS vétérinaire pensée pour l'Afrique. Gérez votre clinique, élevage et pharmacie en un seul outil. Essai gratuit 14 jours."
         keywords="logiciel vétérinaire, gestion clinique vétérinaire, SaaS vétérinaire Afrique, pharmacie vétérinaire, RecallVET"
         jsonLd={{
           '@context': 'https://schema.org',
@@ -627,7 +498,7 @@ export default function Home() {
               name: 'RecallVET',
               url: 'https://recallvet.com',
               logo: 'https://recallvet.com/favicon.svg',
-              description: 'La plateforme SaaS veterinaire #1 en Afrique',
+              description: "La plateforme SaaS vétérinaire pensée pour l'Afrique",
               address: {
                 '@type': 'PostalAddress',
                 addressLocality: 'Yaounde',
@@ -669,7 +540,6 @@ export default function Home() {
       <HowItWorks />
       <ModulesShowcase />
       <PricingPreview />
-      <TestimonialsSection />
       <StatsSection />
       <FAQSection />
       <CTABanner />

@@ -10,21 +10,17 @@
     "demo": "Omba onyesho"
   },
   "hero": {
-    "badge": "Mpya · Toleo la 2.0 linapatikana",
+    "badge": "Mpya · Malipo ya Mobile Money yamejumuishwa",
     "headline": "Suluhisho la mifugo",
-    "headline_accent": "Nambari 1 Afrika",
+    "headline_accent": "iliyoundwa kwa ajili ya Afrika",
     "subtext": "RecallVET inaunganisha usimamizi wa kliniki yako ya mifugo, shamba na duka la dawa. Aga kwaheri kumbukumbu za karatasi, upungufu wa hifadhi na miadi iliyokosekana.",
     "cta_primary": "Anza jaribio la bure",
     "cta_secondary": "Tazama onyesho",
-    "no_card": "Hakuna kadi ya mkopo inayohitajika · Siku 30 bure",
-    "stat_clinics": "Kliniki zinazofanya kazi",
-    "stat_animals": "Wanyama wanaofuatiliwa",
-    "stat_countries": "Nchi zinazofunikwa",
-    "stat_uptime": "Upatikanaji"
-  },
-  "trusted": {
-    "title": "Wanatuamini",
-    "subtitle": "Mamia ya wataalamu wa mifugo kote Afrika wanatumia RecallVET kila siku"
+    "no_card": "Hakuna kadi ya mkopo inayohitajika · Siku 14 bure",
+    "stat_modules": "Moduli",
+    "stat_languages": "Lugha",
+    "stat_platforms": "Wavuti + simu",
+    "stat_trial": "Siku za majaribio"
   },
   "problems": {
     "title": "Changamoto unazozijua vyema",
@@ -112,7 +108,7 @@
     "popular": "Maarufu zaidi",
     "cta": "Anza sasa",
     "cta_enterprise": "Wasiliana nasi",
-    "trial_note": "Jaribio la bure la siku 30 kwenye mipango yote",
+    "trial_note": "Jaribio la bure la siku 14 kwenye mipango yote",
     "starter_name": "Starter",
     "starter_price": "15 000",
     "starter_currency": "XAF",
@@ -150,7 +146,7 @@
       "Ubinafsishaji kamili",
       "Meneja akaunti maalum",
       "Mafunzo kwenye tovuti",
-      "SLA iliyohakikishiwa 99.9%",
+      "SLA maalum",
       "Ujumuishaji maalum"
     ],
     "faq_title": "Maswali yanayoulizwa mara kwa mara kuhusu bei",
@@ -164,7 +160,7 @@
         "a": "Ndiyo! Tunakubali Orange Money, MTN Mobile Money, Wave, Airtel Money pamoja na kadi za Visa/Mastercard na uhamisho wa benki."
       },
       {
-        "q": "Nini kinatokea baada ya jaribio la siku 30?",
+        "q": "Nini kinatokea baada ya jaribio la siku 14?",
         "a": "Mwishoni mwa jaribio lako, unachagua mpango wa kulipa au akaunti yako inakuwa ya kusoma tu. Data yako inahifadhiwa kwa siku 60."
       },
       {
@@ -173,30 +169,16 @@
       }
     ]
   },
-  "testimonials": {
-    "title": "Wateja wetu wanasema nini",
-    "subtitle": "Zaidi ya wataalamu 500 wa mifugo wanaamini RecallVET",
-    "badge": "Ushuhuda",
-    "t1_quote": "RecallVET imebadilisha kabisa kliniki yetu. Tunaokoa masaa 2 kwa siku katika usimamizi na wateja wetu wanafuatiliwa vizuri zaidi. Sitarudi nyuma kamwe.",
-    "t1_name": "Dk. Aminata Diallo",
-    "t1_title": "Daktari wa mifugo, Clinique Animalia – Dakar, Senegal",
-    "t2_quote": "Usimamizi wa hifadhi ya dawa ulikuwa ndoto mbaya yetu. Leo na RecallVET, tuna upungufu sifuri na ufuatiliaji kamili. Chombo kisichoweza kukosekana.",
-    "t2_name": "Dk. Kwame Asante",
-    "t2_title": "Mkurugenzi, VetPlus Clinic – Accra, Ghana",
-    "t3_quote": "Kwa mtandao wetu wa kliniki 8 nchini Cote d'Ivoire, RecallVET ilikuwa suluhisho tulilokuwa tunakosea. Uwekaji data katikati na ripoti zilizounganishwa ni bora sana.",
-    "t3_name": "Dk. Estelle Konan",
-    "t3_title": "Mkurugenzi Mtendaji, AfriVet Group – Abidjan, Cote d'Ivoire"
-  },
   "stats": {
-    "title": "RecallVET kwa nambari",
-    "clinics": "Kliniki zinazofanya kazi",
-    "animals": "Wanyama wanaofuatiliwa",
-    "countries": "Nchi",
-    "uptime": "Upatikanaji"
+    "title": "RecallVET kwa ufupi",
+    "modules": "Moduli: kliniki, mifugo, duka la dawa",
+    "languages": "Lugha zinazopatikana",
+    "platforms": "Majukwaa: wavuti na programu ya simu",
+    "trial": "Siku za majaribio bure, bila kadi"
   },
   "cta_banner": {
     "title": "Uko tayari kubadilisha mazoea yako?",
-    "subtitle": "Jiunge na mamia ya madaktari wa mifugo wa Kiafrika ambao tayari wamedigitisha mazoea yao na RecallVET.",
+    "subtitle": "Weka huduma yako ya mifugo kidijitali na RecallVET: kliniki, mifugo na duka la dawa kwenye zana moja.",
     "btn_primary": "Anza jaribio la bure",
     "btn_secondary": "Omba onyesho"
   },
@@ -212,7 +194,6 @@
     "form_success": "Ujumbe wako umetumwa kwa mafanikio. Tutakujibu ndani ya masaa 24.",
     "form_error": "Hitilafu imetokea. Tafadhali jaribu tena.",
     "info_email": "contact@recallvet.com",
-    "info_phone": "+237 6XX XXX XXX",
     "info_address": "Yaounde, Kamerun",
     "info_hours": "Jumatatu–Ijumaa · 8a–6j (WAT)",
     "social_title": "Tufuate"
@@ -255,10 +236,22 @@
     "vision_text": "Kuwa jukwaa la kumbukumbu kwa afya ya wanyama barani Afrika ifikapo 2030, kufunika nchi 50 na kuchangia katika kuboresha usalama wa chakula na ustawi wa wanyama.",
     "values_title": "Thamani Zetu",
     "values": [
-      { "title": "Ubunifu", "desc": "Tunatengeneza suluhisho za kisasa zilizokabilishwa na vikwazo vya ndani (muunganisho, lugha, sarafu)." },
-      { "title": "Kutegemewa", "desc": "Data yako ni takatifu. Usalama wa kiwango cha benki, hifadhi rudufu za kiotomatiki, upatikanaji uliohakikishiwa." },
-      { "title": "Ukaribu", "desc": "Msaada wa ndani katika lugha yako, na timu inayoelewa changamoto zako za kila siku." },
-      { "title": "Athari", "desc": "Kila daktari wa mifugo tunayemsaidia anachangia afya ya wanyama na usalama wa chakula wa Afrika." }
+      {
+        "title": "Ubunifu",
+        "desc": "Tunatengeneza suluhisho za kisasa zilizokabilishwa na vikwazo vya ndani (muunganisho, lugha, sarafu)."
+      },
+      {
+        "title": "Kutegemewa",
+        "desc": "Data yako ni takatifu. Usalama wa kiwango cha benki, hifadhi rudufu za kiotomatiki, upatikanaji uliohakikishiwa."
+      },
+      {
+        "title": "Ukaribu",
+        "desc": "Msaada wa ndani katika lugha yako, na timu inayoelewa changamoto zako za kila siku."
+      },
+      {
+        "title": "Athari",
+        "desc": "Kila daktari wa mifugo tunayemsaidia anachangia afya ya wanyama na usalama wa chakula wa Afrika."
+      }
     ],
     "team_title": "Timu ya RecallVET",
     "team_subtitle": "Timu yenye shauku na teknolojia na afya ya wanyama"
@@ -289,8 +282,8 @@
     },
     "contact_title": "Wasiliana",
     "description": "Jukwaa la usimamizi wa mifugo lililobuniwa kwa Afrika. Kliniki, shamba, duka la dawa – yote katika moja.",
-    "copyright": "\u00a9 {year} RecallVET. Haki zote zimehifadhiwa.",
-    "made_with": "Imetengenezwa kwa \u2764 kwa Afrika"
+    "copyright": "© {year} RecallVET. Haki zote zimehifadhiwa.",
+    "made_with": "Imetengenezwa kwa ❤ kwa Afrika"
   },
   "legal": {
     "privacy_title": "Sera ya faragha",
@@ -385,9 +378,9 @@
       "Usimamizi wa punguzo na programu za uaminifu"
     ],
     "cta_title": "Uko tayari kusimamia kila kitu kutoka chombo kimoja?",
-    "cta_subtitle": "Jiunge na kliniki 500+ zinazotegemea RecallVET kurahisisha kazi yao ya kila siku.",
+    "cta_subtitle": "Rahisisha kazi za kila siku za kliniki yako na RecallVET.",
     "cta_banner_title": "Uko tayari kujaribu vipengele hivi vyote?",
-    "cta_banner_subtitle": "Jaribio la bure la siku 30, bila kujitolea, bila kadi ya mkopo."
+    "cta_banner_subtitle": "Jaribio la bure la siku 14, bila kujitolea, bila kadi ya mkopo."
   },
   "faq": {
     "badge": "Maswali yanayoulizwa mara kwa mara",
@@ -453,7 +446,7 @@
       "account_manager": "Meneja akaunti maalum",
       "online_training": "Mafunzo mtandaoni",
       "onsite_training": "Mafunzo kwenye tovuti",
-      "sla": "SLA iliyohakikishiwa 99.9%",
+      "sla": "SLA maalum",
       "custom_integration": "Ujumuishaji maalum"
     },
     "cta_title": "Maswali kuhusu bei zetu?",
@@ -481,42 +474,6 @@
       "Tanzania",
       "Rwanda"
     ],
-    "key_numbers": [
-      { "value": "2022", "label": "Mwaka wa kuanzishwa" },
-      { "value": "500+", "label": "Kliniki zinazofanya kazi" },
-      { "value": "50K+", "label": "Wanyama wanaofuatiliwa" },
-      { "value": "15", "label": "Nchi barani Afrika" },
-      { "value": "99.9%", "label": "Upatikanaji" },
-      { "value": "24h", "label": "Muda wa majibu" }
-    ],
-    "key_numbers_icons": [
-      "fa-calendar",
-      "fa-hospital",
-      "fa-paw",
-      "fa-earth-africa",
-      "fa-shield-halved",
-      "fa-headset"
-    ],
-    "values_badge": "Kinachotuongoza",
-    "timeline_badge": "Safari yetu",
-    "timeline_title": "Hadithi ya RecallVET",
-    "timeline": [
-      { "year": "2022", "title": "Wazo", "desc": "Daktari wa mifugo wa Kikamerun aliyekatishwa tamaa na kumbukumbu za karatasi alishiriki uzoefu wake na msanidi programu. Wazo la RecallVET lilizaliwa." },
-      { "year": "2023 R1", "title": "Mfano wa kwanza", "desc": "Toleo la kwanza la moduli ya kliniki lilijaribiwa katika kliniki 3 za mifugo huko Yaounde. Kuridhika 94%." },
-      { "year": "2023 R3", "title": "Uzinduzi wa beta", "desc": "Beta ilifunguliwa kwa kliniki 50 katika nchi 5 (Kamerun, Senegal, Cote d'Ivoire, Ghana, Nigeria)." },
-      { "year": "2024 R1", "title": "Toleo la 1.0", "desc": "Uzinduzi rasmi na moduli 3 kamili. Kliniki 150 zinazofanya kazi katika mwezi wa kwanza." },
-      { "year": "2025", "title": "Upanuzi", "desc": "Kliniki 500+, nchi 15, duru mpya ya ufadhili kuharakisha maendeleo ya simu." },
-      { "year": "2026", "title": "Toleo la 2.0", "desc": "Akili bandia, programu ya simu nje ya mtandao, ujumuishaji na maabara washirika na API ya umma." }
-    ],
-    "team_title": "Timu ya RecallVET",
-    "team_subtitle": "Timu yenye shauku na teknolojia na afya ya wanyama",
-    "team_roles": {
-      "ceo": "CEO na Mwanzilishi mwenza",
-      "cto": "CTO na Mwanzilishi mwenza",
-      "product": "Mkuu wa Bidhaa",
-      "vet": "Daktari Mkuu wa Mifugo",
-      "bizdev": "Maendeleo ya Biashara",
-      "success": "Mafanikio ya Wateja"
-    }
+    "values_badge": "Kinachotuongoza"
   }
 }

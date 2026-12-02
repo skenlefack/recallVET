@@ -91,10 +91,6 @@ export default function Footer() {
               </a>
             </div>
             <div className="footer-contact-item">
-              <i className="fas fa-phone" />
-              <span>+237 6XX XXX XXX</span>
-            </div>
-            <div className="footer-contact-item">
               <i className="fas fa-map-marker-alt" />
               <span>Yaoundé, Cameroun</span>
             </div>

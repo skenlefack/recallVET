@@ -13,7 +13,7 @@ export default function SEO({
   keywords,
   jsonLd,
 }) {
-  const fullTitle = title ? `${title} | ${SITE_NAME}` : `${SITE_NAME} – La solution vétérinaire #1 en Afrique`;
+  const fullTitle = title ? `${title} | ${SITE_NAME}` : `${SITE_NAME} – La solution vétérinaire pensée pour l'Afrique`;
   const fullUrl = url ? `${BASE_URL}${url}` : BASE_URL;
 
   return (
