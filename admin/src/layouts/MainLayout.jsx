@@ -30,7 +30,7 @@ export default function MainLayout() {
         </>
       )}
 
-      <div className="main-content" style={{ marginLeft: sidebarWidth }}>
+      <div className="main-content" style={{ marginInlineStart: sidebarWidth }}>
         <Header toggleSidebar={() => setSidebarOpen(!sidebarOpen)} />
         <div className={`content-body ${isMobile ? 'mobile-body' : ''}`}>
           <Outlet />

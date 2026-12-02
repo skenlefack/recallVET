@@ -6,6 +6,10 @@ import FullCalendar from '@fullcalendar/react';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import timeGridPlugin from '@fullcalendar/timegrid';
 import interactionPlugin from '@fullcalendar/interaction';
+import frLocale from '@fullcalendar/core/locales/fr';
+import ptLocale from '@fullcalendar/core/locales/pt';
+import esLocale from '@fullcalendar/core/locales/es';
+import arLocale from '@fullcalendar/core/locales/ar';
 import { api, getToken } from '../../services/api';
 
 const STATUS_COLORS = {
@@ -47,7 +51,7 @@ export const schedulePayload = (event) => {
 };
 
 const AppointmentCalendar = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const token = getToken();
 
@@ -193,7 +197,10 @@ const AppointmentCalendar = () => {
             eventResize={handleEventResize}
             selectable={true}
             height="auto"
-            locale={localStorage.getItem('i18nextLng') === 'fr' ? 'fr' : 'en'}
+            // Swahili has no FullCalendar locale and falls back to English
+            locales={[frLocale, ptLocale, esLocale, arLocale]}
+            locale={i18n.language}
+            direction={i18n.dir()}
           />
         </Card.Body>
       </Card>

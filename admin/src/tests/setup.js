@@ -12,7 +12,7 @@ vi.mock('react-i18next', async () => {
   return {
   useTranslation: () => ({
     t,
-    i18n: { changeLanguage: vi.fn(), language: 'fr', resolvedLanguage: 'fr' }
+    i18n: { changeLanguage: vi.fn(), language: 'fr', resolvedLanguage: 'fr', dir: () => 'ltr' }
   }),
   Trans: ({ children }) => children,
   initReactI18next: { type: '3rdParty', init: vi.fn() }

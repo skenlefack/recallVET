@@ -17,7 +17,7 @@ body {
 .sidebar {
   position: fixed;
   top: 0;
-  left: 0;
+  inset-inline-start: 0;
   height: 100vh;
   background: linear-gradient(175deg, #3a6186 0%, #2c4a6e 40%, #1e3a5f 100%);
   color: white;
@@ -115,7 +115,7 @@ body {
     color: rgba(255,255,255,0.7);
     text-decoration: none;
     font-size: 0.85rem;
-    border-left: 3px solid transparent;
+    border-inline-start: 3px solid transparent;
     transition: all 0.2s;
     position: relative;
 
@@ -131,13 +131,13 @@ body {
     &:hover {
       background: rgba(255,255,255,0.08);
       color: white;
-      border-left-color: rgba(255,255,255,0.3);
+      border-inline-start-color: rgba(255,255,255,0.3);
     }
 
     &.active {
       background: rgba(255,255,255,0.12);
       color: white;
-      border-left-color: #97d700;
+      border-inline-start-color: #97d700;
       font-weight: 600;
     }
   }
@@ -194,7 +194,7 @@ body {
     min-width: 220px;
     transition: all 0.2s;
 
-    i { color: #a0aec0; font-size: 0.8rem; margin-right: 0.5rem; }
+    i { color: #a0aec0; font-size: 0.8rem; margin-inline-end: 0.5rem; }
 
     input {
       border: none; background: none; outline: none;
@@ -254,7 +254,7 @@ body {
   }
 
   .header-user-info {
-    text-align: left;
+    text-align: start;
     line-height: 1.2;
   }
 
@@ -269,7 +269,7 @@ body {
   .header-dropdown {
     position: absolute;
     top: 100%;
-    right: 0;
+    inset-inline-end: 0;
     margin-top: 0.5rem;
     background: white;
     border: 1px solid #edf2f7;
@@ -296,7 +296,7 @@ body {
       font-size: 0.85rem;
       color: #4a5568;
       cursor: pointer;
-      text-align: left;
+      text-align: start;
       transition: background 0.15s;
 
       &:hover { background: #f7fafc; }
@@ -309,7 +309,7 @@ body {
 // ── Main content area ───────────────────────────────────────
 .main-content {
   min-height: 100vh;
-  transition: margin-left 0.3s ease;
+  transition: margin-inline-start 0.3s ease;
 }
 
 .content-body {
@@ -392,7 +392,7 @@ body {
 .rv-toast {
   position: fixed;
   top: 20px;
-  right: 20px;
+  inset-inline-end: 20px;
   z-index: 9999;
   min-width: 300px;
 }
@@ -512,7 +512,7 @@ body {
   }
 
   .main-content {
-    margin-left: 0 !important;
+    margin-inline-start: 0 !important;
   }
 
   .header-search { display: none !important; }
@@ -656,7 +656,7 @@ body {
 
     &:hover {
       background: #f8fafb;
-      padding-left: 1.5rem;
+      padding-inline-start: 1.5rem;
     }
 
     i:first-child {
@@ -962,7 +962,7 @@ body {
 .rv-toast {
   position: fixed;
   top: 1rem;
-  right: 1rem;
+  inset-inline-end: 1rem;
   z-index: 9999;
   min-width: 320px;
   max-width: 420px;
@@ -1289,7 +1289,7 @@ body {
 .offcanvas-panel {
   position: fixed;
   top: 0;
-  right: 0;
+  inset-inline-end: 0;
   bottom: 0;
   width: 420px;
   max-width: 90vw;
@@ -1374,7 +1374,7 @@ body {
     .offcanvas-field-value {
       font-size: 0.9rem;
       color: #2d3748;
-      text-align: right;
+      text-align: end;
       word-break: break-word;
     }
   }
@@ -1388,7 +1388,7 @@ body {
 // ── Print styles ────────────────────────────────────────────
 @media print {
   .sidebar, .app-header, .rv-breadcrumb, .page-title-bar .btn { display: none !important; }
-  .main-content { margin-left: 0 !important; }
+  .main-content { margin-inline-start: 0 !important; }
   .content-body { padding: 0 !important; }
 }
 
@@ -1560,7 +1560,7 @@ body {
 // ── Mobile Layout ──
 .app-wrapper.mobile {
   .main-content {
-    margin-left: 0 !important;
+    margin-inline-start: 0 !important;
   }
 
   .content-body.mobile-body {
@@ -1570,7 +1570,7 @@ body {
   .sidebar {
     position: fixed;
     top: 0;
-    left: 0;
+    inset-inline-start: 0;
     z-index: 1050;
     height: 100vh;
     box-shadow: 4px 0 20px rgba(0, 0, 0, 0.3);
@@ -1640,4 +1640,27 @@ body {
       color: #0a5c34;
     }
   }
+}
+
+// ── Right-to-left (Arabic) ──────────────────────────────────
+// Bootstrap switches to bootstrap.rtl.css (see i18n.js); these mirror the custom parts
+[dir='rtl'] {
+  @media (max-width: 768px) {
+    .sidebar, .sidebar.collapsed { transform: translateX(100%); }
+    .sidebar.open { transform: translateX(0); }
+  }
+  .app-wrapper.mobile .sidebar { box-shadow: -4px 0 20px rgba(0, 0, 0, 0.3); }
+  .rv-breadcrumb .separator i, .fa-chevron-right, .fa-chevron-left, .fa-arrow-left, .fa-arrow-right { transform: scaleX(-1); }
+  .rv-toast { animation-name: slideInLeft; }
+  .offcanvas-panel { animation-name: slideInFromLeft; }
+}
+
+@keyframes slideInLeft {
+  from { transform: translateX(-100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes slideInFromLeft {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
 }
