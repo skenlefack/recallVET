@@ -33,7 +33,7 @@ router.get('/', asyncHandler(async (req, res) => {
 
   const [[{ total }]] = await db.query(`SELECT COUNT(*) as total FROM rv_product p ${where}`, params);
   const [rows] = await db.query(
-    `SELECT p.*, c.name_fr as category_name,
+    `SELECT p.*, c.name_fr as category_name, c.name_en as category_name_en,
             COALESCE((SELECT SUM(sl.quantity_on_hand) FROM rv_stock_lot sl WHERE sl.product_id = p.id AND sl.status = 'available'), 0) as total_stock
      FROM rv_product p LEFT JOIN rv_product_category c ON p.category_id = c.id
      ${where} ORDER BY p.name LIMIT ? OFFSET ?`,

@@ -16,21 +16,17 @@ export default function SubscriptionList() {
   const [totalItems, setTotalItems] = useState(0)
   const itemsPerPage = 10
 
-  useEffect(() => { loadData() }, [currentPage])
+  useEffect(() => { loadData() }, [currentPage, search]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const loadData = async () => {
     setLoading(true)
-    const res = await api.get(`/admin/subscriptions?page=${currentPage}&limit=${itemsPerPage}`, getToken())
+    const res = await api.get(`/admin/subscriptions?page=${currentPage}&limit=${itemsPerPage}&search=${encodeURIComponent(search)}`, getToken())
     if (res.success) {
       setItems(res.data)
       setTotalItems(res.total || 0)
     }
     setLoading(false)
   }
-
-  const filtered = items.filter(s =>
-    !search || (s.tenant_name || '').toLowerCase().includes(search.toLowerCase())
-  )
 
   const statusClass = (status) => {
     const map = { active: 'active', trialing: 'trialing', past_due: 'draft', cancelled: 'cancelled', expired: 'expired' }
@@ -60,7 +56,7 @@ export default function SubscriptionList() {
         <div className="row g-2">
           <div className="col-md-6">
             <input type="text" className="form-control" placeholder={t('admin.subscriptions.searchPlaceholder')}
-              value={search} onChange={e => setSearch(e.target.value)} />
+              value={search} onChange={e => { setSearch(e.target.value); setCurrentPage(1) }} />
           </div>
         </div>
       </div>
@@ -72,7 +68,7 @@ export default function SubscriptionList() {
               <div className="spinner-border text-success" />
               <p>{t('admin.subscriptions.loading')}</p>
             </div>
-          ) : filtered.length === 0 ? (
+          ) : items.length === 0 ? (
             <div className="empty-state">
               <i className="fas fa-credit-card empty-icon" />
               <p>{t('admin.subscriptions.empty')}</p>
@@ -90,7 +86,7 @@ export default function SubscriptionList() {
                   </tr>
                 </thead>
                 <tbody>
-                  {filtered.map(s => (
+                  {items.map(s => (
                     <tr key={s.id}>
                       <td className="fw-bold">{s.tenant_name || '-'}</td>
                       <td><span className="badge bg-light text-dark">{s.plan_name || '-'}</span></td>

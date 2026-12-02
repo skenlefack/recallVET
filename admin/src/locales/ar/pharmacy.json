@@ -43,14 +43,6 @@
     "lotOptionExpiry": "{{lot}} - الكمية: {{qty}} - ينتهي: {{date}}",
     "lotLocationOption": "{{lot}} ({{location}}) - الكمية: {{qty}}",
     "lotLocationOptionExpiry": "{{lot}} ({{location}}) - الكمية: {{qty}} - ينتهي: {{date}}",
-    "productCategory": {
-      "medication": "دواء",
-      "vaccine": "لقاح",
-      "supplement": "مكمل غذائي",
-      "consumable": "مستهلكات",
-      "equipment": "معدات",
-      "feed": "علف"
-    },
     "locationType": {
       "main_store": "المخزن الرئيسي",
       "dispensary": "الصيدلية الداخلية",

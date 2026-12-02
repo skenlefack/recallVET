@@ -57,7 +57,7 @@ const { createAppointment, updateAppointment } = require('../../../validators/cl
 router.get('/', asyncHandler(async (req, res) => {
   const tenantId = req.tenant.id;
   const { date, date_from, date_to, site_id, vet_user_id, animal_id, party_id, status, order, page = 1, limit: rawLimit = 25 } = req.query;
-  const limit = Math.min(parseInt(rawLimit) || 25, 100);
+  const limit = Math.min(parseInt(rawLimit) || 25, date_from && date_to ? 500 : 100);
   const offset = (page - 1) * limit;
   let where = 'WHERE ap.tenant_id = ?';
   const params = [tenantId];

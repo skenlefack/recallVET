@@ -43,14 +43,6 @@
     "lotOptionExpiry": "{{lot}} - Qty: {{qty}} - Exp: {{date}}",
     "lotLocationOption": "{{lot}} ({{location}}) - Qty: {{qty}}",
     "lotLocationOptionExpiry": "{{lot}} ({{location}}) - Qty: {{qty}} - Exp: {{date}}",
-    "productCategory": {
-      "medication": "Medication",
-      "vaccine": "Vaccine",
-      "supplement": "Supplement",
-      "consumable": "Consumable",
-      "equipment": "Equipment",
-      "feed": "Feed"
-    },
     "locationType": {
       "main_store": "Main store",
       "dispensary": "Dispensary",

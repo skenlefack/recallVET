@@ -75,6 +75,7 @@ const createAppointment = [
 const updateAppointment = [
   idParam,
   body('scheduled_date').optional().isISO8601().toDate(),
+  body(['start_time', 'end_time']).optional({ values: 'falsy' }).matches(/^\d{2}:\d{2}(:\d{2})?$/).withMessage('Times must be HH:MM or HH:MM:SS.'),
   body('status').optional().isIn(E.APPOINTMENT_STATUS),
   body('urgency_level').optional().isIn(E.URGENCY_LEVEL)
 ];

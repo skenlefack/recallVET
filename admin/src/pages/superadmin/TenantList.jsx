@@ -19,11 +19,11 @@ export default function TenantList() {
   const { confirm, alert, dialog } = useConfirm()
   const itemsPerPage = 10
 
-  useEffect(() => { loadTenants() }, [currentPage])
+  useEffect(() => { loadTenants() }, [currentPage, search]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const loadTenants = async () => {
     setLoading(true)
-    const res = await api.get(`/admin/tenants?page=${currentPage}&limit=${itemsPerPage}`, getToken())
+    const res = await api.get(`/admin/tenants?page=${currentPage}&limit=${itemsPerPage}&search=${encodeURIComponent(search)}`, getToken())
     if (res.success) {
       setTenants(res.data)
       setTotalItems(res.total || 0)
@@ -42,10 +42,6 @@ export default function TenantList() {
     if (!res.success) alert(apiErrorMessage(res, t('admin.toggle.failed')))
     loadTenants()
   }
-
-  const filteredTenants = tenants.filter(tn =>
-    !search || tn.name.toLowerCase().includes(search.toLowerCase())
-  )
 
   const statusClass = (status) => {
     const map = { active: 'active', trialing: 'trialing', past_due: 'draft', cancelled: 'cancelled', expired: 'expired' }
@@ -86,7 +82,7 @@ export default function TenantList() {
         <div className="row g-2">
           <div className="col-md-6">
             <input type="text" className="form-control" placeholder={t('admin.tenantList.searchPlaceholder')}
-              value={search} onChange={e => setSearch(e.target.value)} />
+              value={search} onChange={e => { setSearch(e.target.value); setCurrentPage(1) }} />
           </div>
         </div>
       </div>
@@ -98,7 +94,7 @@ export default function TenantList() {
               <div className="spinner-border text-success" />
               <p>{t('admin.tenantList.loading')}</p>
             </div>
-          ) : filteredTenants.length === 0 ? (
+          ) : tenants.length === 0 ? (
             <div className="empty-state">
               <i className="fas fa-sitemap empty-icon" />
               <p>{t('admin.tenantList.empty')}</p>
@@ -118,7 +114,7 @@ export default function TenantList() {
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredTenants.map(tn => (
+                  {tenants.map(tn => (
                     <tr key={tn.id}>
                       <td>
                         <Link to={`/superadmin/tenants/${tn.id}`} className="text-decoration-none fw-bold">

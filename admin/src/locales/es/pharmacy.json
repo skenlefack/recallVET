@@ -43,14 +43,6 @@
     "lotOptionExpiry": "{{lot}} - Cant.: {{qty}} - Cad.: {{date}}",
     "lotLocationOption": "{{lot}} ({{location}}) - Cant.: {{qty}}",
     "lotLocationOptionExpiry": "{{lot}} ({{location}}) - Cant.: {{qty}} - Cad.: {{date}}",
-    "productCategory": {
-      "medication": "Medicamento",
-      "vaccine": "Vacuna",
-      "supplement": "Suplemento",
-      "consumable": "Consumible",
-      "equipment": "Equipo",
-      "feed": "Alimento"
-    },
     "locationType": {
       "main_store": "Almacén principal",
       "dispensary": "Dispensario",

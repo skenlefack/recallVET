@@ -15,21 +15,17 @@ export default function UserList() {
   const [totalItems, setTotalItems] = useState(0)
   const itemsPerPage = 10
 
-  useEffect(() => { loadData() }, [currentPage])
+  useEffect(() => { loadData() }, [currentPage, search]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const loadData = async () => {
     setLoading(true)
-    const res = await api.get(`/admin/users?page=${currentPage}&limit=${itemsPerPage}`, getToken())
+    const res = await api.get(`/admin/users?page=${currentPage}&limit=${itemsPerPage}&search=${encodeURIComponent(search)}`, getToken())
     if (res.success) {
       setItems(res.data)
       setTotalItems(res.total || 0)
     }
     setLoading(false)
   }
-
-  const filtered = items.filter(u =>
-    !search || `${u.first_name} ${u.last_name} ${u.email}`.toLowerCase().includes(search.toLowerCase())
-  )
 
   const roleLabel = (role) => {
     return ROLES.includes(role) ? t(`admin.userList.roles.${role}`) : role || '-'
@@ -59,7 +55,7 @@ export default function UserList() {
         <div className="row g-2">
           <div className="col-md-6">
             <input type="text" className="form-control" placeholder={t('admin.userList.searchPlaceholder')}
-              value={search} onChange={e => setSearch(e.target.value)} />
+              value={search} onChange={e => { setSearch(e.target.value); setCurrentPage(1) }} />
           </div>
         </div>
       </div>
@@ -71,7 +67,7 @@ export default function UserList() {
               <div className="spinner-border text-success" />
               <p>{t('admin.userList.loading')}</p>
             </div>
-          ) : filtered.length === 0 ? (
+          ) : items.length === 0 ? (
             <div className="empty-state">
               <i className="fas fa-users-cog empty-icon" />
               <p>{t('admin.userList.empty')}</p>
@@ -89,7 +85,7 @@ export default function UserList() {
                   </tr>
                 </thead>
                 <tbody>
-                  {filtered.map(u => (
+                  {items.map(u => (
                     <tr key={u.id}>
                       <td className="fw-bold">{u.first_name} {u.last_name}</td>
                       <td><small>{u.email}</small></td>

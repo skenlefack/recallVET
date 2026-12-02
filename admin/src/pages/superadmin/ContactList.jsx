@@ -13,23 +13,17 @@ export default function ContactList() {
   const [totalItems, setTotalItems] = useState(0)
   const itemsPerPage = 10
 
-  useEffect(() => { loadData() }, [currentPage])
+  useEffect(() => { loadData() }, [currentPage, search]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const loadData = async () => {
     setLoading(true)
-    const res = await api.get(`/admin/contacts?page=${currentPage}&limit=${itemsPerPage}`, getToken())
+    const res = await api.get(`/admin/contacts?page=${currentPage}&limit=${itemsPerPage}&search=${encodeURIComponent(search)}`, getToken())
     if (res.success) {
       setItems(res.data)
       setTotalItems(res.total || 0)
     }
     setLoading(false)
   }
-
-  const filtered = items.filter(c =>
-    !search || (c.name || c.full_name || '').toLowerCase().includes(search.toLowerCase()) ||
-    (c.email || '').toLowerCase().includes(search.toLowerCase()) ||
-    (c.subject || '').toLowerCase().includes(search.toLowerCase())
-  )
 
   const fmtDate = (date) => date ? new Date(date).toLocaleDateString(i18n.language) : '-'
 
@@ -50,7 +44,7 @@ export default function ContactList() {
         <div className="row g-2">
           <div className="col-md-6">
             <input type="text" className="form-control" placeholder={t('admin.contactList.searchPlaceholder')}
-              value={search} onChange={e => setSearch(e.target.value)} />
+              value={search} onChange={e => { setSearch(e.target.value); setCurrentPage(1) }} />
           </div>
         </div>
       </div>
@@ -62,7 +56,7 @@ export default function ContactList() {
               <div className="spinner-border text-success" />
               <p>{t('admin.contactList.loading')}</p>
             </div>
-          ) : filtered.length === 0 ? (
+          ) : items.length === 0 ? (
             <div className="empty-state">
               <i className="fas fa-inbox empty-icon" />
               <p>{t('admin.contactList.empty')}</p>
@@ -80,7 +74,7 @@ export default function ContactList() {
                   </tr>
                 </thead>
                 <tbody>
-                  {filtered.map(c => (
+                  {items.map(c => (
                     <tr key={c.id}>
                       <td className="fw-bold">{c.name || c.full_name || '-'}</td>
                       <td><small>{c.email}</small></td>

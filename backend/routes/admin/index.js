@@ -12,6 +12,16 @@ router.use(authorize('superadmin'));
 // Platform connectors (default SMS gateway for all clinics)
 router.use('/integrations', require('../shared/integrations').createIntegrationRouter('platform'));
 
+// Lists are paginated and searched server-side: ?page, ?limit, ?search (LIKE over `columns`)
+function listQuery(req, columns) {
+  const page = parseInt(req.query.page) || 1;
+  const limit = Math.min(parseInt(req.query.limit) || 20, 100);
+  const search = (req.query.search || '').trim();
+  const where = search ? `WHERE (${columns.map(c => `${c} LIKE ?`).join(' OR ')})` : '';
+  const params = search ? columns.map(() => `%${search}%`) : [];
+  return { page, limit, offset: (page - 1) * limit, where, params };
+}
+
 // GET /admin/dashboard - Platform stats
 router.get('/dashboard', asyncHandler(async (req, res) => {
   const [[{ totalTenants }]] = await db.query('SELECT COUNT(*) as totalTenants FROM rv_tenant WHERE is_active = 1');
@@ -41,19 +51,17 @@ router.get('/dashboard', asyncHandler(async (req, res) => {
 
 // GET /admin/tenants
 router.get('/tenants', asyncHandler(async (req, res) => {
-  const page = parseInt(req.query.page) || 1;
-  const limit = Math.min(parseInt(req.query.limit) || 20, 100);
-  const offset = (page - 1) * limit;
-
-  const [[{ total }]] = await db.query('SELECT COUNT(*) as total FROM rv_tenant');
+  const { page, limit, offset, where, params } = listQuery(req, ['t.name', 't.slug']);
+  const [[{ total }]] = await db.query(`SELECT COUNT(*) as total FROM rv_tenant t ${where}`, params);
   const [tenants] = await db.query(
     `SELECT t.*, s.status as sub_status, p.name_fr as plan_name, s.trial_ends_at,
             (SELECT COUNT(*) FROM rv_user_tenant WHERE tenant_id = t.id) as user_count
      FROM rv_tenant t
      LEFT JOIN rv_subscription s ON s.tenant_id = t.id
      LEFT JOIN rv_plan p ON s.plan_id = p.id
+     ${where}
      ORDER BY t.created_at DESC LIMIT ? OFFSET ?`,
-    [limit, offset]
+    [...params, limit, offset]
   );
   res.json({ success: true, data: tenants, total, page, limit });
 }));
@@ -103,40 +111,45 @@ router.put('/tenants/:id/toggle', asyncHandler(async (req, res) => {
 
 // GET /admin/subscriptions
 router.get('/subscriptions', asyncHandler(async (req, res) => {
+  const { page, limit, offset, where, params } = listQuery(req, ['t.name', 'p.code']);
+  const [[{ total }]] = await db.query(
+    `SELECT COUNT(*) as total FROM rv_subscription s JOIN rv_tenant t ON s.tenant_id = t.id JOIN rv_plan p ON s.plan_id = p.id ${where}`, params);
   const [subs] = await db.query(
     `SELECT s.*, t.name as tenant_name, p.name_fr as plan_name, p.code as plan_code
      FROM rv_subscription s
      JOIN rv_tenant t ON s.tenant_id = t.id
      JOIN rv_plan p ON s.plan_id = p.id
-     ORDER BY s.created_at DESC`
+     ${where}
+     ORDER BY s.created_at DESC LIMIT ? OFFSET ?`,
+    [...params, limit, offset]
   );
-  res.json({ success: true, data: subs });
+  res.json({ success: true, data: subs, total, page, limit });
 }));
 
 // GET /admin/users
 router.get('/users', asyncHandler(async (req, res) => {
-  const page = parseInt(req.query.page) || 1;
-  const limit = Math.min(parseInt(req.query.limit) || 20, 100);
-  const offset = (page - 1) * limit;
-
-  const [[{ total }]] = await db.query('SELECT COUNT(*) as total FROM rv_users');
+  const { page, limit, offset, where, params } = listQuery(req, ["CONCAT(u.first_name, ' ', u.last_name)", 'u.email']);
+  const [[{ total }]] = await db.query(`SELECT COUNT(*) as total FROM rv_users u ${where}`, params);
   const [users] = await db.query(
     `SELECT u.id, u.email, u.first_name, u.last_name, u.role, u.status, u.last_login_at, u.created_at,
             GROUP_CONCAT(t.name) as tenants
      FROM rv_users u
      LEFT JOIN rv_user_tenant ut ON u.id = ut.user_id
      LEFT JOIN rv_tenant t ON ut.tenant_id = t.id
+     ${where}
      GROUP BY u.id
      ORDER BY u.created_at DESC LIMIT ? OFFSET ?`,
-    [limit, offset]
+    [...params, limit, offset]
   );
   res.json({ success: true, data: users, total, page, limit });
 }));
 
 // GET /admin/demo-requests
 router.get('/demo-requests', asyncHandler(async (req, res) => {
-  const [demos] = await db.query('SELECT * FROM rv_demo_request ORDER BY created_at DESC');
-  res.json({ success: true, data: demos });
+  const { page, limit, offset, where, params } = listQuery(req, ['full_name', 'email', 'practice_name']);
+  const [[{ total }]] = await db.query(`SELECT COUNT(*) as total FROM rv_demo_request ${where}`, params);
+  const [demos] = await db.query(`SELECT * FROM rv_demo_request ${where} ORDER BY created_at DESC LIMIT ? OFFSET ?`, [...params, limit, offset]);
+  res.json({ success: true, data: demos, total, page, limit });
 }));
 
 // PUT /admin/demo-requests/:id
@@ -200,8 +213,10 @@ router.get('/audit-log', asyncHandler(async (req, res) => {
 
 // GET /admin/contacts
 router.get('/contacts', asyncHandler(async (req, res) => {
-  const [msgs] = await db.query('SELECT * FROM rv_contact_message ORDER BY created_at DESC');
-  res.json({ success: true, data: msgs });
+  const { page, limit, offset, where, params } = listQuery(req, ['name', 'email', 'subject']);
+  const [[{ total }]] = await db.query(`SELECT COUNT(*) as total FROM rv_contact_message ${where}`, params);
+  const [msgs] = await db.query(`SELECT * FROM rv_contact_message ${where} ORDER BY created_at DESC LIMIT ? OFFSET ?`, [...params, limit, offset]);
+  res.json({ success: true, data: msgs, total, page, limit });
 }));
 
 module.exports = router;

@@ -43,14 +43,6 @@
     "lotOptionExpiry": "{{lot}} - Idadi: {{qty}} - Mwisho: {{date}}",
     "lotLocationOption": "{{lot}} ({{location}}) - Idadi: {{qty}}",
     "lotLocationOptionExpiry": "{{lot}} ({{location}}) - Idadi: {{qty}} - Mwisho: {{date}}",
-    "productCategory": {
-      "medication": "Dawa",
-      "vaccine": "Chanjo",
-      "supplement": "Kirutubisho",
-      "consumable": "Vifaa vya matumizi",
-      "equipment": "Vifaa",
-      "feed": "Chakula cha mifugo"
-    },
     "locationType": {
       "main_store": "Stoo kuu",
       "dispensary": "Zahanati",

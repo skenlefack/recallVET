@@ -17,6 +17,35 @@ const STATUS_COLORS = {
   no_show: '#212529'
 };
 
+// rv_appointment stores scheduled_date + start_time/end_time; FullCalendar works with local Date objects
+const pad = (n) => String(n).padStart(2, '0');
+const localDate = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const localTime = (d) => `${pad(d.getHours())}:${pad(d.getMinutes())}:00`;
+
+export const toCalendarEvent = (apt) => {
+  const day = String(apt.scheduled_date || '').slice(0, 10);
+  return {
+    id: String(apt.id),
+    title: `${apt.animal_name || ''} - ${apt.owner_name || ''}`.trim(),
+    start: apt.start_time ? `${day}T${apt.start_time}` : day,
+    end: apt.start_time && apt.end_time ? `${day}T${apt.end_time}` : undefined,
+    allDay: !apt.start_time,
+    backgroundColor: STATUS_COLORS[apt.status] || STATUS_COLORS.scheduled,
+    borderColor: STATUS_COLORS[apt.status] || STATUS_COLORS.scheduled,
+    extendedProps: { status: apt.status, appointmentId: apt.id }
+  };
+};
+
+// Fields to save after a drag or resize; an all-day event keeps its stored times
+export const schedulePayload = (event) => {
+  const payload = { scheduled_date: localDate(event.start) };
+  if (!event.allDay) {
+    payload.start_time = localTime(event.start);
+    payload.end_time = event.end ? localTime(event.end) : null;
+  }
+  return payload;
+};
+
 const AppointmentCalendar = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -47,19 +76,10 @@ const AppointmentCalendar = () => {
     if (!start || !end) return;
     setLoading(true);
     let endpoint = `/v1/clinic/appointments?date_from=${start}&date_to=${end}&limit=500`;
-    if (selectedVet) endpoint += `&vet_id=${selectedVet}`;
+    if (selectedVet) endpoint += `&vet_user_id=${selectedVet}`;
     const res = await api.get(endpoint, token);
     if (res.success) {
-      const mapped = (res.data || []).map(apt => ({
-        id: String(apt.id),
-        title: `${apt.animal_name || ''} - ${apt.party_name || apt.owner_name || ''}`.trim(),
-        start: apt.date_time || apt.start_time || apt.date,
-        end: apt.end_time || undefined,
-        backgroundColor: STATUS_COLORS[apt.status] || STATUS_COLORS.scheduled,
-        borderColor: STATUS_COLORS[apt.status] || STATUS_COLORS.scheduled,
-        extendedProps: { status: apt.status, appointmentId: apt.id }
-      }));
-      setEvents(mapped);
+      setEvents((res.data || []).map(toCalendarEvent));
     }
     setLoading(false);
   }, [token, selectedVet]);
@@ -87,8 +107,7 @@ const AppointmentCalendar = () => {
 
   const handleEventDrop = async (info) => {
     const appointmentId = info.event.extendedProps.appointmentId || info.event.id;
-    const newDate = info.event.start.toISOString().split('T')[0];
-    const res = await api.put(`/v1/clinic/appointments/${appointmentId}`, { scheduled_date: newDate }, token);
+    const res = await api.put(`/v1/clinic/appointments/${appointmentId}`, schedulePayload(info.event), token);
     if (res.success) {
       setToast({ type: 'success', message: t('clinic.appointmentCalendar.moved') });
     } else {
@@ -99,11 +118,7 @@ const AppointmentCalendar = () => {
 
   const handleEventResize = async (info) => {
     const appointmentId = info.event.extendedProps.appointmentId || info.event.id;
-    const payload = { scheduled_date: info.event.start.toISOString().split('T')[0] };
-    if (info.event.end) {
-      payload.end_time = info.event.end.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-    }
-    const res = await api.put(`/v1/clinic/appointments/${appointmentId}`, payload, token);
+    const res = await api.put(`/v1/clinic/appointments/${appointmentId}`, schedulePayload(info.event), token);
     if (!res.success) {
       info.revert();
       setToast({ type: 'danger', message: res.message || t('clinic.appointmentCalendar.updateError') });

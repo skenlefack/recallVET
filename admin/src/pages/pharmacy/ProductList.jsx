@@ -20,8 +20,13 @@ const ProductList = () => {
     const [totalItems, setTotalItems] = useState(0);
     const [detailId, setDetailId] = useState(null);
 
-    // Labels in pharmacy.common.productCategory
-    const categories = ['medication', 'vaccine', 'supplement', 'consumable', 'equipment', 'feed'];
+    // Categories are rows of rv_product_category (global or per clinic)
+    const [categories, setCategories] = useState([]);
+    const categoryLabel = (c) => (i18n.language !== 'fr' && c.name_en) || c.name_fr;
+
+    useEffect(() => {
+        api.get('/v1/pharmacy/products/categories', token).then(res => { if (res.success) setCategories(res.data || []); });
+    }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
     useEffect(() => {
         fetchProducts();
@@ -31,7 +36,7 @@ const ProductList = () => {
         setLoading(true);
         let endpoint = `/v1/pharmacy/products?page=${currentPage}&limit=${itemsPerPage}`;
         if (search) endpoint += `&search=${encodeURIComponent(search)}`;
-        if (category) endpoint += `&category=${category}`;
+        if (category) endpoint += `&category_id=${category}`;
         const res = await api.get(endpoint, token);
         if (res.success) {
             setProducts(res.data || []);
@@ -67,7 +72,7 @@ const ProductList = () => {
                     <div className="col-md-3">
                         <select className="form-select" value={category} onChange={e => { setCategory(e.target.value); setCurrentPage(1); }}>
                             <option value="">{t('pharmacy.productList.allCategories')}</option>
-                            {categories.map(c => <option key={c} value={c}>{t(`pharmacy.common.productCategory.${c}`)}</option>)}
+                            {categories.map(c => <option key={c.id} value={c.id}>{categoryLabel(c)}</option>)}
                         </select>
                     </div>
                 </div>
@@ -105,12 +110,12 @@ const ProductList = () => {
                                         <tr key={p.id}>
                                             <td><code>{p.sku}</code></td>
                                             <td><strong>{p.name}</strong>{p.generic_name && <><br /><small className="text-muted">{p.generic_name}</small></>}</td>
-                                            <td>{categories.includes(p.category) ? t(`pharmacy.common.productCategory.${p.category}`) : (p.category || '-')}</td>
+                                            <td>{(i18n.language !== 'fr' && p.category_name_en) || p.category_name || '-'}</td>
                                             <td>{PRODUCT_UNITS.includes(p.unit) ? t(`enums.productUnit.${p.unit}`) : (p.unit || '-')}</td>
-                                            <td>{formatPrice(p.unit_price)} XAF</td>
+                                            <td>{formatPrice(p.unit_price)} {p.currency}</td>
                                             <td>
-                                                <span className={`badge ${(p.stock_qty || 0) <= (p.reorder_level || 0) ? 'bg-danger' : 'bg-success'}`}>
-                                                    {p.stock_qty || 0}
+                                                <span className={`badge ${Number(p.total_stock) <= (p.reorder_level || 0) ? 'bg-danger' : 'bg-success'}`}>
+                                                    {Number(p.total_stock || 0)}
                                                 </span>
                                             </td>
                                             <td>
