@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, getToken } from '../../services/api';
 import { validateRequired, validateEmail, validatePhone, validateForm } from '../../utils/validation';
+import LocationPicker from '../../components/map/LocationPicker';
 
 const PartyForm = () => {
     const { id } = useParams();
@@ -12,7 +13,7 @@ const PartyForm = () => {
     const [form, setForm] = useState({
         party_type: 'individual', display_name: '', first_name: '', last_name: '', legal_name: '',
         phone_primary: '', phone_secondary: '', whatsapp_number: '', email: '',
-        country_code: 'CM', region: '', city: '',
+        country_code: 'CM', region: '', city: '', geo_lat: '', geo_lng: '',
         customer_segment: 'private', preferred_currency: 'XAF', credit_limit: 0,
         data_processing_consent: false
     });
@@ -174,6 +175,11 @@ const PartyForm = () => {
                             <div className="col-md-4">
                                 <label className="form-label">Ville</label>
                                 <input type="text" className="form-control" name="city" value={form.city} onChange={handleChange} />
+                            </div>
+                            <div className="col-12">
+                                <label className="form-label fw-semibold"><i className="fas fa-map-pin me-1" />Localisation GPS</label>
+                                <LocationPicker lat={form.geo_lat} lng={form.geo_lng}
+                                    onChange={(geo_lat, geo_lng) => setForm(prev => ({ ...prev, geo_lat: geo_lat ?? '', geo_lng: geo_lng ?? '' }))} />
                             </div>
                         </div>
                     </div>

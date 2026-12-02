@@ -20,12 +20,19 @@ i18n
       es: { translation: es },
       sw: { translation: sw }
     },
-    fallbackLng: 'fr',
+    // Strings missing in a language fall back to English, then French (the reference)
+    fallbackLng: { fr: ['en'], default: ['en', 'fr'] },
+    supportedLngs: ['fr', 'en', 'pt', 'ar', 'es', 'sw'],
+    nonExplicitSupportedLngs: true,
     interpolation: { escapeValue: false },
     detection: {
       order: ['localStorage', 'navigator'],
       caches: ['localStorage']
     }
   })
+
+const syncHtmlLang = (lng) => { document.documentElement.lang = (lng || 'fr').slice(0, 2) }
+syncHtmlLang(i18n.resolvedLanguage)
+i18n.on('languageChanged', syncHtmlLang)
 
 export default i18n

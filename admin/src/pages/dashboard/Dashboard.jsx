@@ -2,20 +2,21 @@ import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { api, getToken } from '../../services/api'
 import { useAuth } from '../../context/AuthContext'
+import { useTranslation } from 'react-i18next'
 
-function timeAgo(dateStr) {
+function timeAgo(dateStr, t) {
   const now = new Date()
   const date = new Date(dateStr)
   const seconds = Math.floor((now - date) / 1000)
 
-  if (seconds < 60) return "A l'instant"
+  if (seconds < 60) return t('notifications.justNow')
   const minutes = Math.floor(seconds / 60)
-  if (minutes < 60) return `Il y a ${minutes} min`
+  if (minutes < 60) return t('notifications.minutesAgo', { count: minutes })
   const hours = Math.floor(minutes / 60)
-  if (hours < 24) return `Il y a ${hours}h`
+  if (hours < 24) return t('notifications.hoursAgo', { count: hours })
   const days = Math.floor(hours / 24)
-  if (days === 1) return 'Hier'
-  return `Il y a ${days} jours`
+  if (days === 1) return t('dashboard.yesterday')
+  return t('dashboard.daysAgo', { count: days })
 }
 
 function typeIcon(type) {
@@ -29,6 +30,7 @@ function typeIcon(type) {
 
 export default function Dashboard() {
   const { user } = useAuth()
+  const { t, i18n } = useTranslation()
   const [stats, setStats] = useState({ parties: 0, animals: 0, appointments: 0, encounters: 0 })
   const [loading, setLoading] = useState(true)
   const [recentActivity, setRecentActivity] = useState([])
@@ -72,38 +74,38 @@ export default function Dashboard() {
 
   const greeting = () => {
     const h = time.getHours()
-    if (h < 12) return 'Bonjour'
-    if (h < 18) return 'Bon après-midi'
-    return 'Bonsoir'
+    if (h < 12) return t('dashboard.morning')
+    if (h < 18) return t('dashboard.afternoon')
+    return t('dashboard.evening')
   }
 
-  const dateStr = time.toLocaleDateString('fr-FR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
+  const dateStr = time.toLocaleDateString(i18n.resolvedLanguage || 'fr', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
 
   const statCards = [
-    { title: 'Clients', value: stats.parties, icon: 'fas fa-users', gradient: 'linear-gradient(135deg, #1a8b3f, #2db85a)', to: '/clinic/parties' },
-    { title: 'Animaux', value: stats.animals, icon: 'fas fa-paw', gradient: 'linear-gradient(135deg, #2196F3, #64B5F6)', to: '/clinic/animals' },
-    { title: 'Rendez-vous', value: stats.appointments, icon: 'fas fa-calendar-check', gradient: 'linear-gradient(135deg, #FF9800, #FFB74D)', to: '/clinic/appointments' },
-    { title: 'Consultations', value: stats.encounters, icon: 'fas fa-stethoscope', gradient: 'linear-gradient(135deg, #9C27B0, #CE93D8)', to: '/clinic/encounters' }
+    { title: t('nav.parties'), value: stats.parties, icon: 'fas fa-users', gradient: 'linear-gradient(135deg, #1a8b3f, #2db85a)', to: '/clinic/parties' },
+    { title: t('nav.animals'), value: stats.animals, icon: 'fas fa-paw', gradient: 'linear-gradient(135deg, #2196F3, #64B5F6)', to: '/clinic/animals' },
+    { title: t('nav.appointments'), value: stats.appointments, icon: 'fas fa-calendar-check', gradient: 'linear-gradient(135deg, #FF9800, #FFB74D)', to: '/clinic/appointments' },
+    { title: t('nav.encounters'), value: stats.encounters, icon: 'fas fa-stethoscope', gradient: 'linear-gradient(135deg, #9C27B0, #CE93D8)', to: '/clinic/encounters' }
   ]
 
   const quickActions = [
-    { section: 'Clinique', color: '#1a8b3f', icon: 'fas fa-stethoscope', links: [
-      { to: '/clinic/parties/new', icon: 'fas fa-user-plus', label: 'Nouveau client' },
-      { to: '/clinic/animals/new', icon: 'fas fa-paw', label: 'Nouvel animal' },
-      { to: '/clinic/appointments/new', icon: 'fas fa-calendar-plus', label: 'Nouveau RDV' },
-      { to: '/clinic/encounters/new', icon: 'fas fa-notes-medical', label: 'Nouvelle consultation' },
+    { section: t('nav.clinic'), color: '#1a8b3f', icon: 'fas fa-stethoscope', links: [
+      { to: '/clinic/parties/new', icon: 'fas fa-user-plus', label: t('dashboard.newClient') },
+      { to: '/clinic/animals/new', icon: 'fas fa-paw', label: t('dashboard.newAnimal') },
+      { to: '/clinic/appointments/new', icon: 'fas fa-calendar-plus', label: t('dashboard.newAppointment') },
+      { to: '/clinic/encounters/new', icon: 'fas fa-notes-medical', label: t('dashboard.newEncounter') },
     ]},
-    { section: 'Élevage', color: '#2196F3', icon: 'fas fa-tractor', links: [
-      { to: '/farm/farms', icon: 'fas fa-warehouse', label: 'Exploitations' },
-      { to: '/farm/farms/new', icon: 'fas fa-plus-circle', label: 'Nouvelle exploitation' },
-      { to: '/farm/visits/new', icon: 'fas fa-clipboard-list', label: 'Nouvelle visite' },
-      { to: '/farm/health-events', icon: 'fas fa-exclamation-triangle', label: 'Événements' },
+    { section: t('nav.farm'), color: '#2196F3', icon: 'fas fa-tractor', links: [
+      { to: '/farm/farms', icon: 'fas fa-warehouse', label: t('nav.farms') },
+      { to: '/farm/farms/new', icon: 'fas fa-plus-circle', label: t('dashboard.newFarm') },
+      { to: '/farm/visits/new', icon: 'fas fa-clipboard-list', label: t('dashboard.newVisit') },
+      { to: '/farm/health-events', icon: 'fas fa-exclamation-triangle', label: t('dashboard.events') },
     ]},
-    { section: 'Pharmacie', color: '#FF9800', icon: 'fas fa-pills', links: [
-      { to: '/pharmacy/products', icon: 'fas fa-capsules', label: 'Produits' },
-      { to: '/pharmacy/stock', icon: 'fas fa-boxes-stacked', label: 'Stock' },
-      { to: '/pharmacy/sales/new', icon: 'fas fa-cash-register', label: 'Nouvelle vente' },
-      { to: '/pharmacy/dispensing/new', icon: 'fas fa-prescription-bottle', label: 'Dispensation' },
+    { section: t('nav.pharmacy'), color: '#FF9800', icon: 'fas fa-pills', links: [
+      { to: '/pharmacy/products', icon: 'fas fa-capsules', label: t('nav.products') },
+      { to: '/pharmacy/stock', icon: 'fas fa-boxes-stacked', label: t('nav.stock') },
+      { to: '/pharmacy/sales/new', icon: 'fas fa-cash-register', label: t('dashboard.newSale') },
+      { to: '/pharmacy/dispensing/new', icon: 'fas fa-prescription-bottle', label: t('nav.dispensing') },
     ]}
   ]
 
@@ -142,7 +144,7 @@ export default function Dashboard() {
       </div>
 
       {/* Quick actions */}
-      <h5 className="mb-3 fw-bold"><i className="fas fa-bolt me-2 text-warning" />Actions rapides</h5>
+      <h5 className="mb-3 fw-bold"><i className="fas fa-bolt me-2 text-warning" />{t('dashboard.quickActions')}</h5>
       <div className="row g-3 mb-4">
         {quickActions.map((section) => (
           <div key={section.section} className="col-md-4">
@@ -170,9 +172,9 @@ export default function Dashboard() {
       {/* Recent activity */}
       <div className="card">
         <div className="card-header d-flex align-items-center justify-content-between">
-          <span className="fw-bold"><i className="fas fa-clock-rotate-left me-2 text-success" />Activité récente</span>
+          <span className="fw-bold"><i className="fas fa-clock-rotate-left me-2 text-success" />{t('dashboard.recentActivity')}</span>
           <Link to="/notifications" className="btn btn-link btn-sm text-decoration-none">
-            Voir tout <i className="fas fa-chevron-right ms-1" />
+            {t('dashboard.viewAll')} <i className="fas fa-chevron-right ms-1" />
           </Link>
         </div>
         <div className="card-body p-0">
@@ -183,7 +185,7 @@ export default function Dashboard() {
           ) : recentActivity.length === 0 ? (
             <div className="text-center py-5">
               <i className="fas fa-inbox text-muted mb-3" style={{ fontSize: '2.5rem', opacity: 0.3 }} />
-              <p className="text-muted mb-0">Commencez à utiliser RecallVET pour voir votre activité ici</p>
+              <p className="text-muted mb-0">{t('dashboard.emptyActivity')}</p>
             </div>
           ) : (
             <div className="list-group list-group-flush">
@@ -194,7 +196,7 @@ export default function Dashboard() {
                     <div className={`small ${!n.is_read ? 'fw-bold' : ''}`}>{n.title}</div>
                     {n.body && <div className="text-muted small text-truncate">{n.body}</div>}
                   </div>
-                  <small className="text-muted text-nowrap">{timeAgo(n.created_at)}</small>
+                  <small className="text-muted text-nowrap">{timeAgo(n.created_at, t)}</small>
                 </div>
               ))}
             </div>

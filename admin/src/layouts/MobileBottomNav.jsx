@@ -1,14 +1,16 @@
 import { NavLink } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 
 const tabs = [
-  { to: '/dashboard', icon: 'fas fa-home', label: 'Accueil' },
-  { to: '/clinic/appointments', icon: 'fas fa-calendar-check', label: 'RDV' },
-  { to: '/clinic/animals', icon: 'fas fa-paw', label: 'Animaux' },
-  { to: '/clinic/encounters/new', icon: 'fas fa-plus-circle', label: 'Consult.', primary: true },
-  { to: '/pharmacy/products', icon: 'fas fa-pills', label: 'Pharma' }
+  { to: '/dashboard', icon: 'fas fa-home', label: 'nav.home' },
+  { to: '/clinic/appointments', icon: 'fas fa-calendar-check', label: 'nav.appointmentsShort' },
+  { to: '/clinic/animals', icon: 'fas fa-paw', label: 'nav.animals' },
+  { to: '/clinic/encounters/new', icon: 'fas fa-plus-circle', label: 'nav.encounterShort', primary: true },
+  { to: '/pharmacy/products', icon: 'fas fa-pills', label: 'nav.pharmacyShort' }
 ]
 
 export default function MobileBottomNav() {
+  const { t } = useTranslation()
   return (
     <nav className="rv-mobile-nav">
       {tabs.map(tab => (
@@ -18,7 +20,7 @@ export default function MobileBottomNav() {
           className={({ isActive }) => `rv-mobile-tab ${isActive ? 'active' : ''} ${tab.primary ? 'primary' : ''}`}
         >
           <i className={tab.icon} />
-          <span>{tab.label}</span>
+          <span>{t(tab.label)}</span>
         </NavLink>
       ))}
     </nav>

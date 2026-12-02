@@ -21,6 +21,7 @@ router.use('/exports', require('./exports'));
 router.use('/analytics', require('./analytics'));
 router.use('/uploads', require('./uploads'));
 router.use('/search', require('./search'));
+router.use('/map', require('./map'));
 router.use('/reference', require('./reference'));
 router.use('/sync', require('./sync'));
 router.use('/reminders', require('./reminders'));

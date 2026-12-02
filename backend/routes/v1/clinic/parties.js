@@ -310,7 +310,10 @@ router.put('/:id', updateParty, validate, asyncHandler(async (req, res) => {
         phone_primary ?? existing[0].phone_primary, phone_secondary ?? existing[0].phone_secondary,
         whatsapp_number ?? existing[0].whatsapp_number, email ?? existing[0].email,
         country_code || existing[0].country_code, region ?? existing[0].region,
-        city ?? existing[0].city, geo_lat ?? existing[0].geo_lat, geo_lng ?? existing[0].geo_lng,
+        city ?? existing[0].city,
+        // An explicit null or empty value clears the location; an absent field keeps it
+        geo_lat !== undefined ? (geo_lat === '' ? null : geo_lat) : existing[0].geo_lat,
+        geo_lng !== undefined ? (geo_lng === '' ? null : geo_lng) : existing[0].geo_lng,
         preferred_currency || existing[0].preferred_currency, credit_limit ?? existing[0].credit_limit,
         preferred_channel ?? existing[0].preferred_channel,
         data_processing_consent != null ? (data_processing_consent ? 1 : 0) : existing[0].data_processing_consent,

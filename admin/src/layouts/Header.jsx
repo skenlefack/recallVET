@@ -5,11 +5,13 @@ import { useState, useRef, useEffect } from 'react'
 import NotificationBell from '../components/NotificationBell'
 import OfflineIndicator from '../components/OfflineIndicator'
 import api from '../services/api'
+import { useTranslation } from 'react-i18next'
 
 export default function Header({ toggleSidebar }) {
   const { user, tenants, logout } = useAuth()
   const { tenant, switchTenant } = useTenant()
   const navigate = useNavigate()
+  const { t, i18n } = useTranslation()
   const [showDropdown, setShowDropdown] = useState(false)
   const [showTenantDropdown, setShowTenantDropdown] = useState(false)
   const [showLangDropdown, setShowLangDropdown] = useState(false)
@@ -24,7 +26,7 @@ export default function Header({ toggleSidebar }) {
     { code: 'es', label: 'Español' },
     { code: 'sw', label: 'Kiswahili' }
   ]
-  const currentLang = localStorage.getItem('i18nextLng') || 'fr'
+  const currentLang = (i18n.resolvedLanguage || i18n.language || 'fr').slice(0, 2)
   const currentLangLabel = languages.find(l => l.code === currentLang)?.label || currentLang.toUpperCase()
 
   const [searchQuery, setSearchQuery] = useState('')
@@ -89,7 +91,7 @@ export default function Header({ toggleSidebar }) {
     <header className="app-header" ref={dropdownRef}>
       {/* Left: toggle + search */}
       <div className="header-left">
-        <button className="header-toggle" onClick={toggleSidebar} title="Menu">
+        <button className="header-toggle" onClick={toggleSidebar} title={t('header.menu')}>
           <i className="fas fa-bars" />
         </button>
         {/* Global search */}
@@ -98,7 +100,7 @@ export default function Header({ toggleSidebar }) {
             <i className="fas fa-search" />
             <input
               type="text"
-              placeholder="Rechercher... (Ctrl+K)"
+              placeholder={t('header.searchPlaceholder')}
               value={searchQuery}
               onChange={e => handleSearch(e.target.value)}
               onFocus={() => searchResults && setShowSearchResults(true)}
@@ -115,13 +117,13 @@ export default function Header({ toggleSidebar }) {
               {searchResults.animals?.length === 0 && searchResults.parties?.length === 0 && searchResults.products?.length === 0 ? (
                 <div className="search-empty">
                   <i className="fas fa-search" />
-                  <span>Aucun résultat pour "{searchQuery}"</span>
+                  <span>{t('header.noResults', { query: searchQuery })}</span>
                 </div>
               ) : (
                 <>
                   {searchResults.animals?.length > 0 && (
                     <div className="search-group">
-                      <div className="search-group-title"><i className="fas fa-paw me-1" />Animaux</div>
+                      <div className="search-group-title"><i className="fas fa-paw me-1" />{t('nav.animals')}</div>
                       {searchResults.animals.map(item => (
                         <div key={`a-${item.id}`} className="search-item" onClick={() => { navigate(`/clinic/animals/${item.id}`); closeSearch(); }}>
                           <span className="search-item-label">{item.label}</span>
@@ -132,7 +134,7 @@ export default function Header({ toggleSidebar }) {
                   )}
                   {searchResults.parties?.length > 0 && (
                     <div className="search-group">
-                      <div className="search-group-title"><i className="fas fa-users me-1" />Clients</div>
+                      <div className="search-group-title"><i className="fas fa-users me-1" />{t('nav.parties')}</div>
                       {searchResults.parties.map(item => (
                         <div key={`p-${item.id}`} className="search-item" onClick={() => { navigate(`/clinic/parties/${item.id}`); closeSearch(); }}>
                           <span className="search-item-label">{item.label}</span>
@@ -143,7 +145,7 @@ export default function Header({ toggleSidebar }) {
                   )}
                   {searchResults.products?.length > 0 && (
                     <div className="search-group">
-                      <div className="search-group-title"><i className="fas fa-pills me-1" />Produits</div>
+                      <div className="search-group-title"><i className="fas fa-pills me-1" />{t('nav.products')}</div>
                       {searchResults.products.map(item => (
                         <div key={`pr-${item.id}`} className="search-item" onClick={() => { navigate(`/pharmacy/products/${item.id}`); closeSearch(); }}>
                           <span className="search-item-label">{item.label}</span>
@@ -171,7 +173,7 @@ export default function Header({ toggleSidebar }) {
             </button>
             {showTenantDropdown && (
               <div className="header-dropdown">
-                <div className="header-dropdown-title">Changer d'établissement</div>
+                <div className="header-dropdown-title">{t('header.switchTenant')}</div>
                 {tenants.map(t => (
                   <button key={t.id} className={`header-dropdown-item ${tenant?.id === t.id ? 'active' : ''}`}
                     onClick={() => { switchTenant(t); setShowTenantDropdown(false); }}>
@@ -200,15 +202,14 @@ export default function Header({ toggleSidebar }) {
           </button>
           {showLangDropdown && (
             <div className="header-dropdown">
-              <div className="header-dropdown-title">Langue / Language</div>
+              <div className="header-dropdown-title">{t('header.language')}</div>
               {languages.map(lang => (
                 <button
                   key={lang.code}
                   className={`header-dropdown-item ${currentLang === lang.code ? 'active' : ''}`}
                   onClick={() => {
-                    localStorage.setItem('i18nextLng', lang.code)
+                    i18n.changeLanguage(lang.code)
                     setShowLangDropdown(false)
-                    window.location.reload()
                   }}
                 >
                   {lang.label}
@@ -235,17 +236,17 @@ export default function Header({ toggleSidebar }) {
                 <small className="d-block text-muted">{user?.email}</small>
               </div>
               <button className="header-dropdown-item" onClick={() => { navigate('/settings/profile'); setShowDropdown(false); }}>
-                <i className="fas fa-user-cog me-2" />Profil
+                <i className="fas fa-user-cog me-2" />{t('nav.profile')}
               </button>
               <button className="header-dropdown-item" onClick={() => { navigate('/settings/subscription'); setShowDropdown(false); }}>
-                <i className="fas fa-crown me-2" />Abonnement
+                <i className="fas fa-crown me-2" />{t('nav.subscription')}
               </button>
               <button className="header-dropdown-item" onClick={() => { navigate('/settings/tenant'); setShowDropdown(false); }}>
-                <i className="fas fa-building me-2" />Établissement
+                <i className="fas fa-building me-2" />{t('nav.tenant')}
               </button>
               <div style={{ borderTop: '1px solid #edf2f7', margin: '0.25rem 0' }} />
               <button className="header-dropdown-item text-danger" onClick={handleLogout}>
-                <i className="fas fa-sign-out-alt me-2" />Déconnexion
+                <i className="fas fa-sign-out-alt me-2" />{t('nav.logout')}
               </button>
             </div>
           )}

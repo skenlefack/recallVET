@@ -1,8 +1,10 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api } from '../../services/api'
 
 export default function ResetPassword() {
+  const { t } = useTranslation()
   const [searchParams] = useSearchParams()
   const token = searchParams.get('token')
 
@@ -16,13 +18,13 @@ export default function ResetPassword() {
     e.preventDefault()
     setError('')
 
-    if (password.length < 6) {
-      setError('Le mot de passe doit contenir au moins 6 caracteres')
+    if (password.length < 8) {
+      setError(t('auth.passwordTooShort'))
       return
     }
 
     if (password !== confirmPassword) {
-      setError('Les mots de passe ne correspondent pas')
+      setError(t('auth.passwordMismatch'))
       return
     }
 
@@ -31,16 +33,16 @@ export default function ResetPassword() {
     setLoading(false)
 
     if (res.success) setSuccess(true)
-    else setError(res.message || 'Erreur lors de la reinitialisation')
+    else setError(res.message || t('auth.resetFailed'))
   }
 
   if (!token) {
     return (
       <div className="text-center">
         <i className="fas fa-exclamation-triangle text-warning fs-1 mb-3"></i>
-        <h5>Lien invalide</h5>
-        <p className="text-muted">Le lien de reinitialisation est invalide ou a expire.</p>
-        <Link to="/forgot-password" className="btn btn-outline-success">Demander un nouveau lien</Link>
+        <h5>{t('auth.invalidLink')}</h5>
+        <p className="text-muted">{t('auth.invalidLinkText')}</p>
+        <Link to="/forgot-password" className="btn btn-outline-success">{t('auth.requestNewLink')}</Link>
       </div>
     )
   }
@@ -49,32 +51,32 @@ export default function ResetPassword() {
     return (
       <div className="text-center">
         <i className="fas fa-check-circle text-success fs-1 mb-3"></i>
-        <h5>Mot de passe reinitialise !</h5>
-        <p className="text-muted">Votre mot de passe a ete modifie avec succes. Vous pouvez maintenant vous connecter.</p>
-        <Link to="/login" className="btn btn-outline-success">Se connecter</Link>
+        <h5>{t('auth.resetDone')}</h5>
+        <p className="text-muted">{t('auth.resetDoneText')}</p>
+        <Link to="/login" className="btn btn-outline-success">{t('auth.signIn')}</Link>
       </div>
     )
   }
 
   return (
     <>
-      <h4 className="mb-3 text-center">Nouveau mot de passe</h4>
-      <p className="text-muted text-center small mb-3">Entrez votre nouveau mot de passe</p>
+      <h4 className="mb-3 text-center">{t('auth.newPassword')}</h4>
+      <p className="text-muted text-center small mb-3">{t('auth.newPasswordHint')}</p>
       {error && <div className="alert alert-danger py-2">{error}</div>}
       <form onSubmit={handleSubmit}>
         <div className="mb-3">
-          <input type="password" className="form-control" placeholder="Nouveau mot de passe" value={password} onChange={e => setPassword(e.target.value)} required autoFocus />
+          <input type="password" className="form-control" placeholder={t('auth.newPassword')} value={password} onChange={e => setPassword(e.target.value)} required autoFocus />
         </div>
         <div className="mb-3">
-          <input type="password" className="form-control" placeholder="Confirmer le mot de passe" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} required />
+          <input type="password" className="form-control" placeholder={t('auth.confirmPassword')} value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} required />
         </div>
         <button type="submit" className="btn btn-rv-primary w-100 py-2" disabled={loading}>
           {loading ? <span className="spinner-border spinner-border-sm me-2" /> : null}
-          Reinitialiser le mot de passe
+          {t('auth.resetSubmit')}
         </button>
       </form>
       <div className="text-center mt-3">
-        <Link to="/login" className="text-decoration-none small">Retour a la connexion</Link>
+        <Link to="/login" className="text-decoration-none small">{t('auth.backToLogin')}</Link>
       </div>
     </>
   )

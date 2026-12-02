@@ -1,7 +1,9 @@
 import { Outlet, Navigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { useAuth } from '../context/AuthContext'
 
 export default function AuthLayout() {
+  const { t } = useTranslation()
   const { isAuthenticated, loading } = useAuth()
 
   if (loading) return <div className="d-flex justify-content-center align-items-center vh-100"><div className="spinner-border text-success" /></div>
@@ -16,18 +18,13 @@ export default function AuthLayout() {
             <i className="fas fa-paw" />
             <span>RecallVET</span>
           </div>
-          <h2>La plateforme vétérinaire #1 en Afrique</h2>
-          <p>Gérez votre clinique, élevage et pharmacie depuis un seul outil moderne et intuitif.</p>
+          <h2>{t('auth.brand.headline')}</h2>
+          <p>{t('auth.brand.text')}</p>
           <div className="auth-brand-features">
-            <div className="auth-feature"><i className="fas fa-check-circle" /> Clinique & dossiers patients</div>
-            <div className="auth-feature"><i className="fas fa-check-circle" /> Pharmacie & gestion stock</div>
-            <div className="auth-feature"><i className="fas fa-check-circle" /> Élevage & suivi sanitaire</div>
-            <div className="auth-feature"><i className="fas fa-check-circle" /> Facturation & rapports</div>
-          </div>
-          <div className="auth-brand-stats">
-            <div><strong>500+</strong><span>Cliniques</span></div>
-            <div><strong>15</strong><span>Pays</span></div>
-            <div><strong>99.9%</strong><span>Uptime</span></div>
+            <div className="auth-feature"><i className="fas fa-check-circle" /> {t('auth.brand.f1')}</div>
+            <div className="auth-feature"><i className="fas fa-check-circle" /> {t('auth.brand.f2')}</div>
+            <div className="auth-feature"><i className="fas fa-check-circle" /> {t('auth.brand.f3')}</div>
+            <div className="auth-feature"><i className="fas fa-check-circle" /> {t('auth.brand.f4')}</div>
           </div>
         </div>
       </div>

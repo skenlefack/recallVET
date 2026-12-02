@@ -1,103 +1,108 @@
-// Dependencies for full map support (install when ready):
-//   npm install leaflet react-leaflet
-// For now, this component uses a list-based "map view" with proximity search.
-
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { api, getToken } from '../../services/api';
+import { MapContainer, TileLayer, CircleMarker, Circle, Popup, useMap, useMapEvents } from 'react-leaflet';
+import { api } from '../../services/api';
+import { TILE_URL, TILE_ATTRIBUTION, DEFAULT_CENTER } from '../../components/map/LocationPicker';
+
+const LAYERS = {
+    parties: { label: 'Clients', color: '#1a8b3f', icon: 'fas fa-user' },
+    farms: { label: 'Exploitations', color: '#e67e22', icon: 'fas fa-tractor' }
+};
+
+// Great-circle distance in km
+export function distanceKm(a, b) {
+    const rad = (d) => d * Math.PI / 180;
+    const dLat = rad(b[0] - a[0]);
+    const dLng = rad(b[1] - a[1]);
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a[0])) * Math.cos(rad(b[0])) * Math.sin(dLng / 2) ** 2;
+    return 6371 * 2 * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+
+function FitToPoints({ points, center, radiusKm }) {
+    const map = useMap();
+    const key = center ? `${center[0]},${center[1]},${radiusKm}` : points.map(p => p.id).join(',');
+    useEffect(() => {
+        if (center) {
+            map.fitBounds([[center[0] - radiusKm / 111, center[1] - radiusKm / 111], [center[0] + radiusKm / 111, center[1] + radiusKm / 111]]);
+        } else if (points.length === 1) {
+            map.setView([points[0].lat, points[0].lng], 13);
+        } else if (points.length > 1) {
+            map.fitBounds(points.map(p => [p.lat, p.lng]), { padding: [30, 30], maxZoom: 14 });
+        }
+    }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+    return null;
+}
+
+function PickCenter({ enabled, onPick }) {
+    useMapEvents({ click: (e) => { if (enabled) onPick([e.latlng.lat, e.latlng.lng]); } });
+    return null;
+}
 
 const PartyMap = () => {
-    const token = getToken();
-    const [parties, setParties] = useState([]);
-    const [loading, setLoading] = useState(false);
-    const [searchLat, setSearchLat] = useState('');
-    const [searchLng, setSearchLng] = useState('');
-    const [radiusKm, setRadiusKm] = useState(10);
-    const [searchText, setSearchText] = useState('');
-    const [geoActive, setGeoActive] = useState(false);
-    const [locating, setLocating] = useState(false);
+    const [data, setData] = useState({ parties: [], farms: [] });
+    const [farmEnabled, setFarmEnabled] = useState(true);
+    const [truncated, setTruncated] = useState(false);
+    const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
-
-    const fetchParties = useCallback(async () => {
-        setLoading(true);
-        setError('');
-        let endpoint = '/v1/clinic/parties?limit=100';
-        if (searchText) endpoint += `&search=${encodeURIComponent(searchText)}`;
-
-        if (geoActive && searchLat && searchLng) {
-            endpoint += `&near_lat=${searchLat}&near_lng=${searchLng}&radius_km=${radiusKm}`;
-        }
-
-        const res = await api.get(endpoint, token);
-        if (res.success) {
-            setParties(res.data || []);
-        } else {
-            setError('Erreur lors du chargement des clients.');
-        }
-        setLoading(false);
-    }, [token, searchText, geoActive, searchLat, searchLng, radiusKm]);
+    const [search, setSearch] = useState('');
+    const [debounced, setDebounced] = useState('');
+    const [visible, setVisible] = useState({ parties: true, farms: true });
+    const [center, setCenter] = useState(null);
+    const [radiusKm, setRadiusKm] = useState(10);
+    const [picking, setPicking] = useState(false);
+    const [locating, setLocating] = useState(false);
 
     useEffect(() => {
-        fetchParties();
-    }, [fetchParties]);
+        const t = setTimeout(() => setDebounced(search.trim()), 300);
+        return () => clearTimeout(t);
+    }, [search]);
 
-    const useMyLocation = () => {
-        if (!navigator.geolocation) {
-            setError('La geolocalisation n\'est pas supportee par votre navigateur.');
-            return;
-        }
+    useEffect(() => {
+        let cancelled = false;
+        (async () => {
+            setLoading(true);
+            setError('');
+            const res = await api.get(`/v1/map/points?layers=parties,farms${debounced ? `&search=${encodeURIComponent(debounced)}` : ''}`);
+            if (cancelled) return;
+            if (res.success) {
+                setData(res.data);
+                setTruncated(!!res.truncated);
+                setFarmEnabled(res.farm_enabled !== false);
+            } else {
+                setError(res.message || 'Erreur lors du chargement de la carte.');
+            }
+            setLoading(false);
+        })();
+        return () => { cancelled = true; };
+    }, [debounced]);
+
+    const points = useMemo(() => {
+        const all = Object.keys(LAYERS).flatMap(layer =>
+            visible[layer] ? (data[layer] || []).map(p => ({ ...p, layer, key: `${layer}-${p.id}` })) : []);
+        if (!center) return all;
+        return all
+            .map(p => ({ ...p, distance: distanceKm(center, [p.lat, p.lng]) }))
+            .filter(p => p.distance <= radiusKm)
+            .sort((a, b) => a.distance - b.distance);
+    }, [data, visible, center, radiusKm]);
+
+    const locate = () => {
+        if (!navigator.geolocation) { setError("La géolocalisation n'est pas disponible sur cet appareil."); return; }
         setLocating(true);
         navigator.geolocation.getCurrentPosition(
-            (pos) => {
-                setSearchLat(pos.coords.latitude.toFixed(6));
-                setSearchLng(pos.coords.longitude.toFixed(6));
-                setGeoActive(true);
-                setLocating(false);
-            },
-            (err) => {
-                setError('Impossible d\'obtenir votre position. Verifiez les permissions.');
-                setLocating(false);
-            },
+            (pos) => { setLocating(false); setCenter([pos.coords.latitude, pos.coords.longitude]); },
+            () => { setLocating(false); setError("Position indisponible. Vérifiez l'autorisation de localisation."); },
             { enableHighAccuracy: true, timeout: 10000 }
         );
     };
 
-    const clearGeo = () => {
-        setSearchLat('');
-        setSearchLng('');
-        setGeoActive(false);
-    };
-
-    const handleGeoSearch = (e) => {
-        e.preventDefault();
-        if (searchLat && searchLng) {
-            setGeoActive(true);
-        }
-    };
-
-    const directionBearing = (lat1, lng1, lat2, lng2) => {
-        const dLng = (lng2 - lng1) * Math.PI / 180;
-        const y = Math.sin(dLng) * Math.cos(lat2 * Math.PI / 180);
-        const x = Math.cos(lat1 * Math.PI / 180) * Math.sin(lat2 * Math.PI / 180) -
-                  Math.sin(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.cos(dLng);
-        let bearing = Math.atan2(y, x) * 180 / Math.PI;
-        bearing = (bearing + 360) % 360;
-        if (bearing >= 337.5 || bearing < 22.5) return 'N';
-        if (bearing < 67.5) return 'NE';
-        if (bearing < 112.5) return 'E';
-        if (bearing < 157.5) return 'SE';
-        if (bearing < 202.5) return 'S';
-        if (bearing < 247.5) return 'SO';
-        if (bearing < 292.5) return 'O';
-        return 'NO';
-    };
+    const totalLocated = (data.parties?.length || 0) + (data.farms?.length || 0);
+    const detailLink = (p) => (p.layer === 'farms' ? `/farm/farms/${p.id}` : `/clinic/parties/${p.id}`);
 
     return (
         <div className="container-fluid">
             <div className="rv-breadcrumb">
                 <Link to="/dashboard">Accueil</Link>
-                <span className="separator"><i className="fas fa-chevron-right" /></span>
-                <span>Clinique</span>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
                 <Link to="/clinic/parties">Clients</Link>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
@@ -105,200 +110,126 @@ const PartyMap = () => {
             </div>
 
             <div className="page-title-bar">
-                <h2><i className="fas fa-map-marker-alt me-2" />Carte clients - Recherche par proximite</h2>
+                <h4><i className="fas fa-map-marked-alt me-2" />Carte des clients et exploitations</h4>
+                <Link to="/clinic/parties" className="btn btn-outline-secondary btn-sm">
+                    <i className="fas fa-table me-1" />Vue liste
+                </Link>
             </div>
 
-            {/* Search controls */}
-            <div className="card mb-4">
-                <div className="card-body">
-                    <form onSubmit={handleGeoSearch}>
-                        <div className="row g-3 align-items-end">
-                            <div className="col-md-3">
-                                <label className="form-label">Latitude</label>
-                                <input
-                                    type="number"
-                                    step="any"
-                                    className="form-control"
-                                    placeholder="ex: 4.0511"
-                                    value={searchLat}
-                                    onChange={(e) => setSearchLat(e.target.value)}
-                                />
-                            </div>
-                            <div className="col-md-3">
-                                <label className="form-label">Longitude</label>
-                                <input
-                                    type="number"
-                                    step="any"
-                                    className="form-control"
-                                    placeholder="ex: 9.7679"
-                                    value={searchLng}
-                                    onChange={(e) => setSearchLng(e.target.value)}
-                                />
-                            </div>
-                            <div className="col-md-2">
-                                <label className="form-label">Rayon (km)</label>
-                                <select
-                                    className="form-select"
-                                    value={radiusKm}
-                                    onChange={(e) => setRadiusKm(parseInt(e.target.value))}
-                                >
-                                    <option value={5}>5 km</option>
-                                    <option value={10}>10 km</option>
-                                    <option value={25}>25 km</option>
-                                    <option value={50}>50 km</option>
-                                    <option value={100}>100 km</option>
-                                </select>
-                            </div>
-                            <div className="col-md-4 d-flex gap-2">
-                                <button type="submit" className="btn btn-primary" disabled={!searchLat || !searchLng}>
-                                    <i className="fas fa-search me-1" />Rechercher
-                                </button>
-                                <button type="button" className="btn btn-outline-secondary" onClick={useMyLocation} disabled={locating}>
-                                    <i className={`fas ${locating ? 'fa-spinner fa-spin' : 'fa-crosshairs'} me-1`} />
-                                    Ma position
-                                </button>
-                                {geoActive && (
-                                    <button type="button" className="btn btn-outline-danger" onClick={clearGeo}>
-                                        <i className="fas fa-times me-1" />Effacer
-                                    </button>
-                                )}
-                            </div>
-                        </div>
-                    </form>
-
-                    <div className="row mt-3">
-                        <div className="col-md-6">
-                            <div className="input-group">
+            <div className="card mb-3">
+                <div className="card-body py-2">
+                    <div className="row g-2 align-items-center">
+                        <div className="col-md-4">
+                            <div className="input-group input-group-sm">
                                 <span className="input-group-text"><i className="fas fa-search" /></span>
-                                <input
-                                    type="text"
-                                    className="form-control"
-                                    placeholder="Filtrer par nom, telephone, email..."
-                                    value={searchText}
-                                    onChange={(e) => setSearchText(e.target.value)}
-                                />
+                                <input type="text" className="form-control" placeholder="Nom, téléphone, ville..."
+                                    value={search} onChange={e => setSearch(e.target.value)} />
                             </div>
                         </div>
-                        <div className="col-md-6 d-flex align-items-center">
-                            {geoActive && (
-                                <span className="badge bg-info fs-6">
-                                    <i className="fas fa-map-pin me-1" />
-                                    Recherche autour de ({searchLat}, {searchLng}) - rayon {radiusKm} km
-                                </span>
+                        <div className="col-md-3 d-flex gap-3">
+                            {Object.entries(LAYERS).filter(([layer]) => layer !== 'farms' || farmEnabled).map(([layer, cfg]) => (
+                                <div key={layer} className="form-check mb-0">
+                                    <input className="form-check-input" type="checkbox" id={`layer-${layer}`} checked={visible[layer]}
+                                        onChange={e => setVisible(v => ({ ...v, [layer]: e.target.checked }))} />
+                                    <label className="form-check-label small" htmlFor={`layer-${layer}`}>
+                                        <span className="d-inline-block rounded-circle me-1" style={{ width: 10, height: 10, background: cfg.color }} />
+                                        {cfg.label} ({data[layer]?.length || 0})
+                                    </label>
+                                </div>
+                            ))}
+                        </div>
+                        <div className="col-md-5 d-flex gap-2 justify-content-md-end flex-wrap">
+                            <button type="button" className="btn btn-sm btn-outline-secondary" onClick={locate} disabled={locating}>
+                                <i className={`fas ${locating ? 'fa-spinner fa-spin' : 'fa-crosshairs'} me-1`} />Autour de moi
+                            </button>
+                            <button type="button" className={`btn btn-sm ${picking ? 'btn-primary' : 'btn-outline-secondary'}`} onClick={() => setPicking(p => !p)}>
+                                <i className="fas fa-map-pin me-1" />{picking ? 'Cliquez sur la carte' : 'Choisir un point'}
+                            </button>
+                            {center && (
+                                <>
+                                    <select className="form-select form-select-sm" style={{ width: 'auto' }} value={radiusKm} onChange={e => setRadiusKm(Number(e.target.value))}>
+                                        {[2, 5, 10, 25, 50, 100].map(r => <option key={r} value={r}>{r} km</option>)}
+                                    </select>
+                                    <button type="button" className="btn btn-sm btn-outline-danger" onClick={() => setCenter(null)}>
+                                        <i className="fas fa-times me-1" />Tout afficher
+                                    </button>
+                                </>
                             )}
                         </div>
                     </div>
                 </div>
             </div>
 
-            {error && <div className="alert alert-danger">{error}</div>}
+            {error && <div className="alert alert-danger py-2">{error}</div>}
+            {truncated && <div className="alert alert-warning py-2">Trop de points : seuls les 2000 premiers par catégorie sont affichés. Affinez la recherche.</div>}
 
-            {/* Results */}
-            <div className="card">
-                <div className="card-header d-flex justify-content-between align-items-center">
-                    <span>
-                        <i className="fas fa-list me-2" />
-                        {parties.length} client{parties.length !== 1 ? 's' : ''} trouve{parties.length !== 1 ? 's' : ''}
-                    </span>
-                    <Link to="/clinic/parties" className="btn btn-sm btn-outline-secondary">
-                        <i className="fas fa-table me-1" />Vue liste
-                    </Link>
+            <div className="row g-3">
+                <div className="col-lg-8">
+                    <div className="card overflow-hidden" style={{ height: '65vh', minHeight: 380 }}>
+                        <MapContainer center={DEFAULT_CENTER} zoom={6} style={{ height: '100%', cursor: picking ? 'crosshair' : undefined }}>
+                            <TileLayer url={TILE_URL} attribution={TILE_ATTRIBUTION} />
+                            <FitToPoints points={points} center={center} radiusKm={radiusKm} />
+                            <PickCenter enabled={picking} onPick={(c) => { setCenter(c); setPicking(false); }} />
+                            {center && <Circle center={center} radius={radiusKm * 1000} pathOptions={{ color: '#2196F3', weight: 1, fillOpacity: 0.06 }} />}
+                            {points.map(p => (
+                                <CircleMarker key={p.key} center={[p.lat, p.lng]} radius={8}
+                                    pathOptions={{ color: '#fff', weight: 2, fillColor: LAYERS[p.layer].color, fillOpacity: 0.9 }}>
+                                    <Popup>
+                                        <strong>{p.name}</strong>
+                                        <div className="small text-muted">{LAYERS[p.layer].label.replace(/s$/, '')}{p.code ? ` · ${p.code}` : ''}</div>
+                                        {p.owner_name && <div className="small">Propriétaire : {p.owner_name}</div>}
+                                        {p.city && <div className="small">{p.city}</div>}
+                                        {p.phone && <div className="small"><a href={`tel:${p.phone}`}>{p.phone}</a></div>}
+                                        {p.layer === 'parties' && <div className="small">{p.animal_count} animal(aux)</div>}
+                                        {p.distance != null && <div className="small">À {p.distance.toFixed(1)} km</div>}
+                                        <div className="mt-1 d-flex gap-2">
+                                            <Link to={detailLink(p)}>Ouvrir la fiche</Link>
+                                            <a href={`https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`} target="_blank" rel="noopener noreferrer">Itinéraire</a>
+                                        </div>
+                                    </Popup>
+                                </CircleMarker>
+                            ))}
+                        </MapContainer>
+                    </div>
                 </div>
-                <div className="card-body p-0">
-                    {loading ? (
-                        <div className="text-center py-5">
-                            <div className="spinner-border text-primary" />
+
+                <div className="col-lg-4">
+                    <div className="card" style={{ height: '65vh', minHeight: 380 }}>
+                        <div className="card-header small fw-semibold">
+                            {loading ? 'Chargement...' : center
+                                ? `${points.length} résultat(s) dans un rayon de ${radiusKm} km`
+                                : `${points.length} point(s) géolocalisé(s)`}
                         </div>
-                    ) : parties.length === 0 ? (
-                        <div className="text-center py-5 text-muted">
-                            <i className="fas fa-map-marker-alt fa-3x mb-3 d-block" />
-                            {geoActive
-                                ? 'Aucun client trouve dans ce rayon. Essayez un rayon plus grand.'
-                                : 'Aucun client avec coordonnees GPS. Ajoutez les coordonnees dans les fiches clients.'}
-                        </div>
-                    ) : (
-                        <div className="table-responsive">
-                            <table className="table table-hover mb-0">
-                                <thead>
-                                    <tr>
-                                        <th>Client</th>
-                                        <th>Type</th>
-                                        <th>Ville</th>
-                                        <th>Telephone</th>
-                                        <th>Coordonnees</th>
-                                        {geoActive && <th>Distance</th>}
-                                        {geoActive && <th>Direction</th>}
-                                        <th>Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {parties.map((party) => (
-                                        <tr key={party.id}>
-                                            <td>
-                                                <strong>{party.display_name}</strong>
-                                                <br />
-                                                <small className="text-muted">{party.client_code}</small>
-                                            </td>
-                                            <td>
-                                                <span className={`badge bg-${party.party_type === 'individual' ? 'info' : 'primary'}`}>
-                                                    {party.party_type === 'individual' ? 'Individu' : party.party_type === 'company' ? 'Entreprise' : party.party_type}
-                                                </span>
-                                            </td>
-                                            <td>{party.city || '-'}</td>
-                                            <td>{party.phone_primary || '-'}</td>
-                                            <td>
-                                                {party.geo_lat && party.geo_lng ? (
-                                                    <small className="text-muted">
-                                                        {parseFloat(party.geo_lat).toFixed(4)}, {parseFloat(party.geo_lng).toFixed(4)}
-                                                    </small>
-                                                ) : (
-                                                    <span className="text-muted">-</span>
-                                                )}
-                                            </td>
-                                            {geoActive && (
-                                                <td>
-                                                    <span className="badge bg-success">
-                                                        {party.distance != null ? `${party.distance} km` : '-'}
-                                                    </span>
-                                                </td>
-                                            )}
-                                            {geoActive && (
-                                                <td>
-                                                    {party.geo_lat && party.geo_lng && searchLat && searchLng ? (
-                                                        <span className="badge bg-secondary">
-                                                            <i className="fas fa-compass me-1" />
-                                                            {directionBearing(
-                                                                parseFloat(searchLat), parseFloat(searchLng),
-                                                                parseFloat(party.geo_lat), parseFloat(party.geo_lng)
-                                                            )}
-                                                        </span>
-                                                    ) : '-'}
-                                                </td>
-                                            )}
-                                            <td>
-                                                <div className="btn-group btn-group-sm">
-                                                    <Link to={`/clinic/parties/${party.id}`} className="btn btn-outline-primary" title="Modifier">
-                                                        <i className="fas fa-edit" />
-                                                    </Link>
-                                                    {party.geo_lat && party.geo_lng && (
-                                                        <a
-                                                            href={`https://www.google.com/maps?q=${party.geo_lat},${party.geo_lng}`}
-                                                            target="_blank"
-                                                            rel="noopener noreferrer"
-                                                            className="btn btn-outline-success"
-                                                            title="Voir sur Google Maps"
-                                                        >
-                                                            <i className="fas fa-external-link-alt" />
-                                                        </a>
-                                                    )}
+                        <div className="card-body p-0 overflow-auto">
+                            {!loading && totalLocated === 0 ? (
+                                <div className="text-center text-muted p-4 small">
+                                    <i className="fas fa-map-marker-alt fa-2x mb-2 d-block opacity-50" />
+                                    {debounced
+                                        ? 'Aucun point ne correspond à la recherche.'
+                                        : "Aucun client ni exploitation n'a encore de position GPS. Ajoutez-la depuis la fiche (section Adresse ou Localisation GPS)."}
+                                </div>
+                            ) : !loading && points.length === 0 ? (
+                                <div className="text-center text-muted p-4 small">Aucun point dans ce rayon. Essayez un rayon plus grand.</div>
+                            ) : (
+                                <div className="list-group list-group-flush">
+                                    {points.slice(0, 300).map(p => (
+                                        <Link key={p.key} to={detailLink(p)} className="list-group-item list-group-item-action py-2">
+                                            <div className="d-flex align-items-center gap-2">
+                                                <i className={LAYERS[p.layer].icon} style={{ color: LAYERS[p.layer].color, width: 16 }} />
+                                                <div className="flex-grow-1" style={{ minWidth: 0 }}>
+                                                    <div className="small fw-semibold text-truncate">{p.name}</div>
+                                                    <div className="text-muted text-truncate" style={{ fontSize: '0.75rem' }}>
+                                                        {[p.city, p.owner_name, p.phone].filter(Boolean).join(' · ')}
+                                                    </div>
                                                 </div>
-                                            </td>
-                                        </tr>
+                                                {p.distance != null && <span className="badge bg-light text-dark">{p.distance.toFixed(1)} km</span>}
+                                            </div>
+                                        </Link>
                                     ))}
-                                </tbody>
-                            </table>
+                                </div>
+                            )}
                         </div>
-                    )}
+                    </div>
                 </div>
             </div>
         </div>

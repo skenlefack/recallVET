@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, getToken } from '../../services/api';
+import LocationPicker from '../../components/map/LocationPicker';
 
 const FarmForm = () => {
     const { id } = useParams();
@@ -11,7 +12,7 @@ const FarmForm = () => {
 
     const [form, setForm] = useState({
         owner_id: '', name: '', farm_type: '', total_area_ha: '', address: '',
-        region: '', registration_number: '', notes: ''
+        region: '', registration_number: '', notes: '', gps_lat: '', gps_lng: ''
     });
     const [ownerSearch, setOwnerSearch] = useState('');
     const [ownerResults, setOwnerResults] = useState([]);
@@ -33,7 +34,8 @@ const FarmForm = () => {
             setForm({
                 owner_id: d.owner_party_id || d.owner_id || '', name: d.name || '', farm_type: d.farm_type || '',
                 total_area_ha: d.total_area_ha || '', address: d.address_line || '',
-                region: d.region || '', registration_number: d.registration_number || '', notes: d.notes || ''
+                region: d.region || '', registration_number: d.registration_number || '', notes: d.notes || '',
+                gps_lat: d.gps_lat ?? '', gps_lng: d.gps_lng ?? ''
             });
             if (d.owner_name) {
                 setSelectedOwner({ id: d.owner_party_id || d.owner_id, display_name: d.owner_name });
@@ -171,6 +173,11 @@ const FarmForm = () => {
                             <div className="col-md-3">
                                 <label className="form-label">N° d'enregistrement</label>
                                 <input type="text" className="form-control" name="registration_number" value={form.registration_number} onChange={handleChange} />
+                            </div>
+                            <div className="col-12">
+                                <label className="form-label fw-semibold"><i className="fas fa-map-pin me-1" />Localisation GPS</label>
+                                <LocationPicker lat={form.gps_lat} lng={form.gps_lng}
+                                    onChange={(gps_lat, gps_lng) => setForm(prev => ({ ...prev, gps_lat: gps_lat ?? '', gps_lng: gps_lng ?? '' }))} />
                             </div>
                             <div className="col-12">
                                 <label className="form-label">Notes</label>

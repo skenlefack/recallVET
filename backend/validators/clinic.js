@@ -38,6 +38,8 @@ const createParty = [
   body('phone_primary').optional({ values: 'falsy' }).trim(),
   body('country_code').optional({ values: 'falsy' }).isLength({ min: 2, max: 3 }),
   body('credit_limit').optional({ values: 'falsy' }).isFloat({ min: 0 }),
+  body('geo_lat').optional({ values: 'falsy' }).isFloat({ min: -90, max: 90 }).withMessage('geo_lat must be between -90 and 90.'),
+  body('geo_lng').optional({ values: 'falsy' }).isFloat({ min: -180, max: 180 }).withMessage('geo_lng must be between -180 and 180.'),
   body('data_processing_consent').optional().isBoolean(),
   body('contacts').optional().isArray(),
   body('addresses').optional().isArray()
@@ -49,6 +51,8 @@ const updateParty = [
   body('party_type').optional().isIn(E.PARTY_TYPE),
   body('email').optional({ values: 'falsy' }).isEmail().normalizeEmail(),
   body('credit_limit').optional({ values: 'falsy' }).isFloat({ min: 0 }),
+  body('geo_lat').optional({ values: 'falsy' }).isFloat({ min: -90, max: 90 }).withMessage('geo_lat must be between -90 and 90.'),
+  body('geo_lng').optional({ values: 'falsy' }).isFloat({ min: -180, max: 180 }).withMessage('geo_lng must be between -180 and 180.'),
   body('data_processing_consent').optional().isBoolean(),
   body('contacts').optional().isArray(),
   body('addresses').optional().isArray()
