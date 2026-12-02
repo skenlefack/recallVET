@@ -40,6 +40,12 @@ jobs:
               docker cp /tmp/recallvet-uploads/. recallvet-backend:/app/uploads/
               echo "Uploads migrated to the persistent volume"
             fi
+            # nginx.conf is bind-mounted as a single file: git pull replaces the file, so the container
+            # keeps reading the old one until it is restarted
+            if ! docker exec recallvet-nginx cat /etc/nginx/nginx.conf | cmp -s - docker/nginx/nginx.conf; then
+              docker restart recallvet-nginx && sleep 3
+              echo "nginx restarted to load the new nginx.conf"
+            fi
             # nginx caches the upstream IPs: recreated containers get new ones (502 until reload)
             docker exec recallvet-nginx nginx -t && docker exec recallvet-nginx nginx -s reload
 
