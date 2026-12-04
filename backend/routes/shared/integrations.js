@@ -1,7 +1,7 @@
 /**
  * CRUD + test for configurable connectors, shared by:
  *   /api/v1/integrations      tenant connectors (payment aggregators, SMS gateway) — owner/admin
- *   /api/admin/integrations   platform connectors (default SMS gateway) — superadmin
+ *   /api/admin/integrations   platform connectors (default SMS gateway, subscription payments) — superadmin
  */
 const express = require('express');
 const { body, param, query } = require('express-validator');
@@ -17,7 +17,7 @@ const { initiatePayment, PaymentError } = require('../../services/paymentService
 
 const SCOPES = {
   tenant: { categories: ['payment', 'sms'] },
-  platform: { categories: ['sms'] }
+  platform: { categories: ['sms', 'payment'] }
 };
 
 function createIntegrationRouter(scope) {
@@ -226,6 +226,9 @@ function createIntegrationRouter(scope) {
       success = !!result.sent;
       message = success ? `SMS envoyé à ${result.to}${result.messageId ? ` (id ${result.messageId})` : ''}` : `Échec : ${result.reason}`;
       data = result;
+    } else if (scope === 'platform') {
+      // A payment needs a clinic: the platform connector is tested by paying a subscription
+      message = 'Testez ce connecteur en payant un abonnement depuis Paramètres → Facturation d\'une clinique de test.';
     } else {
       try {
         data = await initiatePayment({

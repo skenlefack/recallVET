@@ -137,6 +137,7 @@ if (process.env.NODE_ENV === 'production' || process.env.ENABLE_CRONS === 'true'
   require('./jobs/appointmentReminder');
   require('./jobs/vaccinationReminder');
   require('./jobs/paymentReconcile');
+  require('./jobs/subscriptionBilling');
 }
 
 // 404 handler

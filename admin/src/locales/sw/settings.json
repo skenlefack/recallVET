@@ -20,7 +20,6 @@
     "paymentCancelled": "Malipo yameghairiwa. Hakuna kiasi kilichotozwa.",
     "nextDueDate": "Tarehe inayofuata ya malipo: {{date}}",
     "cancelScheduled": "Usitishaji umepangwa: usajili utaendelea kuwa hai hadi {{date}}.",
-    "managePaymentAndInvoices": "Dhibiti malipo na ankara",
     "availablePlans": "Mipango inayopatikana",
     "billingCycle": "Mzunguko wa malipo",
     "monthly": "Kila mwezi",
@@ -32,13 +31,26 @@
     "animalsCount": "Wanyama {{n}}",
     "choosePlan": "Chagua mpango huu",
     "noPlans": "Hakuna mpango unaopatikana kwa sasa.",
-    "stripeNotice": "Malipo yanashughulikiwa kwa usalama na Stripe. Utaelekezwa kwenye ukurasa wa malipo kisha kurudishwa hapa.",
     "history": "Historia ya malipo",
     "description": "Maelezo",
     "amount": "Kiasi",
     "pending": "Inasubiri",
     "noInvoices": "Hakuna ankara kwa sasa.",
-    "cancelMessage": "Usajili wako utaendelea kuwa hai hadi {{date}}, kisha hautasasishwa. Unaweza kujisajili tena wakati wowote."
+    "cancelMessage": "Usajili wako utaendelea kuwa hai hadi {{date}}, kisha hautasasishwa. Unaweza kujisajili tena wakati wowote.",
+    "payTitle": "Lipa {{plan}} — {{amount}} ({{cycle}})",
+    "payMethod": "Njia ya malipo",
+    "methodMobileMoney": "Mobile Money (MTN, Orange)",
+    "methodCard": "Kadi ya benki",
+    "payButton": "Lipa",
+    "payPeriodHint": "Malipo haya yanagharamia kipindi kimoja. Utapokea kikumbusho kwa barua pepe siku chache kabla ya mwisho.",
+    "payConfirmPhone": "Thibitisha malipo kwenye simu yako kwa nambari ya siri ya Mobile Money.",
+    "payOpenCard": "Fungua ukurasa salama wa malipo",
+    "payCardHint": "Ukurasa unafunguka kwenye kichupo kipya; rudi hapa baada ya kumaliza malipo.",
+    "payDone": "Malipo yamepokelewa: usajili wako unatumika hadi {{date}}.",
+    "payUnavailable": "Malipo ya mtandaoni bado hayapatikani. Wasiliana nasi kubadilisha mpango.",
+    "renew": "Fanya upya",
+    "pastDueNotice": "Kipindi cha usajili wako kimeisha. Kifanye upya ili kuendelea kupata huduma: kitasimamishwa baada ya siku 7.",
+    "onlineNotice": "Malipo salama kwa Mobile Money (MTN, Orange) au kadi ya benki. Kila malipo yanagharamia kipindi kimoja; utapokea kikumbusho kabla ya mwisho."
   },
   "subscription": {
     "billing": "Malipo",
@@ -53,7 +65,6 @@
     "cancelScheduled": "Usitishaji umepangwa mwishoni mwa kipindi.",
     "upgrade": "Pandisha mpango",
     "changePlan": "Badilisha mpango",
-    "managePayment": "Dhibiti malipo",
     "cancel": "Sitisha",
     "includedFeatures": "Vipengele vilivyojumuishwa",
     "noSubscription": "Hakuna usajili hai",
@@ -157,7 +168,7 @@
   "integrations": {
     "platform": "Jukwaa",
     "platformTitle": "Miunganisho ya jukwaa",
-    "platformNotice": "Lango la SMS lililosanidiwa hapa linatumiwa na kliniki zote ambazo hazina lango lao.",
+    "platformNotice": "Viunganishi vya malipo na lango la SMS vilivyowekwa hapa ni vya RecallVET: malipo yanakusanya usajili wa kliniki, lango la SMS linahudumia kliniki zisizo na lao.",
     "addConnector": "Ongeza kiunganishi",
     "newConnector": "Kiunganishi kipya",
     "editTitle": "Hariri “{{name}}”",
@@ -230,7 +241,8 @@
       "providerStatus": "Hali kwa mtoa huduma: {{status}}",
       "openPaymentPage": "Fungua ukurasa wa malipo",
       "run": "Endesha jaribio"
-    }
+    },
+    "platformPaymentHint": "Ukusanyaji wa usajili wa RecallVET wa kliniki (Mobile Money, kadi) kwenye akaunti ya jukwaa."
   },
   "teamManagement": {
     "breadcrumb": "Timu"

@@ -20,7 +20,6 @@
     "paymentCancelled": "Payment cancelled. No amount has been charged.",
     "nextDueDate": "Next due date: {{date}}",
     "cancelScheduled": "Cancellation scheduled: the subscription remains active until {{date}}.",
-    "managePaymentAndInvoices": "Manage payment and invoices",
     "availablePlans": "Available plans",
     "billingCycle": "Billing cycle",
     "monthly": "Monthly",
@@ -32,13 +31,26 @@
     "animalsCount": "{{n}} animals",
     "choosePlan": "Choose this plan",
     "noPlans": "No plans available at the moment.",
-    "stripeNotice": "Payment is processed securely by Stripe. You will be redirected to the payment page and then brought back here.",
     "history": "Billing history",
     "description": "Description",
     "amount": "Amount",
     "pending": "Pending",
     "noInvoices": "No invoices yet.",
-    "cancelMessage": "Your subscription will remain active until {{date}} and will not be renewed afterwards. You can subscribe again at any time."
+    "cancelMessage": "Your subscription will remain active until {{date}} and will not be renewed afterwards. You can subscribe again at any time.",
+    "payTitle": "Pay {{plan}} — {{amount}} ({{cycle}})",
+    "payMethod": "Payment method",
+    "methodMobileMoney": "Mobile Money (MTN, Orange)",
+    "methodCard": "Bank card",
+    "payButton": "Pay",
+    "payPeriodHint": "This payment covers one period. You get an e-mail reminder a few days before it ends.",
+    "payConfirmPhone": "Confirm the payment on your phone with your Mobile Money PIN.",
+    "payOpenCard": "Open the secure payment page",
+    "payCardHint": "The page opens in a new tab; come back here once the payment is done.",
+    "payDone": "Payment received: your subscription is active until {{date}}.",
+    "payUnavailable": "Online payment is not available yet. Contact us to change plan.",
+    "renew": "Renew",
+    "pastDueNotice": "Your subscription period has ended. Renew it to keep access: it will be suspended after 7 days.",
+    "onlineNotice": "Secure payment by Mobile Money (MTN, Orange) or bank card. Each payment covers one period; you get a reminder before it ends."
   },
   "subscription": {
     "billing": "Billing",
@@ -53,7 +65,6 @@
     "cancelScheduled": "Cancellation scheduled at the end of the period.",
     "upgrade": "Upgrade plan",
     "changePlan": "Change plan",
-    "managePayment": "Manage payment",
     "cancel": "Cancel",
     "includedFeatures": "Included features",
     "noSubscription": "No active subscription",
@@ -157,7 +168,7 @@
   "integrations": {
     "platform": "Platform",
     "platformTitle": "Platform integrations",
-    "platformNotice": "The SMS gateway configured here is used by every clinic that does not have its own.",
+    "platformNotice": "The payment connectors and SMS gateway set up here belong to RecallVET: payments collect the clinics' subscriptions, the SMS gateway serves clinics without their own.",
     "addConnector": "Add a connector",
     "newConnector": "New connector",
     "editTitle": "Edit “{{name}}”",
@@ -230,7 +241,8 @@
       "providerStatus": "Provider status: {{status}}",
       "openPaymentPage": "Open payment page",
       "run": "Run test"
-    }
+    },
+    "platformPaymentHint": "Collects the clinics' RecallVET subscriptions (Mobile Money, card) on the platform account."
   },
   "teamManagement": {
     "breadcrumb": "Team"

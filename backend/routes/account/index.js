@@ -11,6 +11,9 @@ const { generateSaasInvoicePDF } = require('../../services/pdfService');
 const validate = require('../../middleware/validate');
 const { updateProfile, changePassword } = require('../../validators/account');
 const asyncHandler = require('../../utils/asyncHandler');
+const { body, param } = require('express-validator');
+const saasBilling = require('../../services/saasBillingService');
+const { PaymentError } = require('../../services/paymentService');
 
 // Multer config for avatar uploads
 const avatarStorage = multer.diskStorage({
@@ -189,6 +192,58 @@ router.get('/invoices/:id/pdf', asyncHandler(async (req, res) => {
   res.send(buffer);
 }));
 
+// ── Subscription payments by Mobile Money / card (platform payment connectors, see saasBillingService) ──
+
+// Owner or admin of the clinic named by X-Tenant-Id; answers 400/403 itself and returns null when refused
+async function billingTenant(req, res) {
+  const tenantId = parseInt(req.headers['x-tenant-id'], 10);
+  if (!tenantId) { res.status(400).json({ success: false, message: 'X-Tenant-Id header required.' }); return null; }
+  const [[ut]] = await db.query(
+    'SELECT role FROM rv_user_tenant WHERE user_id = ? AND tenant_id = ? AND is_active = 1', [req.user.id, tenantId]);
+  if (!ut) { res.status(403).json({ success: false, message: 'Access denied.' }); return null; }
+  if (!['owner', 'admin'].includes(ut.role)) {
+    res.status(403).json({ success: false, message: 'Seuls le propriétaire et les administrateurs de la clinique gèrent l\'abonnement.' });
+    return null;
+  }
+  return tenantId;
+}
+
+// GET /account/billing/methods — payment methods the platform accepts for subscriptions
+router.get('/billing/methods', asyncHandler(async (req, res) => {
+  res.json({ success: true, data: { methods: await saasBilling.availableMethods() } });
+}));
+
+// POST /account/billing/pay — pay a plan for one period
+router.post('/billing/pay', [
+  body('plan_code').isString().trim().notEmpty(),
+  body('billing_cycle').isIn(['monthly', 'yearly']),
+  body('method').isIn(Object.keys(saasBilling.METHODS)),
+  body('phone').optional({ values: 'falsy' }).isString().isLength({ max: 30 }),
+  validate
+], asyncHandler(async (req, res) => {
+  const tenantId = await billingTenant(req, res);
+  if (!tenantId) return;
+  try {
+    const result = await saasBilling.startSubscriptionPayment({
+      tenantId, userId: req.user.id, planCode: req.body.plan_code, billingCycle: req.body.billing_cycle,
+      method: req.body.method, phone: req.body.phone
+    });
+    res.status(201).json({ success: true, data: result });
+  } catch (err) {
+    if (!(err instanceof PaymentError)) throw err;
+    res.status(err.statusCode).json({ success: false, message: err.message, data: err.data || null });
+  }
+}));
+
+// GET /account/billing/payments/:id?refresh=1 — follow a subscription payment
+router.get('/billing/payments/:id', [param('id').isInt({ min: 1 }), validate], asyncHandler(async (req, res) => {
+  const tenantId = await billingTenant(req, res);
+  if (!tenantId) return;
+  const tx = await saasBilling.getSubscriptionPayment(req.params.id, tenantId, { refresh: !!req.query.refresh });
+  if (!tx) return res.status(404).json({ success: false, message: 'Not found' });
+  res.json({ success: true, data: tx });
+}));
+
 // POST /account/checkout - Create Stripe checkout session
 router.post('/checkout', asyncHandler(async (req, res) => {
   const tenantId = req.headers['x-tenant-id'];
@@ -275,11 +330,16 @@ router.post('/cancel-subscription', asyncHandler(async (req, res) => {
   if (ut.length === 0) return res.status(403).json({ success: false, message: 'Access denied.' });
 
   const [subs] = await db.query(
-    `SELECT stripe_subscription_id FROM rv_subscription WHERE tenant_id = ? AND status = 'active' ORDER BY created_at DESC LIMIT 1`,
+    `SELECT id, stripe_subscription_id FROM rv_subscription WHERE tenant_id = ? AND status IN ('active', 'past_due') ORDER BY created_at DESC LIMIT 1`,
     [tenantId]
   );
-  if (subs.length === 0 || !subs[0].stripe_subscription_id) {
+  if (subs.length === 0) {
     return res.status(400).json({ success: false, message: 'No active Stripe subscription found.' });
+  }
+  if (!subs[0].stripe_subscription_id) {
+    // Paid period by period (Mobile Money / card): nothing to stop at the aggregator, the period simply ends
+    await db.query('UPDATE rv_subscription SET cancel_at_period_end = 1 WHERE id = ?', [subs[0].id]);
+    return res.json({ success: true, message: 'Subscription will be cancelled at end of billing period.' });
   }
 
   if (!isStripeConfigured()) return stripeNotConfigured(res);

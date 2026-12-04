@@ -28,7 +28,7 @@ const checkPlanLimit = (resourceType) => {
         `SELECT p.max_users, p.max_animals, p.max_structures
          FROM rv_subscription s
          JOIN rv_plan p ON s.plan_id = p.id
-         WHERE s.tenant_id = ? AND s.status IN ('active', 'trialing')
+         WHERE s.tenant_id = ? AND s.status IN ('active', 'trialing', 'past_due')
          ORDER BY s.created_at DESC LIMIT 1`,
         [tenantId]
       );

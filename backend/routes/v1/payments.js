@@ -45,7 +45,7 @@ router.get('/transactions', [
   const { status, invoice_id, page = 1, limit: rawLimit = 25 } = req.query;
   const limit = Math.min(parseInt(rawLimit) || 25, 100);
   const offset = (page - 1) * limit;
-  let where = 'WHERE t.tenant_id = ?';
+  let where = 'WHERE t.tenant_id = ? AND t.saas_invoice_id IS NULL';
   const params = [req.tenant.id];
   if (status) { where += ' AND t.status = ?'; params.push(status); }
   if (invoice_id) { where += ' AND t.invoice_id = ?'; params.push(invoice_id); }
@@ -63,7 +63,7 @@ router.get('/transactions', [
   );
   const [summary] = await db.query(
     `SELECT status, COUNT(*) AS count, COALESCE(SUM(amount), 0) AS amount FROM rv_payment_transaction
-     WHERE tenant_id = ? AND is_test = 0 AND created_at >= NOW() - INTERVAL 30 DAY GROUP BY status`,
+     WHERE tenant_id = ? AND saas_invoice_id IS NULL AND is_test = 0 AND created_at >= NOW() - INTERVAL 30 DAY GROUP BY status`,
     [req.tenant.id]
   );
   res.json({

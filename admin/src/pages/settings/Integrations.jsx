@@ -9,7 +9,7 @@ import ConnectorEditor from '../../components/integrations/ConnectorEditor';
 /**
  * Configurable connectors (payment aggregators, SMS gateways).
  *   scope="tenant"   → /v1/integrations   (clinic: Mobile Money + its own SMS gateway)
- *   scope="platform" → /admin/integrations (superadmin: default SMS gateway for every clinic)
+ *   scope="platform" → /admin/integrations (superadmin: subscription payments, default SMS gateway for every clinic)
  */
 
 // Labels and hints in settings.integrations.categories.<category>
@@ -454,7 +454,7 @@ const Integrations = ({ scope = 'tenant' }) => {
         else setDeleteState({ busy: false, error: res.message || t('settings.common.deleteFailed') });
     };
 
-    const categories = scope === 'platform' ? ['sms'] : ['payment', 'sms'];
+    const categories = ['payment', 'sms'];
 
     return (
         <div className="container-fluid">
@@ -495,7 +495,7 @@ const Integrations = ({ scope = 'tenant' }) => {
                     <div className="card mb-4" key={cat}>
                         <div className="card-header bg-white">
                             <h6 className="mb-0"><i className={`${CATEGORY_INFO[cat].icon} me-2 text-success`} />{t(`settings.integrations.categories.${cat}.label`)}</h6>
-                            <small className="text-muted">{t(`settings.integrations.categories.${cat}.hint`)}</small>
+                            <small className="text-muted">{scope === 'platform' && cat === 'payment' ? t('settings.integrations.platformPaymentHint') : t(`settings.integrations.categories.${cat}.hint`)}</small>
                         </div>
                         <div className="card-body p-0">
                             {list.length === 0 ? (
@@ -504,7 +504,7 @@ const Integrations = ({ scope = 'tenant' }) => {
                                     {cat === 'sms' && scope === 'tenant' && ' ' + (meta.platform_sms_available
                                         ? t('settings.integrations.smsViaPlatform')
                                         : t('settings.integrations.noPlatformSms'))}
-                                    {cat === 'payment' && ' ' + t('settings.integrations.paymentButtonHint')}
+                                    {cat === 'payment' && scope === 'tenant' && ' ' + t('settings.integrations.paymentButtonHint')}
                                 </div>
                             ) : (
                                 <div className="table-responsive">

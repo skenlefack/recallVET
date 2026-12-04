@@ -25,7 +25,7 @@ const requireFeature = (featureName) => {
           `SELECT p.features
            FROM rv_subscription s
            JOIN rv_plan p ON s.plan_id = p.id
-           WHERE s.tenant_id = ? AND s.status IN ('active', 'trialing')
+           WHERE s.tenant_id = ? AND s.status IN ('active', 'trialing', 'past_due')
            LIMIT 1`,
           [req.tenant.id]
         );

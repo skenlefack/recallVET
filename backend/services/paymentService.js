@@ -81,6 +81,8 @@ function toView(tx) {
     provider: tx.provider,
     invoice_id: tx.invoice_id,
     invoice_number: tx.invoice_number,
+    saas_invoice_id: tx.saas_invoice_id || null,
+    saas_invoice_number: tx.saas_invoice_number || null,
     is_test: !!tx.is_test,
     amount: Number(tx.amount),
     currency: tx.currency,
@@ -99,11 +101,12 @@ function toView(tx) {
 
 async function loadTransaction(id, tenantId) {
   const [rows] = await db.query(
-    `SELECT t.*, i.name AS integration_name, i.provider, inv.invoice_number,
+    `SELECT t.*, i.name AS integration_name, i.provider, inv.invoice_number, si.invoice_number AS saas_invoice_number,
             CONCAT_WS(' ', u.first_name, u.last_name) AS created_by_name
      FROM rv_payment_transaction t
      LEFT JOIN rv_integration i ON i.id = t.integration_id
      LEFT JOIN rv_invoice inv ON inv.id = t.invoice_id
+     LEFT JOIN rv_saas_invoice si ON si.id = t.saas_invoice_id
      LEFT JOIN rv_users u ON u.id = t.created_by
      WHERE t.id = ? ${tenantId ? 'AND t.tenant_id = ?' : ''}`,
     tenantId ? [id, tenantId] : [id]
@@ -172,6 +175,11 @@ async function finalizeTransaction(txId, status, { providerStatus = null, reason
       }
     }
 
+    if (tx.saas_invoice_id && !tx.is_test) {
+      // Subscription payment: activate the plan, or drop the unpaid invoice (lazy require: circular dependency)
+      await require('./saasBillingService').settleSaasInvoice(conn, tx, status, providerReference || tx.provider_reference);
+    }
+
     await conn.query(
       `UPDATE rv_payment_transaction
        SET status = ?, provider_status = COALESCE(?, provider_status), failure_reason = ?,
@@ -197,7 +205,9 @@ async function finalizeTransaction(txId, status, { providerStatus = null, reason
       const ok = status === 'success';
       createNotification(tx.tenant_id, tx.created_by, {
         type: ok ? 'success' : 'warning',
-        title: ok ? 'Paiement Mobile Money reçu' : 'Paiement Mobile Money non abouti',
+        title: tx.saas_invoice_id
+          ? (ok ? 'Abonnement RecallVET payé' : 'Paiement de l\'abonnement non abouti')
+          : (ok ? 'Paiement Mobile Money reçu' : 'Paiement Mobile Money non abouti'),
         body: `${Number(tx.amount).toLocaleString('fr-FR')} ${tx.currency}${tx.invoice_number ? ` — facture ${tx.invoice_number}` : ''}${ok ? '' : ` (${tx.failure_reason || status})`}`,
         data: { transaction_id: tx.id, invoice_id: tx.invoice_id },
         event_type: 'payment_received'
@@ -211,8 +221,12 @@ async function finalizeTransaction(txId, status, { providerStatus = null, reason
 /**
  * Start a payment. Returns the transaction view; throws PaymentError for business errors.
  */
-async function initiatePayment({ tenantId, userId, invoiceId = null, amount = null, phone = null, integrationId = null, isTest = false }) {
-  const integration = await resolveIntegration('payment', tenantId, integrationId);
+async function initiatePayment({
+  tenantId, userId, invoiceId = null, amount = null, phone = null, integrationId = null, isTest = false,
+  integration: given = null, saas = null
+}) {
+  // `given` + `saas`: subscription payment to the platform through its own connector (see saasBillingService)
+  const integration = given || await resolveIntegration('payment', tenantId, integrationId);
   if (!integration) {
     throw new PaymentError('Aucun agrégateur de paiement actif. Configurez-en un dans Paramètres → Intégrations.', 422);
   }
@@ -266,14 +280,23 @@ async function initiatePayment({ tenantId, userId, invoiceId = null, amount = nu
 
   const [ins] = await db.query(
     `INSERT INTO rv_payment_transaction
-       (tenant_id, integration_id, invoice_id, is_test, reference, request_id, amount, currency, phone, status, created_by)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)`,
-    [tenantId, integration.id, invoice?.id || null, isTest ? 1 : 0, reference, requestId, payAmount, currency, phones.phone_e164 || null, userId || null]
+       (tenant_id, integration_id, invoice_id, saas_invoice_id, is_test, reference, request_id, amount, currency, phone, status, created_by)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)`,
+    [tenantId, integration.id, invoice?.id || null, saas?.id || null, isTest ? 1 : 0, reference, requestId, payAmount,
+      saas?.currency || currency, phones.phone_e164 || null, userId || null]
   );
   const txId = ins.insertId;
   const tx = { id: txId, tenant_id: tenantId, reference, request_id: requestId, amount: payAmount, currency, phone: phones.phone_e164 };
 
-  const vars = buildVars(tx, {
+  if (saas?.currency) tx.currency = saas.currency;
+  const vars = buildVars(tx, saas ? {
+    description: asciiText(`Abonnement RecallVET ${saas.invoice_number}`),
+    customer_name: asciiText(saas.customer_name || tenant?.name || 'Client', 80),
+    customer_email: saas.customer_email || null,
+    merchant_name: 'RecallVET',
+    callback_url: `${publicApiUrl()}/api/webhooks/payments/${integration.webhookToken}`,
+    return_url: `${adminUrl()}/settings/billing?payment=${reference}`
+  } : {
     description: asciiText(invoice ? `Facture ${invoice.invoice_number} ${tenant?.name || ''}` : `Paiement test ${tenant?.name || ''}`),
     customer_name: asciiText(invoice?.display_name || 'Client', 80),
     customer_email: invoice?.email || null,
@@ -453,5 +476,6 @@ module.exports = {
   reconcilePendingTransactions,
   loadTransaction,
   toView,
-  phoneVariants
+  phoneVariants,
+  asciiText
 };

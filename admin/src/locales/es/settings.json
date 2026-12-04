@@ -20,7 +20,6 @@
     "paymentCancelled": "Pago cancelado. No se ha cobrado ningún importe.",
     "nextDueDate": "Próximo vencimiento: {{date}}",
     "cancelScheduled": "Cancelación programada: la suscripción sigue activa hasta el {{date}}.",
-    "managePaymentAndInvoices": "Gestionar el pago y las facturas",
     "availablePlans": "Planes disponibles",
     "billingCycle": "Ciclo de facturación",
     "monthly": "Mensual",
@@ -32,13 +31,26 @@
     "animalsCount": "{{n}} animales",
     "choosePlan": "Elegir este plan",
     "noPlans": "No hay planes disponibles por el momento.",
-    "stripeNotice": "El pago se procesa de forma segura a través de Stripe. Será redirigido a la página de pago y luego volverá aquí.",
     "history": "Historial de facturación",
     "description": "Descripción",
     "amount": "Importe",
     "pending": "Pendiente",
     "noInvoices": "Todavía no hay facturas.",
-    "cancelMessage": "Su suscripción seguirá activa hasta el {{date}} y después no se renovará. Puede volver a suscribirse en cualquier momento."
+    "cancelMessage": "Su suscripción seguirá activa hasta el {{date}} y después no se renovará. Puede volver a suscribirse en cualquier momento.",
+    "payTitle": "Pagar {{plan}} — {{amount}} ({{cycle}})",
+    "payMethod": "Medio de pago",
+    "methodMobileMoney": "Mobile Money (MTN, Orange)",
+    "methodCard": "Tarjeta bancaria",
+    "payButton": "Pagar",
+    "payPeriodHint": "Este pago cubre un período. Recibirá un recordatorio por correo unos días antes del vencimiento.",
+    "payConfirmPhone": "Confirme el pago en su teléfono con su código Mobile Money.",
+    "payOpenCard": "Abrir la página de pago segura",
+    "payCardHint": "La página se abre en una pestaña nueva; vuelva aquí al terminar el pago.",
+    "payDone": "Pago recibido: su suscripción está activa hasta el {{date}}.",
+    "payUnavailable": "El pago en línea aún no está disponible. Contáctenos para cambiar de plan.",
+    "renew": "Renovar",
+    "pastDueNotice": "El período de su suscripción ha terminado. Renuévelo para conservar el acceso: se suspenderá a los 7 días.",
+    "onlineNotice": "Pago seguro por Mobile Money (MTN, Orange) o tarjeta bancaria. Cada pago cubre un período; recibirá un recordatorio antes del vencimiento."
   },
   "subscription": {
     "billing": "Facturación",
@@ -53,7 +65,6 @@
     "cancelScheduled": "Cancelación programada al final del período.",
     "upgrade": "Pasar a un plan superior",
     "changePlan": "Cambiar de plan",
-    "managePayment": "Gestionar el pago",
     "cancel": "Cancelar suscripción",
     "includedFeatures": "Funcionalidades incluidas",
     "noSubscription": "Ninguna suscripción activa",
@@ -157,7 +168,7 @@
   "integrations": {
     "platform": "Plataforma",
     "platformTitle": "Integraciones de la plataforma",
-    "platformNotice": "La pasarela SMS configurada aquí la utilizan todas las clínicas que no tienen la suya propia.",
+    "platformNotice": "Los conectores de pago y la pasarela SMS configurados aquí son los de RecallVET: el pago cobra las suscripciones de las clínicas, la pasarela SMS sirve a las clínicas que no tienen la suya.",
     "addConnector": "Añadir un conector",
     "newConnector": "Nuevo conector",
     "editTitle": "Modificar «{{name}}»",
@@ -230,7 +241,8 @@
       "providerStatus": "Estado en el proveedor: {{status}}",
       "openPaymentPage": "Abrir la página de pago",
       "run": "Ejecutar la prueba"
-    }
+    },
+    "platformPaymentHint": "Cobro de las suscripciones RecallVET de las clínicas (Mobile Money, tarjeta) en la cuenta de la plataforma."
   },
   "teamManagement": {
     "breadcrumb": "Equipo"

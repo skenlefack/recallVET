@@ -2,7 +2,8 @@ import { useState, useEffect } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { api, getToken } from '../../services/api'
-import { startCheckout, openBillingPortal, cancelSubscription } from '../../services/billing'
+import { cancelSubscription, getPaymentMethods } from '../../services/billing'
+import SubscriptionPayment from '../../components/SubscriptionPayment'
 import ConfirmModal from '../../components/ConfirmModal'
 import Toast from '../../components/Toast'
 import { formatMoney, isUnlimited } from '../../utils/format'
@@ -16,20 +17,22 @@ export default function Billing() {
   const [invoices, setInvoices] = useState([])
   const [loading, setLoading] = useState(true)
   const [billingCycle, setBillingCycle] = useState('monthly')
-  const [busy, setBusy] = useState(null) // 'checkout:<code>' | 'portal' | 'cancel'
+  const [busy, setBusy] = useState(null) // 'cancel'
+  const [methods, setMethods] = useState([])
+  const [paying, setPaying] = useState(null) // plan being paid
   const [toast, setToast] = useState(null)
-  const [notice, setNotice] = useState(null) // persistent alert (Stripe return / not configured)
+  const [notice, setNotice] = useState(null) // persistent alert (card payment return / not configured)
   const [showCancel, setShowCancel] = useState(false)
   const [cancelError, setCancelError] = useState(null)
   const [searchParams, setSearchParams] = useSearchParams()
 
   useEffect(() => { loadAll() }, [])
 
-  // Stripe Checkout redirects back here with ?success=true or ?canceled=true
+  // The card payment page sends the payer back here with ?payment=<reference>
   useEffect(() => {
-    if (searchParams.get('success')) {
+    if (searchParams.get('payment') || searchParams.get('success')) {
       setNotice({ type: 'success', text: t('settings.billing.paymentConfirmed') })
-      // The Stripe webhook may land just after the redirect: reload once more shortly
+      // The aggregator notification may land just after the redirect: reload once more shortly
       const timer = setTimeout(loadAll, 4000)
       setSearchParams({}, { replace: true })
       return () => clearTimeout(timer)
@@ -40,25 +43,10 @@ export default function Billing() {
     }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const handleCheckout = async (plan) => {
-    setBusy(`checkout:${plan.code}`)
-    const r = await startCheckout(plan.code, billingCycle)
-    // On success the browser is leaving the page; only failures come back here
-    if (r && !r.ok) {
-      setBusy(null)
-      if (r.notConfigured) setNotice({ type: 'info', text: r.message })
-      else setToast({ type: 'danger', message: r.message })
-    }
-  }
-
-  const handlePortal = async () => {
-    setBusy('portal')
-    const r = await openBillingPortal()
-    if (r && !r.ok) {
-      setBusy(null)
-      if (r.notConfigured) setNotice({ type: 'info', text: r.message })
-      else setToast({ type: 'danger', message: r.message })
-    }
+  const choosePlan = (plan) => {
+    if (!methods.length) { setNotice({ type: 'info', text: t('settings.billing.payUnavailable') }); return }
+    setPaying(plan)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   const handleCancel = async () => {
@@ -75,15 +63,17 @@ export default function Billing() {
     loadAll()
   }
 
-  const isPaidActive = currentSub && currentSub.status === 'active'
+  const isPaidActive = currentSub && ['active', 'past_due'].includes(currentSub.status)
   const cancelScheduled = currentSub && !!Number(currentSub.cancel_at_period_end)
 
   const loadAll = async () => {
-    const [subRes, plansRes, invoicesRes] = await Promise.all([
+    const [subRes, plansRes, invoicesRes, methodList] = await Promise.all([
       api.get('/account/subscription', getToken()),
       api.get('/public/plans'),
-      api.get('/account/invoices', getToken())
+      api.get('/account/invoices', getToken()),
+      getPaymentMethods()
     ])
+    setMethods(methodList)
     if (subRes.success) setCurrentSub(subRes.data)
     if (plansRes.success) setPlans(plansRes.data || [])
     if (invoicesRes.success) setInvoices(invoicesRes.data || [])
@@ -160,11 +150,20 @@ export default function Billing() {
                 {t('settings.billing.cancelScheduled', { date: formatDate(currentSub.current_period_end) })}
               </div>
             )}
+            {currentSub.status === 'past_due' && (
+              <div className="alert alert-danger mt-3 mb-0 py-2">
+                <i className="fas fa-exclamation-triangle me-2" />{t('settings.billing.pastDueNotice')}
+              </div>
+            )}
             <div className="d-flex gap-2 flex-wrap mt-3">
-              <button className="btn btn-outline-primary btn-sm" onClick={handlePortal} disabled={!!busy}>
-                {busy === 'portal' ? <span className="spinner-border spinner-border-sm me-1" /> : <i className="fas fa-credit-card me-1" />}
-                {t('settings.billing.managePaymentAndInvoices')}
-              </button>
+              {isPaidActive && plans.some(isCurrentPlan) && (
+                <button className="btn btn-rv-primary btn-sm" onClick={() => {
+                  setBillingCycle(currentSub.billing_cycle || 'monthly')
+                  choosePlan(plans.find(isCurrentPlan))
+                }} disabled={!!busy}>
+                  <i className="fas fa-redo me-1" />{t('settings.billing.renew')}
+                </button>
+              )}
               {isPaidActive && !cancelScheduled && (
                 <button className="btn btn-outline-danger btn-sm" onClick={() => { setCancelError(null); setShowCancel(true) }} disabled={!!busy}>
                   <i className="fas fa-ban me-1" />{t('settings.common.cancelTitle')}
@@ -181,6 +180,17 @@ export default function Billing() {
           {notice.text}
           <button type="button" className="btn-close" aria-label={t('common.close')} onClick={() => setNotice(null)} />
         </div>
+      )}
+
+      {paying && (
+        <SubscriptionPayment
+          key={`${paying.code}-${billingCycle}`}
+          plan={paying}
+          billingCycle={billingCycle}
+          methods={methods}
+          onClose={() => setPaying(null)}
+          onPaid={() => { loadAll(); setTimeout(loadAll, 3000) }}
+        />
       )}
 
       {/* Plans disponibles */}
@@ -258,20 +268,13 @@ export default function Billing() {
                     </ul>
 
                     <div className="text-center mt-3">
-                      {isCurrent ? (
-                        <button className="btn btn-outline-success w-100" disabled>
-                          <i className="fas fa-check me-1" />{t('settings.common.currentPlan')}
+                      {isCurrent && isPaidActive && currentSub.billing_cycle === billingCycle ? (
+                        <button className="btn btn-outline-success w-100" onClick={() => choosePlan(plan)} disabled={!!busy}>
+                          <i className="fas fa-redo me-1" />{t('settings.billing.renew')}
                         </button>
                       ) : (
-                        <button
-                          className="btn btn-rv-primary w-100"
-                          onClick={() => handleCheckout(plan)}
-                          disabled={!!busy}
-                        >
-                          {busy === `checkout:${plan.code}`
-                            ? <span className="spinner-border spinner-border-sm me-1" />
-                            : <i className="fas fa-arrow-up me-1" />}
-                          {t('settings.billing.choosePlan')}
+                        <button className="btn btn-rv-primary w-100" onClick={() => choosePlan(plan)} disabled={!!busy || !(Number(billingCycle === 'yearly' ? plan.price_yearly : plan.price_monthly) > 0)}>
+                          <i className="fas fa-arrow-up me-1" />{t('settings.billing.choosePlan')}
                         </button>
                       )}
                     </div>
@@ -293,7 +296,7 @@ export default function Billing() {
       {/* Upgrade message */}
       <div className="alert alert-light border mb-4">
         <i className="fas fa-lock me-2" />
-        {t('settings.billing.stripeNotice')}
+        {t('settings.billing.onlineNotice')}
       </div>
 
       {/* Historique de facturation */}

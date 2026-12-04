@@ -59,8 +59,8 @@ describe('paymentService.initiatePayment', () => {
     expect(tx).toEqual(expect.objectContaining({ id: 55, status: 'pending', amount: 6000 }));
 
     const insertParams = db.query.mock.calls[3][1];
-    expect(insertParams[6]).toBe(6000);            // amount = balance
-    expect(insertParams[8]).toBe('+237690123456'); // client phone normalized
+    expect(insertParams[7]).toBe(6000);            // amount = balance
+    expect(insertParams[9]).toBe('+237690123456'); // client phone normalized
     const vars = runOperation.mock.calls[0][2];
     expect(vars).toEqual(expect.objectContaining({
       amount: 6000, currency: 'XAF', phone: '237690123456', phone_local: '690123456',

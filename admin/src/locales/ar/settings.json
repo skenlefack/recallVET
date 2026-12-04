@@ -20,7 +20,6 @@
     "paymentCancelled": "تم إلغاء الدفع. لم يتم خصم أي مبلغ.",
     "nextDueDate": "تاريخ الاستحقاق التالي: {{date}}",
     "cancelScheduled": "الإلغاء مجدول: يبقى الاشتراك نشطًا حتى {{date}}.",
-    "managePaymentAndInvoices": "إدارة الدفع والفواتير",
     "availablePlans": "الخطط المتاحة",
     "billingCycle": "دورة الفوترة",
     "monthly": "شهري",
@@ -32,13 +31,26 @@
     "animalsCount": "{{n}} حيوان",
     "choosePlan": "اختيار هذه الخطة",
     "noPlans": "لا توجد خطط متاحة حاليًا.",
-    "stripeNotice": "تتم معالجة الدفع بشكل آمن عبر Stripe. سيتم توجيهك إلى صفحة الدفع ثم إعادتك إلى هنا.",
     "history": "سجل الفوترة",
     "description": "الوصف",
     "amount": "المبلغ",
     "pending": "قيد الانتظار",
     "noInvoices": "لا توجد فواتير حتى الآن.",
-    "cancelMessage": "سيبقى اشتراكك نشطًا حتى {{date}}، ثم لن يتم تجديده. يمكنك الاشتراك مجددًا في أي وقت."
+    "cancelMessage": "سيبقى اشتراكك نشطًا حتى {{date}}، ثم لن يتم تجديده. يمكنك الاشتراك مجددًا في أي وقت.",
+    "payTitle": "دفع {{plan}} — {{amount}} ({{cycle}})",
+    "payMethod": "وسيلة الدفع",
+    "methodMobileMoney": "Mobile Money (MTN، Orange)",
+    "methodCard": "بطاقة بنكية",
+    "payButton": "ادفع",
+    "payPeriodHint": "يغطي هذا الدفع فترة واحدة. ستصلك رسالة تذكير بالبريد قبل نهايتها ببضعة أيام.",
+    "payConfirmPhone": "أكّد الدفع على هاتفك برمز Mobile Money.",
+    "payOpenCard": "فتح صفحة الدفع الآمنة",
+    "payCardHint": "تفتح الصفحة في علامة تبويب جديدة؛ عد إلى هنا بعد إتمام الدفع.",
+    "payDone": "تم استلام الدفع: اشتراكك فعّال حتى {{date}}.",
+    "payUnavailable": "الدفع عبر الإنترنت غير متاح بعد. اتصل بنا لتغيير الخطة.",
+    "renew": "تجديد",
+    "pastDueNotice": "انتهت فترة اشتراكك. جدّدها للحفاظ على الوصول: سيُعلَّق بعد 7 أيام.",
+    "onlineNotice": "دفع آمن عبر Mobile Money (MTN، Orange) أو البطاقة البنكية. يغطي كل دفع فترة واحدة، وتصلك رسالة تذكير قبل نهايتها."
   },
   "subscription": {
     "billing": "الفوترة",
@@ -53,7 +65,6 @@
     "cancelScheduled": "الإلغاء مجدول في نهاية الفترة.",
     "upgrade": "الترقية إلى خطة أعلى",
     "changePlan": "تغيير الخطة",
-    "managePayment": "إدارة الدفع",
     "cancel": "إلغاء الاشتراك",
     "includedFeatures": "الميزات المتضمنة",
     "noSubscription": "لا يوجد اشتراك نشط",
@@ -157,7 +168,7 @@
   "integrations": {
     "platform": "المنصة",
     "platformTitle": "تكاملات المنصة",
-    "platformNotice": "تُستخدم بوابة الرسائل القصيرة المكوّنة هنا من قبل جميع العيادات التي ليست لديها بوابتها الخاصة.",
+    "platformNotice": "موصلات الدفع وبوابة الرسائل المُعدّة هنا خاصة بـ RecallVET: يحصّل الدفع اشتراكات العيادات، وتخدم بوابة الرسائل العيادات التي ليس لها بوابتها الخاصة.",
     "addConnector": "إضافة موصل",
     "newConnector": "موصل جديد",
     "editTitle": "تعديل «{{name}}»",
@@ -230,7 +241,8 @@
       "providerStatus": "الحالة لدى المزوّد: {{status}}",
       "openPaymentPage": "فتح صفحة الدفع",
       "run": "تشغيل الاختبار"
-    }
+    },
+    "platformPaymentHint": "تحصيل اشتراكات RecallVET من العيادات (Mobile Money، بطاقة) في حساب المنصة."
   },
   "teamManagement": {
     "breadcrumb": "الفريق"

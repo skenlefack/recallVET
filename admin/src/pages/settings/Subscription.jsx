@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { api, getToken } from '../../services/api'
-import { openBillingPortal, cancelSubscription } from '../../services/billing'
+import { cancelSubscription } from '../../services/billing'
 import ConfirmModal from '../../components/ConfirmModal'
 import Toast from '../../components/Toast'
 import { formatMoney, formatDate, isUnlimited } from '../../utils/format'
@@ -31,17 +31,6 @@ export default function Subscription() {
   const statusBadge = (status) => {
     const colors = { trialing: 'info', active: 'success', past_due: 'warning', cancelled: 'secondary', expired: 'danger' }
     return <span className={`badge bg-${colors[status] || 'secondary'}`}>{SUB_STATUSES.includes(status) ? t(`settings.common.subscriptionStatus.${status}`) : status}</span>
-  }
-
-  const handlePortal = async () => {
-    setBusy('portal')
-    setMessage(null)
-    const r = await openBillingPortal()
-    // On success the browser is redirected to Stripe
-    if (r && !r.ok) {
-      setBusy(null)
-      setMessage({ type: r.notConfigured ? 'info' : 'danger', text: r.message })
-    }
   }
 
   const handleCancel = async () => {
@@ -116,13 +105,12 @@ export default function Subscription() {
                       <i className="fas fa-exchange-alt me-2"></i>{t('settings.subscription.changePlan')}
                     </Link>
                   )}
-                  {sub.status === 'active' && (
-                    <button className="btn btn-outline-secondary" onClick={handlePortal} disabled={!!busy}>
-                      {busy === 'portal' ? <span className="spinner-border spinner-border-sm me-2" /> : <i className="fas fa-credit-card me-2"></i>}
-                      {t('settings.subscription.managePayment')}
-                    </button>
+                  {['active', 'past_due'].includes(sub.status) && (
+                    <Link to="/settings/billing" className="btn btn-outline-secondary">
+                      <i className="fas fa-redo me-2"></i>{t('settings.billing.renew')}
+                    </Link>
                   )}
-                  {sub.status === 'active' && !cancelScheduled && (
+                  {['active', 'past_due'].includes(sub.status) && !cancelScheduled && (
                     <button className="btn btn-outline-danger" onClick={() => { setCancelError(null); setShowCancel(true) }} disabled={!!busy}>
                       <i className="fas fa-ban me-2"></i>{t('settings.subscription.cancel')}
                     </button>

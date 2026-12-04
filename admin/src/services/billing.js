@@ -1,43 +1,38 @@
 import { api, getToken } from './api'
 
-// Stripe subscription actions shared by the Billing and Subscription pages.
+// Subscription actions shared by the Billing and Subscription pages. Each period is paid on its own
+// by Mobile Money or card through the platform payment connector (NOKASH).
 // They go through api.send (online-only): a payment request must never be queued offline and replayed.
 
-const STRIPE_NOT_CONFIGURED_MSG = "Le paiement en ligne n'est pas encore configuré sur cette plateforme. Contactez-nous pour changer de plan."
-
 const MESSAGES = {
-  'No Stripe customer found for this tenant.': "Aucun compte de paiement n'est encore associé à votre structure. Souscrivez d'abord à un plan payant.",
   'No active Stripe subscription found.': 'Aucun abonnement payant actif à annuler.',
-  'Stripe price not configured for this plan/cycle.': "Ce plan n'est pas encore disponible au paiement en ligne pour ce cycle de facturation.",
   'Plan not found.': 'Plan introuvable.'
 }
 
 function normalize(res, fallback) {
   if (res?.success) return { ok: true, data: res.data, message: res.message }
-  if (res?.code === 'STRIPE_NOT_CONFIGURED') return { ok: false, message: STRIPE_NOT_CONFIGURED_MSG, notConfigured: true }
-  return { ok: false, message: MESSAGES[res?.message] || res?.message || fallback }
+  return { ok: false, message: MESSAGES[res?.message] || res?.message || fallback, data: res?.data || null }
 }
 
-function redirectTo(r) {
-  if (!r.ok) return r
-  if (!r.data?.url) return { ok: false, message: 'Réponse de paiement invalide.' }
-  window.location.assign(r.data.url)
-  return r
+/** Payment methods the platform accepts: ['mobile_money', 'card'] or a subset (empty = not configured). */
+export async function getPaymentMethods() {
+  const res = await api.get('/account/billing/methods', getToken())
+  return res?.success ? (res.data?.methods || []) : []
 }
 
-/** Create a Stripe Checkout session and redirect the browser to it. */
-export async function startCheckout(planCode, billingCycle) {
-  const res = await api.send('/account/checkout', 'POST', { plan_code: planCode, billing_cycle: billingCycle }, getToken())
-  return redirectTo(normalize(res, 'Impossible de démarrer le paiement.'))
+/** Pay a plan for one period. Returns { ok, data: { transaction, invoice } }. */
+export async function paySubscription({ planCode, billingCycle, method, phone }) {
+  const res = await api.send('/account/billing/pay', 'POST', { plan_code: planCode, billing_cycle: billingCycle, method, phone }, getToken())
+  return normalize(res, 'Impossible de démarrer le paiement.')
 }
 
-/** Open the Stripe customer billing portal (payment method, invoices, plan change). */
-export async function openBillingPortal() {
-  const res = await api.send('/account/billing-portal', 'POST', {}, getToken())
-  return redirectTo(normalize(res, "Impossible d'ouvrir le portail de facturation."))
+/** Current state of a subscription payment, asking the aggregator when still pending. */
+export async function getSubscriptionPayment(id) {
+  const res = await api.send(`/account/billing/payments/${id}?refresh=1`, 'GET', undefined, getToken())
+  return normalize(res, 'Paiement introuvable.')
 }
 
-/** Cancel the active Stripe subscription at the end of the current billing period. */
+/** Stop the subscription at the end of the current period. */
 export async function cancelSubscription() {
   const res = await api.send('/account/cancel-subscription', 'POST', {}, getToken())
   return normalize(res, "Impossible d'annuler l'abonnement.")
