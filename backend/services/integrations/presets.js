@@ -460,6 +460,34 @@ const PRESETS = [
     }
   },
   {
+    key: 'mboasms',
+    category: 'sms',
+    label: 'MboaSMS (Cameroun)',
+    description: 'Passerelle SMS camerounaise (MTN, Orange, Camtel), payée en XAF. Les accents sont adaptés automatiquement par MboaSMS.',
+    docs_url: 'https://mboasms.com/api-docs',
+    base_urls: { sandbox: 'https://api.mboasms.com', live: 'https://api.mboasms.com' },
+    fields: [
+      { key: 'api_key', label: 'Clé API', type: 'password', secret: true, required: true, help: 'Espace MboaSMS → API Key (commence par mboa_).' },
+      { key: 'sender_id', label: 'Expéditeur (Sender ID)', type: 'text', help: 'Nom validé par MboaSMS, 11 caractères max. Vide : expéditeur par défaut du compte.' }
+    ],
+    connector: {
+      auth: { type: 'header', header: 'X-API-Key', value: '{{secrets.api_key}}' },
+      operations: {
+        send: {
+          // Numbers must carry the country code, otherwise MboaSMS bills an SMS it never delivers
+          method: 'POST', url: '{{base_url}}/api/v1/developer/sms/send',
+          body: { phoneNumbers: ['{{to_e164}}'], message: '{{message}}', senderId: '{{sender_id}}' },
+          // 202 PENDING: accepted and billed, final delivery still being checked by MboaSMS
+          success: { value: '{{response.results[0].status}}', in: ['ACCEPTED', 'PENDING'] },
+          outputs: {
+            message_id: ['{{response.results[0].messageId}}', '{{response.requestId}}'],
+            error: ['{{response.results[0].errorMessage}}', '{{response.errorMessage}}', '{{response.message}}', '{{response.error}}']
+          }
+        }
+      }
+    }
+  },
+  {
     key: 'twilio',
     category: 'sms',
     label: 'Twilio',

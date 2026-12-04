@@ -262,3 +262,51 @@ describe('NOKASH connectors', () => {
     expect(verifyWebhookSignature(card, { body: cardBody, headers: { 'hmac-signature': `t=1,s=${cs}` } }).valid).toBe(true);
   });
 });
+
+describe('MboaSMS connector', () => {
+  beforeEach(() => {
+    global.fetch = jest.fn();
+    jest.spyOn(dns, 'lookup').mockResolvedValue([{ address: '93.184.216.34', family: 4 }]);
+  });
+  afterEach(() => jest.restoreAllMocks());
+
+  const mboa = (settings = {}) => {
+    const preset = getPreset('mboasms');
+    return { id: 11, version: 1, connector: preset.connector, baseUrl: preset.base_urls.live, settings, secrets: { api_key: 'mboa_k' } };
+  };
+  const vars = (sender_id = '') => ({ to: '237655316232', to_e164: '+237655316232', to_local: '655316232', message: 'Rappel : vaccin de Rex', sender_id });
+
+  it('sends to the number with its country code, using the X-API-Key header', async () => {
+    global.fetch.mockResolvedValueOnce(jsonResponse(200, {
+      requestId: 'r-1', status: 'ACCEPTED', success: true,
+      results: [{ phoneNumber: '+237655316232', status: 'ACCEPTED', messageId: 'msg_1', smsCount: 1, errorMessage: null }], errorMessage: null
+    }));
+    const r = await runOperation(mboa(), 'send', vars('RecallVET'));
+    expect(r).toMatchObject({ ok: true, outputs: { message_id: 'msg_1' } });
+    const [url, req] = global.fetch.mock.calls[0];
+    expect(String(url)).toBe('https://api.mboasms.com/api/v1/developer/sms/send');
+    expect(req.headers['X-API-Key']).toBe('mboa_k');
+    expect(JSON.parse(req.body)).toEqual({ phoneNumbers: ['+237655316232'], message: 'Rappel : vaccin de Rex', senderId: 'RecallVET' });
+  });
+
+  it('omits an empty sender and accepts a 202 still being verified', async () => {
+    global.fetch.mockResolvedValueOnce(jsonResponse(202, {
+      requestId: 'r-2', status: 'PENDING', success: false,
+      results: [{ phoneNumber: '+237655316232', status: 'PENDING', messageId: 'r-2-0', errorMessage: null }], errorMessage: 'Message status is being verified'
+    }));
+    const r = await runOperation(mboa(), 'send', vars());
+    expect(r).toMatchObject({ ok: true, outputs: { message_id: 'r-2-0' } });
+    expect(JSON.parse(global.fetch.mock.calls[0][1].body)).not.toHaveProperty('senderId');
+  });
+
+  it('reports refusals: rejected number, no credit', async () => {
+    global.fetch
+      .mockResolvedValueOnce(jsonResponse(200, {
+        requestId: 'r-3', status: 'FAILED', success: false,
+        results: [{ phoneNumber: '+237655316232', status: 'FAILED', messageId: null, errorMessage: 'Numéro invalide' }]
+      }))
+      .mockResolvedValueOnce(jsonResponse(402, { message: 'Crédits insuffisants' }));
+    expect(await runOperation(mboa(), 'send', vars())).toMatchObject({ ok: false, outputs: { error: 'Numéro invalide' } });
+    expect(await runOperation(mboa(), 'send', vars())).toMatchObject({ ok: false, outputs: { error: 'Crédits insuffisants' } });
+  });
+});
