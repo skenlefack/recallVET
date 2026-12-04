@@ -35,6 +35,8 @@ jobs:
             fi
 
             docker compose -f docker-compose.prod.yml up -d --build
+            # Every build leaves cache layers behind (several GB): keep only the last week's
+            docker builder prune -f --filter until=168h >/dev/null || true
 
             if [ "${MIGRATE_UPLOADS:-0}" = "1" ]; then
               docker cp /tmp/recallvet-uploads/. recallvet-backend:/app/uploads/

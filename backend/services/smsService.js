@@ -90,6 +90,41 @@ async function isSMSAvailable(tenantId) {
   return isSMSConfigured() || store().hasActiveIntegration('sms', tenantId);
 }
 
+const DEFAULT_LOW_CREDIT = 100;
+
+/**
+ * Keep the credit the gateway reported with this send (MboaSMS: remainingCredit; HTTP 402 = no credit left)
+ * and e-mail an alert the first time it drops below the connector threshold.
+ */
+async function trackCredit(integration, result) {
+  const raw = result.httpStatus === 402 ? 0 : result.outputs.remaining_credit;
+  if (raw === undefined || raw === null || raw === '' || !Number.isFinite(Number(raw))) return;
+  const balance = Number(raw);
+  const configured = Number(integration.settings.low_credit_threshold);
+  const threshold = integration.settings.low_credit_threshold !== undefined && integration.settings.low_credit_threshold !== '' && Number.isFinite(configured)
+    ? configured : DEFAULT_LOW_CREDIT;
+  try {
+    if (!await store().recordBalance(integration.id, balance, threshold)) return;
+    const { sendAlert } = require('./alertService');
+    const empty = balance <= 0;
+    await sendAlert({
+      tenantId: integration.tenantId,
+      subject: empty
+        ? `RecallVET - Crédit SMS épuisé (${integration.name})`
+        : `RecallVET - Crédit SMS bas : ${balance} restant(s) (${integration.name})`,
+      lines: [
+        empty
+          ? `La passerelle SMS « ${integration.name} » n'a plus de crédit : les rappels SMS ne partent plus.`
+          : `La passerelle SMS « ${integration.name} » n'a plus que ${balance} crédit(s) (seuil d'alerte : ${threshold}).`,
+        'Rechargez le compte chez le fournisseur SMS pour que les rappels continuent de partir. Cette alerte ne sera renvoyée qu\'après une recharge.',
+        `The SMS gateway "${integration.name}" is ${empty ? 'out of credit' : `low on credit (${balance} left)`}: top up the provider account to keep reminders going.`
+      ]
+    });
+  } catch (err) {
+    logger.error(`[SMS/${integration.provider}#${integration.id}] credit tracking failed: ${err.message}`);
+  }
+}
+
 async function sendViaIntegration(integration, phone, message) {
   const cc = process.env.SMS_DEFAULT_COUNTRY_CODE || '237';
   const digits = phone.slice(1);
@@ -101,6 +136,7 @@ async function sendViaIntegration(integration, phone, message) {
       message,
       sender_id: integration.settings.sender_id || ''
     });
+    await trackCredit(integration, result);
     if (result.ok) return { sent: true, provider: integration.provider, messageId: result.outputs.message_id || null, to: phone };
     logger.warn(`[SMS/${integration.provider}#${integration.id}] not sent to ${phone}: ${result.outputs.error}`);
     return { sent: false, provider: integration.provider, reason: result.outputs.error, to: phone };

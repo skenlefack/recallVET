@@ -109,40 +109,24 @@ gunzip -c backups/mysql/<file>.sql.gz | docker exec -i -e MYSQL_PWD="$DB_ROOT_PA
 docker run --rm -v recallvet_uploads_data:/uploads -v "$PWD/backups/uploads:/b:ro" alpine tar -xzf /b/<file>.tar.gz -C /uploads
 ```
 
-## Health Check
+## Monitoring
 
-Run the health check script to verify all services are responding:
+`docker/scripts/monitor.sh` runs on the host every 5 minutes and e-mails `ALERT_EMAIL` (default `SMTP_FROM`)
+through Postmark when something breaks, every 12 h while it stays broken, and once it recovers:
 
-```bash
-bash docker/scripts/healthcheck.sh
-```
-
-This checks HTTP status for:
-- `https://www.recallvet.com` (website)
-- `https://app.recallvet.com` (admin dashboard)
-- `https://api.recallvet.com/api/public/plans` (API)
-
-You can add this to cron for periodic monitoring:
+- `https://api.recallvet.com/api/health?deep=1` (API + database), `https://app.recallvet.com`, `https://www.recallvet.com`
+- a database backup less than 26 h old in `backups/mysql`
+- disk usage under 85%
 
 ```bash
-*/5 * * * * bash /home/ubuntu/recallvet/docker/scripts/healthcheck.sh >> /home/ubuntu/backups/healthcheck.log 2>&1
+# crontab -e
+*/5 * * * * bash /home/ubuntu/recallvet/docker/scripts/monitor.sh >> /home/ubuntu/recallvet-monitor.log 2>&1
+# Check the e-mail path
+bash docker/scripts/monitor.sh --test
 ```
 
-## Stripe Configuration
-
-To enable payment processing:
-
-1. Create a Stripe account at [stripe.com](https://stripe.com)
-2. Get your API keys from the Stripe Dashboard (Developers > API keys)
-3. Add the keys to your `.env` file:
-   ```
-   STRIPE_SECRET_KEY=sk_live_...
-   STRIPE_PUBLISHABLE_KEY=pk_live_...
-   STRIPE_WEBHOOK_SECRET=whsec_...
-   ```
-4. Set up a webhook endpoint in Stripe Dashboard pointing to `https://api.recallvet.com/api/stripe/webhook`
-5. Select the events to listen for (e.g., `checkout.session.completed`, `invoice.payment_succeeded`, `customer.subscription.updated`)
-6. Restart the backend container: `docker compose -f docker-compose.prod.yml restart backend`
+The backend also e-mails an alert when an SMS gateway reports low credit (MboaSMS: threshold set on the connector, default 100):
+platform gateways alert `ALERT_EMAIL`, a clinic's own gateway alerts the clinic owner.
 
 ## SSL Certificate Renewal
 

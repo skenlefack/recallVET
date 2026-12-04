@@ -4,7 +4,7 @@ const { generateTestToken } = require('../helpers');
 
 /**
  * Creates an isolated tenant (unique slug) with an owner and an active enterprise subscription.
- * Returns { tenantId, userId, token, auth } where auth() adds the headers to a supertest request.
+ * Returns { tenantId, userId, email, token, auth } where auth() adds the headers to a supertest request.
  */
 async function createTenant(label = 'Clinique') {
   const uid = crypto.randomBytes(5).toString('hex');
@@ -21,6 +21,7 @@ async function createTenant(label = 'Clinique') {
   return {
     tenantId: t.insertId,
     userId: u.insertId,
+    email: `db-${uid}@test.local`,
     token,
     auth: (req) => req.set('Authorization', `Bearer ${token}`).set('X-Tenant-Id', String(t.insertId))
   };

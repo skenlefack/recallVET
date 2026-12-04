@@ -242,7 +242,8 @@
       "openPaymentPage": "Abrir a página de pagamento",
       "run": "Executar o teste"
     },
-    "platformPaymentHint": "Cobrança das subscrições RecallVET das clínicas (Mobile Money, cartão) na conta da plataforma."
+    "platformPaymentHint": "Cobrança das subscrições RecallVET das clínicas (Mobile Money, cartão) na conta da plataforma.",
+    "credit": "Crédito restante: {{value}}"
   },
   "teamManagement": {
     "breadcrumb": "Equipa"

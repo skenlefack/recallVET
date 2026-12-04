@@ -242,7 +242,8 @@
       "openPaymentPage": "Fungua ukurasa wa malipo",
       "run": "Endesha jaribio"
     },
-    "platformPaymentHint": "Ukusanyaji wa usajili wa RecallVET wa kliniki (Mobile Money, kadi) kwenye akaunti ya jukwaa."
+    "platformPaymentHint": "Ukusanyaji wa usajili wa RecallVET wa kliniki (Mobile Money, kadi) kwenye akaunti ya jukwaa.",
+    "credit": "Salio lililobaki: {{value}}"
   },
   "teamManagement": {
     "breadcrumb": "Timu"

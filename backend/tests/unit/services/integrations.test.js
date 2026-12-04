@@ -278,11 +278,11 @@ describe('MboaSMS connector', () => {
 
   it('sends to the number with its country code, using the X-API-Key header', async () => {
     global.fetch.mockResolvedValueOnce(jsonResponse(200, {
-      requestId: 'r-1', status: 'ACCEPTED', success: true,
+      requestId: 'r-1', status: 'ACCEPTED', success: true, remainingCredit: 0,
       results: [{ phoneNumber: '+237655316232', status: 'ACCEPTED', messageId: 'msg_1', smsCount: 1, errorMessage: null }], errorMessage: null
     }));
     const r = await runOperation(mboa(), 'send', vars('RecallVET'));
-    expect(r).toMatchObject({ ok: true, outputs: { message_id: 'msg_1' } });
+    expect(r).toMatchObject({ ok: true, outputs: { message_id: 'msg_1', remaining_credit: '0' } });
     const [url, req] = global.fetch.mock.calls[0];
     expect(String(url)).toBe('https://api.mboasms.com/api/v1/developer/sms/send');
     expect(req.headers['X-API-Key']).toBe('mboa_k');

@@ -242,7 +242,8 @@
       "openPaymentPage": "Ouvrir la page de paiement",
       "run": "Lancer le test"
     },
-    "platformPaymentHint": "Encaissement des abonnements RecallVET des cliniques (Mobile Money, carte) sur le compte de la plateforme."
+    "platformPaymentHint": "Encaissement des abonnements RecallVET des cliniques (Mobile Money, carte) sur le compte de la plateforme.",
+    "credit": "Crédit restant : {{value}}"
   },
   "teamManagement": {
     "breadcrumb": "Équipe"

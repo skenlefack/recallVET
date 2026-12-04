@@ -242,7 +242,8 @@
       "openPaymentPage": "Open payment page",
       "run": "Run test"
     },
-    "platformPaymentHint": "Collects the clinics' RecallVET subscriptions (Mobile Money, card) on the platform account."
+    "platformPaymentHint": "Collects the clinics' RecallVET subscriptions (Mobile Money, card) on the platform account.",
+    "credit": "Credit left: {{value}}"
   },
   "teamManagement": {
     "breadcrumb": "Team"

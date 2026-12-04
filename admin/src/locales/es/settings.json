@@ -242,7 +242,8 @@
       "openPaymentPage": "Abrir la página de pago",
       "run": "Ejecutar la prueba"
     },
-    "platformPaymentHint": "Cobro de las suscripciones RecallVET de las clínicas (Mobile Money, tarjeta) en la cuenta de la plataforma."
+    "platformPaymentHint": "Cobro de las suscripciones RecallVET de las clínicas (Mobile Money, tarjeta) en la cuenta de la plataforma.",
+    "credit": "Crédito restante: {{value}}"
   },
   "teamManagement": {
     "breadcrumb": "Equipo"

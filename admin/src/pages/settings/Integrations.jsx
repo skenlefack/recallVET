@@ -528,7 +528,16 @@ const Integrations = ({ scope = 'tenant' }) => {
                                                         {item.uses_custom_connector && <span className="badge bg-light text-dark border ms-1">{t('settings.integrations.customized')}</span>}
                                                         {item.secrets?._error && <div className="text-danger small">{item.secrets._error}</div>}
                                                     </td>
-                                                    <td>{item.provider_label}</td>
+                                                    <td>
+                                                        {item.provider_label}
+                                                        {item.balance !== null && item.balance !== undefined && (
+                                                            <div className={`small ${item.low_balance ? 'text-danger fw-semibold' : 'text-muted'}`}
+                                                                title={item.balance_at ? new Date(item.balance_at).toLocaleString(i18n.language, { dateStyle: 'short', timeStyle: 'short' }) : undefined}>
+                                                                {item.low_balance && <i className="fas fa-exclamation-triangle me-1" />}
+                                                                {t('settings.integrations.credit', { count: item.balance, value: item.balance.toLocaleString(i18n.language) })}
+                                                            </div>
+                                                        )}
+                                                    </td>
                                                     <td>
                                                         <span className={`badge bg-${item.environment === 'live' ? 'primary' : 'secondary'}`}>
                                                             {item.environment === 'live' ? t('settings.integrations.live') : t('settings.integrations.sandbox')}

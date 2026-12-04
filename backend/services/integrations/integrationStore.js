@@ -78,6 +78,9 @@ function toPublic(row) {
     last_test_at: row.last_test_at,
     last_test_status: row.last_test_status,
     last_test_message: row.last_test_message,
+    balance: row.balance === null || row.balance === undefined ? null : Number(row.balance),
+    balance_at: row.balance_at || null,
+    low_balance: !!row.low_balance_alerted_at,
     created_at: row.created_at,
     updated_at: row.updated_at
   };
@@ -192,6 +195,26 @@ function validateFields(preset, settings, secrets, existingSecrets = {}) {
 /**
  * Merge submitted secrets with the stored ones: '' / undefined keeps the stored value, null removes it.
  */
+/**
+ * Store the credit a gateway reported. Returns true when the low-credit alert must go out now:
+ * credit just went below `threshold` and no alert was sent since the last top-up.
+ * updated_at is kept as is: it versions the connector configuration (token cache key).
+ */
+async function recordBalance(integrationId, balance, threshold) {
+  await db.query(
+    `UPDATE rv_integration SET balance = ?, balance_at = NOW(), updated_at = updated_at,
+       low_balance_alerted_at = IF(? >= ?, NULL, low_balance_alerted_at)
+     WHERE id = ?`,
+    [balance, balance, threshold, integrationId]
+  );
+  if (balance >= threshold) return false;
+  const [result] = await db.query(
+    'UPDATE rv_integration SET low_balance_alerted_at = NOW(), updated_at = updated_at WHERE id = ? AND low_balance_alerted_at IS NULL',
+    [integrationId]
+  );
+  return result.affectedRows === 1;
+}
+
 function mergeSecrets(existing, submitted) {
   const out = { ...existing };
   for (const [k, v] of Object.entries(submitted || {})) {
@@ -210,6 +233,7 @@ module.exports = {
   validateConnector,
   validateFields,
   mergeSecrets,
+  recordBalance,
   encryptSecrets,
   decryptSecrets,
   newWebhookToken,

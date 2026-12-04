@@ -468,7 +468,8 @@ const PRESETS = [
     base_urls: { sandbox: 'https://api.mboasms.com', live: 'https://api.mboasms.com' },
     fields: [
       { key: 'api_key', label: 'Clé API', type: 'password', secret: true, required: true, help: 'Espace MboaSMS → API Key (commence par mboa_).' },
-      { key: 'sender_id', label: 'Expéditeur (Sender ID)', type: 'text', help: 'Nom validé par MboaSMS, 11 caractères max. Vide : expéditeur par défaut du compte.' }
+      { key: 'sender_id', label: 'Expéditeur (Sender ID)', type: 'text', help: 'Nom validé par MboaSMS, 11 caractères max. Vide : expéditeur par défaut du compte.' },
+      { key: 'low_credit_threshold', label: 'Alerte crédit bas (SMS)', type: 'number', help: 'Un e-mail est envoyé quand le crédit restant passe sous ce seuil. Vide : 100.' }
     ],
     connector: {
       auth: { type: 'header', header: 'X-API-Key', value: '{{secrets.api_key}}' },
@@ -481,6 +482,7 @@ const PRESETS = [
           success: { value: '{{response.results[0].status}}', in: ['ACCEPTED', 'PENDING'] },
           outputs: {
             message_id: ['{{response.results[0].messageId}}', '{{response.requestId}}'],
+            remaining_credit: '{{response.remainingCredit}}',
             error: ['{{response.results[0].errorMessage}}', '{{response.errorMessage}}', '{{response.message}}', '{{response.error}}']
           }
         }

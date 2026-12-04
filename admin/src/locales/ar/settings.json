@@ -242,7 +242,8 @@
       "openPaymentPage": "فتح صفحة الدفع",
       "run": "تشغيل الاختبار"
     },
-    "platformPaymentHint": "تحصيل اشتراكات RecallVET من العيادات (Mobile Money، بطاقة) في حساب المنصة."
+    "platformPaymentHint": "تحصيل اشتراكات RecallVET من العيادات (Mobile Money، بطاقة) في حساب المنصة.",
+    "credit": "الرصيد المتبقي: {{value}}"
   },
   "teamManagement": {
     "breadcrumb": "الفريق"
