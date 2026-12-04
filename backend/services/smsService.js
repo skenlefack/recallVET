@@ -37,6 +37,9 @@ function normalizePhone(raw, defaultCountryCode = process.env.SMS_DEFAULT_COUNTR
     digits = digits.replace(/^0+/, '');
     if (!digits.startsWith(defaultCountryCode)) digits = defaultCountryCode + digits;
   }
+  // Cameroon numbers are exactly 9 digits (mobile 6…, fixed 2…): reject anything else before
+  // a gateway bills an SMS it cannot deliver
+  if (digits.startsWith('237')) return /^237[26]\d{8}$/.test(digits) ? `+${digits}` : null;
   return digits.length >= 8 && digits.length <= 15 ? `+${digits}` : null;
 }
 
