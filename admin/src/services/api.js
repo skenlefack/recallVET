@@ -49,6 +49,8 @@ async function safeJson(res) {
 
 function buildHeaders(token, isJson = true) {
   const headers = {};
+  // Callers that omit the token still send the stored one, instead of a 401 followed by a refresh
+  token = token || getToken();
   if (token) headers['Authorization'] = `Bearer ${token}`;
   if (isJson) headers['Content-Type'] = 'application/json';
   const tenantId = getTenantId();

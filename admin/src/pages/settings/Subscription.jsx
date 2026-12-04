@@ -5,6 +5,7 @@ import { api, getToken } from '../../services/api'
 import { openBillingPortal, cancelSubscription } from '../../services/billing'
 import ConfirmModal from '../../components/ConfirmModal'
 import Toast from '../../components/Toast'
+import { formatMoney, formatDate, isUnlimited } from '../../utils/format'
 
 const SUB_STATUSES = ['trialing', 'active', 'past_due', 'cancelled', 'expired']
 
@@ -88,11 +89,13 @@ export default function Subscription() {
                 <table className="table table-sm">
                   <tbody>
                     <tr><td className="text-muted">{t('settings.subscription.billing')}</td><td>{sub.billing_cycle === 'yearly' ? t('settings.subscription.yearly') : t('settings.subscription.monthly')}</td></tr>
-                    <tr><td className="text-muted">{t('settings.subscription.price')}</td><td>{new Intl.NumberFormat(i18n.language).format(sub.price_monthly)} XAF{t('settings.common.perMonth')}</td></tr>
-                    {sub.status === 'trialing' && <tr><td className="text-muted">{t('settings.subscription.trialEnd')}</td><td>{sub.trial_ends_at}</td></tr>}
-                    {sub.current_period_end && <tr><td className="text-muted">{t('settings.subscription.nextDueDate')}</td><td>{sub.current_period_end}</td></tr>}
-                    <tr><td className="text-muted">{t('settings.subscription.maxUsers')}</td><td>{sub.max_users === -1 ? t('settings.subscription.unlimited') : sub.max_users}</td></tr>
-                    <tr><td className="text-muted">{t('settings.subscription.maxAnimals')}</td><td>{sub.max_animals === null ? t('settings.subscription.unlimited') : sub.max_animals}</td></tr>
+                    <tr><td className="text-muted">{t('settings.subscription.price')}</td><td>{sub.billing_cycle === 'yearly'
+                      ? `${formatMoney(sub.price_yearly, sub.currency, i18n.language)}${t('settings.common.perYear')}`
+                      : `${formatMoney(sub.price_monthly, sub.currency, i18n.language)}${t('settings.common.perMonth')}`}</td></tr>
+                    {sub.status === 'trialing' && <tr><td className="text-muted">{t('settings.subscription.trialEnd')}</td><td>{formatDate(sub.trial_ends_at, i18n.language)}</td></tr>}
+                    {sub.current_period_end && <tr><td className="text-muted">{t('settings.subscription.nextDueDate')}</td><td>{formatDate(sub.current_period_end, i18n.language)}</td></tr>}
+                    <tr><td className="text-muted">{t('settings.subscription.maxUsers')}</td><td>{isUnlimited(sub.max_users) ? t('settings.subscription.unlimited') : sub.max_users}</td></tr>
+                    <tr><td className="text-muted">{t('settings.subscription.maxAnimals')}</td><td>{isUnlimited(sub.max_animals) ? t('settings.subscription.unlimited') : sub.max_animals}</td></tr>
                   </tbody>
                 </table>
                 {cancelScheduled && (

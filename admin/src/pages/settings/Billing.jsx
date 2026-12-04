@@ -5,6 +5,7 @@ import { api, getToken } from '../../services/api'
 import { startCheckout, openBillingPortal, cancelSubscription } from '../../services/billing'
 import ConfirmModal from '../../components/ConfirmModal'
 import Toast from '../../components/Toast'
+import { formatMoney, isUnlimited } from '../../utils/format'
 
 const SUB_STATUSES = ['trialing', 'active', 'past_due', 'cancelled', 'expired']
 
@@ -99,9 +100,9 @@ export default function Billing() {
     return new Date(date).toLocaleDateString(i18n.language, { day: '2-digit', month: '2-digit', year: 'numeric' })
   }
 
-  const formatPrice = (price) => {
+  const formatPrice = (price, currency) => {
     if (price == null) return '-'
-    return new Intl.NumberFormat(i18n.language).format(price) + ' XAF'
+    return formatMoney(price, currency, i18n.language)
   }
 
   const isCurrentPlan = (plan) => {
@@ -145,7 +146,7 @@ export default function Billing() {
               </span>
               {statusBadge(currentSub.status)}
               {currentSub.price_monthly != null && (
-                <span className="text-muted">{formatPrice(currentSub.price_monthly)}{t('settings.common.perMonth')}</span>
+                <span className="text-muted">{formatPrice(currentSub.price_monthly, currentSub.currency)}{t('settings.common.perMonth')}</span>
               )}
               {currentSub.current_period_end && (
                 <span className="text-muted ms-auto">
@@ -212,14 +213,14 @@ export default function Billing() {
                       {billingCycle === 'yearly' && plan.price_yearly != null ? (
                         <>
                           <span style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>
-                            {Number(plan.price_yearly) > 0 ? formatPrice(plan.price_yearly) : t('settings.billing.free')}
+                            {Number(plan.price_yearly) > 0 ? formatPrice(plan.price_yearly, plan.currency) : t('settings.billing.free')}
                           </span>
                           {Number(plan.price_yearly) > 0 && <span className="text-muted"> {t('settings.common.perYear')}</span>}
                         </>
                       ) : (
                         <>
                           <span style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>
-                            {plan.price_monthly != null && Number(plan.price_monthly) > 0 ? formatPrice(plan.price_monthly) : t('settings.billing.free')}
+                            {plan.price_monthly != null && Number(plan.price_monthly) > 0 ? formatPrice(plan.price_monthly, plan.currency) : t('settings.billing.free')}
                           </span>
                           {Number(plan.price_monthly) > 0 && <span className="text-muted"> {t('settings.common.perMonth')}</span>}
                         </>
@@ -238,15 +239,13 @@ export default function Billing() {
                       {plan.max_users != null && (
                         <li className="py-1 border-bottom">
                           <i className="fas fa-users me-2 text-muted" style={{ width: '20px' }} />
-                          {plan.max_users === -1 ? t('settings.billing.unlimitedUsers') : t('settings.billing.usersCount', { n: plan.max_users })}
+                          {isUnlimited(plan.max_users) ? t('settings.billing.unlimitedUsers') : t('settings.billing.usersCount', { n: plan.max_users })}
                         </li>
                       )}
-                      {plan.max_animals != null && (
-                        <li className="py-1 border-bottom">
-                          <i className="fas fa-paw me-2 text-muted" style={{ width: '20px' }} />
-                          {plan.max_animals === null || plan.max_animals === -1 ? t('settings.billing.unlimitedAnimals') : t('settings.billing.animalsCount', { n: plan.max_animals })}
-                        </li>
-                      )}
+                      <li className="py-1 border-bottom">
+                        <i className="fas fa-paw me-2 text-muted" style={{ width: '20px' }} />
+                        {isUnlimited(plan.max_animals) ? t('settings.billing.unlimitedAnimals') : t('settings.billing.animalsCount', { n: plan.max_animals })}
+                      </li>
                       {Object.entries(features).map(([key, val]) => (
                         <li key={key} className="py-1 border-bottom d-flex justify-content-between">
                           <span>{key.replace(/_/g, ' ').replace(/^\w/, c => c.toUpperCase())}</span>
@@ -319,7 +318,7 @@ export default function Billing() {
                     <tr key={inv.id}>
                       <td><small>{formatDate(inv.created_at || inv.date)}</small></td>
                       <td>{inv.description || inv.plan_name || '-'}</td>
-                      <td>{formatPrice(inv.amount)}</td>
+                      <td>{formatPrice(inv.amount, inv.currency)}</td>
                       <td>
                         <span className={`badge bg-${inv.status === 'paid' ? 'success' : inv.status === 'pending' ? 'warning' : 'secondary'}`}>
                           {inv.status === 'paid' ? t('enums.invoiceStatus.paid') : inv.status === 'pending' ? t('settings.billing.pending') : inv.status || '-'}

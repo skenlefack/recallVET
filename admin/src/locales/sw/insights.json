@@ -50,11 +50,11 @@
     "todayAppointments": "Miadi ya leo",
     "monthRevenue": "Mapato ya mwezi huu",
     "activeAnimals": "Wanyama hai",
+    "animalsSeen": "Wanyama walioonwa mwezi huu",
     "sites": "Vituo vidogo {{n}}",
     "alerts": "Tahadhari {{n}}",
     "pending": "{{n}} zinasubiri",
     "completed": "{{n}} zimekamilika",
-    "currencyThisMonth": "{{currency}} mwezi huu",
     "invoices": "Ankara {{n}}",
     "structureType": {
       "clinic": "Kliniki",

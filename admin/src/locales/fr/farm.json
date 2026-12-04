@@ -125,6 +125,7 @@
     "visitDate": "Date de visite",
     "visitType": "Type de visite",
     "followUpDate": "Date de suivi",
+    "followUpNotes": "Notes de suivi",
     "findings": "Constatations",
     "recommendations": "Recommandations",
     "closeMessage": "La visite passera au statut « Terminée » avec les constatations et recommandations saisies ci-dessus."

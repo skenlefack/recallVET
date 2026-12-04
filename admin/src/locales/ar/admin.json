@@ -93,7 +93,7 @@
     "yearly": "سنوية",
     "monthly": "شهرية",
     "price": "السعر",
-    "pricePerMonth": "{{price}} XAF/شهر",
+    "pricePerMonth": "{{price}}/شهر",
     "noSubscription": "لا يوجد اشتراك",
     "members": "أعضاء الفريق",
     "joinedOn": "تاريخ التسجيل",

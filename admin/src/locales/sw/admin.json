@@ -93,7 +93,7 @@
     "yearly": "Kila mwaka",
     "monthly": "Kila mwezi",
     "price": "Bei",
-    "pricePerMonth": "{{price}} XAF/mwezi",
+    "pricePerMonth": "{{price}}/mwezi",
     "noSubscription": "Hakuna usajili",
     "members": "Wanachama wa timu",
     "joinedOn": "Alijiunga tarehe",

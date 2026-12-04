@@ -1,14 +1,13 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import api from '../../services/api'
-import { useTenant } from '../../context/TenantContext'
+import api, { getToken } from '../../services/api'
+import { formatMoney } from '../../utils/format'
 import { useTranslation } from 'react-i18next'
 
 const STRUCTURE_TYPES = ['clinic', 'pharmacy', 'farm_practice', 'mixed']
 
 export default function MultiClinicDashboard() {
-  const { t } = useTranslation()
-  const { tenant } = useTenant()
+  const { t, i18n } = useTranslation()
   const navigate = useNavigate()
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -19,7 +18,7 @@ export default function MultiClinicDashboard() {
 
   async function loadSummary() {
     setLoading(true)
-    const res = await api.get('/v1/analytics/multi-clinic-summary')
+    const res = await api.get('/v1/analytics/multi-clinic-summary', getToken())
     if (res.success) setData(res.data)
     setLoading(false)
   }
@@ -45,7 +44,7 @@ export default function MultiClinicDashboard() {
     )
   }
 
-  const { structures, appointments, revenue, animals, stockAlerts } = data
+  const { structures, appointments, revenue, animals, stockAlerts, totals } = data
 
   // Build lookup maps
   const apptMap = {}
@@ -57,13 +56,11 @@ export default function MultiClinicDashboard() {
   const alertMap = {}
   stockAlerts.forEach(a => { alertMap[a.structure_id || 'none'] = a })
 
-  // Totals
-  const totalAppts = appointments.reduce((s, a) => s + a.total, 0)
-  const totalRevenue = revenue.reduce((s, r) => s + parseFloat(r.revenue || 0), 0)
-  const totalAnimals = animals.reduce((s, a) => s + a.count, 0)
-  const totalAlerts = stockAlerts.reduce((s, a) => s + a.alert_count, 0)
+  // Totals cover the whole tenant, including records without a site
+  const totalAppts = totals.appointments
+  const totalAlerts = totals.stockAlerts
 
-  const currency = tenant?.currency || 'XAF'
+  const money = (n) => formatMoney(n, data.currency, i18n.language)
 
   return (
     <div className="container-fluid py-4">
@@ -99,7 +96,7 @@ export default function MultiClinicDashboard() {
               <i className="fas fa-coins" />
             </div>
             <div className="rv-stat-content">
-              <div className="rv-stat-value">{totalRevenue.toLocaleString()} {currency}</div>
+              <div className="rv-stat-value">{money(totals.revenue)}</div>
               <div className="rv-stat-label">{t('insights.multiClinic.monthRevenue')}</div>
             </div>
           </div>
@@ -110,7 +107,7 @@ export default function MultiClinicDashboard() {
               <i className="fas fa-paw" />
             </div>
             <div className="rv-stat-content">
-              <div className="rv-stat-value">{totalAnimals}</div>
+              <div className="rv-stat-value">{totals.activeAnimals}</div>
               <div className="rv-stat-label">{t('insights.multiClinic.activeAnimals')}</div>
             </div>
           </div>
@@ -174,9 +171,9 @@ export default function MultiClinicDashboard() {
                     <div className="col-6">
                       <div className="text-center p-2 rounded" style={{ background: 'rgba(25,135,84,0.05)' }}>
                         <div className="fs-4 fw-bold text-success">
-                          {parseFloat(rev.revenue || 0).toLocaleString()}
+                          {money(rev.revenue)}
                         </div>
-                        <small className="text-muted">{t('insights.multiClinic.currencyThisMonth', { currency })}</small>
+                        <small className="text-muted">{t('insights.multiClinic.monthRevenue')}</small>
                         <div className="mt-1">
                           <span className="badge bg-secondary">{t('insights.multiClinic.invoices', { n: rev.invoice_count || 0 })}</span>
                         </div>
@@ -185,7 +182,7 @@ export default function MultiClinicDashboard() {
                     <div className="col-6">
                       <div className="text-center p-2 rounded" style={{ background: 'rgba(13,110,253,0.05)' }}>
                         <div className="fs-5 fw-bold text-primary">{anim.count}</div>
-                        <small className="text-muted">{t('insights.multiClinic.activeAnimals')}</small>
+                        <small className="text-muted">{t('insights.multiClinic.animalsSeen')}</small>
                       </div>
                     </div>
                     <div className="col-6">

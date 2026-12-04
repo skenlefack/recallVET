@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { api, getToken } from '../../services/api'
 import useConfirm from '../../hooks/useConfirm'
 import { apiErrorMessage } from '../../components/ConfirmModal'
+import { formatMoney } from '../../utils/format'
 import { useTranslation } from 'react-i18next'
 
 // Subscription statuses, labels in admin.subscriptionStatus
@@ -152,8 +153,8 @@ export default function TenantDetail() {
                       <td className="text-muted">{t('common.status')}</td>
                       <td><span className={`badge-status ${statusClass(sub.status)}`}>{statusLabel(sub.status)}</span></td>
                     </tr>
-                    {sub.trial_start && (
-                      <tr><td className="text-muted">{t('admin.tenantDetail.trialStart')}</td><td>{formatDate(sub.trial_start)}</td></tr>
+                    {sub.trial_starts_at && (
+                      <tr><td className="text-muted">{t('admin.tenantDetail.trialStart')}</td><td>{formatDate(sub.trial_starts_at)}</td></tr>
                     )}
                     {sub.trial_ends_at && (
                       <tr><td className="text-muted">{t('admin.tenantDetail.trialEnd')}</td><td>{formatDate(sub.trial_ends_at)}</td></tr>
@@ -168,7 +169,7 @@ export default function TenantDetail() {
                       <tr><td className="text-muted">{t('admin.tenantDetail.billing')}</td><td>{sub.billing_cycle === 'yearly' ? t('admin.tenantDetail.yearly') : t('admin.tenantDetail.monthly')}</td></tr>
                     )}
                     {sub.price_monthly != null && (
-                      <tr><td className="text-muted">{t('admin.tenantDetail.price')}</td><td>{t('admin.tenantDetail.pricePerMonth', { price: new Intl.NumberFormat(i18n.language).format(sub.price_monthly) })}</td></tr>
+                      <tr><td className="text-muted">{t('admin.tenantDetail.price')}</td><td>{t('admin.tenantDetail.pricePerMonth', { price: formatMoney(sub.price_monthly, sub.currency, i18n.language) })}</td></tr>
                     )}
                   </tbody>
                 </table>

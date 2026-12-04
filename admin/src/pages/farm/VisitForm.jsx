@@ -21,7 +21,7 @@ const VisitForm = () => {
 
     const [form, setForm] = useState({
         farm_id: searchParams.get('farm_id') || '', visit_date: new Date().toISOString().substring(0, 10),
-        visit_type: 'routine', findings: '', recommendations: '', follow_up_date: '', status: 'planned'
+        visit_type: 'routine', findings: '', recommendations: '', follow_up_date: '', follow_up_notes: '', status: 'planned'
     });
     const [farmSearch, setFarmSearch] = useState('');
     const [farmResults, setFarmResults] = useState([]);
@@ -58,6 +58,7 @@ const VisitForm = () => {
                 visit_type: d.visit_type || 'routine', findings: d.general_findings || d.findings || '',
                 recommendations: d.recommendations || '',
                 follow_up_date: d.follow_up_date ? d.follow_up_date.substring(0, 10) : '',
+                follow_up_notes: d.follow_up_notes || '',
                 status: d.status || 'planned'
             });
             setSavedStatus(d.status || 'planned');
@@ -118,7 +119,8 @@ const VisitForm = () => {
         const res = await api.post(`/v1/farm/visits/${id}/close`, {
             general_findings: form.findings,
             recommendations: form.recommendations,
-            follow_up_date: form.follow_up_date || null
+            follow_up_date: form.follow_up_date || null,
+            follow_up_notes: form.follow_up_notes || null
         }, token);
         setClosing(false);
         if (!res.success) { setCloseError(apiErrorMessage(res, t('farm.common.closeVisitFailed'))); return; }
@@ -210,6 +212,10 @@ const VisitForm = () => {
                             <div className="col-12">
                                 <label className="form-label">{t('farm.visitForm.recommendations')}</label>
                                 <textarea className="form-control" name="recommendations" value={form.recommendations} onChange={handleChange} rows="4"></textarea>
+                            </div>
+                            <div className="col-12">
+                                <label className="form-label">{t('farm.visitForm.followUpNotes')}</label>
+                                <textarea className="form-control" name="follow_up_notes" value={form.follow_up_notes} onChange={handleChange} rows="2"></textarea>
                             </div>
                         </div>
                     </div>

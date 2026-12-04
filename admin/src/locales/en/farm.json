@@ -125,6 +125,7 @@
     "visitDate": "Visit date",
     "visitType": "Visit type",
     "followUpDate": "Follow-up date",
+    "followUpNotes": "Follow-up notes",
     "findings": "Findings",
     "recommendations": "Recommendations",
     "closeMessage": "The visit will be set to “Completed” with the findings and recommendations entered above."

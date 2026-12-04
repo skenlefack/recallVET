@@ -50,11 +50,11 @@
     "todayAppointments": "مواعيد اليوم",
     "monthRevenue": "إيرادات هذا الشهر",
     "activeAnimals": "الحيوانات النشطة",
+    "animalsSeen": "الحيوانات المعاينة هذا الشهر",
     "sites": "{{n}} موقع",
     "alerts": "{{n}} تنبيه",
     "pending": "{{n}} قيد الانتظار",
     "completed": "{{n}} مكتمل",
-    "currencyThisMonth": "{{currency}} هذا الشهر",
     "invoices": "{{n}} فاتورة",
     "structureType": {
       "clinic": "عيادة",

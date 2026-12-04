@@ -50,11 +50,11 @@
     "todayAppointments": "RDV aujourd'hui",
     "monthRevenue": "Revenus ce mois",
     "activeAnimals": "Animaux actifs",
+    "animalsSeen": "Animaux vus ce mois",
     "sites": "{{n}} site(s)",
     "alerts": "{{n}} alerte(s)",
     "pending": "{{n}} en attente",
     "completed": "{{n}} terminé(s)",
-    "currencyThisMonth": "{{currency}} ce mois",
     "invoices": "{{n}} facture(s)",
     "structureType": {
       "clinic": "Clinique",

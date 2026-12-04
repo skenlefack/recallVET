@@ -93,7 +93,7 @@
     "yearly": "Annuelle",
     "monthly": "Mensuelle",
     "price": "Prix",
-    "pricePerMonth": "{{price}} XAF/mois",
+    "pricePerMonth": "{{price}}/mois",
     "noSubscription": "Aucun abonnement",
     "members": "Membres de l'équipe",
     "joinedOn": "Inscrit le",

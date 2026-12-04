@@ -25,7 +25,7 @@ async function expireTrials() {
 async function getTenantSubscription(tenantId) {
   const [subs] = await db.query(
     `SELECT s.*, p.code as plan_code, p.name_fr as plan_name_fr, p.name_en as plan_name_en,
-            p.price_monthly, p.price_yearly, p.max_users, p.max_animals, p.max_structures, p.features
+            p.price_monthly, p.price_yearly, p.currency, p.max_users, p.max_animals, p.max_structures, p.features
      FROM rv_subscription s
      JOIN rv_plan p ON s.plan_id = p.id
      WHERE s.tenant_id = ?

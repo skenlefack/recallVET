@@ -79,7 +79,7 @@ router.get('/tenants/:id', asyncHandler(async (req, res) => {
   );
 
   const [subscription] = await db.query(
-    `SELECT s.*, p.code as plan_code, p.name_fr as plan_name
+    `SELECT s.*, p.code as plan_code, p.name_fr as plan_name, p.price_monthly, p.currency
      FROM rv_subscription s JOIN rv_plan p ON s.plan_id = p.id
      WHERE s.tenant_id = ? ORDER BY s.created_at DESC LIMIT 1`,
     [req.params.id]

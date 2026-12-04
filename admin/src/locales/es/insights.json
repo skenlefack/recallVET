@@ -50,11 +50,11 @@
     "todayAppointments": "Citas de hoy",
     "monthRevenue": "Ingresos este mes",
     "activeAnimals": "Animales activos",
+    "animalsSeen": "Animales atendidos este mes",
     "sites": "{{n}} sede(s)",
     "alerts": "{{n}} alerta(s)",
     "pending": "{{n}} pendiente(s)",
     "completed": "{{n}} completada(s)",
-    "currencyThisMonth": "{{currency}} este mes",
     "invoices": "{{n}} factura(s)",
     "structureType": {
       "clinic": "Clínica",
