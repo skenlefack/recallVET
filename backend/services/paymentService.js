@@ -46,12 +46,27 @@ const truncateJson = (v, max = 4000) => {
   } catch { return null; }
 };
 
+// Cameroon mobile prefixes (9-digit numbers): aggregators that need the operator get it as {{phone_operator}}
+const CM_OPERATORS = [
+  [/^6(5[0-4]|7\d|8[0-3])/, 'mtn'],
+  [/^6(5[5-9]|9\d|8[6-9])/, 'orange']
+];
+
+function phoneOperator(digits) {
+  if (!/^237\d{9}$/.test(digits)) return '';
+  const local = digits.slice(3);
+  return (CM_OPERATORS.find(([re]) => re.test(local)) || [])[1] || '';
+}
+
 function phoneVariants(phone) {
   const e164 = normalizePhone(phone);
   if (!e164) return {};
   const digits = e164.slice(1);
   const cc = process.env.SMS_DEFAULT_COUNTRY_CODE || '237';
-  return { phone: digits, phone_e164: e164, phone_local: digits.startsWith(cc) ? digits.slice(cc.length) : digits };
+  return {
+    phone: digits, phone_e164: e164, phone_local: digits.startsWith(cc) ? digits.slice(cc.length) : digits,
+    phone_operator: phoneOperator(digits)
+  };
 }
 
 /** Transaction row → API shape (no raw provider payloads). */
@@ -240,6 +255,9 @@ async function initiatePayment({ tenantId, userId, invoiceId = null, amount = nu
   const phones = phoneVariants(phoneSource);
   if (integration.flow === 'push' && !phones.phone) {
     throw new PaymentError('Numéro Mobile Money du client invalide ou manquant.', 422);
+  }
+  if (!phones.phone_operator && JSON.stringify(integration.connector.operations?.initiate || {}).includes('phone_operator')) {
+    throw new PaymentError('Ce numéro n\'est ni MTN ni Orange Cameroun : impossible de choisir l\'opérateur Mobile Money.', 422);
   }
 
   const currency = String(invoice?.currency || tenant?.default_currency || 'XAF').toUpperCase().slice(0, 3);
@@ -434,5 +452,6 @@ module.exports = {
   handleWebhook,
   reconcilePendingTransactions,
   loadTransaction,
-  toView
+  toView,
+  phoneVariants
 };

@@ -6,7 +6,7 @@
 const crypto = require('crypto');
 const dns = require('dns').promises;
 const net = require('net');
-const { render, renderFirst, isEmpty } = require('./template');
+const { render, renderFirst, getPath, isEmpty } = require('./template');
 
 const TIMEOUT_MS = parseInt(process.env.INTEGRATIONS_HTTP_TIMEOUT_MS, 10) || 20000;
 const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'];
@@ -46,6 +46,19 @@ async function assertPublicUrl(rawUrl) {
   return url;
 }
 
+/**
+ * Request signature header: HMAC of a rendered payload, e.g. NOKASH
+ *   sign: { header, secret, payload: '{{reference}}:{{amount}}', format: 't={{timestamp}},s={{signature}}' }
+ */
+function signRequest(sign, ctx) {
+  const secret = render(sign.secret, ctx);
+  if (isEmpty(secret) || !sign.header) return {};
+  const algo = sign.algorithm === 'sha512' ? 'sha512' : 'sha256';
+  const signature = crypto.createHmac(algo, String(secret)).update(String(render(sign.payload, ctx) ?? '')).digest(sign.encoding === 'base64' ? 'base64' : 'hex');
+  const value = render(sign.format || '{{signature}}', { ...ctx, signature, timestamp: Math.floor(Date.now() / 1000) });
+  return { [sign.header]: value };
+}
+
 // ── HTTP ──
 function encodeForm(obj) {
   const params = new URLSearchParams();
@@ -81,6 +94,7 @@ async function httpRequest(spec, ctx, extraHeaders = {}) {
       headers['Content-Type'] = 'application/json';
     }
   }
+  if (spec.sign) Object.assign(headers, signRequest(spec.sign, ctx));
   for (const k of Object.keys(headers)) if (isEmpty(headers[k])) delete headers[k];
 
   const controller = new AbortController();
@@ -205,7 +219,7 @@ function normalizeStatus(raw, statusMap = {}) {
  * `allowUnsigned` lets a connector without a configured secret through when the caller will
  * confirm the event with a status call anyway.
  */
-function verifyWebhookSignature(integration, { rawBody, headers, query }, { allowUnsigned = false } = {}) {
+function verifyWebhookSignature(integration, { rawBody, body, headers, query }, { allowUnsigned = false } = {}) {
   const sig = integration.connector.webhook?.signature || { type: 'none' };
   if (!sig.type || sig.type === 'none') return { valid: true };
 
@@ -214,7 +228,12 @@ function verifyWebhookSignature(integration, { rawBody, headers, query }, { allo
   if (isEmpty(secret)) return allowUnsigned ? { valid: true } : { valid: false, reason: 'Webhook secret not configured' };
 
   const header = (sig.header || '').toLowerCase();
-  const provided = String((header && headers[header]) || '');
+  let provided = String((header && headers[header]) || '');
+  // Header carrying several values, e.g. "t=1763634062,s=5f0c…": keep the one named by `param`
+  if (sig.param && sig.type !== 'query_token') {
+    const parts = Object.fromEntries(provided.split(',').map(p => p.trim().split('=')).filter(p => p.length >= 2).map(([k, ...v]) => [k, v.join('=')]));
+    provided = parts[sig.param] || '';
+  }
   const safeEqual = (a, b) => {
     const ba = Buffer.from(String(a));
     const bb = Buffer.from(String(b));
@@ -227,6 +246,19 @@ function verifyWebhookSignature(integration, { rawBody, headers, query }, { allo
       const algo = sig.type === 'hmac_sha256' ? 'sha256' : 'sha512';
       const digest = crypto.createHmac(algo, String(secret)).update(rawBody || '').digest(sig.encoding === 'base64' ? 'base64' : 'hex');
       const expected = `${sig.prefix || ''}${digest}`;
+      return safeEqual(provided, expected) || safeEqual(provided.toLowerCase(), expected.toLowerCase())
+        ? { valid: true } : { valid: false, reason: 'Invalid signature' };
+    }
+    case 'hmac_fields': {
+      // HMAC of selected body fields joined by a separator, missing values written "null" (NOKASH)
+      let parsed = body;
+      if (!parsed || typeof parsed !== 'object') { try { parsed = JSON.parse(rawBody || '{}'); } catch { parsed = {}; } }
+      const signed = (sig.fields || []).map(f => {
+        const v = getPath(parsed, f);
+        return v === undefined || v === null ? 'null' : String(v);
+      }).join(sig.separator ?? ':');
+      const algo = sig.algorithm === 'sha512' ? 'sha512' : 'sha256';
+      const expected = crypto.createHmac(algo, String(secret)).update(signed).digest(sig.encoding === 'base64' ? 'base64' : 'hex');
       return safeEqual(provided, expected) || safeEqual(provided.toLowerCase(), expected.toLowerCase())
         ? { valid: true } : { valid: false, reason: 'Invalid signature' };
     }

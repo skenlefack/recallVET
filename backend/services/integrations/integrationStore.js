@@ -162,9 +162,10 @@ function validateConnector(connector, category) {
   const authTypes = ['none', 'bearer', 'basic', 'header', 'token'];
   if (connector.auth && !authTypes.includes(connector.auth.type || 'none')) errors.push(`Authentification inconnue : ${connector.auth.type}`);
   if (connector.auth?.type === 'token' && !connector.auth.request?.url) errors.push('Authentification par jeton : URL de la requête de jeton obligatoire');
-  const sigTypes = ['none', 'hmac_sha256', 'hmac_sha512', 'header_equals', 'query_token'];
+  const sigTypes = ['none', 'hmac_sha256', 'hmac_sha512', 'hmac_fields', 'header_equals', 'query_token'];
   const sig = connector.webhook?.signature;
   if (sig && !sigTypes.includes(sig.type || 'none')) errors.push(`Signature webhook inconnue : ${sig.type}`);
+  if (sig?.type === 'hmac_fields' && (!Array.isArray(sig.fields) || !sig.fields.length)) errors.push('Signature HMAC de champs : liste des champs obligatoire');
   if (category === 'payment' && !ops.status && !connector.webhook) {
     errors.push('Configurez au moins l\'opération "status" ou le webhook pour connaître l\'issue des paiements');
   }

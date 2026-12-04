@@ -7,7 +7,8 @@
  *   "{{amount | int | string}}"          → filters, applied left to right
  *   "{{customer_email | default:a@b.c}}" → fallback when empty ("default:$other.path" reads another variable)
  *
- * Filters: int, number, string, upper, lower, trim, digits, urlencode, base64, json, default:<value|$path>.
+ * Filters: int, number, string, upper, lower, trim, digits, alnum, urlencode, base64, json, default:<value|$path>,
+ *          map:<from>=<to>;<from>=<to> (unknown values give '').
  * In objects, a key whose value is a single expression that resolves to undefined / null / '' is dropped,
  * so optional provider fields are not sent empty.
  */
@@ -41,6 +42,13 @@ function applyFilter(value, filter, ctx) {
     case 'lower': return isEmpty(value) ? value : String(value).toLowerCase();
     case 'trim': return isEmpty(value) ? value : String(value).trim();
     case 'digits': return isEmpty(value) ? value : String(value).replace(/\D/g, '');
+    // Letters (accented included), digits and single spaces only
+    case 'alnum': return isEmpty(value) ? value : String(value).replace(/[^\p{L}\p{N} ]+/gu, ' ').replace(/ +/g, ' ').trim();
+    case 'map': {
+      if (isEmpty(value)) return value;
+      const pairs = Object.fromEntries(String(arg || '').split(';').map(p => p.split('=').map(x => x.trim())));
+      return Object.prototype.hasOwnProperty.call(pairs, String(value)) ? pairs[String(value)] : '';
+    }
     case 'urlencode': return isEmpty(value) ? value : encodeURIComponent(String(value));
     case 'base64': return isEmpty(value) ? value : Buffer.from(String(value)).toString('base64');
     case 'json': return JSON.stringify(value === undefined ? null : value);

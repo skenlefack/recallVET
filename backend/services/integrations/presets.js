@@ -9,9 +9,11 @@
  *   fields: [{ key, label, type, secret, required, default, options, help }]
  *           secret fields are stored encrypted and exposed as {{secrets.<key>}}, others as {{settings.<key>}}
  *   connector: { auth, operations: { initiate, status } | { send }, status_map, webhook }
+ *   operation.sign: { header, secret, payload, format } adds an HMAC header computed from the rendered payload
  *
  * Template variables (see paymentService / smsService for the full list):
  *   payment: reference, request_id, amount, currency, phone (2376…), phone_e164 (+2376…), phone_local (6…),
+ *            phone_operator (mtn | orange for Cameroon numbers, '' otherwise),
  *            description, customer_name, customer_email, merchant_name, callback_url, return_url,
  *            provider_reference
  *   sms:     to (2376…), to_e164 (+2376…), to_local, message, sender_id
@@ -210,6 +212,114 @@ const PRESETS = [
       webhook: {
         signature: { type: 'header_equals', header: 'verif-hash', secret: '{{secrets.secret_hash}}' },
         reference: ['{{body.data.tx_ref}}', '{{body.txRef}}'],
+        confirm_with_status: true
+      }
+    }
+  },
+  {
+    key: 'nokash',
+    category: 'payment',
+    label: 'NOKASH (Mobile Money)',
+    description: 'MTN Mobile Money et Orange Money Cameroun via NOKASH. Le client valide le paiement sur son téléphone ; l\'opérateur est déduit du numéro.',
+    docs_url: 'https://nokash.app',
+    flow: 'push',
+    // No sandbox: new accounts test with their production keys in "integration mode" (amounts capped)
+    base_urls: { sandbox: 'https://api.nokash.app/lapas-on-trans', live: 'https://api.nokash.app/lapas-on-trans' },
+    fields: [
+      { key: 'i_space_key', label: 'Clé de l\'espace intégrateur (i_space_key)', type: 'password', secret: true, required: true },
+      { key: 'app_space_key', label: 'Clé de l\'application (app_space_key)', type: 'password', secret: true, required: true },
+      { key: 'integration_header', label: 'En-tête X-NK-Integration', type: 'password', secret: true, help: 'Valeur reçue par e-mail pendant la phase d\'intégration (1 000 XAF max par paiement). À vider après la mise en production.' }
+    ],
+    connector: {
+      auth: { type: 'none' },
+      operations: {
+        initiate: {
+          method: 'POST', url: '{{base_url}}/trans/api-payin-request/407', content_type: 'json',
+          headers: { 'X-NK-Integration': '{{secrets.integration_header}}' },
+          body: {
+            i_space_key: '{{secrets.i_space_key}}', app_space_key: '{{secrets.app_space_key}}',
+            payment_type: 'CM_MOBILEMONEY', country: 'CM',
+            payment_method: '{{phone_operator | map:mtn=MTN_MOMO;orange=ORANGE_MONEY}}',
+            order_id: '{{reference}}', amount: '{{amount | int | string}}', callback_url: '{{callback_url}}',
+            user_data: { user_phone: '{{phone}}' }
+          },
+          sign: {
+            header: 'hmac-signature', secret: '{{secrets.i_space_key}}',
+            payload: '{{reference}}:{{amount | int}}:{{phone}}:{{secrets.app_space_key}}',
+            format: 't={{timestamp}},s={{signature}}'
+          },
+          success: { value: '{{response.status}}', in: ['REQUEST_OK'] },
+          outputs: {
+            provider_reference: '{{response.data.id}}',
+            status: '{{response.data.status}}',
+            message: 'Le client doit valider le paiement sur son téléphone',
+            error: '{{response.message}}'
+          }
+        },
+        status: {
+          method: 'POST', url: '{{base_url}}/trans/611/status-request',
+          headers: { 'X-NK-Integration': '{{secrets.integration_header}}' },
+          query: { i_space_key: '{{secrets.i_space_key}}', transaction_id: '{{provider_reference}}' },
+          outputs: { status: '{{response.data.status}}', amount: '{{response.data.amount}}', error: '{{response.data.statusReason | default:$response.message}}' }
+        }
+      },
+      status_map: { success: ['SUCCESS'], failed: ['FAILED', 'TIMEOUT'], cancelled: ['CANCELED'] },
+      webhook: {
+        signature: { type: 'hmac_fields', header: 'hmac-signature', param: 's', secret: '{{secrets.i_space_key}}', fields: ['id', 'amount', 'orderId', 'status', 'phone'] },
+        reference: ['{{body.orderId}}'],
+        provider_reference: ['{{body.id}}'],
+        status: ['{{body.status}}'],
+        confirm_with_status: true
+      }
+    }
+  },
+  {
+    key: 'nokash_card',
+    category: 'payment',
+    label: 'NOKASH (carte bancaire)',
+    description: 'Paiement par carte Visa / Mastercard sur la page sécurisée NOKASH, réglé en XAF au Cameroun. Le client doit avoir une adresse e-mail.',
+    docs_url: 'https://nokash.app',
+    flow: 'redirect',
+    base_urls: { sandbox: 'https://api.nokash.app/lapas-on-trans', live: 'https://api.nokash.app/lapas-on-trans' },
+    fields: [
+      { key: 'i_space_key', label: 'Clé de l\'espace intégrateur (i_space_key)', type: 'password', secret: true, required: true },
+      { key: 'app_space_key', label: 'Clé de l\'application (app_space_key)', type: 'password', secret: true, required: true },
+      { key: 'integration_header', label: 'En-tête X-NK-Integration', type: 'password', secret: true, help: 'Valeur reçue par e-mail pendant la phase d\'intégration (1 000 XAF max par paiement). À vider après la mise en production.' }
+    ],
+    connector: {
+      auth: { type: 'none' },
+      operations: {
+        initiate: {
+          method: 'POST', url: '{{base_url}}/trans/api-payin-request/407', content_type: 'json',
+          headers: { 'X-NK-Integration': '{{secrets.integration_header}}' },
+          body: {
+            i_space_key: '{{secrets.i_space_key}}', app_space_key: '{{secrets.app_space_key}}',
+            payment_type: 'CM_I_CARD', country: 'CM', payment_method: 'I_CARD',
+            order_id: '{{reference}}', amount: '{{amount | int | string}}', callback_url: '{{callback_url}}',
+            user_data: { user_name: '{{customer_name | alnum}}', user_email: '{{customer_email}}' }
+          },
+          success: { value: '{{response.status}}', in: ['REQUEST_OK'] },
+          outputs: {
+            provider_reference: '{{response.data.id}}',
+            payment_url: '{{response.data.payment_url}}',
+            status: '{{response.data.status}}',
+            error: '{{response.message}}'
+          }
+        },
+        status: {
+          method: 'POST', url: '{{base_url}}/trans/611/status-request',
+          headers: { 'X-NK-Integration': '{{secrets.integration_header}}' },
+          query: { i_space_key: '{{secrets.i_space_key}}', transaction_id: '{{provider_reference}}' },
+          outputs: { status: '{{response.data.status}}', amount: '{{response.data.amount}}', error: '{{response.data.statusReason | default:$response.message}}' }
+        }
+      },
+      status_map: { success: ['SUCCESS'], failed: ['FAILED', 'TIMEOUT'], cancelled: ['CANCELED'] },
+      webhook: {
+        // Card callbacks sign the payer name instead of the phone number
+        signature: { type: 'hmac_fields', header: 'hmac-signature', param: 's', secret: '{{secrets.i_space_key}}', fields: ['id', 'amount', 'orderId', 'status', 'user_name'] },
+        reference: ['{{body.orderId}}'],
+        provider_reference: ['{{body.id}}'],
+        status: ['{{body.status}}'],
         confirm_with_status: true
       }
     }

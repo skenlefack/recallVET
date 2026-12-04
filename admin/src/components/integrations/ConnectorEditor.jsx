@@ -372,6 +372,7 @@ const ConnectorEditor = ({ category, value, onChange }) => {
                                     <option value="none">{t('ui.connectorEditor.sigNone')}</option>
                                     <option value="hmac_sha256">{t('ui.connectorEditor.sigHmac256')}</option>
                                     <option value="hmac_sha512">{t('ui.connectorEditor.sigHmac512')}</option>
+                                    <option value="hmac_fields">{t('ui.connectorEditor.sigHmacFields')}</option>
                                     <option value="header_equals">{t('ui.connectorEditor.sigHeaderEquals')}</option>
                                     <option value="query_token">{t('ui.connectorEditor.sigQueryToken')}</option>
                                 </select>
@@ -407,6 +408,20 @@ const ConnectorEditor = ({ category, value, onChange }) => {
                                 </>
                             )}
                         </div>
+                        {signature.type === 'hmac_fields' && (
+                            <div className="row g-2 mb-2">
+                                <div className="col-md-8">
+                                    <label className="form-label small mb-0">{t('ui.connectorEditor.signedFields')}</label>
+                                    <input className="form-control form-control-sm font-monospace" value={(signature.fields || []).join(', ')} placeholder="id, amount, orderId, status"
+                                        onChange={e => setWebhook({ signature: { ...signature, fields: e.target.value.split(',').map(f => f.trim()).filter(Boolean) } })} />
+                                </div>
+                                <div className="col-md-4">
+                                    <label className="form-label small mb-0">{t('ui.connectorEditor.headerParam')}</label>
+                                    <input className="form-control form-control-sm font-monospace" value={signature.param || ''} placeholder="s"
+                                        onChange={e => setWebhook({ signature: { ...signature, param: e.target.value || undefined } })} />
+                                </div>
+                            </div>
+                        )}
                         <div className="row g-2 mb-2">
                             <div className="col-md-4">
                                 <label className="form-label small mb-0">{t('ui.connectorEditor.ourReference')}</label>

@@ -178,3 +178,87 @@ describe('httpConnector', () => {
     expect(req.body.toString()).toBe('username=sandbox&to=%2B237690123456&message=Bonjour');
   });
 });
+
+describe('NOKASH connectors', () => {
+  beforeEach(() => {
+    global.fetch = jest.fn();
+    jest.spyOn(dns, 'lookup').mockResolvedValue([{ address: '93.184.216.34', family: 4 }]);
+  });
+  afterEach(() => jest.restoreAllMocks());
+
+  const nokash = (key = 'nokash', secrets = { i_space_key: 'isk', app_space_key: 'ask', integration_header: 'nkh' }) => {
+    const preset = getPreset(key);
+    return { id: 9, version: 1, connector: preset.connector, baseUrl: preset.base_urls.live, settings: {}, secrets };
+  };
+
+  it('maps operators and keeps payer names to letters, digits and spaces', () => {
+    expect(render('{{op | map:mtn=MTN_MOMO;orange=ORANGE_MONEY}}', { op: 'orange' })).toBe('ORANGE_MONEY');
+    expect(render('{{op | map:mtn=MTN_MOMO;orange=ORANGE_MONEY}}', { op: 'nexttel' })).toBe('');
+    expect(render('{{n | alnum}}', { n: "M. Jean-Paul N'Diaye (Élevage)" })).toBe('M Jean Paul N Diaye Élevage');
+    const { phoneVariants } = require('../../../services/paymentService');
+    expect(['677123456', '650123456', '683123456', '690123456', '655123456', '687123456', '662123456']
+      .map(n => phoneVariants(n).phone_operator)).toEqual(['mtn', 'mtn', 'mtn', 'orange', 'orange', 'orange', '']);
+  });
+
+  it('sends a signed Mobile Money payin and reads the status (guide example)', async () => {
+    global.fetch
+      .mockResolvedValueOnce(jsonResponse(200, { status: 'REQUEST_OK', message: 'ok', data: { id: 'nk-1', status: 'PENDING', amount: '500', orderId: 'CMD-1' } }))
+      .mockResolvedValueOnce(jsonResponse(200, { status: 'REQUEST_OK', data: { id: 'nk-1', status: 'SUCCESS', amount: '500', statusReason: null } }));
+    const integration = nokash();
+    const vars = { reference: 'CMD-1', amount: 500, currency: 'XAF', phone: '237670000000', phone_operator: 'mtn', callback_url: 'https://api.example/cb' };
+
+    const init = await runOperation(integration, 'initiate', vars);
+    expect(init).toMatchObject({ ok: true, outputs: { provider_reference: 'nk-1', status: 'PENDING' } });
+    const [url, req] = global.fetch.mock.calls[0];
+    expect(String(url)).toBe('https://api.nokash.app/lapas-on-trans/trans/api-payin-request/407');
+    expect(JSON.parse(req.body)).toEqual({
+      i_space_key: 'isk', app_space_key: 'ask', payment_type: 'CM_MOBILEMONEY', country: 'CM', payment_method: 'MTN_MOMO',
+      order_id: 'CMD-1', amount: '500', callback_url: 'https://api.example/cb', user_data: { user_phone: '237670000000' }
+    });
+    expect(req.headers['X-NK-Integration']).toBe('nkh');
+    const expected = crypto.createHmac('sha256', 'isk').update('CMD-1:500:237670000000:ask').digest('hex');
+    const [t, sig] = req.headers['hmac-signature'].split(',');
+    expect(t).toMatch(/^t=[0-9]{10}$/);
+    expect(sig).toBe(`s=${expected}`);
+
+    const status = await runOperation(integration, 'status', { ...vars, provider_reference: 'nk-1' });
+    expect(String(global.fetch.mock.calls[1][0])).toBe('https://api.nokash.app/lapas-on-trans/trans/611/status-request?i_space_key=isk&transaction_id=nk-1');
+    expect(normalizeStatus(status.outputs.status, integration.connector.status_map)).toBe('success');
+  });
+
+  it('reports a refusal and leaves the integration header out after go-live', async () => {
+    global.fetch.mockResolvedValueOnce(jsonResponse(200, { status: 'REQUEST_BAD_INFOS', message: 'Integration mode: amount limited to 1000 per transaction', data: null }));
+    const result = await runOperation(nokash('nokash', { i_space_key: 'isk', app_space_key: 'ask' }), 'initiate',
+      { reference: 'CMD-2', amount: 5000, currency: 'XAF', phone: '237690000000', phone_operator: 'orange' });
+    expect(result.ok).toBe(false);
+    expect(result.outputs.error).toContain('limited to 1000');
+    expect(global.fetch.mock.calls[0][1].headers['X-NK-Integration']).toBeUndefined();
+  });
+
+  it('opens the card payment page with the payer name and e-mail', async () => {
+    global.fetch.mockResolvedValueOnce(jsonResponse(200, { status: 'REQUEST_OK', data: { id: 'nk-2', status: 'PENDING', payment_url: 'https://checkout.nokash.co/pay?x' } }));
+    const init = await runOperation(nokash('nokash_card'), 'initiate',
+      { reference: 'ORD-1', amount: 5000, currency: 'XAF', customer_name: 'Jean-Paul Kamga', customer_email: 'jp@example.com' });
+    expect(init.outputs).toMatchObject({ provider_reference: 'nk-2', payment_url: 'https://checkout.nokash.co/pay?x' });
+    expect(JSON.parse(global.fetch.mock.calls[0][1].body)).toMatchObject({
+      payment_method: 'I_CARD', payment_type: 'CM_I_CARD', amount: '5000', user_data: { user_name: 'Jean Paul Kamga', user_email: 'jp@example.com' }
+    });
+  });
+
+  it('verifies callback signatures built from the body fields', () => {
+    const integration = nokash();
+    const body = { id: '9fd1', orderId: 'CMD-2026-000123', amount: '500', status: 'SUCCESS', statusReason: null, phone: '237670000000' };
+    const s = crypto.createHmac('sha256', 'isk').update('9fd1:500:CMD-2026-000123:SUCCESS:237670000000').digest('hex');
+    const raw = JSON.stringify(body);
+    expect(verifyWebhookSignature(integration, { rawBody: raw, body, headers: { 'hmac-signature': `t=1763634062,s=${s}` } }).valid).toBe(true);
+    expect(verifyWebhookSignature(integration, { rawBody: raw, body: { ...body, amount: '5000' }, headers: { 'hmac-signature': `t=1,s=${s}` } }).valid).toBe(false);
+    expect(verifyWebhookSignature(integration, { rawBody: raw, body, headers: {} }).valid).toBe(false);
+    expect(extractWebhookFields(integration, { body })).toEqual({ reference: 'CMD-2026-000123', providerReference: '9fd1', status: 'SUCCESS' });
+
+    // Card: the payer name replaces the phone, a missing value is signed as "null"
+    const card = nokash('nokash_card');
+    const cardBody = { id: 'c1', orderId: 'ORD-1', amount: 5000, status: 'FAILED' };
+    const cs = crypto.createHmac('sha256', 'isk').update('c1:5000:ORD-1:FAILED:null').digest('hex');
+    expect(verifyWebhookSignature(card, { body: cardBody, headers: { 'hmac-signature': `t=1,s=${cs}` } }).valid).toBe(true);
+  });
+});
