@@ -42,17 +42,6 @@ const avatarUpload = multer({
 
 router.use(auth);
 
-// Stripe helpers: online payment is optional, so answer 503 with a stable code when it is not configured
-const isStripeConfigured = () => !!process.env.STRIPE_SECRET_KEY;
-const stripeNotConfigured = (res) => res.status(503).json({
-  success: false,
-  code: 'STRIPE_NOT_CONFIGURED',
-  message: 'Online payment is not configured.'
-});
-// Checkout/portal return to the admin app billing page (FRONTEND_URL is the public website)
-const billingReturnUrl = (query = '') =>
-  `${process.env.ADMIN_URL || process.env.FRONTEND_URL || 'http://localhost:3011'}/settings/billing${query}`;
-
 // GET /account/profile
 router.get('/profile', asyncHandler(async (req, res) => {
   const [users] = await db.query(
@@ -244,80 +233,6 @@ router.get('/billing/payments/:id', [param('id').isInt({ min: 1 }), validate], a
   res.json({ success: true, data: tx });
 }));
 
-// POST /account/checkout - Create Stripe checkout session
-router.post('/checkout', asyncHandler(async (req, res) => {
-  const tenantId = req.headers['x-tenant-id'];
-  if (!tenantId) return res.status(400).json({ success: false, message: 'X-Tenant-Id header required.' });
-
-  const [ut] = await db.query(
-    'SELECT id FROM rv_user_tenant WHERE user_id = ? AND tenant_id = ? AND is_active = 1',
-    [req.user.id, tenantId]
-  );
-  if (ut.length === 0) return res.status(403).json({ success: false, message: 'Access denied.' });
-
-  const { plan_code, billing_cycle } = req.body;
-  if (!plan_code || !billing_cycle) {
-    return res.status(400).json({ success: false, message: 'plan_code and billing_cycle are required.' });
-  }
-
-  // Look up plan
-  const [plans] = await db.query(
-    'SELECT id, stripe_price_monthly, stripe_price_yearly FROM rv_plan WHERE code = ? AND is_active = 1',
-    [plan_code]
-  );
-  if (plans.length === 0) {
-    return res.status(404).json({ success: false, message: 'Plan not found.' });
-  }
-
-  const plan = plans[0];
-  const priceId = billing_cycle === 'yearly' ? plan.stripe_price_yearly : plan.stripe_price_monthly;
-  if (!priceId) {
-    return res.status(400).json({ success: false, message: 'Stripe price not configured for this plan/cycle.' });
-  }
-
-  if (!isStripeConfigured()) return stripeNotConfigured(res);
-
-  const { createCheckoutSession } = require('../../services/stripeService');
-  const session = await createCheckoutSession(
-    tenantId,
-    priceId,
-    billingReturnUrl('?success=true'),
-    billingReturnUrl('?canceled=true')
-  );
-
-  res.json({ success: true, data: { url: session.url, session_id: session.id } });
-}));
-
-// POST /account/billing-portal - Create Stripe billing portal session
-router.post('/billing-portal', asyncHandler(async (req, res) => {
-  const tenantId = req.headers['x-tenant-id'];
-  if (!tenantId) return res.status(400).json({ success: false, message: 'X-Tenant-Id header required.' });
-
-  const [ut] = await db.query(
-    'SELECT id FROM rv_user_tenant WHERE user_id = ? AND tenant_id = ? AND is_active = 1',
-    [req.user.id, tenantId]
-  );
-  if (ut.length === 0) return res.status(403).json({ success: false, message: 'Access denied.' });
-
-  const [tenants] = await db.query(
-    'SELECT stripe_customer_id FROM rv_tenant WHERE id = ?',
-    [tenantId]
-  );
-  if (tenants.length === 0 || !tenants[0].stripe_customer_id) {
-    return res.status(400).json({ success: false, message: 'No Stripe customer found for this tenant.' });
-  }
-
-  if (!isStripeConfigured()) return stripeNotConfigured(res);
-
-  const { createBillingPortalSession } = require('../../services/stripeService');
-  const session = await createBillingPortalSession(
-    tenants[0].stripe_customer_id,
-    billingReturnUrl()
-  );
-
-  res.json({ success: true, data: { url: session.url } });
-}));
-
 // POST /account/cancel-subscription - Cancel subscription at period end
 router.post('/cancel-subscription', asyncHandler(async (req, res) => {
   const tenantId = req.headers['x-tenant-id'];
@@ -330,31 +245,15 @@ router.post('/cancel-subscription', asyncHandler(async (req, res) => {
   if (ut.length === 0) return res.status(403).json({ success: false, message: 'Access denied.' });
 
   const [subs] = await db.query(
-    `SELECT id, stripe_subscription_id FROM rv_subscription WHERE tenant_id = ? AND status IN ('active', 'past_due') ORDER BY created_at DESC LIMIT 1`,
+    `SELECT id FROM rv_subscription WHERE tenant_id = ? AND status IN ('active', 'past_due') ORDER BY created_at DESC LIMIT 1`,
     [tenantId]
   );
   if (subs.length === 0) {
-    return res.status(400).json({ success: false, message: 'No active Stripe subscription found.' });
-  }
-  if (!subs[0].stripe_subscription_id) {
-    // Paid period by period (Mobile Money / card): nothing to stop at the aggregator, the period simply ends
-    await db.query('UPDATE rv_subscription SET cancel_at_period_end = 1 WHERE id = ?', [subs[0].id]);
-    return res.json({ success: true, message: 'Subscription will be cancelled at end of billing period.' });
+    return res.status(400).json({ success: false, message: 'No active subscription found.' });
   }
 
-  if (!isStripeConfigured()) return stripeNotConfigured(res);
-
-  const Stripe = require('stripe');
-  const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
-  await stripe.subscriptions.update(subs[0].stripe_subscription_id, {
-    cancel_at_period_end: true
-  });
-
-  await db.query(
-    'UPDATE rv_subscription SET cancel_at_period_end = 1 WHERE stripe_subscription_id = ?',
-    [subs[0].stripe_subscription_id]
-  );
-
+  // Paid period by period (Mobile Money / card): nothing to stop at the aggregator, the period simply ends
+  await db.query('UPDATE rv_subscription SET cancel_at_period_end = 1 WHERE id = ?', [subs[0].id]);
   res.json({ success: true, message: 'Subscription will be cancelled at end of billing period.' });
 }));
 

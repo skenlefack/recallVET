@@ -5,7 +5,7 @@ import { api, getToken } from './api'
 // They go through api.send (online-only): a payment request must never be queued offline and replayed.
 
 const MESSAGES = {
-  'No active Stripe subscription found.': 'Aucun abonnement payant actif à annuler.',
+  'No active subscription found.': 'Aucun abonnement payant actif à annuler.',
   'Plan not found.': 'Plan introuvable.'
 }
 

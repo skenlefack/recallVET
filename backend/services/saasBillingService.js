@@ -5,7 +5,6 @@
  *   pay      → rv_saas_invoice (sent) + rv_payment_transaction → success: invoice paid, subscription active
  *              for the invoice period / failure: invoice cancelled (see settleSaasInvoice, called by paymentService)
  *   daily    → renewal reminder before the period end, past_due once it ends, expired after the grace period
- * Subscriptions still billed by Stripe (stripe_subscription_id set) are left to the Stripe webhooks.
  */
 const crypto = require('crypto');
 const db = require('../config/db');
@@ -61,7 +60,7 @@ function periodEnd(start, cycle) {
  * period (even when it is overdue); a first payment, a trial or a plan change starts today.
  */
 function nextPeriod(sub, planId, cycle, today) {
-  const renewing = sub && ['active', 'past_due'].includes(sub.status) && !sub.stripe_subscription_id
+  const renewing = sub && ['active', 'past_due'].includes(sub.status)
     && Number(sub.plan_id) === Number(planId) && sub.billing_cycle === cycle && sub.current_period_end;
   const start = renewing ? addDays(sub.current_period_end, 1) : toDay(today);
   return { start, end: periodEnd(start, cycle), renewing: !!renewing };
@@ -106,10 +105,6 @@ async function startSubscriptionPayment({ tenantId, userId, planCode, billingCyc
       "INSERT INTO rv_subscription (tenant_id, plan_id, status, billing_cycle) VALUES (?, ?, 'expired', ?)", [tenantId, plan.id, billingCycle]);
     sub = await latestSubscription(tenantId);
   }
-  if (sub.stripe_subscription_id && ['active', 'past_due', 'trialing'].includes(sub.status)) {
-    throw new PaymentError('Cet abonnement est encore prélevé par carte via Stripe. Résiliez-le avant de payer par Mobile Money.', 409);
-  }
-
   const today = utcDay(new Date()); // same calendar as CURDATE() on the UTC database
   const period = nextPeriod(sub, plan.id, billingCycle, today);
   const currency = String(plan.currency || 'XAF').toUpperCase();
@@ -182,7 +177,7 @@ async function ownerEmails(tenantId) {
 }
 
 /**
- * Daily job. Returns counts; each step only touches subscriptions paid period by period (no Stripe id).
+ * Daily job. Returns counts.
  */
 async function runDailyBilling() {
   const stats = { reminded: 0, cancelled: 0, pastDue: 0, expired: 0 };
@@ -190,18 +185,18 @@ async function runDailyBilling() {
   // Ended with a scheduled cancellation
   const [cancelled] = await db.query(
     `UPDATE rv_subscription SET status = 'cancelled', end_date = current_period_end
-     WHERE status IN ('active', 'past_due') AND cancel_at_period_end = 1 AND stripe_subscription_id IS NULL
+     WHERE status IN ('active', 'past_due') AND cancel_at_period_end = 1
        AND current_period_end < CURDATE()`);
   stats.cancelled = cancelled.affectedRows;
 
   const [pastDue] = await db.query(
     `UPDATE rv_subscription SET status = 'past_due'
-     WHERE status = 'active' AND stripe_subscription_id IS NULL AND current_period_end < CURDATE()`);
+     WHERE status = 'active' AND current_period_end < CURDATE()`);
   stats.pastDue = pastDue.affectedRows;
 
   const [expired] = await db.query(
     `UPDATE rv_subscription SET status = 'expired', end_date = current_period_end
-     WHERE status = 'past_due' AND stripe_subscription_id IS NULL AND current_period_end < CURDATE() - INTERVAL ? DAY`,
+     WHERE status = 'past_due' AND current_period_end < CURDATE() - INTERVAL ? DAY`,
     [GRACE_DAYS()]);
   stats.expired = expired.affectedRows;
 
@@ -209,7 +204,7 @@ async function runDailyBilling() {
   const [due] = await db.query(
     `SELECT s.id, s.tenant_id, s.current_period_end, p.name_fr AS plan_name, t.name AS tenant_name
      FROM rv_subscription s JOIN rv_plan p ON p.id = s.plan_id JOIN rv_tenant t ON t.id = s.tenant_id
-     WHERE s.status = 'active' AND s.stripe_subscription_id IS NULL AND s.cancel_at_period_end = 0
+     WHERE s.status = 'active' AND s.cancel_at_period_end = 0
        AND s.current_period_end BETWEEN CURDATE() AND CURDATE() + INTERVAL ? DAY
        AND (s.renewal_reminded_for IS NULL OR s.renewal_reminded_for <> s.current_period_end)`,
     [REMINDER_DAYS()]);

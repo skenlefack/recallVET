@@ -39,9 +39,6 @@ app.use(cors({
   credentials: true
 }));
 
-// Stripe webhook (must be before JSON body parser for raw body access)
-app.use('/api/webhooks/stripe', express.raw({ type: 'application/json' }), require('./routes/webhooks/stripe'));
-
 // Inbound SMS / WhatsApp replies to reminders (own body parsers, signature on raw body)
 app.use('/api/webhooks/messaging', require('./routes/webhooks/messaging'));
 

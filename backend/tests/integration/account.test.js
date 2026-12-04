@@ -2,8 +2,6 @@
 process.env.NODE_ENV = 'test';
 process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-jwt-secret-key-that-is-long-enough-32chars';
 process.env.JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET || 'test-jwt-refresh-secret-key-long-enough-32';
-process.env.STRIPE_SECRET_KEY = process.env.STRIPE_SECRET_KEY || 'sk_test_fake';
-process.env.STRIPE_WEBHOOK_SECRET = process.env.STRIPE_WEBHOOK_SECRET || 'whsec_test_fake';
 
 const { generateTestToken, testUser } = require('../helpers');
 
@@ -59,19 +57,10 @@ jest.mock('../../services/invitationService', () => ({
   acceptInvitation: jest.fn()
 }));
 
-// Mock Stripe service (checkout / billing portal)
-jest.mock('../../services/stripeService', () => ({
-  createCustomer: jest.fn(),
-  createCheckoutSession: jest.fn(),
-  createBillingPortalSession: jest.fn(),
-  handleWebhookEvent: jest.fn()
-}));
-
 const request = require('supertest');
 const app = require('../../server');
 const db = require('../../config/db');
 const bcrypt = require('bcryptjs');
-const stripeService = require('../../services/stripeService');
 
 describe('Account Routes', () => {
   let token;
@@ -220,51 +209,4 @@ describe('Account Routes', () => {
   });
 
   // ──────────────────────────────────────────────
-  // POST /api/account/checkout
-  // ──────────────────────────────────────────────
-  describe('POST /api/account/checkout', () => {
-    function mockMembershipAndPlan() {
-      db.query.mockResolvedValueOnce([[testUser]]); // auth
-      db.query.mockResolvedValueOnce([[{ id: 1 }]]); // rv_user_tenant
-      db.query.mockResolvedValueOnce([[{ id: 2, stripe_price_monthly: 'price_m', stripe_price_yearly: 'price_y' }]]); // plan
-    }
-
-    it('returns the Stripe checkout URL and returns to the admin billing page', async () => {
-      process.env.ADMIN_URL = 'https://app.example.test';
-      mockMembershipAndPlan();
-      stripeService.createCheckoutSession.mockResolvedValueOnce({ id: 'cs_1', url: 'https://checkout.stripe.test/cs_1' });
-
-      const res = await request(app)
-        .post('/api/account/checkout')
-        .set('Authorization', 'Bearer ' + token)
-        .set('X-Tenant-Id', '1')
-        .send({ plan_code: 'professional', billing_cycle: 'yearly' });
-
-      expect(res.status).toBe(200);
-      expect(res.body.data.url).toBe('https://checkout.stripe.test/cs_1');
-      expect(stripeService.createCheckoutSession).toHaveBeenCalledWith(
-        '1', 'price_y',
-        'https://app.example.test/settings/billing?success=true',
-        'https://app.example.test/settings/billing?canceled=true'
-      );
-      delete process.env.ADMIN_URL;
-    });
-
-    it('answers 503 STRIPE_NOT_CONFIGURED when no Stripe key is set', async () => {
-      const saved = process.env.STRIPE_SECRET_KEY;
-      delete process.env.STRIPE_SECRET_KEY;
-      mockMembershipAndPlan();
-
-      const res = await request(app)
-        .post('/api/account/checkout')
-        .set('Authorization', 'Bearer ' + token)
-        .set('X-Tenant-Id', '1')
-        .send({ plan_code: 'professional', billing_cycle: 'monthly' });
-
-      process.env.STRIPE_SECRET_KEY = saved;
-      expect(res.status).toBe(503);
-      expect(res.body.code).toBe('STRIPE_NOT_CONFIGURED');
-      expect(stripeService.createCheckoutSession).not.toHaveBeenCalled();
-    });
-  });
 });

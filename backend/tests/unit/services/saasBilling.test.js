@@ -11,7 +11,7 @@ describe('subscription periods', () => {
   });
 
   it('continues after the current period only when renewing the same plan and cycle', () => {
-    const sub = { status: 'active', plan_id: 1, billing_cycle: 'monthly', current_period_end: '2026-12-20', stripe_subscription_id: null };
+    const sub = { status: 'active', plan_id: 1, billing_cycle: 'monthly', current_period_end: '2026-12-20' };
     expect(nextPeriod(sub, 1, 'monthly', '2026-12-04')).toEqual({ start: '2026-12-21', end: '2027-01-20', renewing: true });
     expect(nextPeriod({ ...sub, status: 'past_due', current_period_end: '2026-12-01' }, 1, 'monthly', '2026-12-04').start).toBe('2026-12-02');
     expect(nextPeriod(sub, 2, 'monthly', '2026-12-04').start).toBe('2026-12-04');

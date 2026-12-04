@@ -41,10 +41,8 @@ services:
       SMTP_PASS: ${SMTP_PASS}
       SMTP_FROM: ${SMTP_FROM}
       ENABLE_CRONS: "true"
-      # Billing (Stripe)
-      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
-      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
-      STRIPE_PUBLISHABLE_KEY: ${STRIPE_PUBLISHABLE_KEY:-}
+      # Operational alerts (SMS gateway credit); default SMTP_FROM
+      ALERT_EMAIL: ${ALERT_EMAIL:-}
       # Configurable connectors (Mobile Money, SMS) — see .env.example
       INTEGRATIONS_ENCRYPTION_KEY: ${INTEGRATIONS_ENCRYPTION_KEY:-}
       PUBLIC_API_URL: ${PUBLIC_API_URL:-https://api.recallvet.com}
