@@ -1,0 +1,982 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Guide d'utilisation de RecallVET pour les cliniques vétérinaires : clients, animaux, vaccins et rappels SMS, factures, Mobile Money, pharmacie, élevage.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>Guide clinique RecallVET</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: manuel en deux colonnes — sommaire fixe à gauche, chapitres illustrés à droite ; maquettes d'écran en CSS */
+:root {
+  --bg: #f6f8f6;
+  --paper: #ffffff;
+  --ink: #15241b;
+  --muted: #5b6b61;
+  --line: #dbe3dd;
+  --brand: #1a8b3f;
+  --brand-deep: #0d4f2b;
+  --brand-soft: #e3f2e7;
+  --amber: #b86e00;
+  --amber-soft: #fdf1dc;
+  --red: #c0392b;
+  --red-soft: #fbe6e3;
+  --blue: #2563eb;
+  --blue-soft: #e5edfd;
+  --mock-bg: #eef2ef;
+  --shadow: 0 1px 2px rgba(13,79,43,.06), 0 8px 24px rgba(13,79,43,.07);
+  --f-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Figtree", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1612; --paper: #16201a; --ink: #e4ece6; --muted: #9db0a3; --line: #2a3a30;
+    --brand: #4cc274; --brand-deep: #9be0b2; --brand-soft: #1b3324;
+    --amber: #f0b04d; --amber-soft: #3a2c12; --red: #f07a6c; --red-soft: #3d1d19;
+    --blue: #7ea6ff; --blue-soft: #1a2640; --mock-bg: #1c2821;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1612; --paper: #16201a; --ink: #e4ece6; --muted: #9db0a3; --line: #2a3a30;
+  --brand: #4cc274; --brand-deep: #9be0b2; --brand-soft: #1b3324;
+  --amber: #f0b04d; --amber-soft: #3a2c12; --red: #f07a6c; --red-soft: #3d1d19;
+  --blue: #7ea6ff; --blue-soft: #1a2640; --mock-bg: #1c2821;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { background: var(--bg); color: var(--ink); font: 16px/1.65 var(--f-body); }
+a { color: var(--brand); }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; border-radius: 4px; }
+h1, h2, h3, h4 { font-family: var(--f-display); line-height: 1.15; text-wrap: balance; margin: 0; }
+p { margin: 0; }
+code, kbd { font-family: var(--f-mono); font-size: .86em; background: var(--brand-soft); color: var(--brand-deep); padding: .1em .4em; border-radius: 4px; overflow-wrap: anywhere; }
+
+/* Hero */
+.hero { background: var(--brand-deep); color: #f2faf4; padding-block: 56px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); position: relative; overflow: hidden; }
+:root[data-theme="dark"] .hero { background: #0b2617; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .hero { background: #0b2617; } }
+.hero-in { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); gap: 48px; align-items: center; }
+.brandmark { display: inline-flex; align-items: center; gap: 10px; font-family: var(--f-display); font-weight: 700; font-size: 1.05rem; letter-spacing: .01em; }
+.brandmark svg { width: 34px; height: 34px; }
+.eyebrow { font-family: var(--f-mono); font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; }
+.hero .eyebrow { color: #9be0b2; margin-top: 28px; display: block; }
+.hero h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); font-weight: 800; margin-top: 10px; letter-spacing: -.02em; }
+.hero h1 em { font-style: normal; color: #9be0b2; }
+.hero .lead { font-size: 1.12rem; color: #cfe6d6; margin-top: 18px; max-width: 34em; }
+.hero-meta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+.chip { font-size: .82rem; padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.16); color: #e1f1e6; }
+.hero-art { width: 100%; max-width: 520px; justify-self: end; }
+
+/* Shell */
+.shell { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: 250px minmax(0,1fr); gap: 48px; padding-block: 40px 80px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 20px); align-self: start; max-height: calc(100vh - 40px); overflow-y: auto; font-size: .92rem; }
+.toc .eyebrow { color: var(--muted); display: block; margin-bottom: 10px; }
+.toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; counter-reset: t; }
+.toc li { counter-increment: t; }
+.toc a { display: flex; gap: 10px; padding: 6px 10px; border-radius: 8px; text-decoration: none; color: var(--muted); border-left: 2px solid transparent; }
+.toc a::before { content: counter(t, decimal-leading-zero); font-family: var(--f-mono); font-size: .75rem; padding-top: 3px; color: var(--line); }
+.toc a:hover { background: var(--paper); color: var(--ink); }
+.toc a.on { color: var(--brand-deep); background: var(--brand-soft); border-left-color: var(--brand); font-weight: 600; }
+.toc a.on::before { color: var(--brand); }
+
+main { min-width: 0; display: grid; gap: 64px; }
+section { min-width: 0; display: grid; gap: 22px; }
+.sec-head { display: grid; gap: 8px; border-bottom: 1px solid var(--line); padding-bottom: 16px; }
+.sec-head .eyebrow { color: var(--brand); }
+.sec-head h2 { font-size: clamp(1.6rem, 3vw, 2.1rem); font-weight: 700; letter-spacing: -.01em; }
+.sec-head p { color: var(--muted); font-size: 1.05rem; max-width: 46em; }
+h3 { font-size: 1.25rem; font-weight: 700; margin-top: 8px; }
+.prose { display: grid; gap: 12px; max-width: 46em; }
+.prose ul, .prose ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+
+/* Cards & grids */
+.grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+.grid.two { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 20px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.card h4 { font-size: 1.05rem; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+.card p, .card li { color: var(--muted); font-size: .95rem; }
+.card ul { margin: 0; padding-left: 1.1em; display: grid; gap: 4px; }
+.ico { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; background: var(--brand-soft); color: var(--brand); flex: none; }
+.ico svg { width: 20px; height: 20px; }
+.ico.amber { background: var(--amber-soft); color: var(--amber); }
+.ico.blue { background: var(--blue-soft); color: var(--blue); }
+.ico.red { background: var(--red-soft); color: var(--red); }
+
+/* Steps (vraies séquences) */
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; counter-reset: s; max-width: 46em; }
+.steps > li { counter-increment: s; position: relative; padding: 0 0 22px 52px; }
+.steps > li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 34px; height: 34px; border-radius: 50%; background: var(--brand); color: var(--paper); font-family: var(--f-display); font-weight: 700; display: grid; place-items: center; }
+.steps > li::after { content: ""; position: absolute; left: 16px; top: 38px; bottom: 4px; width: 2px; background: var(--line); }
+.steps > li:last-child { padding-bottom: 0; }
+.steps > li:last-child::after { display: none; }
+.steps strong:first-child { display: block; font-size: 1.02rem; }
+.steps span.d { color: var(--muted); display: block; }
+
+/* Callouts */
+.note { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 14px; padding: 16px 18px; border-radius: 12px; background: var(--blue-soft); max-width: 50em; }
+.note svg { width: 22px; height: 22px; color: var(--blue); margin-top: 2px; }
+.note.tip { background: var(--brand-soft); } .note.tip svg { color: var(--brand); }
+.note.warn { background: var(--amber-soft); } .note.warn svg { color: var(--amber); }
+.note.danger { background: var(--red-soft); } .note.danger svg { color: var(--red); }
+.note b.t { display: block; margin-bottom: 2px; }
+
+/* Tables */
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+table { border-collapse: collapse; width: 100%; font-size: .94rem; }
+th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--f-mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); background: var(--mock-bg); font-weight: 600; }
+tr:last-child td { border-bottom: none; }
+td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Pills (statuts de l'appli) */
+.pill { display: inline-block; font-size: .78rem; font-weight: 600; padding: 2px 10px; border-radius: 999px; white-space: nowrap; }
+.p-green { background: var(--brand-soft); color: var(--brand-deep); }
+.p-blue { background: var(--blue-soft); color: var(--blue); }
+.p-amber { background: var(--amber-soft); color: var(--amber); }
+.p-red { background: var(--red-soft); color: var(--red); }
+.p-grey { background: var(--mock-bg); color: var(--muted); }
+
+/* Maquettes d'écran */
+figure { margin: 0; display: grid; gap: 10px; min-width: 0; }
+figcaption { font-size: .86rem; color: var(--muted); }
+.mock { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--paper); box-shadow: var(--shadow); min-width: 0; }
+.mock-bar { display: flex; align-items: center; gap: 6px; padding: 9px 12px; background: var(--mock-bg); border-bottom: 1px solid var(--line); }
+.mock-bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); display: block; }
+.mock-bar .url { margin-left: 10px; font-family: var(--f-mono); font-size: .72rem; color: var(--muted); background: var(--paper); padding: 3px 10px; border-radius: 6px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; min-width: 0; }
+.mock-body { display: grid; grid-template-columns: 190px minmax(0,1fr); min-height: 260px; }
+.mock-side { background: #10361f; color: #cfe6d6; padding: 14px 10px; display: grid; gap: 2px; align-content: start; font-size: .8rem; }
+.mock-side .lbl { font-family: var(--f-mono); font-size: .62rem; letter-spacing: .12em; color: #7fb592; padding: 10px 8px 4px; }
+.mock-side .it { padding: 6px 8px; border-radius: 6px; display: flex; align-items: center; gap: 8px; position: relative; }
+.mock-side .it.on { background: rgba(155,224,178,.16); color: #fff; font-weight: 600; }
+.mock-main { padding: 16px; display: grid; gap: 12px; align-content: start; min-width: 0; position: relative; }
+.mock-title { font-family: var(--f-display); font-weight: 700; font-size: 1rem; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.mbtn { font-family: var(--f-body); font-size: .74rem; font-weight: 600; padding: 5px 10px; border-radius: 6px; background: var(--brand); color: var(--paper); white-space: nowrap; position: relative; }
+.mbtn.ghost { background: transparent; color: var(--brand); border: 1px solid var(--brand); }
+.mbtn.danger { background: transparent; color: var(--red); border: 1px solid var(--red); }
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
+.tile { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: .7rem; color: var(--muted); }
+.tile b { display: block; font-family: var(--f-display); font-size: 1.15rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+.mrow { display: grid; grid-template-columns: 1.4fr 1fr .9fr .7fr; gap: 8px; align-items: center; font-size: .74rem; padding: 7px 4px; border-bottom: 1px solid var(--line); }
+.mrow.h { font-family: var(--f-mono); font-size: .6rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.mrow span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; min-width: 0; }
+.msearch { border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; font-size: .74rem; color: var(--muted); position: relative; }
+.mfield { display: grid; gap: 3px; font-size: .72rem; color: var(--muted); }
+.mfield div { border: 1px solid var(--line); border-radius: 6px; padding: 6px 9px; color: var(--ink); font-size: .76rem; background: var(--bg); }
+/* Pastilles numérotées sur les maquettes */
+.pin { position: absolute; width: 22px; height: 22px; border-radius: 50%; background: var(--amber); color: #fff; font: 700 .72rem/22px var(--f-body); text-align: center; box-shadow: 0 0 0 3px var(--paper); z-index: 2; }
+.legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: .92rem; }
+.legend li { display: grid; grid-template-columns: 22px minmax(0,1fr); gap: 10px; align-items: start; }
+.legend li b.n { width: 22px; height: 22px; border-radius: 50%; background: var(--amber); color: #fff; font-size: .72rem; display: grid; place-items: center; margin-top: 1px; }
+.fig-split { display: grid; grid-template-columns: minmax(0,1.35fr) minmax(0,1fr); gap: 24px; align-items: start; }
+
+/* Cycle de vie */
+.flow { display: flex; align-items: stretch; gap: 0; overflow-x: auto; padding: 4px 2px 8px; }
+.flow .st { flex: 1 0 150px; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: grid; gap: 6px; align-content: start; font-size: .88rem; color: var(--muted); }
+.flow .st .pill { justify-self: start; }
+.flow .arr { flex: 0 0 34px; display: grid; place-items: center; color: var(--muted); font-size: .7rem; text-align: center; }
+.flow .arr svg { width: 26px; height: 26px; }
+
+/* Journée */
+.day { position: relative; display: grid; gap: 14px; padding-left: 26px; max-width: 46em; }
+.day::before { content: ""; position: absolute; left: 7px; top: 6px; bottom: 6px; width: 2px; background: linear-gradient(var(--brand), var(--amber)); }
+.day .ev { position: relative; display: grid; grid-template-columns: 92px minmax(0,1fr); gap: 14px; }
+.day .ev::before { content: ""; position: absolute; left: -24px; top: 6px; width: 12px; height: 12px; border-radius: 50%; background: var(--paper); border: 3px solid var(--brand); }
+.day .ev time { font-family: var(--f-mono); font-weight: 600; color: var(--brand-deep); font-size: .88rem; }
+.day .ev div { color: var(--muted); font-size: .95rem; }
+.day .ev div b { color: var(--ink); }
+
+/* Fiches réflexes */
+details.fiche { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; }
+details.fiche summary { cursor: pointer; list-style: none; padding: 16px 18px; display: flex; gap: 12px; align-items: center; font-weight: 600; }
+details.fiche summary::-webkit-details-marker { display: none; }
+details.fiche summary::after { content: "+"; margin-left: auto; font-family: var(--f-mono); font-size: 1.2rem; color: var(--brand); }
+details.fiche[open] summary::after { content: "−"; }
+details.fiche .in { padding: 0 18px 18px 68px; display: grid; gap: 12px; }
+details.fiche .in ol { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
+
+.cascade { display: grid; gap: 8px; max-width: 46em; }
+.cascade div { display: grid; grid-template-columns: 34px minmax(0,1fr); gap: 12px; align-items: center; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; font-size: .94rem; }
+.cascade div:nth-child(2) { margin-left: 22px; } .cascade div:nth-child(3) { margin-left: 44px; }
+.cascade b.k { font-family: var(--f-display); font-size: 1.1rem; color: var(--brand); text-align: center; }
+
+dl.gloss { display: grid; grid-template-columns: minmax(140px, max-content) minmax(0,1fr); gap: 10px 22px; margin: 0; max-width: 50em; }
+dl.gloss dt { font-weight: 700; }
+dl.gloss dd { margin: 0; color: var(--muted); }
+
+footer { text-align: center; color: var(--muted); font-size: .85rem; padding-block: 28px 44px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); border-top: 1px solid var(--line); }
+
+@media (max-width: 960px) {
+  .shell { grid-template-columns: minmax(0,1fr); gap: 28px; }
+  .toc { position: static; max-height: none; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+  .toc ol { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+  .hero-in { grid-template-columns: minmax(0,1fr); gap: 28px; }
+  .hero-art { justify-self: center; }
+  .fig-split { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 600px) {
+  .mock-body { grid-template-columns: minmax(0,1fr); }
+  .mock-side { display: none; }
+  .tiles { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  details.fiche .in { padding-left: 18px; }
+  dl.gloss { grid-template-columns: minmax(0,1fr); gap: 2px; }
+  dl.gloss dd { margin-bottom: 10px; }
+  .day .ev { grid-template-columns: minmax(0,1fr); gap: 2px; }
+  .cascade div:nth-child(2), .cascade div:nth-child(3) { margin-left: 0; }
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6M12 7.5v.01" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v4M12 17v.01" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-reply" viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4V5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-plug" viewBox="0 0 24 24"><path d="M9 2v5M15 2v5M6 7h12v4a6 6 0 0 1-12 0V7ZM12 17v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-clinic" viewBox="0 0 24 24"><path d="M3 21V8l9-5 9 5v13H3Z M10 12h4M12 10v4M9 21v-4h6v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-sms" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 18h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.7 3 2 3 .8 3 2-1.3 2-3 2c-1.4 0-2.5-.6-3-1.5M12 6v2M12 16v2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="m3 7 9 6 9-6" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M14 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-tool" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4 2.5-2.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="paw" viewBox="0 0 100 100"><ellipse cx="50" cy="62" rx="17" ry="15"/><ellipse cx="30" cy="38" rx="9" ry="11" transform="rotate(-15 30 38)"/><ellipse cx="70" cy="38" rx="9" ry="11" transform="rotate(15 70 38)"/><ellipse cx="17" cy="56" rx="7.5" ry="9.5" transform="rotate(-30 17 56)"/><ellipse cx="83" cy="56" rx="7.5" ry="9.5" transform="rotate(30 83 56)"/></symbol>
+  </defs>
+</svg>
+
+<style>
+/* Compléments propres au guide clinique */
+.phone { width: 230px; max-width: 100%; border-radius: 30px; padding: 12px; background: #13221a; box-shadow: var(--shadow); justify-self: center; }
+.phone .scr { background: #f3f5f3; border-radius: 20px; padding: 14px 12px 18px; display: grid; gap: 10px; min-height: 300px; align-content: start; color: #15241b; }
+.phone .who { text-align: center; font-size: .72rem; color: #5b6b61; }
+.phone .who b { display: block; font-size: .9rem; color: #15241b; }
+.bub { background: #ffffff; border-radius: 14px 14px 14px 4px; padding: 9px 11px; font-size: .78rem; line-height: 1.45; box-shadow: 0 1px 1px rgba(0,0,0,.06); max-width: 92%; }
+.bub.me { background: #1a8b3f; color: #fff; border-radius: 14px 14px 4px 14px; justify-self: end; }
+.bub small { display: block; font-size: .62rem; opacity: .65; margin-top: 3px; }
+.cycle { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; counter-reset: c; }
+.cycle .cs { counter-increment: c; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: grid; gap: 6px; align-content: start; position: relative; }
+.cycle .cs::before { content: counter(c); font-family: var(--f-display); font-weight: 800; font-size: 1.6rem; color: var(--brand); line-height: 1; }
+.cycle .cs b { font-size: .98rem; }
+.cycle .cs span { color: var(--muted); font-size: .88rem; }
+.modal { border: 1px solid var(--line); border-radius: 14px; background: var(--paper); box-shadow: var(--shadow); overflow: hidden; }
+.modal-h { padding: 12px 16px; border-bottom: 1px solid var(--line); font-family: var(--f-display); font-weight: 700; font-size: .95rem; display: flex; justify-content: space-between; gap: 8px; }
+.modal-b { padding: 16px; display: grid; gap: 10px; position: relative; }
+.modal-f { padding: 12px 16px; border-top: 1px solid var(--line); display: flex; justify-content: flex-end; gap: 8px; }
+.status-line { display: flex; align-items: center; gap: 8px; font-size: .76rem; padding: 8px 10px; border-radius: 8px; background: var(--amber-soft); color: var(--amber); font-weight: 600; }
+.status-line i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; display: block; }
+.badge-plan { font-family: var(--f-mono); font-size: .68rem; letter-spacing: .06em; padding: 3px 8px; border-radius: 6px; background: var(--amber-soft); color: var(--amber); font-weight: 600; white-space: nowrap; }
+.check { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-width: 46em; }
+.check li { display: grid; grid-template-columns: 24px minmax(0,1fr); gap: 10px; align-items: start; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; }
+.check li::before { content: ""; width: 18px; height: 18px; border: 2px solid var(--brand); border-radius: 5px; margin-top: 3px; }
+.yes { color: var(--brand); font-weight: 700; text-align: center; }
+.no { color: var(--line); text-align: center; }
+@media (max-width: 760px) { .cycle { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+@media (max-width: 420px) { .cycle { grid-template-columns: minmax(0,1fr); } }
+</style>
+
+<header class="hero">
+  <div class="hero-in">
+    <div>
+      <span class="brandmark"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#1a8b3f"/><use href="#paw" fill="#fff" transform="translate(14 10) scale(.72)"/></svg>RecallVET</span>
+      <span class="eyebrow">Guide d'utilisation pour les cliniques</span>
+      <h1>Votre clinique, <em>pas à pas</em></h1>
+      <p class="lead">Clients, animaux, rendez-vous, vaccins, rappels SMS, factures, paiement Mobile Money, pharmacie, élevage : chaque écran expliqué simplement, pour que toute l'équipe, de l'accueil au vétérinaire, s'en serve dès le premier jour.</p>
+      <div class="hero-meta">
+        <span class="chip">Version 1.0 · décembre 2026</span>
+        <span class="chip">Pour toute l'équipe</span>
+        <span class="chip">app.recallvet.com</span>
+      </div>
+    </div>
+    <svg class="hero-art" viewBox="0 0 520 400" role="img" aria-label="Illustration : un rappel de vaccin envoyé par SMS au propriétaire d'un chien, qui répond OUI">
+      <circle cx="210" cy="210" r="150" fill="#13442a"/>
+      <circle cx="210" cy="210" r="182" fill="none" stroke="#9be0b2" stroke-opacity=".15" stroke-width="1.5"/>
+      <!-- Chien stylisé -->
+      <g transform="translate(110 120)">
+        <path d="M60 210 C 40 150, 50 110, 95 100 L 150 100 C 195 108, 210 150, 190 210 Z" fill="#e8c9a0"/>
+        <ellipse cx="122" cy="80" rx="62" ry="58" fill="#f0d5ae"/>
+        <path d="M66 50 C 40 40, 28 95, 52 120 C 66 105, 72 80, 72 62 Z" fill="#b8875a"/>
+        <path d="M178 50 C 204 40, 216 95, 192 120 C 178 105, 172 80, 172 62 Z" fill="#b8875a"/>
+        <ellipse cx="100" cy="76" rx="7" ry="9" fill="#15241b"/>
+        <ellipse cx="144" cy="76" rx="7" ry="9" fill="#15241b"/>
+        <ellipse cx="122" cy="104" rx="15" ry="11" fill="#15241b"/>
+        <path d="M122 115 v 10 M108 128 q 14 10 28 0" stroke="#15241b" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <rect x="88" y="146" width="68" height="12" rx="6" fill="#1a8b3f"/>
+        <circle cx="122" cy="164" r="9" fill="#f0b04d"/>
+      </g>
+      <!-- Téléphone -->
+      <g transform="translate(330 70)">
+        <rect width="150" height="270" rx="24" fill="#0b1f14" stroke="#2f7a4c" stroke-width="2"/>
+        <rect x="10" y="14" width="130" height="242" rx="16" fill="#f3f5f3"/>
+        <text x="75" y="38" text-anchor="middle" font-family="Figtree, sans-serif" font-size="10" font-weight="700" fill="#15241b">RecallVET</text>
+        <rect x="18" y="50" width="110" height="78" rx="10" fill="#ffffff"/>
+        <g font-family="Figtree, sans-serif" font-size="8.5" fill="#15241b">
+          <text x="26" y="66">Clinique Akwa : rappel</text>
+          <text x="26" y="78">du vaccin rage de Rex</text>
+          <text x="26" y="90">le 12/12. Répondez OUI</text>
+          <text x="26" y="102">pour prendre RDV.</text>
+        </g>
+        <text x="26" y="120" font-family="Figtree, sans-serif" font-size="7" fill="#5b6b61">08:30</text>
+        <rect x="70" y="140" width="58" height="26" rx="10" fill="#1a8b3f"/>
+        <text x="99" y="157" text-anchor="middle" font-family="Figtree, sans-serif" font-size="10" font-weight="700" fill="#fff">OUI</text>
+        <rect x="18" y="178" width="110" height="34" rx="10" fill="#e3f2e7"/>
+        <text x="26" y="193" font-family="Figtree, sans-serif" font-size="8" fill="#0d4f2b" font-weight="600">✓ RDV confirmé</text>
+        <text x="26" y="204" font-family="Figtree, sans-serif" font-size="7" fill="#0d4f2b">la clinique est prévenue</text>
+      </g>
+      <path d="M300 150 C 315 140, 320 130, 328 128" stroke="#9be0b2" stroke-width="2" stroke-dasharray="4 5" fill="none"/>
+      <circle cx="76" cy="96" r="6" fill="#f0b04d"/>
+      <circle cx="300" cy="350" r="4" fill="#9be0b2"/>
+    </svg>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="toc" aria-label="Sommaire">
+    <span class="eyebrow">Sommaire</span>
+    <ol>
+      <li><a href="#bienvenue">Bienvenue</a></li>
+      <li><a href="#demarrer">Démarrer</a></li>
+      <li><a href="#reperes">Se repérer</a></li>
+      <li><a href="#roles">Qui peut faire quoi</a></li>
+      <li><a href="#clients">Clients et animaux</a></li>
+      <li><a href="#rdv">Rendez-vous</a></li>
+      <li><a href="#consultations">Consultations</a></li>
+      <li><a href="#vaccins">Vaccins et rappels</a></li>
+      <li><a href="#soins">Labo, hospitalisation, chirurgie</a></li>
+      <li><a href="#factures">Factures et paiements</a></li>
+      <li><a href="#agregateur">Votre agrégateur Mobile Money</a></li>
+      <li><a href="#sms">Votre passerelle SMS</a></li>
+      <li><a href="#pharmacie">Pharmacie</a></li>
+      <li><a href="#elevage">Élevage</a></li>
+      <li><a href="#pilotage">Tableaux de bord</a></li>
+      <li><a href="#parametres">Paramètres</a></li>
+      <li><a href="#abonnement">Abonnement</a></li>
+      <li><a href="#mobile">Hors connexion et mobile</a></li>
+      <li><a href="#faq">Questions fréquentes</a></li>
+      <li><a href="#glossaire">Glossaire</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <!-- 1 -->
+    <section id="bienvenue">
+      <div class="sec-head">
+        <span class="eyebrow">Chapitre 1</span>
+        <h2>Bienvenue dans RecallVET</h2>
+        <p>RecallVET tient le dossier de chaque animal et prévient ses propriétaires au bon moment. Moins d'oublis de vaccins, plus de visites, et une caisse qui encaisse aussi le Mobile Money.</p>
+      </div>
+      <div class="cycle">
+        <div class="cs"><b>Enregistrez</b><span>le client, puis son animal.</span></div>
+        <div class="cs"><b>Soignez</b><span>rendez-vous, consultation, vaccin avec sa date de rappel.</span></div>
+        <div class="cs"><b>Laissez faire</b><span>RecallVET envoie le rappel par SMS, WhatsApp ou e-mail.</span></div>
+        <div class="cs"><b>Encaissez</b><span>facture, puis espèces, carte ou Mobile Money sur votre compte.</span></div>
+      </div>
+      <div class="note tip"><svg><use href="#i-bulb"/></svg><div><b class="t">Si vous ne retenez qu'une chose</b>Remplissez toujours la date de <b>« Prochain rappel »</b> quand vous faites un vaccin, et le <b>téléphone du client avec l'indicatif +237</b>. C'est ce qui permet à RecallVET de rappeler vos clients à votre place.</div></div>
+    </section>
+
+    <!-- 2 -->
+    <section id="demarrer">
+      <div class="sec-head">
+        <span class="eyebrow">Chapitre 2</span>
+        <h2>Démarrer</h2>
+        <p>Créer le compte de la clinique, se connecter, faire venir l'équipe.</p>
+      </div>
+      <h3>Créer le compte de votre clinique</h3>
+      <div class="fig-split">
+        <ol class="steps">
+          <li><strong>Ouvrez app.recallvet.com/register</strong><span class="d">Ou cliquez sur « Essai gratuit » sur www.recallvet.com.</span></li>
+          <li><strong>Remplissez le formulaire « Créer un compte »</strong><span class="d">Prénom, nom, e-mail, téléphone, nom du cabinet, type de pratique (Clinique vétérinaire, Pharmacie vétérinaire, Cabinet rural / Élevage ou Mixte), puis un mot de passe d'au moins 8 caractères.</span></li>
+          <li><strong>Cliquez sur « Démarrer l'essai gratuit »</strong><span class="d">Vous êtes connecté tout de suite, comme <b>Propriétaire</b>. Votre essai de 14 jours sur le plan Professionnel commence, avec toutes les fonctionnalités.</span></li>
+        </ol>
+        <figure>
+          <div class="mock">
+            <div class="mock-bar"><i></i><i></i><i></i><span class="url">app.recallvet.com/register</span></div>
+            <div class="mock-main" style="padding:20px 24px">
+              <div class="mock-title" style="justify-content:center;flex-direction:column;gap:2px">Créer un compte<span style="font-family:var(--f-body);font-weight:400;font-size:.72rem;color:var(--muted)">Essai gratuit de 14 jours - Toutes fonctionnalités</span></div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div class="mfield">Prénom *<div>Aïcha</div></div><div class="mfield">Nom *<div>Ngo Mballa</div></div></div>
+              <div class="mfield">Nom du cabinet / clinique<div>Clinique vétérinaire d'Akwa</div></div>
+              <div class="mfield">Type de pratique<div>Clinique vétérinaire</div></div>
+              <span class="mbtn" style="text-align:center;padding:8px">Démarrer l'essai gratuit</span>
+            </div>
+          </div>
+          <figcaption>Exemple de saisie à l'inscription.</figcaption>
+        </figure>
+      </div>
+      <div class="note"><svg><use href="#i-info"/></svg><div><b class="t">Déjà prêt à l'emploi</b>L'inscription crée aussi votre établissement (devise XAF), un « Site principal » et un emplacement « Stock principal ». Vous recevez un e-mail de bienvenue.</div></div>
+
+      <h3>Se connecter et retrouver son mot de passe</h3>
+      <div class="grid two">
+        <div class="card"><h4><span class="ico"><svg><use href="#i-shield"/></svg></span>Connexion</h4><p>app.recallvet.com, puis « Email », « Mot de passe » et « Se connecter ». Après 5 erreurs, le compte est bloqué 15 minutes. Vous restez connecté plusieurs jours tant que vous utilisez l'application.</p></div>
+        <div class="card"><h4><span class="ico blue"><svg><use href="#i-mail"/></svg></span>Mot de passe oublié</h4><p>Cliquez sur « Mot de passe oublié ? », saisissez votre e-mail, puis « Envoyer le lien ». Le lien reçu est valable <b>1 heure</b>. Après le changement, toutes vos sessions ouvertes sont déconnectées.</p></div>
+      </div>
+
+      <h3>Faire venir votre équipe</h3>
+      <ol class="steps">
+        <li><strong>Paramètres › Utilisateurs</strong><span class="d">Cliquez sur « Inviter un utilisateur ».</span></li>
+        <li><strong>E-mail et rôle</strong><span class="d">Choisissez le rôle selon le poste : Vétérinaire, Assistant(e), Réceptionniste, Pharmacien(ne)… (voir le chapitre 4). Puis cliquez sur « Envoyer l'invitation ».</span></li>
+        <li><strong>La personne reçoit un e-mail</strong><span class="d">Elle clique sur le lien, saisit son prénom, son nom et un mot de passe, puis « Accepter et rejoindre ». Le lien est valable <b>7 jours</b>.</span></li>
+      </ol>
+
+      <h3>Votre première semaine</h3>
+      <ul class="check">
+        <li><span>Compléter <b>Paramètres › Établissement</b> : logo, téléphone, adresse, langue des SMS.</span></li>
+        <li><span>Inviter l'équipe, chacun avec le bon rôle.</span></li>
+        <li><span>Importer vos clients et vos animaux existants depuis un fichier CSV (chapitre 5).</span></li>
+        <li><span>Vérifier que les téléphones des clients commencent par <b>+237</b>.</span></li>
+        <li><span>Saisir les vaccins récents avec leur date de prochain rappel.</span></li>
+        <li><span>Brancher votre agrégateur Mobile Money (chapitre 11).</span></li>
+        <li><span>Payer votre abonnement avant la fin de l'essai (chapitre 17).</span></li>
+      </ul>
+    </section>
+
+    <!-- 3 -->
+    <section id="reperes">
+      <div class="sec-head">
+        <span class="eyebrow">Chapitre 3</span>
+        <h2>Se repérer dans l'écran</h2>
+        <p>Un menu à gauche, une barre d'outils en haut, votre travail au centre.</p>
+      </div>
+      <figure>
+        <div class="mock">
+          <div class="mock-bar"><i></i><i></i><i></i><span class="url">app.recallvet.com/dashboard</span></div>
+          <div class="mock-body">
+            <div class="mock-side" style="position:relative">
+              <span class="pin" style="right:8px;top:8px">1</span>
+              <span class="lbl">PRINCIPAL</span>
+              <span class="it on">Tableau de bord</span>
+              <span class="it">Analytiques</span>
+              <span class="lbl">CLINIQUE</span>
+              <span class="it">Clients</span>
+              <span class="it">Animaux</span>
+              <span class="it">Rendez-vous</span>
+              <span class="it">Vaccinations</span>
+              <span class="it">Rappels</span>
+              <span class="it">Factures</span>
+              <span class="lbl">PHARMACIE · ÉLEVAGE</span>
+              <span class="it">…</span>
+              <span class="lbl">PARAMÈTRES</span>
+              <span class="it">Établissement</span>
+            </div>
+            <div class="mock-main">
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                <div class="msearch" style="flex:1;min-width:140px">Rechercher... (Ctrl+K)<span class="pin" style="right:-8px;top:-10px">2</span></div>
+                <span class="mbtn ghost" style="position:relative">🔔<span class="pin" style="right:-10px;top:-12px">3</span></span>
+                <span class="mbtn ghost" style="position:relative">FR<span class="pin" style="right:-10px;top:-12px">4</span></span>
+                <span class="mbtn ghost" style="position:relative">AN<span class="pin" style="right:-10px;top:-12px">5</span></span>
+              </div>
+              <div class="mock-title">Bonjour, Aïcha !</div>
+              <div class="tiles" style="position:relative">
+                <span class="pin" style="left:-8px;top:-10px">6</span>
+                <div class="tile"><b>1 284</b>Clients</div>
+                <div class="tile"><b>2 031</b>Animaux</div>
+                <div class="tile"><b>14</b>Rendez-vous</div>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;position:relative">
+                <span class="pin" style="left:-8px;top:-10px">7</span>
+                <span class="mbtn">Nouveau client</span><span class="mbtn">Nouvel animal</span><span class="mbtn">Nouveau RDV</span><span class="mbtn">Nouvelle consultation</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <figcaption>Le tableau de bord (exemple fictif).</figcaption>
+      </figure>
+      <ul class="legend">
+        <li><b class="n">1</b><span><b>Le menu</b>, rangé en sections : Principal, Clinique, Élevage, Pharmacie, Paramètres.</span></li>
+        <li><b class="n">2</b><span><b>La recherche</b> trouve un animal, un client ou un produit depuis n'importe quelle page. Raccourci clavier : <kbd>Ctrl</kbd> + <kbd>K</kbd>.</span></li>
+        <li><b class="n">3</b><span><b>La cloche</b> des notifications : rendez-vous, stock bas, paiement reçu, réponse d'un client…</span></li>
+        <li><b class="n">4</b><span><b>La langue</b> de l'écran : Français, English, Português, العربية, Español, Kiswahili.</span></li>
+        <li><b class="n">5</b><span><b>Votre menu</b> : Profil, Abonnement, Établissement, Déconnexion. Si vous travaillez dans plusieurs établissements, un bouton « Changer d'établissement » apparaît aussi en haut.</span></li>
+        <li><b class="n">6</b><span><b>Les compteurs</b> : un clic ouvre la liste correspondante.</span></li>
+        <li><b class="n">7</b><span><b>Les actions rapides</b> pour les tâches les plus courantes.</span></li>
+      </ul>
+      <div class="note"><svg><use href="#i-info"/></svg><div><b class="t">Habitudes communes à toutes les listes</b>« Nouveau » pour créer, l'œil « Voir » pour ouvrir le détail sur le côté, le crayon « Modifier » pour corriger. Dans un formulaire, « Enregistrer » valide et « Annuler » abandonne. Le fil d'Ariane en haut (« Accueil › Clinique › … ») permet de revenir en arrière.</div></div>
+    </section>
+
+    <!-- 4 -->
+    <section id="roles">
+      <div class="sec-head">
+        <span class="eyebrow">Chapitre 4</span>
+        <h2>Qui peut faire quoi</h2>
+        <p>Chaque membre a un rôle. Le rôle décide des actions sensibles ; tout le reste (clients, animaux, rendez-vous, factures…) est ouvert à toute l'équipe.</p>
+      </div>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Action</th><th>Propriétaire</th><th>Admin.</th><th>Vétérinaire</th><th>Pharmacien</th><th>Assistant · Réception</th></tr></thead>
+          <tbody>
+            <tr><td>Réglages de l'établissement, intégrations, équipe, paiement de l'abonnement</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">—</td><td class="no">—</td><td class="no">—</td></tr>
+            <tr><td>Importer des clients ou des animaux, archiver un client</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">—</td><td class="no">—</td><td class="no">—</td></tr>
+            <tr><td>Rédiger une ordonnance, signer une consultation</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">—</td><td class="no">—</td></tr>
+            <tr><td>Données de référence (espèces, races, maladies…)</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">—</td><td class="no">—</td></tr>
+            <tr><td>Gérer produits, fournisseurs, commandes et stock</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">—</td><td class="yes">✓</td><td class="no">—</td></tr>
+            <tr><td>Délivrer sur ordonnance</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">—</td></tr>
+            <tr><td>Vente au comptoir, demande Mobile Money sur une facture</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+            <tr><td>Annuler une vente</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">—</td><td class="yes">✓</td><td class="no">—</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note warn"><svg><use href="#i-warn"/></svg><div><b class="t">Tout le monde voit le même menu</b>Une rubrique peut apparaître sans que votre rôle permette de l'utiliser. Dans ce cas, le message « Action non autorisée pour votre rôle » s'affiche : demandez au propriétaire ou à un administrateur.</div></div>
+      <p class="prose" style="color:var(--muted)">Le <b>Propriétaire</b> est la personne qui a créé le compte. Son rôle ne peut pas être changé et il ne peut pas être retiré de l'équipe. Personne ne peut modifier son propre rôle.</p>
+    </section>
+
+    <!-- 5 -->
+    <section id="clients">
+      <div class="sec-head">
+        <span class="eyebrow">Chapitre 5</span>
+        <h2>Clients et animaux</h2>
+        <p>Le client est le propriétaire ; l'animal est votre patient. Créez toujours le client d'abord.</p>
+      </div>
+      <h3>Créer un client</h3>
+      <ol class="steps">
+        <li><strong>Clinique › Clients › « Nouveau »</strong><span class="d">Ou « Nouveau client » sur le tableau de bord.</span></li>
+        <li><strong>Identité</strong><span class="d">Type de client (Individu, Entreprise, Coopérative…), nom d'affichage, prénom, nom.</span></li>
+        <li><strong>Contact</strong><span class="d">« Téléphone principal », « WhatsApp » et « Email ». C'est par là que partiront les rappels.</span></li>
+        <li><strong>Adresse et position GPS</strong><span class="d">Facultatif mais utile : le client apparaîtra sur la « Carte clients », avec un bouton « Itinéraire ».</span></li>
+        <li><strong>Consentement, puis « Enregistrer »</strong><span class="d">Cochez « Consentement au traitement des données personnelles » quand le client l'a donné.</span></li>
+      </ol>
+      <div class="note danger"><svg><use href="#i-warn"/></svg><div><b class="t">Le bon format de téléphone</b>Écrivez toujours le numéro en entier avec l'indicatif : <code>+237 6 77 12 34 56</code>. Un numéro camerounais doit avoir 9 chiffres après +237, en commençant par 6 ou 2. Sinon le SMS de rappel ne peut pas partir.</div></div>
+
+      <h3>Ajouter un animal</h3>
+      <div class="prose"><p>Clinique › Animaux › « Nouveau ». Cherchez le propriétaire dans « Rechercher le propriétaire », puis renseignez le nom, l'espèce, la race, le sexe, la date de naissance, le poids, la couleur et le numéro de puce. Le plan Starter est limité à 500 animaux vivants.</p></div>
+
+      <h3>Importer vos fichiers existants</h3>
+      <div class="grid two">
+        <div class="card"><h4><span class="ico"><svg><use href="#i-clinic"/></svg></span>Importer des clients</h4><p>Clients › « Importer ». Téléchargez d'abord le modèle (« Télécharger le modèle CSV »), remplissez-le, puis envoyez-le. Fichier CSV en UTF-8, 5 Mo maximum. Seule la colonne <code>display_name</code> (le nom) est obligatoire.</p></div>
+        <div class="card"><h4><span class="ico blue"><svg><use href="#i-clinic"/></svg></span>Importer des animaux</h4><p>Animaux › « Importer ». Colonnes obligatoires : <code>species_code</code> (espèce) et <code>owner_code</code>, le code client du propriétaire (par exemple CLI-CM-00001). Importez donc les clients avant les animaux.</p></div>
+      </div>
+      <div class="note"><svg><use href="#i-info"/></svg><div><b class="t">Supprimer un client = l'archiver</b>Le bouton « Supprimer » archive le client : il disparaît de la liste, mais ses animaux et ses factures sont conservés. Cochez « Clients archivés » pour le retrouver. « Exporter » télécharge la liste au format CSV.</div></div>
+    </section>
+
+    <!-- 6 -->
+    <section id="rdv">
+      <div class="sec-head">
+        <span class="eyebrow">Chapitre 6</span>
+        <h2>Rendez-vous et calendrier</h2>
+        <p>De la prise de rendez-vous jusqu'à la consultation.</p>
+      </div>
+      <div class="flow" role="img" aria-label="Planifié, Arrivé, En cours, Terminé">
+        <div class="st"><span class="pill p-blue">Planifié</span>Le rendez-vous est pris. Le vétérinaire est notifié.</div>
+        <div class="arr"><svg><use href="#i-arrow"/></svg>Check-in</div>
+        <div class="st"><span class="pill p-amber">Arrivé</span>L'animal est en salle d'attente.</div>
+        <div class="arr"><svg><use href="#i-arrow"/></svg>Convertir</div>
+        <div class="st"><span class="pill p-amber">En cours</span>« Convertir en consultation » ouvre la consultation.</div>
+        <div class="arr"><svg><use href="#i-arrow"/></svg>fin</div>
+        <div class="st"><span class="pill p-green">Terminé</span>Le dossier est à jour.</div>
+      </div>
+      <div class="prose">
+        <p><b>Créer :</b> Clinique › Rendez-vous › « Nouveau », ou cliquez sur un jour du <b>Calendrier</b>. Cherchez l'animal (le propriétaire se remplit seul), choisissez le vétérinaire, la date, les heures, le type (Consultation, Vaccination, Chirurgie, Suivi, Toilettage…), l'urgence et le motif.</p>
+        <p><b>Imprévus :</b> « Absent » si le client ne vient pas ; « Annuler le RDV » prévient le vétérinaire. Dans le calendrier, faites glisser un rendez-vous pour le déplacer. Le filtre « Tous les vétérinaires » affiche l'agenda d'une seule personne.</p>
+      </div>
+      <div class="note"><svg><use href="#i-info"/></svg><div><b class="t">Rappel la veille</b>Le SMS de rappel la veille d'un rendez-vous se demande depuis l'application mobile RecallVET, en cochant la case de rappel sur le rendez-vous. Il part à 8 h le jour précédent. Le client peut répondre OUI pour confirmer.</div></div>
+    </section>
+
+    <!-- 7 -->
+    <section id="consultations">
+      <div class="sec-head">
+        <span class="eyebrow">Chapitre 7</span>
+        <h2>Consultations</h2>
+        <p>Le compte rendu médical de chaque visite.</p>
+      </div>
+      <div class="grid">
+        <div class="card"><h4><span class="ico"><svg><use href="#i-eye"/></svg></span>Signes vitaux</h4><p>Température (°C), fréquence cardiaque, fréquence respiratoire, poids.</p></div>
+        <div class="card"><h4><span class="ico blue"><svg><use href="#i-reply"/></svg></span>Examen clinique</h4><p>Constatations, diagnostic, plan de traitement. Cases « Ordonnance », « Hospitalisation » ou « Chirurgie nécessaire ».</p></div>
+        <div class="card"><h4><span class="ico amber"><svg><use href="#i-bulb"/></svg></span>Aide au diagnostic IA</h4><p>Cochez les signes observés : RecallVET suggère des diagnostics avec leur niveau de confiance. « Utiliser ce diagnostic » le recopie. C'est une aide : le jugement du vétérinaire prime.</p></div>
+        <div class="card"><h4><span class="ico"><svg><use href="#i-shield"/></svg></span>Suivi et pièces jointes</h4><p>Statut du cas (Ouvert, Surveillance, Résolu, Référé, Décédé), date de suivi, fichiers jusqu'à 5 Mo.</p></div>
+      </div>
+      <div class="note warn"><svg><use href="#i-warn"/></svg><div><b class="t">« Enregistrer et signer » est définitif</b>Une consultation signée ne peut plus être modifiée. Seuls les vétérinaires, les administrateurs et le propriétaire peuvent signer. Tant que vous n'avez pas fini, utilisez « Enregistrer » : la consultation reste en Brouillon ou En cours.</div></div>
+    </section>
+
+    <!-- 8 -->
+    <section id="vaccins">
+      <div class="sec-head">
+        <span class="eyebrow">Chapitre 8</span>
+        <h2>Vaccins et rappels automatiques</h2>
+        <p>Le cœur de RecallVET : chaque vaccin bien saisi devient un rappel qui part tout seul.</p>
+      </div>
+      <div class="fig-split">
+        <ol class="steps">
+          <li><strong>Clinique › Vaccinations › « Nouveau »</strong><span class="d">Patient, nom du vaccin, fabricant, numéro de lot, date, dose, voie d'administration.</span></li>
+          <li><strong>Remplissez « Prochain rappel »</strong><span class="d">La date du prochain vaccin. <b>Sans cette date, aucun rappel ne part.</b></span></li>
+          <li><strong>Enregistrez</strong><span class="d">En modification, le bouton « Certificat » produit le certificat de vaccination en PDF, à remettre au client.</span></li>
+          <li><strong>RecallVET prévient le client quatre fois</strong><span class="d">7 jours avant, la veille, le jour J, puis 7 jours après si le vaccin n'a pas été refait. Chaque matin à 8 h 30.</span></li>
+          <li><strong>Le client répond</strong><span class="d">« OUI » : le rappel passe en Confirmé et l'équipe est notifiée. Il ne reste qu'à fixer le rendez-vous.</span></li>
+        </ol>
+        <div class="phone" role="img" aria-label="Exemple de SMS de rappel reçu par un client, qui répond OUI">
+          <div class="scr">
+            <div class="who"><b>RecallVET</b>SMS</div>
+            <div class="bub">Clinique Akwa : rappel du vaccin Rage de Rex le 12/12/2026. Répondez OUI pour prendre RDV ou appelez le +237 6 99 00 11 22.<small>08:30</small></div>
+            <div class="bub me">OUI<small>08:41</small></div>
+            <div class="who" style="margin-top:8px">Dans RecallVET :<b style="color:#1a8b3f">🔔 Client OK pour le 12/12</b></div>
+          </div>
+        </div>
+      </div>
+      <h3>La page Rappels</h3>
+      <div class="prose">
+        <p>Clinique › <b>Rappels</b> montre ce qui a été envoyé et ce qui arrive :</p>
+        <ul>
+          <li><b>Compteurs sur 30 jours</b> : Envoyés, Confirmés « OUI », Échecs, Sans contact.</li>
+          <li><b>Vaccins à rappeler</b> : les échéances des 30 prochains jours. « Envoyer un rappel maintenant » relance un client à la main (une fois par jour et par vaccin), et « Planifier un RDV » ouvre directement un rendez-vous.</li>
+          <li><b>Historique des envois</b> : date, étape (J-7, J-1, Jour J, Retard, Manuel), canal, statut et réponse du client.</li>
+        </ul>
+      </div>
+      <div class="grid two">
+        <div class="note"><svg><use href="#i-info"/></svg><div><b class="t">Par quel canal ?</b>SMS en priorité, puis WhatsApp, puis e-mail. Sans passerelle SMS à vous, les SMS partent par celle de RecallVET. Un client sans téléphone ni e-mail apparaît en « Sans contact ».</div></div>
+        <div class="note"><svg><use href="#i-info"/></svg><div><b class="t">Langue des messages</b>Les rappels sont rédigés en français ou en anglais, selon la « Langue par défaut » de Paramètres › Établissement. Leur texte n'est pas modifiable.</div></div>
+      </div>
+      <p class="prose" style="color:var(--muted)"><b>Protocoles</b> (Clinique › Protocoles) : notez-y vos schémas vaccinaux par espèce (vaccin, numéro de dose, intervalle, âge de début). C'est un aide-mémoire pour l'équipe : la date de prochain rappel reste à saisir dans chaque vaccination.</p>
+    </section>
+
+    <!-- 9 -->
+    <section id="soins">
+      <div class="sec-head">
+        <span class="eyebrow">Chapitre 9</span>
+        <h2>Laboratoire, hospitalisation, chirurgie, ordonnances</h2>
+        <p>Les autres actes médicaux, rangés dans la section Clinique.</p>
+      </div>
+      <div class="grid two">
+        <div class="card"><h4><span class="ico blue"><svg><use href="#i-eye"/></svg></span>Laboratoire</h4><p>« Nouvelle demande de labo » : type d'analyse (Hématologie, Biochimie, Parasitologie, Microbiologie, Imagerie…), nom du test, priorité. Dans « Résultats », ajoutez chaque paramètre avec sa valeur, son unité et la référence, et cochez « Anormal » si besoin.</p></div>
+        <div class="card"><h4><span class="ico amber"><svg><use href="#i-clinic"/></svg></span>Hospitalisations</h4><p>Admission avec date, numéro de cage, motif, régime et médicaments. Ajoutez des notes journalières. « Donner congé » clôture l'hospitalisation à la sortie du patient.</p></div>
+        <div class="card"><h4><span class="ico red"><svg><use href="#i-tool"/></svg></span>Chirurgies</h4><p>Procédure, chirurgien, assistant, anesthésie, horaires, notes avant et après l'opération, complications. Boutons « Terminer » et « Annuler chirurgie ».</p></div>
+        <div class="card"><h4><span class="ico"><svg><use href="#i-reply"/></svg></span>Ordonnances</h4><p>Réservées aux vétérinaires, aux administrateurs et au propriétaire. Date, validité, puis une ligne par produit : dosage, fréquence, durée, quantité, voie, instructions. Le bouton PDF imprime l'ordonnance. Un produit reconnu dans votre pharmacie est marqué « Lié au stock pharmacie ».</p></div>
+      </div>
+    </section>
+
+    <!-- 10 -->
+    <section id="factures">
+      <div class="sec-head">
+        <span class="eyebrow">Chapitre 10</span>
+        <h2>Factures et paiements</h2>
+        <p>Facturer une visite et encaisser : espèces, carte, virement, ou Mobile Money directement sur le téléphone du client.</p>
+      </div>
+      <ol class="steps">
+        <li><strong>Clinique › Factures › « Nouveau »</strong><span class="d">Client, animal concerné, date, échéance, devise.</span></li>
+        <li><strong>Ajoutez les lignes</strong><span class="d">Description, quantité, prix unitaire, remise %, TVA %. Le sous-total, la TVA et le « Total TTC » se calculent seuls.</span></li>
+        <li><strong>Enregistrez</strong><span class="d">La facture est en <span class="pill p-grey">Brouillon</span>. Ses lignes ne sont modifiables qu'à ce stade.</span></li>
+        <li><strong>Encaissez</strong><span class="d">Rouvrez la facture. « Enregistrer un paiement » pour un paiement en espèces, par carte, virement ou chèque ; ou « Mobile Money » pour envoyer une demande sur le téléphone du client.</span></li>
+      </ol>
+      <h3>Encaisser par Mobile Money</h3>
+      <div class="fig-split">
+        <figure>
+          <div class="modal">
+            <div class="modal-h">Paiement Mobile Money (reste à payer : 25 000 XAF)<span style="color:var(--muted)">✕</span></div>
+            <div class="modal-b">
+              <div class="mfield">Agrégateur<div>NOKASH Mobile Money</div><span class="pin" style="right:6px;top:4px">1</span></div>
+              <div class="mfield" style="position:relative">Numéro Mobile Money<div>+237 677 12 34 56</div><span class="pin" style="right:-10px;top:-6px">2</span></div>
+              <div class="mfield">Montant<div>25 000</div></div>
+              <div class="status-line" style="position:relative"><i></i>En attente de validation : le client confirme avec son code PIN<span class="pin" style="right:-10px;top:-10px">3</span></div>
+            </div>
+            <div class="modal-f"><span class="mbtn ghost">Annuler la demande</span><span class="mbtn">Envoyer la demande</span></div>
+          </div>
+          <figcaption>La fenêtre de paiement Mobile Money d'une facture (exemple).</figcaption>
+        </figure>
+        <ul class="legend">
+          <li><b class="n">1</b><span><b>Agrégateur</b> : celui que votre clinique a branché (chapitre 11). L'argent arrive sur <b>votre</b> compte.</span></li>
+          <li><b class="n">2</b><span><b>Numéro du client</b>, MTN ou Orange, avec l'indicatif. Cliquez sur « Envoyer la demande ».</span></li>
+          <li><b class="n">3</b><span><b>Le client valide sur son téléphone</b> avec son code Mobile Money. Le statut se met à jour tout seul : Paiement reçu, Échec, Annulé ou Expiré. Le paiement s'inscrit automatiquement sur la facture.</span></li>
+        </ul>
+      </div>
+      <div class="note"><svg><use href="#i-info"/></svg><div><b class="t">Selon l'agrégateur : lien de paiement</b>Certains agrégateurs (CinetPay, paiement par carte NOKASH…) ne font pas de demande sur le téléphone : ils fournissent une page de paiement. Ouvrez-la avec le client, ou copiez le lien et envoyez-le-lui.</div></div>
+      <div class="prose"><p><b>Suivi :</b> Clinique › <b>Paiements Mobile Money</b> liste toutes les transactions (référence, facture, montant, téléphone, statut). « Vérifier auprès de l'agrégateur » rafraîchit une transaction restée en attente.</p></div>
+    </section>
+
+    <!-- 11 -->
+    <section id="agregateur">
+      <div class="sec-head">
+        <span class="eyebrow">Chapitre 11 · propriétaire ou administrateur</span>
+        <h2>Brancher votre propre agrégateur Mobile Money</h2>
+        <p>Votre clinique encaisse ses clients sur son propre compte marchand, sans passer par RecallVET. Il suffit de coller vos clés une fois.</p>
+      </div>
+      <h3>Choisir son agrégateur</h3>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Agrégateur</th><th>Comment le client paie</th><th>Clés à saisir</th></tr></thead>
+          <tbody>
+            <tr><td><b>NOKASH (Mobile Money)</b></td><td>Demande sur le téléphone</td><td><code>i_space_key</code>, <code>app_space_key</code></td></tr>
+            <tr><td><b>NOKASH (carte bancaire)</b></td><td>Page de paiement</td><td><code>i_space_key</code>, <code>app_space_key</code></td></tr>
+            <tr><td><b>Campay</b></td><td>Demande sur le téléphone</td><td>App username, App password</td></tr>
+            <tr><td><b>CinetPay</b></td><td>Page de paiement</td><td>Site ID, API key, moyens proposés</td></tr>
+            <tr><td><b>Notch Pay</b></td><td>Selon votre compte</td><td>Clé publique, Webhook hash</td></tr>
+            <tr><td><b>Flutterwave</b></td><td>Selon votre compte</td><td>Secret key, Secret hash, moyens proposés</td></tr>
+            <tr><td><b>MTN MoMo (API directe)</b></td><td>Demande sur le téléphone, MTN uniquement</td><td>Subscription key, API user, API key, environnement</td></tr>
+            <tr><td><b>Agrégateur personnalisé (HTTP)</b></td><td>Tout autre service</td><td>À régler avec un technicien</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="prose" style="color:var(--muted)">Avant tout, ouvrez un compte marchand chez l'agrégateur choisi. C'est lui qui vous remet les clés, dans son tableau de bord, et c'est avec lui que vous signez le contrat et négociez les frais.</p>
+
+      <h3>Le branchement, étape par étape</h3>
+      <div class="fig-split">
+        <ol class="steps">
+          <li><strong>Paramètres › Intégrations</strong><span class="d">Rubrique « Paiement Mobile Money », bouton « Ajouter un connecteur ».</span></li>
+          <li><strong>Choisissez votre agrégateur</strong><span class="d">Le formulaire affiche exactement les champs qu'il demande.</span></li>
+          <li><strong>Nom et environnement</strong><span class="d">Donnez un nom parlant (« NOKASH Mobile Money »). Choisissez « Test (sandbox) » pour essayer sans argent réel, ou « Production » pour encaisser pour de vrai.</span></li>
+          <li><strong>Collez vos clés, puis « Enregistrer »</strong><span class="d">Cochez « Actif », et « Par défaut » si vous avez plusieurs agrégateurs. Les clés sont chiffrées ; à la modification, laisser un champ vide conserve la clé enregistrée.</span></li>
+          <li><strong>Déclarez l'URL de notification</strong><span class="d">Rouvrez le connecteur (crayon) : l'« URL de notification (webhook) » s'affiche. Copiez-la (« Copier l'URL de webhook ») et collez-la dans le tableau de bord de votre agrégateur, si celui-ci la demande. C'est par elle qu'il confirme chaque paiement.</span></li>
+          <li><strong>Testez</strong><span class="d">Bouton « Tester » : saisissez votre propre numéro et validez sur votre téléphone. En Production, ce test débite vraiment le montant : choisissez une petite somme.</span></li>
+        </ol>
+        <figure>
+          <div class="modal">
+            <div class="modal-h">Nouveau connecteur · NOKASH (Mobile Money)<span style="color:var(--muted)">✕</span></div>
+            <div class="modal-b">
+              <div class="mfield">Nom<div>NOKASH Mobile Money</div></div>
+              <div class="mfield">Environnement<div>Production</div></div>
+              <div class="mfield">Clé de l'espace intégrateur (i_space_key)<div>••••••••••••••••</div></div>
+              <div class="mfield">Clé de l'application (app_space_key)<div>••••••••••••••••</div></div>
+              <div style="display:flex;gap:14px;font-size:.76rem"><span>☑ Actif</span><span>☑ Par défaut</span></div>
+              <div class="mfield">URL de notification (webhook) :<div style="font-family:var(--f-mono);font-size:.66rem;overflow-wrap:anywhere">https://api.recallvet.com/api/webhooks/payments/3f9c…</div></div>
+            </div>
+            <div class="modal-f"><span class="mbtn ghost">Annuler</span><span class="mbtn">Enregistrer</span></div>
+          </div>
+          <figcaption>Exemple de formulaire de connecteur. Les vraies clés restent masquées.</figcaption>
+        </figure>
+      </div>
+      <div class="grid two">
+        <div class="note warn"><svg><use href="#i-warn"/></svg><div><b class="t">Mode test</b>Tant que le connecteur est en « Test (sandbox) », la fenêtre de paiement affiche « Agrégateur en mode test : aucun argent réel ne sera encaissé ». Passez-le en Production avant d'encaisser vos clients.</div></div>
+        <div class="note danger"><svg><use href="#i-shield"/></svg><div><b class="t">Protégez vos clés</b>Ne les envoyez jamais par SMS, WhatsApp ou e-mail, même à RecallVET. Si une clé a pu fuiter, régénérez-la chez l'agrégateur, puis collez la nouvelle dans le connecteur.</div></div>
+      </div>
+      <div class="note"><svg><use href="#i-info"/></svg><div><b class="t">NOKASH : en-tête X-NK-Integration</b>Pendant la phase d'intégration, NOKASH vous envoie par e-mail une valeur à coller dans « En-tête X-NK-Integration ». Les paiements sont alors plafonnés à 1 000 XAF. Une fois votre compte passé en production chez NOKASH, <b>videz ce champ</b> et enregistrez.</div></div>
+      <div class="prose"><p><b>Ensuite :</b> l'interrupteur « Actif » met un connecteur en pause sans le supprimer. « Régénérer l'URL de webhook » rend l'ancienne adresse inutilisable : déclarez aussitôt la nouvelle chez l'agrégateur. Supprimer un connecteur conserve l'historique des paiements.</p></div>
+    </section>
+
+    <!-- 12 -->
+    <section id="sms">
+      <div class="sec-head">
+        <span class="eyebrow">Chapitre 12 · facultatif</span>
+        <h2>Votre propre passerelle SMS</h2>
+        <p>Sans réglage, vos rappels partent par la passerelle SMS de RecallVET. Vous pouvez brancher la vôtre pour afficher le nom de votre clinique comme expéditeur et gérer votre propre crédit.</p>
+      </div>
+      <ol class="steps">
+        <li><strong>Ouvrez un compte chez un fournisseur</strong><span class="d">MboaSMS (Cameroun), Africa's Talking ou Twilio. Faites valider chez lui votre nom d'expéditeur (Sender ID), 11 caractères au maximum, par exemple « VetAkwa ». Comptez 24 à 72 heures.</span></li>
+        <li><strong>Paramètres › Intégrations › Passerelle SMS</strong><span class="d">« Ajouter un connecteur », choisissez le fournisseur, collez la clé API et l'expéditeur, écrit exactement comme il a été validé.</span></li>
+        <li><strong>Seuil d'alerte (MboaSMS)</strong><span class="d">Sous ce nombre de SMS restants, le propriétaire reçoit un e-mail. Laissé vide, il vaut 100. Le crédit restant s'affiche sous le fournisseur, en rouge quand il est bas.</span></li>
+        <li><strong>Testez</strong><span class="d">« Tester » envoie un vrai SMS à votre numéro.</span></li>
+      </ol>
+      <div class="note"><svg><use href="#i-info"/></svg><div><b class="t">Réponses des clients</b>Pour recevoir les réponses « OUI » par votre propre passerelle, déclarez chez le fournisseur l'« URL de réception des SMS » affichée dans le connecteur.</div></div>
+    </section>
+
+    <!-- 13 -->
+    <section id="pharmacie">
+      <div class="sec-head">
+        <span class="eyebrow">Chapitre 13 · <span class="badge-plan">Professionnel · Entreprise</span></span>
+        <h2>Pharmacie et stock</h2>
+        <p>Du fournisseur jusqu'au comptoir, chaque boîte est suivie par lot et par date de péremption.</p>
+      </div>
+      <div class="flow" role="img" aria-label="Produit, bon de commande, réception, stock, puis délivrance ou vente">
+        <div class="st"><b style="color:var(--ink)">Produits</b>Nom, unité, prix, TVA, seuil de réapprovisionnement, « Sur ordonnance uniquement ».</div>
+        <div class="arr"><svg><use href="#i-arrow"/></svg></div>
+        <div class="st"><b style="color:var(--ink)">Bon de commande</b>Fournisseur, lignes, puis « Valider et envoyer ».</div>
+        <div class="arr"><svg><use href="#i-arrow"/></svg></div>
+        <div class="st"><b style="color:var(--ink)">Réception</b>Quantité, n° de lot, date d'expiration, emplacement.</div>
+        <div class="arr"><svg><use href="#i-arrow"/></svg></div>
+        <div class="st"><b style="color:var(--ink)">Stock</b>Niveaux, lots, emplacements. États Rupture, Bas ou OK.</div>
+        <div class="arr"><svg><use href="#i-arrow"/></svg></div>
+        <div class="st"><b style="color:var(--ink)">Sortie</b>Délivrance sur ordonnance ou vente au comptoir.</div>
+      </div>
+      <div class="grid two">
+        <div class="card"><h4><span class="ico"><svg><use href="#i-reply"/></svg></span>Dispensation</h4><p>« Délivrance sur ordonnance » : cherchez l'ordonnance par son numéro ou le nom du patient, choisissez un lot par ligne, puis « Délivrer ». Le stock baisse automatiquement.</p></div>
+        <div class="card"><h4><span class="ico amber"><svg><use href="#i-coin"/></svg></span>Ventes au comptoir</h4><p>Cherchez le produit (le lot est choisi automatiquement), le client si vous le connaissez, le mode de paiement, puis « Valider la vente ». Annuler une vente remet les quantités en stock.</p></div>
+        <div class="card"><h4><span class="ico blue"><svg><use href="#i-tool"/></svg></span>Mouvements de stock</h4><p>Pour corriger le stock : ajustement en entrée ou en sortie, transfert entre emplacements, perte, retour, produit périmé. Un motif est toujours demandé.</p></div>
+        <div class="card"><h4><span class="ico red"><svg><use href="#i-warn"/></svg></span>Stock bas</h4><p>Quand un produit passe sous son seuil, toute l'équipe reçoit une notification « Stock bas ». Les analytiques listent aussi les ruptures et les péremptions proches.</p></div>
+      </div>
+      <div class="note"><svg><use href="#i-info"/></svg><div><b class="t">Une réception validée ne se modifie plus</b>En cas d'erreur, corrigez avec un mouvement de stock. La vente au comptoir enregistre le mode de paiement « Mobile Money » sans envoyer de demande au téléphone. Pour une demande sur le téléphone, passez par une facture.</div></div>
+    </section>
+
+    <!-- 14 -->
+    <section id="elevage">
+      <div class="sec-head">
+        <span class="eyebrow">Chapitre 14 · <span class="badge-plan">Professionnel · Entreprise</span></span>
+        <h2>Élevage</h2>
+        <p>Pour les vétérinaires ruraux : exploitations, troupeaux, visites et événements sanitaires.</p>
+      </div>
+      <div class="grid two">
+        <div class="card"><h4><span class="ico"><svg><use href="#i-clinic"/></svg></span>Exploitations</h4><p>Propriétaire (un client), nom, type (Bétail, Volaille, Laitier, Aquaculture, Apiculture, Mixte), superficie, n° d'enregistrement, position GPS. La fiche regroupe les troupeaux, les visites et les événements.</p></div>
+        <div class="card"><h4><span class="ico blue"><svg><use href="#i-eye"/></svg></span>Troupeaux</h4><p>Espèce, race, usage, effectif, type d'hébergement. « Ajuster l'effectif » enregistre une naissance, un achat, une vente, une mortalité ou un recensement, avec son motif.</p></div>
+        <div class="card"><h4><span class="ico amber"><svg><use href="#i-reply"/></svg></span>Visites</h4><p>Routine, urgence, campagne de vaccination, inspection… Saisissez les constatations et les recommandations, puis « Clôturer la visite ». « Rapport PDF » produit le rapport à remettre à l'éleveur.</p></div>
+        <div class="card"><h4><span class="ico red"><svg><use href="#i-warn"/></svg></span>Événements sanitaires</h4><p>Foyer de maladie, mortalité, avortement, quarantaine… Maladie suspectée, animaux touchés et morts, case « Déclaré aux autorités ». Boutons « Escalader » et « Résoudre ».</p></div>
+      </div>
+    </section>
+
+    <!-- 15 -->
+    <section id="pilotage">
+      <div class="sec-head">
+        <span class="eyebrow">Chapitre 15</span>
+        <h2>Tableaux de bord et analytiques</h2>
+        <p>Suivre l'activité de la clinique sans faire de calculs.</p>
+      </div>
+      <div class="grid two">
+        <div class="card"><h4><span class="ico"><svg><use href="#i-eye"/></svg></span>Analytiques</h4><ul><li>Période : 30 jours, 90 jours, 12 mois ou dates libres.</li><li>Évolution du chiffre d'affaires.</li><li>Rendez-vous : planifiés, terminés, annulés, absents.</li><li>Consultations par vétérinaire, top 10 des produits vendus, vaccinations sur 12 mois.</li><li>Ruptures de stock et péremptions proches.</li></ul></div>
+        <div class="card"><h4><span class="ico blue"><svg><use href="#i-clinic"/></svg></span>Multi-Clinique</h4><p>Si vous avez plusieurs structures (cliniques, pharmacies…), cette vue les compare : rendez-vous du jour, revenus du mois, animaux suivis, alertes de stock. Les structures se créent dans Paramètres › Établissement.</p></div>
+      </div>
+    </section>
+
+    <!-- 16 -->
+    <section id="parametres">
+      <div class="sec-head">
+        <span class="eyebrow">Chapitre 16</span>
+        <h2>Paramètres</h2>
+        <p>À régler une fois, puis à ajuster de temps en temps.</p>
+      </div>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Page</th><th>Ce qu'on y règle</th><th>Qui</th></tr></thead>
+          <tbody>
+            <tr><td><b>Profil</b></td><td>Votre photo, nom, téléphone, langue, mot de passe (« Changer le mot de passe ») et les notifications que vous souhaitez recevoir.</td><td>Chacun pour soi</td></tr>
+            <tr><td><b>Établissement</b></td><td>Logo, coordonnées, devise, <b>langue par défaut</b> (celle des SMS de rappel), fuseau horaire, structures et sites, couleurs et pied de page des e-mails.</td><td>Propriétaire, admin.</td></tr>
+            <tr><td><b>Données référence</b></td><td>Espèces, races, maladies, signes cliniques, types de vaccins, codes diagnostic, unités. Les éléments « Système » sont protégés ; ajoutez les vôtres en « Personnalisé ».</td><td>Propriétaire, admin., vétérinaire</td></tr>
+            <tr><td><b>Utilisateurs</b></td><td>Inviter, changer un rôle, retirer un membre, annuler une invitation en attente.</td><td>Propriétaire, admin.</td></tr>
+            <tr><td><b>Abonnement · Facturation</b></td><td>Votre plan, ses dates et le paiement (chapitre 17).</td><td>Propriétaire, admin.</td></tr>
+            <tr><td><b>Intégrations</b></td><td>Agrégateur Mobile Money et passerelle SMS (chapitres 11 et 12).</td><td>Propriétaire, admin.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 17 -->
+    <section id="abonnement">
+      <div class="sec-head">
+        <span class="eyebrow">Chapitre 17 · propriétaire ou administrateur</span>
+        <h2>Votre abonnement RecallVET</h2>
+        <p>Choisir son plan, payer en Mobile Money ou par carte, et ne jamais être coupé par surprise.</p>
+      </div>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Plan</th><th>Par mois</th><th>Par an</th><th>Utilisateurs</th><th>Animaux</th><th>Structures</th><th>Modules</th></tr></thead>
+          <tbody>
+            <tr><td><b>Starter</b></td><td class="num">15 000 XAF</td><td class="num">150 000 XAF</td><td>2</td><td>500</td><td>1</td><td>Clinique</td></tr>
+            <tr><td><b>Professionnel</b></td><td class="num">35 000 XAF</td><td class="num">350 000 XAF</td><td>5</td><td>Illimités</td><td>3</td><td>Clinique, Pharmacie, Élevage, Analytiques</td></tr>
+            <tr><td><b>Entreprise</b></td><td class="num">75 000 XAF</td><td class="num">750 000 XAF</td><td>Illimités</td><td>Illimités</td><td>Illimitées</td><td>Tout, plus le support prioritaire</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>Payer</h3>
+      <ol class="steps">
+        <li><strong>Paramètres › Facturation</strong><span class="d">Choisissez « Mensuel » ou « Annuel », puis « Choisir ce plan » ou « Renouveler ».</span></li>
+        <li><strong>Moyen de paiement</strong><span class="d">« Mobile Money (MTN, Orange) » : saisissez le numéro, cliquez sur « Payer », puis validez sur le téléphone avec votre code. « Carte bancaire » : « Ouvrir la page de paiement sécurisée ».</span></li>
+        <li><strong>Confirmation</strong><span class="d">« Paiement reçu : votre abonnement est actif jusqu'au… ». Le paiement apparaît dans l'« Historique de facturation ».</span></li>
+      </ol>
+      <div class="flow" role="img" aria-label="Actif, rappel 5 jours avant, Impayé pendant 7 jours, puis Expiré">
+        <div class="st"><span class="pill p-green">Actif</span>Payé pour la période. Rappel par e-mail 5 jours avant la fin.</div>
+        <div class="arr"><svg><use href="#i-arrow"/></svg>échéance</div>
+        <div class="st"><span class="pill p-amber">Impayé</span>Un bandeau vous prévient. Vous gardez l'accès <b>7 jours</b>.</div>
+        <div class="arr"><svg><use href="#i-arrow"/></svg>+7 jours</div>
+        <div class="st"><span class="pill p-red">Expiré</span>L'application est bloquée. Facturation reste ouverte pour payer.</div>
+      </div>
+      <div class="grid two">
+        <div class="note tip"><svg><use href="#i-bulb"/></svg><div><b class="t">Pas de prélèvement automatique</b>Chaque période se paie séparément. Renouveler avant l'échéance ne fait rien perdre : la nouvelle période commence à la fin de celle en cours. Un changement de plan, lui, démarre le jour même.</div></div>
+        <div class="note"><svg><use href="#i-info"/></svg><div><b class="t">Résilier</b>Paramètres › Abonnement › « Résilier ». La résiliation prend effet à la fin de la période déjà payée. Vos données sont conservées.</div></div>
+      </div>
+    </section>
+
+    <!-- 18 -->
+    <section id="mobile">
+      <div class="sec-head">
+        <span class="eyebrow">Chapitre 18</span>
+        <h2>Hors connexion et sur téléphone</h2>
+        <p>Une coupure d'Internet n'arrête pas la consultation.</p>
+      </div>
+      <div class="grid two">
+        <div class="card"><h4><span class="ico amber"><svg><use href="#i-warn"/></svg></span>Hors connexion</h4><p>Quand la connexion tombe, l'en-tête affiche « Hors-ligne ». Continuez à saisir : animaux, clients, rendez-vous, consultations, ordonnances, factures et produits sont gardés sur l'appareil (« N modification(s) en attente de sync »), puis envoyés au retour de la connexion.</p></div>
+        <div class="card"><h4><span class="ico"><svg><use href="#i-sms"/></svg></span>Sur téléphone</h4><p>Ouvrez app.recallvet.com dans le navigateur du téléphone : une barre en bas donne accès à Accueil, RDV, Animaux, Consult. et Pharma. L'application mobile RecallVET permet en plus de demander le rappel SMS la veille d'un rendez-vous.</p></div>
+      </div>
+    </section>
+
+    <!-- 19 -->
+    <section id="faq">
+      <div class="sec-head">
+        <span class="eyebrow">Chapitre 19</span>
+        <h2>Questions fréquentes</h2>
+        <p>Cliquez sur une question pour voir la réponse.</p>
+      </div>
+      <div style="display:grid;gap:10px">
+        <details class="fiche"><summary><span class="ico"><svg><use href="#i-sms"/></svg></span>Mon client n'a pas reçu son rappel</summary><div class="in"><ol>
+          <li>Ouvrez la fiche client : le téléphone commence-t-il bien par +237, suivi de 9 chiffres ?</li>
+          <li>La vaccination a-t-elle une date de « Prochain rappel » ?</li>
+          <li>Regardez Rappels › Historique des envois : le statut indique Échec, Non envoyé ou Sans contact.</li>
+          <li>Les rappels partent à 8 h 30. Si la date a été saisie dans la journée, utilisez « Envoyer un rappel maintenant ».</li>
+        </ol></div></details>
+        <details class="fiche"><summary><span class="ico amber"><svg><use href="#i-coin"/></svg></span>Le paiement Mobile Money reste « En attente »</summary><div class="in"><ol>
+          <li>Le client a-t-il validé avec son code PIN ? A-t-il assez d'argent sur son compte ?</li>
+          <li>Dans Paiements Mobile Money, cliquez sur « Vérifier auprès de l'agrégateur ».</li>
+          <li>Après un certain délai, une demande sans réponse passe en Expiré. Faites une « Nouvelle demande ».</li>
+          <li>Si cela arrive souvent, vérifiez que l'URL de notification est bien déclarée chez votre agrégateur (chapitre 11).</li>
+        </ol></div></details>
+        <details class="fiche"><summary><span class="ico red"><svg><use href="#i-warn"/></svg></span>« Aucun agrégateur de paiement n'est actif »</summary><div class="in"><ol>
+          <li>Votre clinique n'a pas encore branché d'agrégateur, ou il est désactivé.</li>
+          <li>Le propriétaire ou un administrateur va dans Paramètres › Intégrations (chapitre 11).</li>
+        </ol></div></details>
+        <details class="fiche"><summary><span class="ico blue"><svg><use href="#i-shield"/></svg></span>« Action non autorisée pour votre rôle »</summary><div class="in"><ol>
+          <li>Votre rôle ne permet pas cette action (voir le tableau du chapitre 4).</li>
+          <li>Demandez au propriétaire ou à un administrateur de la faire, ou de changer votre rôle dans Paramètres › Utilisateurs.</li>
+        </ol></div></details>
+        <details class="fiche"><summary><span class="ico amber"><svg><use href="#i-clinic"/></svg></span>« Limite du plan atteinte » ou « fonctionnalité non incluse »</summary><div class="in"><ol>
+          <li>Votre plan limite le nombre d'utilisateurs, d'animaux ou de structures, ou n'inclut pas la Pharmacie et l'Élevage (plan Starter).</li>
+          <li>Passez à un plan supérieur dans Paramètres › Abonnement › « Changer de plan ».</li>
+        </ol></div></details>
+        <details class="fiche"><summary><span class="ico"><svg><use href="#i-mail"/></svg></span>Un collègue n'a pas reçu son invitation</summary><div class="in"><ol>
+          <li>Qu'il regarde ses courriers indésirables.</li>
+          <li>L'invitation expire au bout de 7 jours. Dans Paramètres › Utilisateurs › Invitations en attente, annulez-la et renvoyez-en une.</li>
+        </ol></div></details>
+        <details class="fiche"><summary><span class="ico red"><svg><use href="#i-warn"/></svg></span>Je n'ai plus accès à l'application</summary><div class="in"><ol>
+          <li>Mot de passe : après 5 erreurs, attendez 15 minutes, ou utilisez « Mot de passe oublié ? ».</li>
+          <li>Abonnement expiré : le propriétaire paie dans Paramètres › Facturation, qui reste accessible.</li>
+          <li>Sinon, écrivez au support RecallVET depuis www.recallvet.com/contact.</li>
+        </ol></div></details>
+        <details class="fiche"><summary><span class="ico blue"><svg><use href="#i-reply"/></svg></span>J'ai signé une consultation par erreur</summary><div class="in"><ol>
+          <li>Une consultation signée ne peut plus être modifiée : c'est une garantie médico-légale.</li>
+          <li>Créez une nouvelle consultation de suivi pour corriger ou compléter.</li>
+        </ol></div></details>
+      </div>
+    </section>
+
+    <!-- 20 -->
+    <section id="glossaire">
+      <div class="sec-head">
+        <span class="eyebrow">Chapitre 20</span>
+        <h2>Glossaire</h2>
+      </div>
+      <dl class="gloss">
+        <dt>Client</dt><dd>Le propriétaire de l'animal, une personne ou une organisation.</dd>
+        <dt>Prochain rappel</dt><dd>La date du vaccin suivant. C'est elle qui déclenche les SMS de rappel.</dd>
+        <dt>Agrégateur</dt><dd>Le prestataire qui encaisse le Mobile Money et la carte pour votre clinique (NOKASH, Campay, CinetPay…).</dd>
+        <dt>Connecteur</dt><dd>Le branchement entre RecallVET et votre agrégateur ou votre fournisseur de SMS.</dd>
+        <dt>Webhook</dt><dd>L'adresse par laquelle l'agrégateur confirme automatiquement un paiement.</dd>
+        <dt>Sandbox / Test</dt><dd>Le mode d'essai d'un agrégateur : aucun argent réel ne circule.</dd>
+        <dt>Sender ID</dt><dd>Le nom d'expéditeur affiché sur le téléphone du client.</dd>
+        <dt>Structure / Site</dt><dd>Une clinique, une pharmacie ou un cabinet de votre établissement, et ses lieux d'activité.</dd>
+        <dt>Lot</dt><dd>Un ensemble de produits reçus ensemble, avec le même numéro et la même date de péremption.</dd>
+        <dt>XAF</dt><dd>Franc CFA d'Afrique centrale.</dd>
+      </dl>
+    </section>
+  </main>
+</div>
+
+<footer><a href="/">www.recallvet.com</a> · RecallVET · Guide d'utilisation pour les cliniques · version 1.0, décembre 2026 · TOPNET SOLUTIONS</footer>
+
+<script>
+(() => {
+  const links = [...document.querySelectorAll('.toc a')];
+  const map = new Map(links.map(a => [a.getAttribute('href').slice(1), a]));
+  if (!('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        links.forEach(l => l.classList.remove('on'));
+        map.get(e.target.id)?.classList.add('on');
+      }
+    });
+  }, { rootMargin: '-15% 0px -75% 0px' });
+  document.querySelectorAll('main section[id]').forEach(s => io.observe(s));
+})();
+</script>
+
+</body>
+</html>

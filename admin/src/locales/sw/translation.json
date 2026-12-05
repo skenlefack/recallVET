@@ -56,7 +56,8 @@
     "home": "Nyumbani",
     "appointmentsShort": "Miadi",
     "encounterShort": "Shauri",
-    "pharmacyShort": "Dawa"
+    "pharmacyShort": "Dawa",
+    "adminGuide": "Mwongozo wa msimamizi"
   },
   "auth": {
     "login": "Kuingia",

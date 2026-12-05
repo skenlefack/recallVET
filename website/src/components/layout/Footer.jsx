@@ -66,6 +66,8 @@ export default function Footer() {
               <li><Link to="/fonctionnalites">{t('footer.product_links.features')}</Link></li>
               <li><Link to="/tarifs">{t('footer.product_links.pricing')}</Link></li>
               <li><Link to="/demo">{t('footer.product_links.demo')}</Link></li>
+              {/* Static page in public/, outside the React router */}
+              <li><a href="/guide.html">{t('footer.product_links.guide')}</a></li>
               <li><Link to="/changelog">{t('footer.product_links.changelog')}</Link></li>
               <li><Link to="/roadmap">{t('footer.product_links.roadmap')}</Link></li>
             </ul>

@@ -1,0 +1,864 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>Guide administrateur RecallVET</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: manuel en deux colonnes — sommaire fixe à gauche, chapitres illustrés à droite ; maquettes d'écran en CSS */
+:root {
+  --bg: #f6f8f6;
+  --paper: #ffffff;
+  --ink: #15241b;
+  --muted: #5b6b61;
+  --line: #dbe3dd;
+  --brand: #1a8b3f;
+  --brand-deep: #0d4f2b;
+  --brand-soft: #e3f2e7;
+  --amber: #b86e00;
+  --amber-soft: #fdf1dc;
+  --red: #c0392b;
+  --red-soft: #fbe6e3;
+  --blue: #2563eb;
+  --blue-soft: #e5edfd;
+  --mock-bg: #eef2ef;
+  --shadow: 0 1px 2px rgba(13,79,43,.06), 0 8px 24px rgba(13,79,43,.07);
+  --f-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Figtree", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1612; --paper: #16201a; --ink: #e4ece6; --muted: #9db0a3; --line: #2a3a30;
+    --brand: #4cc274; --brand-deep: #9be0b2; --brand-soft: #1b3324;
+    --amber: #f0b04d; --amber-soft: #3a2c12; --red: #f07a6c; --red-soft: #3d1d19;
+    --blue: #7ea6ff; --blue-soft: #1a2640; --mock-bg: #1c2821;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1612; --paper: #16201a; --ink: #e4ece6; --muted: #9db0a3; --line: #2a3a30;
+  --brand: #4cc274; --brand-deep: #9be0b2; --brand-soft: #1b3324;
+  --amber: #f0b04d; --amber-soft: #3a2c12; --red: #f07a6c; --red-soft: #3d1d19;
+  --blue: #7ea6ff; --blue-soft: #1a2640; --mock-bg: #1c2821;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { background: var(--bg); color: var(--ink); font: 16px/1.65 var(--f-body); }
+a { color: var(--brand); }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; border-radius: 4px; }
+h1, h2, h3, h4 { font-family: var(--f-display); line-height: 1.15; text-wrap: balance; margin: 0; }
+p { margin: 0; }
+code, kbd { font-family: var(--f-mono); font-size: .86em; background: var(--brand-soft); color: var(--brand-deep); padding: .1em .4em; border-radius: 4px; overflow-wrap: anywhere; }
+
+/* Hero */
+.hero { background: var(--brand-deep); color: #f2faf4; padding-block: 56px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); position: relative; overflow: hidden; }
+:root[data-theme="dark"] .hero { background: #0b2617; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .hero { background: #0b2617; } }
+.hero-in { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); gap: 48px; align-items: center; }
+.brandmark { display: inline-flex; align-items: center; gap: 10px; font-family: var(--f-display); font-weight: 700; font-size: 1.05rem; letter-spacing: .01em; }
+.brandmark svg { width: 34px; height: 34px; }
+.eyebrow { font-family: var(--f-mono); font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; }
+.hero .eyebrow { color: #9be0b2; margin-top: 28px; display: block; }
+.hero h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); font-weight: 800; margin-top: 10px; letter-spacing: -.02em; }
+.hero h1 em { font-style: normal; color: #9be0b2; }
+.hero .lead { font-size: 1.12rem; color: #cfe6d6; margin-top: 18px; max-width: 34em; }
+.hero-meta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+.chip { font-size: .82rem; padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.16); color: #e1f1e6; }
+.hero-art { width: 100%; max-width: 520px; justify-self: end; }
+
+/* Shell */
+.shell { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: 250px minmax(0,1fr); gap: 48px; padding-block: 40px 80px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 20px); align-self: start; max-height: calc(100vh - 40px); overflow-y: auto; font-size: .92rem; }
+.toc .eyebrow { color: var(--muted); display: block; margin-bottom: 10px; }
+.toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; counter-reset: t; }
+.toc li { counter-increment: t; }
+.toc a { display: flex; gap: 10px; padding: 6px 10px; border-radius: 8px; text-decoration: none; color: var(--muted); border-left: 2px solid transparent; }
+.toc a::before { content: counter(t, decimal-leading-zero); font-family: var(--f-mono); font-size: .75rem; padding-top: 3px; color: var(--line); }
+.toc a:hover { background: var(--paper); color: var(--ink); }
+.toc a.on { color: var(--brand-deep); background: var(--brand-soft); border-left-color: var(--brand); font-weight: 600; }
+.toc a.on::before { color: var(--brand); }
+
+main { min-width: 0; display: grid; gap: 64px; }
+section { min-width: 0; display: grid; gap: 22px; }
+.sec-head { display: grid; gap: 8px; border-bottom: 1px solid var(--line); padding-bottom: 16px; }
+.sec-head .eyebrow { color: var(--brand); }
+.sec-head h2 { font-size: clamp(1.6rem, 3vw, 2.1rem); font-weight: 700; letter-spacing: -.01em; }
+.sec-head p { color: var(--muted); font-size: 1.05rem; max-width: 46em; }
+h3 { font-size: 1.25rem; font-weight: 700; margin-top: 8px; }
+.prose { display: grid; gap: 12px; max-width: 46em; }
+.prose ul, .prose ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+
+/* Cards & grids */
+.grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+.grid.two { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 20px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.card h4 { font-size: 1.05rem; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+.card p, .card li { color: var(--muted); font-size: .95rem; }
+.card ul { margin: 0; padding-left: 1.1em; display: grid; gap: 4px; }
+.ico { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; background: var(--brand-soft); color: var(--brand); flex: none; }
+.ico svg { width: 20px; height: 20px; }
+.ico.amber { background: var(--amber-soft); color: var(--amber); }
+.ico.blue { background: var(--blue-soft); color: var(--blue); }
+.ico.red { background: var(--red-soft); color: var(--red); }
+
+/* Steps (vraies séquences) */
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; counter-reset: s; max-width: 46em; }
+.steps > li { counter-increment: s; position: relative; padding: 0 0 22px 52px; }
+.steps > li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 34px; height: 34px; border-radius: 50%; background: var(--brand); color: var(--paper); font-family: var(--f-display); font-weight: 700; display: grid; place-items: center; }
+.steps > li::after { content: ""; position: absolute; left: 16px; top: 38px; bottom: 4px; width: 2px; background: var(--line); }
+.steps > li:last-child { padding-bottom: 0; }
+.steps > li:last-child::after { display: none; }
+.steps strong:first-child { display: block; font-size: 1.02rem; }
+.steps span.d { color: var(--muted); display: block; }
+
+/* Callouts */
+.note { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 14px; padding: 16px 18px; border-radius: 12px; background: var(--blue-soft); max-width: 50em; }
+.note svg { width: 22px; height: 22px; color: var(--blue); margin-top: 2px; }
+.note.tip { background: var(--brand-soft); } .note.tip svg { color: var(--brand); }
+.note.warn { background: var(--amber-soft); } .note.warn svg { color: var(--amber); }
+.note.danger { background: var(--red-soft); } .note.danger svg { color: var(--red); }
+.note b.t { display: block; margin-bottom: 2px; }
+
+/* Tables */
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+table { border-collapse: collapse; width: 100%; font-size: .94rem; }
+th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--f-mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); background: var(--mock-bg); font-weight: 600; }
+tr:last-child td { border-bottom: none; }
+td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Pills (statuts de l'appli) */
+.pill { display: inline-block; font-size: .78rem; font-weight: 600; padding: 2px 10px; border-radius: 999px; white-space: nowrap; }
+.p-green { background: var(--brand-soft); color: var(--brand-deep); }
+.p-blue { background: var(--blue-soft); color: var(--blue); }
+.p-amber { background: var(--amber-soft); color: var(--amber); }
+.p-red { background: var(--red-soft); color: var(--red); }
+.p-grey { background: var(--mock-bg); color: var(--muted); }
+
+/* Maquettes d'écran */
+figure { margin: 0; display: grid; gap: 10px; min-width: 0; }
+figcaption { font-size: .86rem; color: var(--muted); }
+.mock { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--paper); box-shadow: var(--shadow); min-width: 0; }
+.mock-bar { display: flex; align-items: center; gap: 6px; padding: 9px 12px; background: var(--mock-bg); border-bottom: 1px solid var(--line); }
+.mock-bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); display: block; }
+.mock-bar .url { margin-left: 10px; font-family: var(--f-mono); font-size: .72rem; color: var(--muted); background: var(--paper); padding: 3px 10px; border-radius: 6px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; min-width: 0; }
+.mock-body { display: grid; grid-template-columns: 190px minmax(0,1fr); min-height: 260px; }
+.mock-side { background: #10361f; color: #cfe6d6; padding: 14px 10px; display: grid; gap: 2px; align-content: start; font-size: .8rem; }
+.mock-side .lbl { font-family: var(--f-mono); font-size: .62rem; letter-spacing: .12em; color: #7fb592; padding: 10px 8px 4px; }
+.mock-side .it { padding: 6px 8px; border-radius: 6px; display: flex; align-items: center; gap: 8px; position: relative; }
+.mock-side .it.on { background: rgba(155,224,178,.16); color: #fff; font-weight: 600; }
+.mock-main { padding: 16px; display: grid; gap: 12px; align-content: start; min-width: 0; position: relative; }
+.mock-title { font-family: var(--f-display); font-weight: 700; font-size: 1rem; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.mbtn { font-family: var(--f-body); font-size: .74rem; font-weight: 600; padding: 5px 10px; border-radius: 6px; background: var(--brand); color: var(--paper); white-space: nowrap; position: relative; }
+.mbtn.ghost { background: transparent; color: var(--brand); border: 1px solid var(--brand); }
+.mbtn.danger { background: transparent; color: var(--red); border: 1px solid var(--red); }
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
+.tile { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: .7rem; color: var(--muted); }
+.tile b { display: block; font-family: var(--f-display); font-size: 1.15rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+.mrow { display: grid; grid-template-columns: 1.4fr 1fr .9fr .7fr; gap: 8px; align-items: center; font-size: .74rem; padding: 7px 4px; border-bottom: 1px solid var(--line); }
+.mrow.h { font-family: var(--f-mono); font-size: .6rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.mrow span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; min-width: 0; }
+.msearch { border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; font-size: .74rem; color: var(--muted); position: relative; }
+.mfield { display: grid; gap: 3px; font-size: .72rem; color: var(--muted); }
+.mfield div { border: 1px solid var(--line); border-radius: 6px; padding: 6px 9px; color: var(--ink); font-size: .76rem; background: var(--bg); }
+/* Pastilles numérotées sur les maquettes */
+.pin { position: absolute; width: 22px; height: 22px; border-radius: 50%; background: var(--amber); color: #fff; font: 700 .72rem/22px var(--f-body); text-align: center; box-shadow: 0 0 0 3px var(--paper); z-index: 2; }
+.legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: .92rem; }
+.legend li { display: grid; grid-template-columns: 22px minmax(0,1fr); gap: 10px; align-items: start; }
+.legend li b.n { width: 22px; height: 22px; border-radius: 50%; background: var(--amber); color: #fff; font-size: .72rem; display: grid; place-items: center; margin-top: 1px; }
+.fig-split { display: grid; grid-template-columns: minmax(0,1.35fr) minmax(0,1fr); gap: 24px; align-items: start; }
+
+/* Cycle de vie */
+.flow { display: flex; align-items: stretch; gap: 0; overflow-x: auto; padding: 4px 2px 8px; }
+.flow .st { flex: 1 0 150px; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: grid; gap: 6px; align-content: start; font-size: .88rem; color: var(--muted); }
+.flow .st .pill { justify-self: start; }
+.flow .arr { flex: 0 0 34px; display: grid; place-items: center; color: var(--muted); font-size: .7rem; text-align: center; }
+.flow .arr svg { width: 26px; height: 26px; }
+
+/* Journée */
+.day { position: relative; display: grid; gap: 14px; padding-left: 26px; max-width: 46em; }
+.day::before { content: ""; position: absolute; left: 7px; top: 6px; bottom: 6px; width: 2px; background: linear-gradient(var(--brand), var(--amber)); }
+.day .ev { position: relative; display: grid; grid-template-columns: 92px minmax(0,1fr); gap: 14px; }
+.day .ev::before { content: ""; position: absolute; left: -24px; top: 6px; width: 12px; height: 12px; border-radius: 50%; background: var(--paper); border: 3px solid var(--brand); }
+.day .ev time { font-family: var(--f-mono); font-weight: 600; color: var(--brand-deep); font-size: .88rem; }
+.day .ev div { color: var(--muted); font-size: .95rem; }
+.day .ev div b { color: var(--ink); }
+
+/* Fiches réflexes */
+details.fiche { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; }
+details.fiche summary { cursor: pointer; list-style: none; padding: 16px 18px; display: flex; gap: 12px; align-items: center; font-weight: 600; }
+details.fiche summary::-webkit-details-marker { display: none; }
+details.fiche summary::after { content: "+"; margin-left: auto; font-family: var(--f-mono); font-size: 1.2rem; color: var(--brand); }
+details.fiche[open] summary::after { content: "−"; }
+details.fiche .in { padding: 0 18px 18px 68px; display: grid; gap: 12px; }
+details.fiche .in ol { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
+
+.cascade { display: grid; gap: 8px; max-width: 46em; }
+.cascade div { display: grid; grid-template-columns: 34px minmax(0,1fr); gap: 12px; align-items: center; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; font-size: .94rem; }
+.cascade div:nth-child(2) { margin-left: 22px; } .cascade div:nth-child(3) { margin-left: 44px; }
+.cascade b.k { font-family: var(--f-display); font-size: 1.1rem; color: var(--brand); text-align: center; }
+
+dl.gloss { display: grid; grid-template-columns: minmax(140px, max-content) minmax(0,1fr); gap: 10px 22px; margin: 0; max-width: 50em; }
+dl.gloss dt { font-weight: 700; }
+dl.gloss dd { margin: 0; color: var(--muted); }
+
+footer { text-align: center; color: var(--muted); font-size: .85rem; padding-block: 28px 44px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); border-top: 1px solid var(--line); }
+
+@media (max-width: 960px) {
+  .shell { grid-template-columns: minmax(0,1fr); gap: 28px; }
+  .toc { position: static; max-height: none; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+  .toc ol { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+  .hero-in { grid-template-columns: minmax(0,1fr); gap: 28px; }
+  .hero-art { justify-self: center; }
+  .fig-split { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 600px) {
+  .mock-body { grid-template-columns: minmax(0,1fr); }
+  .mock-side { display: none; }
+  .tiles { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  details.fiche .in { padding-left: 18px; }
+  dl.gloss { grid-template-columns: minmax(0,1fr); gap: 2px; }
+  dl.gloss dd { margin-bottom: 10px; }
+  .day .ev { grid-template-columns: minmax(0,1fr); gap: 2px; }
+  .cascade div:nth-child(2), .cascade div:nth-child(3) { margin-left: 0; }
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6M12 7.5v.01" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v4M12 17v.01" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-reply" viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4V5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-plug" viewBox="0 0 24 24"><path d="M9 2v5M15 2v5M6 7h12v4a6 6 0 0 1-12 0V7ZM12 17v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-clinic" viewBox="0 0 24 24"><path d="M3 21V8l9-5 9 5v13H3Z M10 12h4M12 10v4M9 21v-4h6v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-sms" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 18h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.7 3 2 3 .8 3 2-1.3 2-3 2c-1.4 0-2.5-.6-3-1.5M12 6v2M12 16v2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="m3 7 9 6 9-6" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M14 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-tool" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4 2.5-2.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="paw" viewBox="0 0 100 100"><ellipse cx="50" cy="62" rx="17" ry="15"/><ellipse cx="30" cy="38" rx="9" ry="11" transform="rotate(-15 30 38)"/><ellipse cx="70" cy="38" rx="9" ry="11" transform="rotate(15 70 38)"/><ellipse cx="17" cy="56" rx="7.5" ry="9.5" transform="rotate(-30 17 56)"/><ellipse cx="83" cy="56" rx="7.5" ry="9.5" transform="rotate(30 83 56)"/></symbol>
+  </defs>
+</svg>
+
+<header class="hero">
+  <div class="hero-in">
+    <div>
+      <span class="brandmark"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#1a8b3f"/><use href="#paw" fill="#fff" transform="translate(14 10) scale(.72)"/></svg>RecallVET</span>
+      <span class="eyebrow">Guide de l'administrateur de la plateforme</span>
+      <h1>Piloter RecallVET <em>sans rien casser</em></h1>
+      <p class="lead">Cliniques, abonnements, passerelle SMS, paiements, alertes : tout ce qu'un administrateur doit savoir faire, expliqué écran par écran, avec des fiches réflexes pour les situations courantes.</p>
+      <div class="hero-meta">
+        <span class="chip">Version 1.0 · décembre 2026</span>
+        <span class="chip">Espace « Super Admin »</span>
+        <span class="chip">app.recallvet.com</span>
+      </div>
+    </div>
+    <svg class="hero-art" viewBox="0 0 520 380" role="img" aria-label="Illustration : la plateforme RecallVET reliée aux cliniques, aux SMS, aux paiements et aux alertes">
+      <defs>
+        <linearGradient id="hg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#1a8b3f"/><stop offset="1" stop-color="#0f5a2d"/></linearGradient>
+      </defs>
+      <g stroke="#4cc274" stroke-width="2" stroke-dasharray="5 6" fill="none" opacity=".7">
+        <path d="M260 190 C 180 190, 160 80, 90 70"/>
+        <path d="M260 190 C 340 190, 360 80, 430 70"/>
+        <path d="M260 190 C 180 190, 160 300, 90 310"/>
+        <path d="M260 190 C 340 190, 360 300, 430 310"/>
+      </g>
+      <circle cx="260" cy="190" r="84" fill="url(#hg)" stroke="#9be0b2" stroke-opacity=".35" stroke-width="2"/>
+      <circle cx="260" cy="190" r="108" fill="none" stroke="#9be0b2" stroke-opacity=".18" stroke-width="1.5"/>
+      <use href="#paw" fill="#ffffff" x="210" y="134" width="100" height="100"/>
+      <text x="260" y="252" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-weight="700" font-size="15" fill="#e7f6ec">plateforme</text>
+      <g font-family="Figtree, sans-serif" font-size="13" font-weight="600">
+        <g transform="translate(30 36)"><rect width="130" height="64" rx="14" fill="#13442a" stroke="#2f7a4c"/><text x="62" y="28" fill="#e7f6ec" text-anchor="middle">Cliniques</text><text x="62" y="47" fill="#9be0b2" text-anchor="middle" font-size="11" font-weight="400">accès, abonnements</text></g>
+        <g transform="translate(360 36)"><rect width="130" height="64" rx="14" fill="#13442a" stroke="#2f7a4c"/><text x="65" y="28" fill="#e7f6ec" text-anchor="middle">SMS</text><text x="65" y="47" fill="#9be0b2" text-anchor="middle" font-size="11" font-weight="400">crédit, expéditeur</text></g>
+        <g transform="translate(30 278)"><rect width="130" height="64" rx="14" fill="#13442a" stroke="#2f7a4c"/><text x="65" y="28" fill="#e7f6ec" text-anchor="middle">Paiements</text><text x="65" y="47" fill="#9be0b2" text-anchor="middle" font-size="11" font-weight="400">Mobile Money, carte</text></g>
+        <g transform="translate(360 278)"><rect width="130" height="64" rx="14" fill="#13442a" stroke="#f0b04d" stroke-opacity=".7"/><text x="65" y="28" fill="#e7f6ec" text-anchor="middle">Alertes</text><text x="65" y="47" fill="#f0c879" text-anchor="middle" font-size="11" font-weight="400">pannes, sauvegardes</text></g>
+      </g>
+      <circle cx="476" cy="286" r="7" fill="#f0b04d"/>
+    </svg>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="toc" aria-label="Sommaire">
+    <span class="eyebrow">Sommaire</span>
+    <ol>
+      <li><a href="#role">Votre rôle</a></li>
+      <li><a href="#connexion">Se connecter</a></li>
+      <li><a href="#espace">L'espace Super Admin</a></li>
+      <li><a href="#vue">Vue plateforme</a></li>
+      <li><a href="#cliniques">Gérer les cliniques</a></li>
+      <li><a href="#abonnements">Abonnements</a></li>
+      <li><a href="#utilisateurs">Utilisateurs</a></li>
+      <li><a href="#demandes">Démos et messages</a></li>
+      <li><a href="#audit">Journal d'audit</a></li>
+      <li><a href="#integrations">Intégrations</a></li>
+      <li><a href="#emails">E-mails reçus</a></li>
+      <li><a href="#journee">Tâches automatiques</a></li>
+      <li><a href="#fiches">Fiches réflexes</a></li>
+      <li><a href="#technique">Équipe technique</a></li>
+      <li><a href="#limites">Limites actuelles</a></li>
+      <li><a href="#glossaire">Glossaire</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <!-- 1 -->
+    <section id="role">
+      <div class="sec-head">
+        <span class="eyebrow">Chapitre 1</span>
+        <h2>Votre rôle en un coup d'œil</h2>
+        <p>Les cliniques gèrent elles-mêmes leurs clients, leurs animaux et leurs paiements. Vous, vous veillez à ce que la plateforme tourne et vous répondez aux cliniques.</p>
+      </div>
+      <div class="grid">
+        <div class="card"><h4><span class="ico"><svg><use href="#i-eye"/></svg></span>Surveiller</h4><p>Consulter chaque jour la vue plateforme, les abonnements impayés et le crédit SMS. Lire les e-mails d'alerte.</p></div>
+        <div class="card"><h4><span class="ico blue"><svg><use href="#i-reply"/></svg></span>Répondre</h4><p>Traiter les demandes de démo et les messages du site, aider une clinique bloquée, enquêter avec le journal d'audit.</p></div>
+        <div class="card"><h4><span class="ico amber"><svg><use href="#i-plug"/></svg></span>Configurer</h4><p>Tenir à jour la passerelle SMS de la plateforme et les connecteurs qui encaissent les abonnements.</p></div>
+      </div>
+      <div class="note tip"><svg><use href="#i-bulb"/></svg><div><b class="t">La règle d'or</b>Dans l'espace Super Admin, presque tout se lit sans rien modifier. Seules trois actions changent quelque chose : activer ou désactiver une clinique, changer le statut d'une demande de démo, et gérer les intégrations. Ce sont celles qui demandent de l'attention.</div></div>
+    </section>
+
+    <!-- 2 -->
+    <section id="connexion">
+      <div class="sec-head">
+        <span class="eyebrow">Chapitre 2</span>
+        <h2>Se connecter</h2>
+        <p>Les administrateurs utilisent la même page de connexion que les cliniques.</p>
+      </div>
+      <div class="fig-split">
+        <ol class="steps">
+          <li><strong>Ouvrez app.recallvet.com</strong><span class="d">La page « Connexion » s'affiche.</span></li>
+          <li><strong>Saisissez votre e-mail et votre mot de passe</strong><span class="d">Puis cliquez sur « Se connecter ».</span></li>
+          <li><strong>Descendez dans le menu de gauche</strong><span class="d">Vous arrivez sur le tableau de bord. La section <b>SUPER ADMIN</b> se trouve tout en bas du menu, sous les rubriques des cliniques.</span></li>
+        </ol>
+        <figure>
+          <div class="mock">
+            <div class="mock-bar"><i></i><i></i><i></i><span class="url">app.recallvet.com/login</span></div>
+            <div class="mock-main" style="padding:26px 30px;gap:12px">
+              <div class="mock-title" style="justify-content:center">Connexion</div>
+              <div class="mfield">Email<div>admin@exemple.com</div></div>
+              <div class="mfield">Mot de passe<div>••••••••••</div></div>
+              <span class="mbtn" style="text-align:center;padding:8px">Se connecter</span>
+              <span style="font-size:.72rem;color:var(--brand);text-align:center">Mot de passe oublié ?</span>
+            </div>
+          </div>
+          <figcaption>La page de connexion, commune à tous les utilisateurs.</figcaption>
+        </figure>
+      </div>
+      <div class="grid two">
+        <div class="note warn"><svg><use href="#i-warn"/></svg><div><b class="t">5 essais, puis 15 minutes d'attente</b>Après 5 mots de passe faux, le compte est bloqué 15 minutes. Inutile de réessayer : attendez, ou utilisez « Mot de passe oublié ? ».</div></div>
+        <div class="note danger"><svg><use href="#i-shield"/></svg><div><b class="t">Compte administrateur d'origine</b>L'installation crée un compte <code>admin@recallvet.com</code> avec un mot de passe connu de l'équipe technique. Changez-le s'il ne l'a pas déjà été : ce compte a tous les droits.</div></div>
+      </div>
+      <p class="prose" style="color:var(--muted)">La session dure 24 heures. Elle est renouvelée automatiquement pendant 30 jours tant que vous utilisez l'application.</p>
+    </section>
+
+    <!-- 3 -->
+    <section id="espace">
+      <div class="sec-head">
+        <span class="eyebrow">Chapitre 3</span>
+        <h2>L'espace Super Admin</h2>
+        <p>Huit pages, toutes dans la section SUPER ADMIN du menu. Le fil d'Ariane affiche « Accueil › Super Admin › … ».</p>
+      </div>
+      <div class="fig-split">
+        <figure>
+          <div class="mock">
+            <div class="mock-bar"><i></i><i></i><i></i><span class="url">app.recallvet.com/superadmin/dashboard</span></div>
+            <div class="mock-body">
+              <div class="mock-side">
+                <span class="lbl">CLINIQUE</span>
+                <span class="it">Tableau de bord</span>
+                <span class="it">Clients · Animaux</span>
+                <span class="it">…</span>
+                <span class="lbl">SUPER ADMIN</span>
+                <span class="it on">Vue plateforme</span>
+                <span class="it">Tenants</span>
+                <span class="it">Abonnements</span>
+                <span class="it">Utilisateurs</span>
+                <span class="it">Demandes démo</span>
+                <span class="it">Messages</span>
+                <span class="it">Journal d'audit</span>
+                <span class="it">Intégrations</span>
+              </div>
+              <div class="mock-main">
+                <div class="mock-title">Vue plateforme</div>
+                <div class="tiles">
+                  <div class="tile"><b>42</b>Tenants actifs</div>
+                  <div class="tile"><b>118</b>Utilisateurs</div>
+                  <div class="tile"><b>39</b>Abonnements actifs</div>
+                  <div class="tile"><b>6</b>En essai</div>
+                  <div class="tile"><b>9 412</b>Animaux</div>
+                  <div class="tile"><b>5 307</b>Clients</div>
+                </div>
+                <div class="mrow h"><span>Inscriptions récentes</span><span></span><span></span><span></span></div>
+                <div class="mrow"><span>Dr Ngo Mballa</span><span>clinique-akwa</span><span>Aujourd'hui</span><span></span></div>
+                <div class="mrow"><span>Paul Essomba</span><span>vet-bastos</span><span>Hier</span><span></span></div>
+              </div>
+            </div>
+          </div>
+          <figcaption>Exemple fictif. La section SUPER ADMIN n'apparaît qu'aux comptes administrateurs.</figcaption>
+        </figure>
+        <div class="tbl">
+          <table>
+            <thead><tr><th>Page</th><th>À quoi elle sert</th></tr></thead>
+            <tbody>
+              <tr><td><b>Vue plateforme</b></td><td>Les chiffres clés du jour</td></tr>
+              <tr><td><b>Tenants</b></td><td>La liste des cliniques ; activer ou désactiver</td></tr>
+              <tr><td><b>Abonnements</b></td><td>Plan et statut de chaque clinique</td></tr>
+              <tr><td><b>Utilisateurs</b></td><td>Tous les comptes de la plateforme</td></tr>
+              <tr><td><b>Demandes démo</b></td><td>Les prospects venus du site</td></tr>
+              <tr><td><b>Messages</b></td><td>Le formulaire de contact du site</td></tr>
+              <tr><td><b>Journal d'audit</b></td><td>Qui a fait quoi, et quand</td></tr>
+              <tr><td><b>Intégrations</b></td><td>Passerelle SMS et paiement des abonnements</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="note"><svg><use href="#i-info"/></svg><div><b class="t">« Tenant » veut dire « clinique »</b>L'écran emploie le mot technique « Tenant ». Dans ce guide, on parle de clinique. C'est la même chose : un établissement abonné, avec son équipe et ses données.</div></div>
+      <div class="note warn"><svg><use href="#i-warn"/></svg><div><b class="t">Vous ne voyez pas l'intérieur d'une clinique</b>Votre compte n'ouvre que les cliniques dont vous êtes membre. Pour aider une clinique de l'intérieur, demandez à son propriétaire de vous inviter dans son équipe, puis changez d'établissement avec le sélecteur en haut de l'écran. Il n'existe pas de fonction « se connecter à la place de ».</div></div>
+    </section>
+
+    <!-- 4 -->
+    <section id="vue">
+      <div class="sec-head">
+        <span class="eyebrow">Chapitre 4</span>
+        <h2>Vue plateforme</h2>
+        <p>Votre page d'accueil d'administrateur. Elle se lit en dix secondes, sans aucune action possible.</p>
+      </div>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Tuile</th><th>Ce qu'elle compte</th><th>Ce qui doit vous alerter</th></tr></thead>
+          <tbody>
+            <tr><td><b>Tenants actifs</b></td><td>Cliniques qui ont accès à l'application</td><td>Une baisse que vous n'avez pas provoquée</td></tr>
+            <tr><td><b>Utilisateurs</b></td><td>Comptes actifs, toutes cliniques confondues</td><td>—</td></tr>
+            <tr><td><b>Abonnements actifs</b></td><td>Cliniques en essai ou à jour de paiement</td><td>Un écart grandissant avec « Tenants actifs » : des cliniques en impayé</td></tr>
+            <tr><td><b>En essai</b></td><td>Cliniques dans leur période gratuite</td><td>Des essais à relancer avant leur fin</td></tr>
+            <tr><td><b>Animaux · Clients</b></td><td>Volume total de données</td><td>—</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="prose" style="color:var(--muted)">En dessous, deux tableaux : les <b>10 dernières inscriptions</b> et les <b>10 dernières demandes de démo</b>. Une nouvelle inscription mérite souvent un appel de bienvenue.</p>
+    </section>
+
+    <!-- 5 -->
+    <section id="cliniques">
+      <div class="sec-head">
+        <span class="eyebrow">Chapitre 5</span>
+        <h2>Gérer les cliniques</h2>
+        <p>Menu <b>Tenants</b>. Retrouver une clinique, consulter sa fiche, couper ou rétablir son accès.</p>
+      </div>
+      <div class="fig-split">
+        <figure>
+          <div class="mock">
+            <div class="mock-bar"><i></i><i></i><i></i><span class="url">app.recallvet.com/superadmin/tenants</span></div>
+            <div class="mock-main">
+              <div class="mock-title">Tenants</div>
+              <div class="msearch">Rechercher par nom...<span class="pin" style="right:-8px;top:-10px">1</span></div>
+              <div class="mrow h" style="grid-template-columns:1.4fr .9fr .8fr .9fr"><span>Nom</span><span>Plan</span><span>Statut</span><span>Actions</span></div>
+              <div class="mrow" style="grid-template-columns:1.4fr .9fr .8fr .9fr"><span><b>Clinique Akwa</b></span><span>Professionnel</span><span><span class="pill p-green">Actif</span></span><span style="display:flex;gap:6px;overflow:visible"><span class="mbtn ghost">👁</span><span class="mbtn danger">Désactiver</span></span></div>
+              <div class="mrow" style="grid-template-columns:1.4fr .9fr .8fr .9fr;position:relative"><span><b>Vet Bastos</b></span><span>Starter</span><span><span class="pill p-amber">Impayé</span><span class="pin" style="left:-6px;top:-12px">2</span></span><span style="display:flex;gap:6px;overflow:visible;position:relative"><span class="mbtn ghost">👁<span class="pin" style="left:-14px;top:-14px">3</span></span><span class="mbtn danger">Désactiver<span class="pin" style="right:-10px;top:-14px">4</span></span></span></div>
+              <div class="mrow" style="grid-template-columns:1.4fr .9fr .8fr .9fr"><span><b>Clinique Biyem</b></span><span>Starter</span><span><span class="pill p-blue">Essai</span></span><span style="display:flex;gap:6px;overflow:visible"><span class="mbtn ghost">👁</span><span class="mbtn danger">Désactiver</span></span></div>
+            </div>
+          </div>
+          <figcaption>La liste des cliniques (exemple fictif).</figcaption>
+        </figure>
+        <ul class="legend">
+          <li><b class="n">1</b><span><b>Recherche</b> par nom de clinique ou par identifiant court.</span></li>
+          <li><b class="n">2</b><span><b>Statut de l'abonnement</b> : <span class="pill p-green">Actif</span> <span class="pill p-blue">Essai</span> <span class="pill p-amber">Impayé</span> <span class="pill p-grey">Annulé</span> <span class="pill p-red">Expiré</span></span></li>
+          <li><b class="n">3</b><span><b>L'œil</b> ouvre la fiche : chiffres de la clinique, coordonnées, abonnement, membres de l'équipe.</span></li>
+          <li><b class="n">4</b><span><b>Désactiver / Activer</b> coupe ou rétablit l'accès de toute l'équipe, après une confirmation.</span></li>
+        </ul>
+      </div>
+
+      <h3>Désactiver une clinique</h3>
+      <ol class="steps">
+        <li><strong>Trouvez la clinique</strong><span class="d">Avec la recherche du menu Tenants.</span></li>
+        <li><strong>Cliquez sur « Désactiver »</strong><span class="d">Sur sa ligne, ou en haut de sa fiche.</span></li>
+        <li><strong>Confirmez</strong><span class="d">La fenêtre « Désactiver la clinique » demande : « Êtes-vous sûr de vouloir désactiver « nom » ? ».</span></li>
+        <li><strong>C'est immédiat</strong><span class="d">Plus aucun membre de l'équipe ne peut se connecter à cette clinique. Ses données sont conservées. « Activer » rétablit l'accès à l'identique.</span></li>
+      </ol>
+      <div class="grid two">
+        <div class="note warn"><svg><use href="#i-warn"/></svg><div><b class="t">L'abonnement n'est pas touché</b>Désactiver ne résilie rien et n'arrête pas les dates de l'abonnement. C'est un interrupteur d'accès, pour un cas de fraude, d'impayé ou une demande de la clinique.</div></div>
+        <div class="note"><svg><use href="#i-info"/></svg><div><b class="t">Gardez une trace</b>Cette action n'apparaît pas dans le journal d'audit. Notez-la ailleurs (date, raison, qui l'a décidée), ou prévenez la clinique par e-mail.</div></div>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section id="abonnements">
+      <div class="sec-head">
+        <span class="eyebrow">Chapitre 6</span>
+        <h2>Abonnements</h2>
+        <p>Le menu <b>Abonnements</b> liste le plan et le statut de chaque clinique. Les cliniques paient elles-mêmes, en ligne : vous n'avez rien à encaisser à la main.</p>
+      </div>
+      <h3>Les plans</h3>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Plan</th><th>Par mois</th><th>Par an</th><th>Utilisateurs</th><th>Essai gratuit</th></tr></thead>
+          <tbody>
+            <tr><td><b>Starter</b></td><td class="num">15 000 XAF</td><td class="num">150 000 XAF</td><td>2</td><td>14 jours</td></tr>
+            <tr><td><b>Professionnel</b></td><td class="num">35 000 XAF</td><td class="num">350 000 XAF</td><td>5</td><td>14 jours</td></tr>
+            <tr><td><b>Entreprise</b></td><td class="num">75 000 XAF</td><td class="num">750 000 XAF</td><td>Illimités</td><td>30 jours</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>La vie d'un abonnement</h3>
+      <div class="flow" role="img" aria-label="Essai, puis Actif, puis Impayé à la fin de la période, puis Expiré après 7 jours sans paiement">
+        <div class="st"><span class="pill p-blue">Essai</span>14 ou 30 jours gratuits. Sans paiement à la fin, l'abonnement passe en Expiré.</div>
+        <div class="arr"><svg><use href="#i-arrow"/></svg>paie</div>
+        <div class="st"><span class="pill p-green">Actif</span>Payé pour un mois ou un an. Rappel par e-mail <b>5 jours</b> avant la fin.</div>
+        <div class="arr"><svg><use href="#i-arrow"/></svg>fin de période</div>
+        <div class="st"><span class="pill p-amber">Impayé</span>La clinique garde l'accès pendant <b>7 jours</b> de grâce.</div>
+        <div class="arr"><svg><use href="#i-arrow"/></svg>+7 jours</div>
+        <div class="st"><span class="pill p-red">Expiré</span>L'application est bloquée jusqu'au paiement.</div>
+      </div>
+      <div class="prose">
+        <p>À tout moment, un paiement réussi remet l'abonnement en <span class="pill p-green">Actif</span> pour une nouvelle période. Une clinique qui demande la résiliation passe en <span class="pill p-grey">Annulé</span> à la fin de la période déjà payée.</p>
+        <p><b>Comment une clinique paie :</b> Paramètres › Facturation, puis « Mobile Money (MTN, Orange) » ou « Carte bancaire ». Il n'y a pas de prélèvement automatique : chaque période se paie séparément, d'où le rappel par e-mail.</p>
+      </div>
+      <div class="note warn"><svg><use href="#i-warn"/></svg><div><b class="t">Si aucun connecteur de paiement n'est actif</b>La clinique voit « Le paiement en ligne n'est pas encore disponible. Contactez-nous pour changer de plan. » Vérifiez alors les connecteurs de paiement dans Intégrations (chapitre 10).</div></div>
+    </section>
+
+    <!-- 7 -->
+    <section id="utilisateurs">
+      <div class="sec-head">
+        <span class="eyebrow">Chapitre 7</span>
+        <h2>Utilisateurs</h2>
+        <p>Tous les comptes de la plateforme, toutes cliniques confondues. Recherche par nom ou e-mail.</p>
+      </div>
+      <div class="prose">
+        <p>Cette page sert surtout à <b>retrouver une personne</b> : quelqu'un appelle, vous cherchez son e-mail pour vérifier qu'il a bien un compte, puis vous trouvez sa clinique dans Tenants.</p>
+        <p>Elle ne permet ni de bloquer un compte ni de changer un mot de passe. Un utilisateur qui a oublié le sien passe par « Mot de passe oublié ? ». Pour retirer quelqu'un d'une équipe, c'est le propriétaire de la clinique qui le fait, depuis sa gestion d'équipe.</p>
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section id="demandes">
+      <div class="sec-head">
+        <span class="eyebrow">Chapitre 8</span>
+        <h2>Demandes de démo et messages</h2>
+        <p>Ce que les visiteurs envoient depuis www.recallvet.com arrive dans deux pages.</p>
+      </div>
+      <div class="grid two">
+        <div class="card"><h4><span class="ico"><svg><use href="#i-clinic"/></svg></span>Demandes démo</h4><p>Le formulaire « Demander une démo » : nom, e-mail, cabinet, pays, date. Ce sont vos prospects.</p></div>
+        <div class="card"><h4><span class="ico blue"><svg><use href="#i-mail"/></svg></span>Messages</h4><p>Le formulaire de contact : nom, e-mail, sujet, message. En lecture seule : vous répondez depuis votre messagerie.</p></div>
+      </div>
+      <h3>Traiter une demande de démo</h3>
+      <div class="flow" role="img" aria-label="Nouveau, puis Contacté, puis Terminé">
+        <div class="st"><span class="pill p-blue">Nouveau</span>La demande vient d'arriver.</div>
+        <div class="arr"><svg><use href="#i-arrow"/></svg>vous appelez</div>
+        <div class="st"><span class="pill p-amber">Contacté</span>Cliquez sur l'icône téléphone : « Marquer contacté ».</div>
+        <div class="arr"><svg><use href="#i-arrow"/></svg>démo faite</div>
+        <div class="st"><span class="pill p-green">Terminé</span>Cliquez sur l'icône coche : « Marquer terminé ».</div>
+      </div>
+      <div class="note tip"><svg><use href="#i-bulb"/></svg><div><b class="t">Bonne pratique</b>Rappelez chaque demande sous 24 heures. Passer en « Contacté » dès le premier appel montre aux autres administrateurs que la demande est prise en charge.</div></div>
+    </section>
+
+    <!-- 9 -->
+    <section id="audit">
+      <div class="sec-head">
+        <span class="eyebrow">Chapitre 9</span>
+        <h2>Journal d'audit</h2>
+        <p>Chaque création, modification, suppression ou signature faite dans une clinique y est enregistrée : date, auteur, objet, détail.</p>
+      </div>
+      <h3>Exemple : « Qui a supprimé cette facture ? »</h3>
+      <ol class="steps">
+        <li><strong>Filtre clinique</strong><span class="d">Dans « Tous les tenants », choisissez la clinique concernée.</span></li>
+        <li><strong>Filtre entité</strong><span class="d">Dans « Toutes entités », choisissez <code>invoice</code> (facture).</span></li>
+        <li><strong>Filtre action</strong><span class="d">Dans « Toutes actions », choisissez <code>delete</code>.</span></li>
+        <li><strong>Période</strong><span class="d">Encadrez avec les dates « Du » et « Au ». La croix ✕ efface tous les filtres.</span></li>
+        <li><strong>Lisez la ligne</strong><span class="d">Vous y trouvez la date, le nom et l'e-mail de l'auteur, et le numéro de la facture (#id).</span></li>
+      </ol>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Code affiché</th><th>Signification</th><th>Code affiché</th><th>Signification</th></tr></thead>
+          <tbody>
+            <tr><td><code>party</code></td><td>Client (propriétaire)</td><td><code>create</code></td><td>Création</td></tr>
+            <tr><td><code>animal</code></td><td>Animal</td><td><code>update</code></td><td>Modification</td></tr>
+            <tr><td><code>appointment</code></td><td>Rendez-vous</td><td><code>delete</code></td><td>Suppression</td></tr>
+            <tr><td><code>encounter</code></td><td>Consultation</td><td><code>sign</code></td><td>Signature</td></tr>
+            <tr><td><code>vaccination</code></td><td>Vaccination</td><td><code>cancel</code></td><td>Annulation</td></tr>
+            <tr><td><code>prescription</code></td><td>Ordonnance</td><td><code>login</code></td><td>Connexion</td></tr>
+            <tr><td><code>invoice</code></td><td>Facture</td><td></td><td></td></tr>
+            <tr><td><code>product</code> · <code>stock</code></td><td>Produit · stock</td><td></td><td></td></tr>
+            <tr><td><code>user</code> · <code>tenant</code></td><td>Utilisateur · clinique</td><td></td><td></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note"><svg><use href="#i-info"/></svg><div><b class="t">Ce que le journal ne montre pas</b>Les actions des administrateurs (activer une clinique, modifier un connecteur de la plateforme) n'y figurent pas. Elles sont gardées dans le journal technique du serveur.</div></div>
+    </section>
+
+    <!-- 10 -->
+    <section id="integrations">
+      <div class="sec-head">
+        <span class="eyebrow">Chapitre 10</span>
+        <h2>Intégrations de la plateforme</h2>
+        <p>Les connecteurs de RecallVET elle-même. Le paiement encaisse les abonnements des cliniques. La passerelle SMS sert aux cliniques qui n'ont pas la leur.</p>
+      </div>
+      <div class="grid two">
+        <div class="card"><h4><span class="ico"><svg><use href="#i-sms"/></svg></span>Passerelle SMS</h4><p>Aujourd'hui <b>MboaSMS</b> (Cameroun). Elle envoie les rappels de vaccins et de rendez-vous des cliniques sans passerelle à elles.</p></div>
+        <div class="card"><h4><span class="ico amber"><svg><use href="#i-coin"/></svg></span>Paiement des abonnements</h4><p><b>NOKASH</b> : un connecteur Mobile Money et un connecteur carte bancaire. L'argent arrive sur le compte de RecallVET.</p></div>
+      </div>
+      <div class="note"><svg><use href="#i-info"/></svg><div><b class="t">Les cliniques ont leurs propres connecteurs</b>Pour être payée par ses clients, chaque clinique branche son propre agrégateur (NOKASH, Campay, CinetPay, Notch Pay, Flutterwave, MTN MoMo…) dans ses Paramètres › Intégrations. Cet argent ne passe jamais par RecallVET, et vous n'avez rien à configurer pour elles.</div></div>
+
+      <h3>Quelle passerelle envoie les SMS d'une clinique ?</h3>
+      <div class="cascade">
+        <div><b class="k">1</b><span>La passerelle SMS <b>de la clinique</b>, si elle en a configuré une.</span></div>
+        <div><b class="k">2</b><span>Sinon, la passerelle <b>de la plateforme</b> (MboaSMS), à vos frais.</span></div>
+        <div><b class="k">3</b><span>En dernier recours, la passerelle de secours définie par l'équipe technique sur le serveur.</span></div>
+      </div>
+
+      <figure>
+        <div class="mock">
+          <div class="mock-bar"><i></i><i></i><i></i><span class="url">app.recallvet.com/superadmin/integrations</span></div>
+          <div class="mock-main">
+            <div class="mock-title">Intégrations de la plateforme <span class="mbtn" style="position:relative">Ajouter un connecteur<span class="pin" style="right:-10px;top:-12px">1</span></span></div>
+            <div style="font-size:.72rem;font-weight:700;color:var(--muted)">PASSERELLE SMS</div>
+            <div class="mrow h" style="grid-template-columns:1.3fr 1.2fr .8fr 1fr"><span>Nom</span><span>Fournisseur</span><span>Env.</span><span>Actions</span></div>
+            <div class="mrow" style="grid-template-columns:1.3fr 1.2fr .8fr 1fr;position:relative"><span><b>recallVET</b> <span class="pill p-green">Par défaut</span></span><span style="white-space:normal;position:relative">MboaSMS (Cameroun)<br><span style="color:var(--red);font-weight:600">⚠ Crédit restant : 84</span><span class="pin" style="right:-4px;top:-6px">2</span></span><span><span class="pill p-green">Production</span></span><span style="display:flex;gap:5px;overflow:visible;position:relative"><span class="mbtn ghost">Tester<span class="pin" style="right:-10px;top:-14px">3</span></span><span class="mbtn ghost">✎</span></span></div>
+            <div style="font-size:.72rem;font-weight:700;color:var(--muted);margin-top:6px">PAIEMENT MOBILE MONEY</div>
+            <div class="mrow" style="grid-template-columns:1.3fr 1.2fr .8fr 1fr"><span><b>NOKASH Mobile Money</b></span><span>NOKASH (Mobile Money)</span><span><span class="pill p-green">Production</span></span><span style="display:flex;gap:5px;overflow:visible;position:relative"><span class="mbtn ghost">⧉ URL<span class="pin" style="right:-10px;top:-14px">4</span></span><span class="mbtn ghost">✎</span></span></div>
+          </div>
+        </div>
+        <figcaption>Exemple : le crédit SMS passe en rouge sous le seuil d'alerte.</figcaption>
+      </figure>
+      <ul class="legend">
+        <li><b class="n">1</b><span><b>Ajouter un connecteur</b> : choisissez un fournisseur, puis remplissez son formulaire (nom, environnement « Test (sandbox) » ou « Production », cases « Actif » et « Par défaut », clés du fournisseur).</span></li>
+        <li><b class="n">2</b><span><b>Crédit restant</b> : relevé à chaque SMS envoyé. Il apparaît après le premier envoi et passe en rouge sous le seuil.</span></li>
+        <li><b class="n">3</b><span><b>Tester</b> : pour un SMS, saisissez un numéro et un message, puis « Lancer le test ». Un vrai SMS part, et il est facturé.</span></li>
+        <li><b class="n">4</b><span><b>URL de webhook</b> : l'adresse où le fournisseur confirme les paiements. Copiez-la et déclarez-la chez lui.</span></li>
+      </ul>
+
+      <h3>Régler la passerelle MboaSMS</h3>
+      <ol class="steps">
+        <li><strong>Clé API</strong><span class="d">Elle se trouve dans votre espace MboaSMS (rubrique API Key) et commence par <code>mboa_</code>. À la modification, laisser le champ vide conserve la clé enregistrée.</span></li>
+        <li><strong>Expéditeur (Sender ID)</strong><span class="d">Le nom affiché sur le téléphone du destinataire, 11 caractères au maximum. Il doit d'abord être validé par MboaSMS (24 à 72 h). Écrivez-le exactement comme validé, majuscules comprises : <code>RecallVET</code>.</span></li>
+        <li><strong>Alerte crédit bas</strong><span class="d">Le nombre de SMS restants en dessous duquel vous recevez un e-mail. Laissé vide, il vaut 100.</span></li>
+        <li><strong>Testez</strong><span class="d">Envoyez un SMS à votre propre numéro, au format <code>+237 6XX XX XX XX</code>.</span></li>
+      </ol>
+      <div class="note danger"><svg><use href="#i-warn"/></svg><div><b class="t">Toujours l'indicatif +237</b>Un SMS envoyé sans indicatif pays n'est pas délivré, mais il est quand même facturé. RecallVET refuse donc tout numéro camerounais mal formé (il faut 9 chiffres commençant par 2 ou 6). Si une clinique signale un rappel non reçu, vérifiez d'abord le numéro du client.</div></div>
+
+      <h3>Les connecteurs de paiement des abonnements</h3>
+      <div class="prose">
+        <p>Il y a un connecteur par moyen de paiement : <b>NOKASH (Mobile Money)</b> et <b>NOKASH (carte bancaire)</b>. Chacun a besoin de deux clés NOKASH, <code>i_space_key</code> et <code>app_space_key</code>.</p>
+        <p>Le bouton « Tester » ne fait pas de paiement. Pour vérifier un connecteur, payez un vrai abonnement depuis une clinique de test (Paramètres › Facturation).</p>
+      </div>
+      <div class="note warn"><svg><use href="#i-warn"/></svg><div><b class="t">Phase d'intégration NOKASH</b>Tant que NOKASH n'a pas validé la mise en production, le champ « En-tête X-NK-Integration » est rempli et chaque paiement est plafonné à 1 000 XAF, ce qui est inférieur au prix des plans. Les connecteurs d'abonnement restent donc inactifs jusqu'à la mise en production. La marche à suivre est dans les fiches réflexes.</div></div>
+      <div class="grid two">
+        <div class="card"><h4><span class="ico blue"><svg><use href="#i-plug"/></svg></span>« Régénérer l'URL de webhook »</h4><p>L'ancienne adresse cesse aussitôt de fonctionner. N'utilisez ce bouton que si l'adresse a fuité, et déclarez tout de suite la nouvelle chez le fournisseur.</p></div>
+        <div class="card"><h4><span class="ico red"><svg><use href="#i-warn"/></svg></span>Supprimer un connecteur</h4><p>La suppression est refusée tant que des paiements sont en attente sur ce connecteur. Préférez l'interrupteur « Actif » pour le mettre de côté.</p></div>
+      </div>
+    </section>
+
+    <!-- 11 -->
+    <section id="emails">
+      <div class="sec-head">
+        <span class="eyebrow">Chapitre 11</span>
+        <h2>Les e-mails que vous recevez</h2>
+        <p>La plateforme vous écrit d'elle-même à l'adresse d'alerte (aujourd'hui <b>info@recallvet.com</b>). Voici ce que signifie chaque objet.</p>
+      </div>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Objet de l'e-mail</th><th>Ce que ça veut dire</th><th>Que faire</th></tr></thead>
+          <tbody>
+            <tr><td><b>RecallVET - ALERTE production</b><br><span class="pill p-red">PANNE</span></td><td>Le site, l'application, l'API, la sauvegarde ou le disque pose problème depuis quelques minutes.</td><td>Ouvrez le site vous-même. Si le problème se confirme, transférez l'e-mail à l'équipe technique.</td></tr>
+            <tr><td><b>RecallVET - ALERTE production</b><br><span class="pill p-amber">TOUJOURS EN PANNE</span></td><td>Le problème dure toujours (rappel toutes les 12 h).</td><td>Relancez l'équipe technique.</td></tr>
+            <tr><td><b>RecallVET - Production rétablie</b><br><span class="pill p-green">RÉTABLI</span></td><td>Tout fonctionne à nouveau.</td><td>Rien. Vous pouvez prévenir les cliniques si la coupure a été longue.</td></tr>
+            <tr><td><b>RecallVET - Crédit SMS bas : N restant(s)</b></td><td>Le crédit MboaSMS est passé sous le seuil. Cet e-mail n'est envoyé qu'une fois.</td><td>Rechargez le compte MboaSMS. L'alerte se réarme d'elle-même après la recharge.</td></tr>
+            <tr><td><b>RecallVET - Crédit SMS épuisé</b></td><td>Plus aucun SMS ne part par la passerelle de la plateforme.</td><td>Rechargez <b>tout de suite</b> : les rappels des cliniques sont en panne.</td></tr>
+            <tr><td><b>RecallVET - test des alertes</b></td><td>Un test lancé par l'équipe technique.</td><td>Rien : il prouve que les alertes vous arrivent.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note tip"><svg><use href="#i-bulb"/></svg><div><b class="t">Vérifiez vos courriers indésirables</b>Ajoutez l'expéditeur de RecallVET à vos contacts, pour que ces alertes ne finissent jamais en spam.</div></div>
+    </section>
+
+    <!-- 12 -->
+    <section id="journee">
+      <div class="sec-head">
+        <span class="eyebrow">Chapitre 12</span>
+        <h2>Ce que la plateforme fait toute seule</h2>
+        <p>Une journée type. Ces tâches tournent sans vous ; il est utile de les connaître pour répondre aux cliniques.</p>
+      </div>
+      <div class="day">
+        <div class="ev"><time>≈ 00:00</time><div><b>Fin des essais.</b> Les essais gratuits dont la date est dépassée passent en Expiré.</div></div>
+        <div class="ev"><time>≈ 00:30</time><div><b>Abonnements.</b> Rappels de fin de période (5 jours avant), passage en Impayé, puis en Expiré après 7 jours de grâce, résiliations programmées.</div></div>
+        <div class="ev"><time>1 × / jour</time><div><b>Sauvegarde.</b> Copie complète de la base de données et des pièces jointes, conservée 30 jours.</div></div>
+        <div class="ev"><time>08:00</time><div><b>Rappels de rendez-vous</b> pour les rendez-vous du lendemain (heure de Douala), quand l'option de rappel a été cochée sur le rendez-vous.</div></div>
+        <div class="ev"><time>08:30</time><div><b>Rappels de vaccins</b> : 7 jours avant, la veille, le jour même, puis 7 jours après en cas de retard.</div></div>
+        <div class="ev"><time>toutes les 2 min</time><div><b>Paiements en attente.</b> La plateforme interroge le fournisseur si une confirmation n'est pas arrivée, et abandonne les paiements trop anciens.</div></div>
+        <div class="ev"><time>toutes les 5 min</time><div><b>Surveillance.</b> Contrôle du site, de l'application, de l'API, de la sauvegarde et du disque, avec un e-mail en cas de problème.</div></div>
+      </div>
+      <div class="note"><svg><use href="#i-info"/></svg><div><b class="t">Par quel canal part un rappel ?</b>Par le canal préféré du client s'il est renseigné. Sinon dans cet ordre : SMS, puis WhatsApp, puis e-mail. Chaque envoi est enregistré.</div></div>
+    </section>
+
+    <!-- 13 -->
+    <section id="fiches">
+      <div class="sec-head">
+        <span class="eyebrow">Chapitre 13</span>
+        <h2>Fiches réflexes</h2>
+        <p>Les situations les plus fréquentes, et la marche à suivre pour chacune. Cliquez sur une fiche pour l'ouvrir.</p>
+      </div>
+      <div style="display:grid;gap:10px">
+        <details class="fiche"><summary><span class="ico"><svg><use href="#i-clinic"/></svg></span>Une clinique n'arrive plus à se connecter</summary><div class="in"><ol>
+          <li>Dans <b>Tenants</b>, cherchez la clinique et regardez la colonne Actif. Si elle indique « Inactif », la clinique a été désactivée : cliquez sur « Activer » si c'est justifié.</li>
+          <li>Regardez le statut. <span class="pill p-red">Expiré</span> veut dire que l'application est bloquée faute de paiement : la clinique doit payer dans Paramètres › Facturation. Le paiement reste possible même après expiration.</li>
+          <li>Si tout est normal, c'est probablement un mot de passe. Après 5 essais, il faut attendre 15 minutes, ou passer par « Mot de passe oublié ? ».</li>
+          <li>Vérifiez dans <b>Utilisateurs</b> que l'e-mail utilisé existe bien.</li>
+        </ol></div></details>
+        <details class="fiche"><summary><span class="ico amber"><svg><use href="#i-coin"/></svg></span>Une clinique a payé, mais reste « Impayé »</summary><div class="in"><ol>
+          <li>Demandez-lui si elle a bien validé le paiement sur son téléphone (code Mobile Money) et si elle a reçu le SMS de confirmation de l'opérateur.</li>
+          <li>Attendez quelques minutes : toutes les 2 minutes, la plateforme interroge NOKASH sur les paiements dont la confirmation n'est pas arrivée.</li>
+          <li>Si rien ne bouge après 15 minutes, vérifiez dans l'espace NOKASH que la transaction a réussi, puis transmettez la référence à l'équipe technique.</li>
+          <li>Vérifiez que l'URL de webhook déclarée chez NOKASH est bien celle affichée dans Intégrations.</li>
+        </ol></div></details>
+        <details class="fiche"><summary><span class="ico"><svg><use href="#i-sms"/></svg></span>Le crédit SMS est bas ou épuisé</summary><div class="in"><ol>
+          <li>Connectez-vous à votre espace MboaSMS et rechargez le compte.</li>
+          <li>Le nouveau crédit apparaît dans Intégrations après le prochain SMS envoyé.</li>
+          <li>Pour vérifier sans attendre, utilisez « Tester » avec votre propre numéro (au format +237).</li>
+          <li>L'alerte se réarme d'elle-même : vous serez prévenu à nouveau la prochaine fois que le crédit passera sous le seuil.</li>
+        </ol></div></details>
+        <details class="fiche"><summary><span class="ico blue"><svg><use href="#i-reply"/></svg></span>Un client n'a pas reçu son rappel</summary><div class="in"><ol>
+          <li>Faites vérifier par la clinique le numéro du client : format international <code>+237</code> suivi de 9 chiffres commençant par 6 ou 2.</li>
+          <li>Faites vérifier que la vaccination ou le rendez-vous a bien une date, et que le client a un canal de contact renseigné.</li>
+          <li>Vérifiez le crédit SMS dans Intégrations, et l'arrivée éventuelle d'un e-mail « Crédit SMS épuisé ».</li>
+          <li>Les rappels partent le matin (8 h et 8 h 30). Un rappel créé après cette heure partira le lendemain.</li>
+        </ol></div></details>
+        <details class="fiche"><summary><span class="ico red"><svg><use href="#i-warn"/></svg></span>Vous recevez « ALERTE production »</summary><div class="in"><ol>
+          <li>Lisez la ligne [PANNE] : elle dit ce qui ne va pas (site, application, API, sauvegarde ou disque).</li>
+          <li>Ouvrez vous-même app.recallvet.com et www.recallvet.com.</li>
+          <li>Transférez l'e-mail à l'équipe technique, avec ce que vous avez constaté.</li>
+          <li>Vous recevrez « Production rétablie » quand tout sera revenu à la normale.</li>
+        </ol></div></details>
+        <details class="fiche"><summary><span class="ico"><svg><use href="#i-shield"/></svg></span>Mettre NOKASH en production</summary><div class="in"><ol>
+          <li>Attendez la confirmation écrite de NOKASH que le compte est en production.</li>
+          <li>Dans <b>Intégrations</b>, modifiez chaque connecteur NOKASH : <b>videz</b> le champ « En-tête X-NK-Integration » et enregistrez.</li>
+          <li>Faites de même dans la clinique de test, qui a aussi ses connecteurs NOKASH.</li>
+          <li>Activez les deux connecteurs d'abonnement (Mobile Money et carte) avec l'interrupteur « Actif ».</li>
+          <li>Faites un vrai paiement d'abonnement depuis la clinique de test pour tout vérifier.</li>
+        </ol></div></details>
+        <details class="fiche"><summary><span class="ico blue"><svg><use href="#i-clinic"/></svg></span>Une clinique veut encaisser ses clients par Mobile Money</summary><div class="in"><ol>
+          <li>Elle doit ouvrir un compte marchand chez un agrégateur (NOKASH, Campay, CinetPay, Notch Pay…).</li>
+          <li>Son propriétaire ou un administrateur de la clinique va dans <b>Paramètres › Intégrations</b>, ajoute le connecteur et colle ses clés.</li>
+          <li>Il copie l'URL de webhook affichée et la déclare chez son agrégateur.</li>
+          <li>L'argent arrive directement sur le compte de la clinique. Renvoyez-la vers le guide des cliniques.</li>
+        </ol></div></details>
+      </div>
+    </section>
+
+    <!-- 14 -->
+    <section id="technique">
+      <div class="sec-head">
+        <span class="eyebrow">Chapitre 14 · pour l'équipe technique</span>
+        <h2>Serveur, sauvegardes, mises à jour</h2>
+        <p>Ce chapitre s'adresse à la personne qui a accès au serveur. Les autres administrateurs peuvent le passer.</p>
+      </div>
+      <div class="grid two">
+        <div class="card"><h4><span class="ico"><svg><use href="#i-tool"/></svg></span>Mises à jour</h4><ul>
+          <li>Un envoi sur la branche <code>main</code> lance les tests automatiques. S'ils réussissent, le déploiement suit.</li>
+          <li>Le déploiement reconstruit les conteneurs, applique les migrations de base au démarrage, puis vérifie <code>/api/health?deep=1</code>.</li>
+          <li>Trois domaines : <code>www</code> (site), <code>app</code> (application), <code>api</code> (API).</li>
+        </ul></div>
+        <div class="card"><h4><span class="ico amber"><svg><use href="#i-shield"/></svg></span>Sauvegardes</h4><ul>
+          <li>Chaque jour, une copie de la base et des pièces jointes est faite dans <code>backups/</code> sur le serveur, et conservée 30 jours.</li>
+          <li>La copie hors du serveur (rclone, toutes les 6 h) <b>n'est pas encore configurée</b>. Tant qu'elle ne l'est pas, une panne du serveur emporterait aussi les sauvegardes.</li>
+          <li>La procédure de restauration est dans <code>DEPLOYMENT.md</code>.</li>
+        </ul></div>
+        <div class="card"><h4><span class="ico blue"><svg><use href="#i-eye"/></svg></span>Surveillance</h4><ul>
+          <li>Le script <code>docker/scripts/monitor.sh</code> tourne toutes les 5 min (cron de l'hôte).</li>
+          <li><code>monitor.sh --test</code> envoie un e-mail de test.</li>
+          <li>Les alertes partent vers <code>ALERT_EMAIL</code>, via Postmark.</li>
+        </ul></div>
+        <div class="card"><h4><span class="ico red"><svg><use href="#i-warn"/></svg></span>À ne jamais faire</h4><ul>
+          <li>Changer <code>INTEGRATIONS_ENCRYPTION_KEY</code> : toutes les clés de connecteurs enregistrées deviendraient illisibles.</li>
+          <li>Modifier sur le serveur des fichiers suivis par git : le prochain déploiement échouerait.</li>
+          <li>Copier une clé API dans un e-mail ou une discussion.</li>
+        </ul></div>
+      </div>
+    </section>
+
+    <!-- 15 -->
+    <section id="limites">
+      <div class="sec-head">
+        <span class="eyebrow">Chapitre 15</span>
+        <h2>Ce qui ne se fait pas encore à l'écran</h2>
+        <p>Ces opérations existent dans la base de données, mais n'ont pas encore d'écran. Demandez-les à l'équipe technique.</p>
+      </div>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Besoin</th><th>Aujourd'hui</th></tr></thead>
+          <tbody>
+            <tr><td>Créer une clinique pour quelqu'un</td><td>La clinique s'inscrit elle-même depuis le site.</td></tr>
+            <tr><td>Offrir des jours gratuits, prolonger un essai, changer un plan</td><td>Équipe technique, directement en base.</td></tr>
+            <tr><td>Modifier le prix d'un plan</td><td>Équipe technique, directement en base.</td></tr>
+            <tr><td>Créer un autre administrateur</td><td>Équipe technique, directement en base.</td></tr>
+            <tr><td>Bloquer un utilisateur précis</td><td>Le propriétaire de sa clinique le retire de l'équipe.</td></tr>
+            <tr><td>Modifier les textes du site public</td><td>Modification du code, puis mise à jour.</td></tr>
+            <tr><td>Voir les inscrits à la newsletter</td><td>Équipe technique, directement en base.</td></tr>
+            <tr><td>Envoyer une annonce à toutes les cliniques</td><td>Par e-mail, en dehors de l'application.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 16 -->
+    <section id="glossaire">
+      <div class="sec-head">
+        <span class="eyebrow">Chapitre 16</span>
+        <h2>Glossaire</h2>
+      </div>
+      <dl class="gloss">
+        <dt>Tenant</dt><dd>Une clinique abonnée, avec son équipe et ses données.</dd>
+        <dt>Connecteur</dt><dd>Le branchement entre RecallVET et un service extérieur (SMS, paiement), réglé avec les clés de ce service.</dd>
+        <dt>Agrégateur</dt><dd>Un prestataire qui encaisse Mobile Money et carte pour le compte d'un marchand (NOKASH, Campay, CinetPay…).</dd>
+        <dt>Sender ID</dt><dd>Le nom d'expéditeur affiché sur le téléphone à la réception d'un SMS, par exemple « RecallVET ».</dd>
+        <dt>Webhook</dt><dd>L'adresse par laquelle un fournisseur confirme automatiquement un paiement à RecallVET.</dd>
+        <dt>Sandbox / Test</dt><dd>Le mode d'essai d'un fournisseur : aucun argent réel ne circule.</dd>
+        <dt>Période de grâce</dt><dd>Les 7 jours pendant lesquels une clinique en impayé garde l'accès.</dd>
+        <dt>XAF</dt><dd>Franc CFA d'Afrique centrale, la devise des plans.</dd>
+      </dl>
+    </section>
+  </main>
+</div>
+
+<footer>RecallVET · Guide de l'administrateur de la plateforme · version 1.0, décembre 2026 · TOPNET SOLUTIONS</footer>
+
+<script>
+(() => {
+  const links = [...document.querySelectorAll('.toc a')];
+  const map = new Map(links.map(a => [a.getAttribute('href').slice(1), a]));
+  if (!('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        links.forEach(l => l.classList.remove('on'));
+        map.get(e.target.id)?.classList.add('on');
+      }
+    });
+  }, { rootMargin: '-15% 0px -75% 0px' });
+  document.querySelectorAll('main section[id]').forEach(s => io.observe(s));
+})();
+</script>
+
+<script>
+// srcdoc iframe: #anchors would resolve against the parent URL, so scroll instead of navigating
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href^="#"]');
+  if (!a) return;
+  e.preventDefault();
+  document.getElementById(a.getAttribute('href').slice(1))?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+});
+</script>
+</body>
+</html>

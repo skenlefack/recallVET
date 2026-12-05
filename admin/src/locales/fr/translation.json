@@ -56,7 +56,8 @@
     "home": "Accueil",
     "appointmentsShort": "RDV",
     "encounterShort": "Consult.",
-    "pharmacyShort": "Pharma"
+    "pharmacyShort": "Pharma",
+    "adminGuide": "Guide administrateur"
   },
   "auth": {
     "login": "Connexion",

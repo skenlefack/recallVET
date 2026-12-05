@@ -97,6 +97,7 @@ const UserListAdmin = lazy(() => import('./pages/superadmin/UserList'))
 const DemoRequestListAdmin = lazy(() => import('./pages/superadmin/DemoRequestList'))
 const ContactListAdmin = lazy(() => import('./pages/superadmin/ContactList'))
 const AuditLogAdmin = lazy(() => import('./pages/superadmin/AuditLog'))
+const AdminGuide = lazy(() => import('./pages/superadmin/AdminGuide'))
 
 export default function AppRouter() {
   return (
@@ -214,6 +215,7 @@ export default function AppRouter() {
         <Route path="/superadmin/contacts" element={<L><ContactListAdmin /></L>} />
         <Route path="/superadmin/audit-log" element={<L><AuditLogAdmin /></L>} />
         <Route path="/superadmin/integrations" element={<L><IntegrationsPage scope="platform" /></L>} />
+        <Route path="/superadmin/guide" element={<L><AdminGuide /></L>} />
       </Route>
 
       {/* Catch-all */}

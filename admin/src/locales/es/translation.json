@@ -56,7 +56,8 @@
     "home": "Inicio",
     "appointmentsShort": "Citas",
     "encounterShort": "Consulta",
-    "pharmacyShort": "Farmacia"
+    "pharmacyShort": "Farmacia",
+    "adminGuide": "Guía del administrador"
   },
   "auth": {
     "login": "Iniciar sesión",

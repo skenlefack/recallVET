@@ -79,7 +79,8 @@ const superadminSection = {
     { title: 'nav.demoRequests', icon: 'fas fa-envelope-open-text', to: '/superadmin/demo-requests' },
     { title: 'nav.messages', icon: 'fas fa-inbox', to: '/superadmin/contacts' },
     { title: 'nav.auditLog', icon: 'fas fa-history', to: '/superadmin/audit-log' },
-    { title: 'nav.integrations', icon: 'fas fa-plug', to: '/superadmin/integrations' }
+    { title: 'nav.integrations', icon: 'fas fa-plug', to: '/superadmin/integrations' },
+    { title: 'nav.adminGuide', icon: 'fas fa-book', to: '/superadmin/guide' }
   ]
 }
 
