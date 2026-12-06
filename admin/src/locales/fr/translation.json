@@ -114,6 +114,15 @@
       "f2": "Pharmacie & gestion stock",
       "f3": "Élevage & suivi sanitaire",
       "f4": "Facturation & rapports"
+    },
+    "checkout": {
+      "title": "Votre commande",
+      "cycle": "Périodicité",
+      "monthly": "Mensuel",
+      "yearly": "Annuel",
+      "total": "Total à payer",
+      "howItWorks": "Créez votre compte, puis réglez par Mobile Money (MTN, Orange) ou par carte via NOKASH. Votre abonnement démarre dès la confirmation du paiement.",
+      "submit": "Créer mon compte et payer"
     }
   },
   "common": {

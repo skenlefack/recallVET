@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
+import { postAuthPath } from '../../utils/checkout'
 
 export default function Login() {
   const { t } = useTranslation()
@@ -11,6 +12,7 @@ export default function Login() {
   const [loading, setLoading] = useState(false)
   const { login } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -19,7 +21,7 @@ export default function Login() {
     const res = await login(email, password)
     setLoading(false)
     if (res.success) {
-      navigate('/dashboard')
+      navigate(postAuthPath(location.search))
     } else {
       setError(res.message || t('auth.loginFailed'))
     }
@@ -47,7 +49,7 @@ export default function Login() {
         </button>
       </form>
       <div className="text-center mt-3">
-        <small>{t('auth.noAccount')} <Link to="/register" className="text-decoration-none fw-bold" style={{ color: 'var(--rv-primary)' }}>{t('auth.signUp')}</Link></small>
+        <small>{t('auth.noAccount')} <Link to={`/register${location.search}`} className="text-decoration-none fw-bold" style={{ color: 'var(--rv-primary)' }}>{t('auth.signUp')}</Link></small>
       </div>
     </>
   )

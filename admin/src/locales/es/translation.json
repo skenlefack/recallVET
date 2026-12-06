@@ -114,6 +114,15 @@
       "f2": "Farmacia y gestión de inventario",
       "f3": "Ganadería y seguimiento sanitario",
       "f4": "Facturación e informes"
+    },
+    "checkout": {
+      "title": "Su pedido",
+      "cycle": "Periodicidad",
+      "monthly": "Mensual",
+      "yearly": "Anual",
+      "total": "Total a pagar",
+      "howItWorks": "Cree su cuenta y pague con Mobile Money (MTN, Orange) o con tarjeta mediante NOKASH. Su suscripción comienza en cuanto se confirma el pago.",
+      "submit": "Crear mi cuenta y pagar"
     }
   },
   "common": {

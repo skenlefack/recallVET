@@ -1,13 +1,15 @@
-import { Outlet, Navigate } from 'react-router-dom'
+import { Outlet, Navigate, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../context/AuthContext'
+import { postAuthPath } from '../utils/checkout'
 
 export default function AuthLayout() {
   const { t } = useTranslation()
   const { isAuthenticated, loading } = useAuth()
+  const location = useLocation()
 
   if (loading) return <div className="d-flex justify-content-center align-items-center vh-100"><div className="spinner-border text-success" /></div>
-  if (isAuthenticated) return <Navigate to="/dashboard" replace />
+  if (isAuthenticated) return <Navigate to={postAuthPath(location.search)} replace />
 
   return (
     <div className="auth-page d-flex min-vh-100">

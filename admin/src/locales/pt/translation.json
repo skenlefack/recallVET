@@ -114,6 +114,15 @@
       "f2": "Farmácia e gestão de estoque",
       "f3": "Pecuária e acompanhamento sanitário",
       "f4": "Faturamento e relatórios"
+    },
+    "checkout": {
+      "title": "A sua encomenda",
+      "cycle": "Periodicidade",
+      "monthly": "Mensal",
+      "yearly": "Anual",
+      "total": "Total a pagar",
+      "howItWorks": "Crie a sua conta e pague por Mobile Money (MTN, Orange) ou cartão através da NOKASH. A sua subscrição começa assim que o pagamento for confirmado.",
+      "submit": "Criar a minha conta e pagar"
     }
   },
   "common": {

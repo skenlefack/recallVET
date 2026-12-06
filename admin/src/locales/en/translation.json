@@ -114,6 +114,15 @@
       "f2": "Pharmacy & stock management",
       "f3": "Livestock & health monitoring",
       "f4": "Invoicing & reports"
+    },
+    "checkout": {
+      "title": "Your order",
+      "cycle": "Billing cycle",
+      "monthly": "Monthly",
+      "yearly": "Yearly",
+      "total": "Total to pay",
+      "howItWorks": "Create your account, then pay by Mobile Money (MTN, Orange) or card through NOKASH. Your subscription starts as soon as the payment is confirmed.",
+      "submit": "Create my account and pay"
     }
   },
   "common": {

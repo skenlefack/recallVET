@@ -43,6 +43,18 @@ export default function Billing() {
     }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Plan picked on the public pricing page (sent here after sign-up / login): open its payment directly
+  useEffect(() => {
+    if (loading) return
+    const code = searchParams.get('plan')
+    if (!code) return
+    const plan = plans.find(p => p.code === code)
+    setSearchParams({}, { replace: true })
+    if (!plan) return
+    setBillingCycle(searchParams.get('cycle') === 'yearly' ? 'yearly' : 'monthly')
+    choosePlan(plan)
+  }, [loading]) // eslint-disable-line react-hooks/exhaustive-deps
+
   const choosePlan = (plan) => {
     if (!methods.length) { setNotice({ type: 'info', text: t('settings.billing.payUnavailable') }); return }
     setPaying(plan)

@@ -372,10 +372,11 @@ function PricingPreview() {
   const { t } = useTranslation();
   const [ref, revealed] = useScrollReveal();
   const plans = [
-    { key: 'starter', popular: false },
-    { key: 'pro', popular: true },
-    { key: 'enterprise', popular: false },
+    { key: 'starter', code: 'starter', popular: false },
+    { key: 'pro', code: 'professional', popular: true },
+    { key: 'enterprise', code: 'enterprise', popular: false },
   ];
+  const adminUrl = import.meta.env.VITE_ADMIN_URL || 'http://localhost:3011';
   return (
     <section className={`pricing-section reveal-section ${revealed ? 'revealed' : ''}`} ref={ref}>
       <div className="container">
@@ -414,22 +415,23 @@ function PricingPreview() {
                       </li>
                     ))}
                   </ul>
-                  <div className="plan-cta">
+                  <div className="plan-cta d-grid gap-2">
+                    <a
+                      href={`${adminUrl}/register?plan=${p.code}&cycle=monthly`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className={`${p.popular ? 'btn-primary-brand' : 'btn-outline-brand'} w-100 justify-content-center`}
+                    >
+                      <i className="fas fa-shopping-cart" />
+                      {t('pricing.cta_buy')}
+                    </a>
                     {p.key === 'enterprise' ? (
-                      <Link
-                        to="/contact"
-                        className={`btn-outline-brand w-100 justify-content-center`}
-                      >
+                      <Link to="/contact" className="text-center small" style={{ color: '#1a8b3f', fontWeight: 600 }}>
                         {t('pricing.cta_enterprise')}
                       </Link>
                     ) : (
-                      <a
-                        href={`${import.meta.env.VITE_ADMIN_URL || 'http://localhost:3011'}/register`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className={`${p.popular ? 'btn-primary-brand' : 'btn-outline-brand'} w-100 justify-content-center`}
-                      >
-                        {t('pricing.cta')}
+                      <a href={`${adminUrl}/register`} target="_blank" rel="noreferrer" className="text-center small" style={{ color: '#1a8b3f', fontWeight: 600 }}>
+                        {t('pricing.cta_trial')}
                       </a>
                     )}
                   </div>

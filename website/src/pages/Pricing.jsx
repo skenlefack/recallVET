@@ -13,8 +13,8 @@ const COMPARISON_KEYS = [
 ];
 
 const COMPARISON_VALUES = [
-  { starter: '1', pro: '5', enterprise: 'unlimited' },
-  { starter: '200', pro: 'unlimited', enterprise: 'unlimited' },
+  { starter: '2', pro: '5', enterprise: 'unlimited' },
+  { starter: '500', pro: 'unlimited', enterprise: 'unlimited' },
   { starter: true, pro: true, enterprise: true },
   { starter: false, pro: 'option', enterprise: true },
   { starter: false, pro: true, enterprise: true },
@@ -45,11 +45,10 @@ function CompCell({ value, t }) {
 }
 
 export default function Pricing() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [openFaq, setOpenFaq] = useState(null);
   const [billingCycle, setBillingCycle] = useState('monthly');
   const [apiPlans, setApiPlans] = useState(null);
-  const [plansLoading, setPlansLoading] = useState(true);
   const faqs = t('pricing.faq', { returnObjects: true });
 
   const isAnnual = billingCycle === 'yearly';
@@ -58,44 +57,44 @@ export default function Pricing() {
     getPlans()
       .then((res) => {
         const data = res.data || res;
-        if (Array.isArray(data) && data.length > 0) {
+        if (Array.isArray(data) && data.some((ap) => ap.code)) {
           setApiPlans(data);
         }
       })
       .catch(() => {
         // Fall back to hardcoded i18n plans
       })
-      .finally(() => setPlansLoading(false));
   }, []);
 
-  const formatPrice = (monthlyPrice) => {
-    const str = String(monthlyPrice);
-    const num = parseInt(str.replace(/\s/g, ''), 10);
-    if (isNaN(num)) return str;
-    const annual = Math.round(num * 12 * 0.83);
-    return annual.toLocaleString('fr-FR');
-  };
+  const adminUrl = import.meta.env.VITE_ADMIN_URL || 'http://localhost:3011';
+  const lang = (i18n.language || 'fr').slice(0, 2);
 
-  // Map API plan names to the keys used in i18n / comparison table
-  const planKeyMap = { starter: 'starter', pro: 'pro', enterprise: 'enterprise' };
+  // API plan codes -> keys used by the i18n texts and the comparison table
+  const planKeyMap = { starter: 'starter', professional: 'pro', enterprise: 'enterprise' };
 
   const fallbackPlans = [
-    { key: 'starter', popular: false },
-    { key: 'pro', popular: true },
-    { key: 'enterprise', popular: false },
+    { key: 'starter', code: 'starter', popular: false },
+    { key: 'pro', code: 'professional', popular: true },
+    { key: 'enterprise', code: 'enterprise', popular: false },
   ];
 
   const plans = apiPlans
-    ? apiPlans.map((ap) => {
-        const key = (ap.slug || ap.name || '').toLowerCase();
-        const mapped = planKeyMap[key] || key;
-        return {
-          key: mapped,
-          popular: mapped === 'pro',
-          apiData: ap,
-        };
-      })
+    ? apiPlans
+        .filter((ap) => planKeyMap[ap.code])
+        .map((ap) => ({ key: planKeyMap[ap.code], code: ap.code, popular: ap.code === 'professional', apiData: ap }))
     : fallbackPlans;
+
+  // Yearly price comes from the database (same amount as billed in the console); i18n prices are the fallback
+  const displayPrice = (p) => {
+    const api = p.apiData;
+    const amount = api ? Number(isAnnual ? api.price_yearly : api.price_monthly) : NaN;
+    if (amount > 0) return amount.toLocaleString('fr-FR');
+    const num = parseInt(String(t(`pricing.${p.key}_price`)).replace(/\s/g, ''), 10);
+    if (isNaN(num)) return t(`pricing.${p.key}_price`);
+    return (isAnnual ? num * 10 : num).toLocaleString('fr-FR');
+  };
+
+  const checkoutUrl = (code) => `${adminUrl}/register?plan=${code}&cycle=${billingCycle}`;
 
   return (
     <>
@@ -137,14 +136,10 @@ export default function Pricing() {
           <div className="row g-4 justify-content-center">
             {plans.map((p) => {
               const api = p.apiData;
-              const name = api?.name || t(`pricing.${p.key}_name`);
+              const name = (api && (lang === 'fr' ? api.name_fr : api.name_en)) || t(`pricing.${p.key}_name`);
               const currency = api?.currency || t(`pricing.${p.key}_currency`);
-              const monthlyPrice = api ? String(api.price) : t(`pricing.${p.key}_price`);
-              const displayPrice = isAnnual ? formatPrice(monthlyPrice) : monthlyPrice;
-              const desc = api?.description || t(`pricing.${p.key}_desc`);
-              const feats = (api?.features && Array.isArray(api.features) && api.features.length > 0)
-                ? api.features
-                : t(`pricing.${p.key}_features`, { returnObjects: true });
+              const desc = t(`pricing.${p.key}_desc`);
+              const feats = t(`pricing.${p.key}_features`, { returnObjects: true });
               return (
                 <div key={p.key} className="col-md-4">
                   <div className={`pricing-card${p.popular ? ' popular' : ''}`}>
@@ -157,7 +152,7 @@ export default function Pricing() {
                     <div className="plan-name">{name}</div>
                     <div className="plan-price">
                       <span className="currency">{currency}</span>
-                      {displayPrice}
+                      {displayPrice(p)}
                       <span className="period"> /{isAnnual ? t('pricing_page.per_year') : t('pricing.monthly')}</span>
                     </div>
                     <p className="plan-desc">{desc}</p>
@@ -165,24 +160,27 @@ export default function Pricing() {
                       {Array.isArray(feats) && feats.map((f, i) => (
                         <li key={i}>
                           <i className="fas fa-check-circle" />
-                          {typeof f === 'string' ? f : f.label || f.name || String(f)}
+                          {f}
                         </li>
                       ))}
                     </ul>
-                    <div className="plan-cta">
+                    <div className="plan-cta d-grid gap-2">
+                      <a
+                        href={checkoutUrl(p.code)}
+                        target="_blank"
+                        rel="noreferrer"
+                        className={`${p.popular ? 'btn-primary-brand' : 'btn-outline-brand'} w-100 justify-content-center`}
+                      >
+                        <i className="fas fa-shopping-cart" />
+                        {t('pricing.cta_buy')}
+                      </a>
                       {p.key === 'enterprise' ? (
-                        <Link to="/contact" className="btn-outline-brand w-100 justify-content-center">
+                        <Link to="/contact" className="text-center small" style={{ color: '#1a8b3f', fontWeight: 600 }}>
                           {t('pricing.cta_enterprise')}
                         </Link>
                       ) : (
-                        <a
-                          href={`${import.meta.env.VITE_ADMIN_URL || 'http://localhost:3011'}/register`}
-                          target="_blank"
-                          rel="noreferrer"
-                          className={`${p.popular ? 'btn-primary-brand' : 'btn-outline-brand'} w-100 justify-content-center`}
-                        >
-                          <i className="fas fa-rocket" />
-                          {t('pricing.cta')}
+                        <a href={`${adminUrl}/register`} target="_blank" rel="noreferrer" className="text-center small" style={{ color: '#1a8b3f', fontWeight: 600 }}>
+                          {t('pricing.cta_trial')}
                         </a>
                       )}
                     </div>
@@ -206,7 +204,7 @@ export default function Pricing() {
             {t('pricing_page.payment_methods_title')}
           </p>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', justifyContent: 'center' }}>
-            {['Orange Money', 'MTN Mobile Money', 'Wave', 'Airtel Money', 'Visa', 'Mastercard', 'Virement bancaire'].map((m) => (
+            {['Orange Money', 'MTN Mobile Money', 'Visa', 'Mastercard'].map((m) => (
               <span key={m} style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '0.4rem 1rem', fontSize: '0.85rem', fontWeight: 600, color: '#495057' }}>
                 {m}
               </span>
@@ -302,7 +300,7 @@ export default function Pricing() {
               <i className="fas fa-comments" />
               {t('pricing_page.cta_advisor')}
             </Link>
-            <a href={`${import.meta.env.VITE_ADMIN_URL || 'http://localhost:3011'}/register`} target="_blank" rel="noreferrer" className="btn-white-outline">
+            <a href={`${adminUrl}/register`} target="_blank" rel="noreferrer" className="btn-white-outline">
               <i className="fas fa-rocket" />
               {t('common.start_free_trial')}
             </a>
