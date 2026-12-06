@@ -48,6 +48,7 @@
     "payCardHint": "La page s'ouvre dans un nouvel onglet ; revenez ici une fois le paiement terminé.",
     "payDone": "Paiement reçu : votre abonnement est actif jusqu'au {{date}}.",
     "payUnavailable": "Le paiement en ligne n'est pas encore disponible. Contactez-nous pour changer de plan.",
+    "checkoutUnavailable": "Le paiement en ligne de l'offre {{plan}} n'est pas encore ouvert. Votre essai gratuit est actif en attendant : notre équipe vous contactera pour finaliser votre abonnement.",
     "renew": "Renouveler",
     "pastDueNotice": "Votre période d'abonnement est terminée. Renouvelez-la pour garder l'accès : il sera suspendu au bout de 7 jours.",
     "onlineNotice": "Paiement sécurisé par Mobile Money (MTN, Orange) ou carte bancaire. Chaque paiement couvre une période ; un rappel vous est envoyé avant l'échéance."

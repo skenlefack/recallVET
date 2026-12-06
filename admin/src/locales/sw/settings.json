@@ -48,6 +48,7 @@
     "payCardHint": "Ukurasa unafunguka kwenye kichupo kipya; rudi hapa baada ya kumaliza malipo.",
     "payDone": "Malipo yamepokelewa: usajili wako unatumika hadi {{date}}.",
     "payUnavailable": "Malipo ya mtandaoni bado hayapatikani. Wasiliana nasi kubadilisha mpango.",
+    "checkoutUnavailable": "Malipo ya mtandaoni kwa mpango wa {{plan}} bado hayajafunguliwa. Kipindi chako cha majaribio bure kinaendelea: timu yetu itawasiliana nawe kukamilisha usajili wako.",
     "renew": "Fanya upya",
     "pastDueNotice": "Kipindi cha usajili wako kimeisha. Kifanye upya ili kuendelea kupata huduma: kitasimamishwa baada ya siku 7.",
     "onlineNotice": "Malipo salama kwa Mobile Money (MTN, Orange) au kadi ya benki. Kila malipo yanagharamia kipindi kimoja; utapokea kikumbusho kabla ya mwisho."

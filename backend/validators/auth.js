@@ -7,9 +7,12 @@ const register = [
   body('last_name').trim().notEmpty().withMessage('Last name is required.'),
   body('phone').optional({ values: 'falsy' }).trim(),
   body('practice_name').optional({ values: 'falsy' }).trim(),
-  body('practice_type').optional({ values: 'falsy' }).isIn(['clinic', 'farm', 'mixed', 'pharmacy', 'laboratory']).withMessage('Invalid practice type.'),
+  body('practice_type').optional({ values: 'falsy' }).isIn(['clinic', 'farm', 'farm_practice', 'mixed', 'pharmacy', 'laboratory']).withMessage('Invalid practice type.'),
   body('country_code').optional({ values: 'falsy' }).isLength({ min: 2, max: 3 }).withMessage('Invalid country code.'),
-  body('preferred_language').optional({ values: 'falsy' }).isIn(['fr', 'en']).withMessage('Language must be fr or en.')
+  body('preferred_language').optional({ values: 'falsy' }).isIn(['fr', 'en']).withMessage('Language must be fr or en.'),
+  // Plan picked on the public pricing page: the trial runs on it until the payment goes through
+  body('plan_code').optional({ values: 'falsy' }).matches(/^[a-z_]+$/).withMessage('Invalid plan.'),
+  body('billing_cycle').optional({ values: 'falsy' }).isIn(['monthly', 'yearly']).withMessage('Invalid billing cycle.')
 ];
 
 const login = [

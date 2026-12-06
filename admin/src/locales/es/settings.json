@@ -48,6 +48,7 @@
     "payCardHint": "La página se abre en una pestaña nueva; vuelva aquí al terminar el pago.",
     "payDone": "Pago recibido: su suscripción está activa hasta el {{date}}.",
     "payUnavailable": "El pago en línea aún no está disponible. Contáctenos para cambiar de plan.",
+    "checkoutUnavailable": "El pago en línea del plan {{plan}} aún no está disponible. Mientras tanto, su prueba gratuita está activa: nuestro equipo le contactará para finalizar su suscripción.",
     "renew": "Renovar",
     "pastDueNotice": "El período de su suscripción ha terminado. Renuévelo para conservar el acceso: se suspenderá a los 7 días.",
     "onlineNotice": "Pago seguro por Mobile Money (MTN, Orange) o tarjeta bancaria. Cada pago cubre un período; recibirá un recordatorio antes del vencimiento."

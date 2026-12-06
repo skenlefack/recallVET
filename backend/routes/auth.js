@@ -65,7 +65,7 @@ const logger = require('../services/logger');
 router.post('/register', register, validate, asyncHandler(async (req, res) => {
   const conn = await db.getConnection();
   try {
-    const { email, password, first_name, last_name, phone, practice_name, practice_type, country_code, preferred_language } = req.body;
+    const { email, password, first_name, last_name, phone, practice_name, practice_type, country_code, preferred_language, plan_code, billing_cycle } = req.body;
 
     // Check duplicate email
     const [existing] = await conn.query('SELECT id FROM rv_users WHERE email = ?', [email]);
@@ -116,8 +116,13 @@ router.post('/register', register, validate, asyncHandler(async (req, res) => {
       [userId, tenantId, structureId, siteId]
     );
 
-    // 6. Create trial subscription (professional plan)
-    const [plans] = await conn.query('SELECT id, trial_days FROM rv_plan WHERE code = ?', ['professional']);
+    // 6. Create trial subscription: on the plan picked on the pricing page, else professional
+    let [plans] = plan_code
+      ? await conn.query('SELECT id, trial_days FROM rv_plan WHERE code = ? AND is_active = 1', [plan_code])
+      : [[]];
+    if (plans.length === 0) {
+      [plans] = await conn.query('SELECT id, trial_days FROM rv_plan WHERE code = ?', ['professional']);
+    }
     if (plans.length > 0) {
       const plan = plans[0];
       const now = new Date();
@@ -125,8 +130,8 @@ router.post('/register', register, validate, asyncHandler(async (req, res) => {
       trialEnd.setDate(trialEnd.getDate() + (plan.trial_days || 14));
       await conn.query(
         `INSERT INTO rv_subscription (tenant_id, plan_id, status, billing_cycle, trial_starts_at, trial_ends_at)
-         VALUES (?, ?, 'trialing', 'monthly', ?, ?)`,
-        [tenantId, plan.id, now.toISOString().split('T')[0], trialEnd.toISOString().split('T')[0]]
+         VALUES (?, ?, 'trialing', ?, ?, ?)`,
+        [tenantId, plan.id, billing_cycle || 'monthly', now.toISOString().split('T')[0], trialEnd.toISOString().split('T')[0]]
       );
     }
 

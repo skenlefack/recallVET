@@ -37,7 +37,7 @@ export default function Register() {
     if (form.password !== form.confirm_password) return setError(t('auth.passwordMismatch'))
     if (form.password.length < 8) return setError(t('auth.passwordTooShort'))
     setLoading(true)
-    const res = await register(form)
+    const res = await register(checkout ? { ...form, plan_code: checkout.plan, billing_cycle: checkout.cycle } : form)
     setLoading(false)
     if (res.success) {
       navigate(postAuthPath(location.search))

@@ -52,6 +52,10 @@ export default function Billing() {
     setSearchParams({}, { replace: true })
     if (!plan) return
     setBillingCycle(searchParams.get('cycle') === 'yearly' ? 'yearly' : 'monthly')
+    if (!methods.length) {
+      setNotice({ type: 'warning', text: t('settings.billing.checkoutUnavailable', { plan: plan.name_fr || plan.code }) })
+      return
+    }
     choosePlan(plan)
   }, [loading]) // eslint-disable-line react-hooks/exhaustive-deps
 

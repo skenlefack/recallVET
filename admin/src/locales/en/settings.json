@@ -48,6 +48,7 @@
     "payCardHint": "The page opens in a new tab; come back here once the payment is done.",
     "payDone": "Payment received: your subscription is active until {{date}}.",
     "payUnavailable": "Online payment is not available yet. Contact us to change plan.",
+    "checkoutUnavailable": "Online payment for the {{plan}} plan is not open yet. Your free trial is active in the meantime: our team will contact you to complete your subscription.",
     "renew": "Renew",
     "pastDueNotice": "Your subscription period has ended. Renew it to keep access: it will be suspended after 7 days.",
     "onlineNotice": "Secure payment by Mobile Money (MTN, Orange) or bank card. Each payment covers one period; you get a reminder before it ends."
