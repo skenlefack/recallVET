@@ -241,6 +241,8 @@
     "upcomingTab": "Vaccines due",
     "historyTab": "Sending history",
     "replied": "With client reply",
+    "deliveredAt": "Delivered",
+    "readAt": "Read by the client",
     "emptyUpcoming": "No vaccines due in the next 30 days",
     "emptyHistory": "No reminders sent yet",
     "dueDate": "Due date",

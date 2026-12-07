@@ -4,7 +4,7 @@ const { query, param } = require('express-validator');
 const db = require('../../config/db');
 const validate = require('../../middleware/validate');
 const asyncHandler = require('../../utils/asyncHandler');
-const { sendReminder } = require('../../services/reminderService');
+const { sendReminder, vaccinationTemplate } = require('../../services/reminderService');
 const { isSMSAvailable } = require('../../services/smsService');
 const { isWhatsAppConfigured } = require('../../services/whatsappService');
 
@@ -115,7 +115,8 @@ router.post('/vaccinations/:id/send', [
     animalId: v.animal_id,
     party: { id: v.party_id, phone_primary: v.phone_primary, whatsapp_number: v.whatsapp_number, email: v.email, preferred_channel: v.preferred_channel },
     message,
-    subject: lang === 'en' ? `Vaccination reminder for ${v.animal_name}` : `Rappel de vaccination pour ${v.animal_name}`
+    subject: lang === 'en' ? `Vaccination reminder for ${v.animal_name}` : `Rappel de vaccination pour ${v.animal_name}`,
+    whatsappTemplate: vaccinationTemplate(v, 'MANUAL', lang)
   });
 
   const messages = {

@@ -4,6 +4,7 @@ jest.mock('../../config/db', () => {
 });
 jest.mock('../../services/reminderService', () => ({
   handleReply: jest.fn().mockResolvedValue({ matched: true, action: 'confirmed', reminderId: 7 }),
+  handleWhatsAppStatus: jest.fn().mockResolvedValue('fallback_sent'),
   runVaccinationReminders: jest.fn(),
   runAppointmentReminders: jest.fn()
 }));
@@ -11,7 +12,9 @@ jest.mock('../../services/reminderService', () => ({
 const crypto = require('crypto');
 const request = require('supertest');
 const app = require('../../server');
-const { handleReply } = require('../../services/reminderService');
+const { handleReply, handleWhatsAppStatus } = require('../../services/reminderService');
+
+const signed = (body) => 'sha256=' + crypto.createHmac('sha256', 'wa-secret').update(body).digest('hex');
 
 describe('Messaging webhooks', () => {
   beforeEach(() => {
@@ -60,5 +63,19 @@ describe('Messaging webhooks', () => {
     expect(signed.status).toBe(200);
     await new Promise(r => setImmediate(r));
     expect(handleReply).toHaveBeenCalledWith('+237690123456', 'OUI');
+  });
+
+  it('passes WhatsApp delivery statuses to the reminder service', async () => {
+    const status = { id: 'wamid.1', status: 'failed', recipient_id: '237690123456', errors: [{ code: 131026, title: 'Message undeliverable' }] };
+    const body = JSON.stringify({ entry: [{ changes: [{ value: { statuses: [status] } }] }] });
+    const res = await request(app)
+      .post('/api/webhooks/messaging/whatsapp')
+      .set('Content-Type', 'application/json')
+      .set('X-Hub-Signature-256', signed(body))
+      .send(body);
+    expect(res.status).toBe(200);
+    await new Promise(r => setImmediate(r));
+    expect(handleWhatsAppStatus).toHaveBeenCalledWith(status);
+    expect(handleReply).not.toHaveBeenCalled();
   });
 });

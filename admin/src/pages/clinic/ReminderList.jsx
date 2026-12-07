@@ -228,7 +228,11 @@ const ReminderList = () => {
                                             <td><i className={`${channelIcons[r.channel] || 'fas fa-comment'} me-1`} />{r.recipient || '-'}</td>
                                             <td>
                                                 <span className={`badge bg-${statusColors[r.status] || 'secondary'}`}>{STATUSES.includes(r.status) ? t(`clinic.reminderList.status.${r.status}`) : r.status}</span>
-                                                {r.error && <><br /><small className="text-danger">{r.error}</small></>}
+                                                {r.read_at
+                                                    ? <><br /><small className="text-success"><i className="fas fa-check-double me-1" />{t('clinic.reminderList.readAt')}</small></>
+                                                    : r.delivered_at && <><br /><small className="text-muted"><i className="fas fa-check-double me-1" />{t('clinic.reminderList.deliveredAt')}</small></>}
+                                                {/* After a WhatsApp failure resent by SMS the error is informative, not a failure */}
+                                                {r.error && <><br /><small className={r.status === 'failed' ? 'text-danger' : 'text-muted'}>{r.error}</small></>}
                                             </td>
                                             <td>{r.reply_text ? <em>{t('clinic.reminderList.replyQuote', { text: r.reply_text })}</em> : '-'}</td>
                                         </tr>

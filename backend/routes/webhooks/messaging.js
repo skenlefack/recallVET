@@ -5,7 +5,8 @@
  *   ALL  /api/webhooks/messaging/sms/:token                      same, for a gateway configured in the admin
  *                                                                (token = rv_integration.webhook_token)
  *   GET  /api/webhooks/messaging/whatsapp                        Meta verification (WHATSAPP_VERIFY_TOKEN)
- *   POST /api/webhooks/messaging/whatsapp                        Meta events, signed with WHATSAPP_APP_SECRET
+ *   POST /api/webhooks/messaging/whatsapp                        Meta events, signed with WHATSAPP_APP_SECRET:
+ *                                                                client replies and delivery statuses
  *
  * Mounted before the global JSON parser: the WhatsApp signature is computed on the raw body.
  */
@@ -14,7 +15,7 @@ const crypto = require('crypto');
 const router = express.Router();
 const logger = require('../../services/logger');
 const db = require('../../config/db');
-const { handleReply } = require('../../services/reminderService');
+const { handleReply, handleWhatsAppStatus } = require('../../services/reminderService');
 const { renderFirst } = require('../../services/integrations/template');
 const { hydrate } = require('../../services/integrations/integrationStore');
 
@@ -85,6 +86,10 @@ router.post('/whatsapp', express.raw({ type: 'application/json' }), async (req, 
         for (const msg of change.value?.messages || []) {
           const text = msg.text?.body || msg.button?.text || msg.interactive?.button_reply?.title;
           if (msg.from && text) await handleReply(`+${msg.from}`, text);
+        }
+        for (const status of change.value?.statuses || []) {
+          const outcome = await handleWhatsAppStatus(status);
+          if (outcome.startsWith('fallback')) logger.info(`WhatsApp ${status.id} failed (${status.errors?.[0]?.code}): ${outcome}`);
         }
       }
     }

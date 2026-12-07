@@ -241,6 +241,8 @@
     "upcomingTab": "Vacunas pendientes",
     "historyTab": "Historial de envíos",
     "replied": "Con respuesta del cliente",
+    "deliveredAt": "Entregado",
+    "readAt": "Leído por el cliente",
     "emptyUpcoming": "No hay vacunas pendientes en los próximos 30 días",
     "emptyHistory": "Aún no se ha enviado ningún recordatorio",
     "dueDate": "Vencimiento",

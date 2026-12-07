@@ -241,6 +241,8 @@
     "upcomingTab": "Vacinas a reforçar",
     "historyTab": "Histórico de envios",
     "replied": "Com resposta do cliente",
+    "deliveredAt": "Entregue",
+    "readAt": "Lido pelo cliente",
     "emptyUpcoming": "Nenhuma vacina a reforçar nos próximos 30 dias",
     "emptyHistory": "Nenhum lembrete enviado até o momento",
     "dueDate": "Vencimento",

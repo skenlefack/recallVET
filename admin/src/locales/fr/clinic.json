@@ -241,6 +241,8 @@
     "upcomingTab": "Vaccins à rappeler",
     "historyTab": "Historique des envois",
     "replied": "Avec réponse du client",
+    "deliveredAt": "Distribué",
+    "readAt": "Lu par le client",
     "emptyUpcoming": "Aucun vaccin à rappeler dans les 30 prochains jours",
     "emptyHistory": "Aucun rappel envoyé pour le moment",
     "dueDate": "Échéance",

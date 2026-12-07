@@ -241,6 +241,8 @@
     "upcomingTab": "Chanjo zinazodaiwa",
     "historyTab": "Historia ya utumaji",
     "replied": "Yenye jibu la mteja",
+    "deliveredAt": "Imefikishwa",
+    "readAt": "Imesomwa na mteja",
     "emptyUpcoming": "Hakuna chanjo zinazodaiwa katika siku 30 zijazo",
     "emptyHistory": "Bado hakuna kikumbusho kilichotumwa",
     "dueDate": "Tarehe ya mwisho",
