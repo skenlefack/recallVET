@@ -113,7 +113,11 @@
       "f1": "Clinic & patient records",
       "f2": "Pharmacy & stock management",
       "f3": "Livestock & health monitoring",
-      "f4": "Invoicing & reports"
+      "f4": "Invoicing & reports",
+      "previewTitle": "Vaccination reminder",
+      "previewFrom": "Central Veterinary Clinic",
+      "previewText": "Hello, Rex's rabies booster is due on January 15. Confirm in one click.",
+      "previewButton": "I confirm"
     },
     "checkout": {
       "title": "Your order",
@@ -123,7 +127,22 @@
       "total": "Total to pay",
       "howItWorks": "Create your account, then pay by Mobile Money (MTN, Orange) or card through NOKASH. Your subscription starts as soon as the payment is confirmed.",
       "submit": "Create my account and pay"
-    }
+    },
+    "welcomeBack": "Welcome back 👋",
+    "loginSubtitle": "Sign in to get back to your clinic.",
+    "registerSubtitle": "A few details and your workspace is ready in a minute.",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "strength": {
+      "weak": "Weak",
+      "fair": "Fair",
+      "good": "Good",
+      "strong": "Strong"
+    },
+    "sectionYou": "About you",
+    "sectionPractice": "Your practice",
+    "sectionSecurity": "Security",
+    "secureNote": "Encrypted connection · Your data stays yours"
   },
   "common": {
     "save": "Save",

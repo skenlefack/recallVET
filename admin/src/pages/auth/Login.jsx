@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { postAuthPath } from '../../utils/checkout'
+import { AuthField, PasswordInput } from '../../components/auth/AuthFields'
 
 export default function Login() {
   const { t } = useTranslation()
@@ -29,27 +30,31 @@ export default function Login() {
 
   return (
     <>
-      <h4 className="mb-4 text-center">{t('auth.login')}</h4>
-      {error && <div className="alert alert-danger py-2">{error}</div>}
+      <div className="auth-heading">
+        <h1>{t('auth.welcomeBack')}</h1>
+        <p>{t('auth.loginSubtitle')}</p>
+      </div>
+      {error && <div className="alert alert-danger auth-alert"><i className="fas fa-exclamation-circle me-2" />{error}</div>}
       <form onSubmit={handleSubmit}>
-        <div className="mb-3">
-          <label className="form-label">{t('auth.email')}</label>
-          <input type="email" className="form-control" value={email} onChange={e => setEmail(e.target.value)} required autoFocus />
-        </div>
-        <div className="mb-3">
-          <label className="form-label">{t('auth.password')}</label>
-          <input type="password" className="form-control" value={password} onChange={e => setPassword(e.target.value)} required />
-        </div>
-        <div className="d-flex justify-content-between align-items-center mb-3">
-          <Link to="/forgot-password" className="text-decoration-none small">{t('auth.forgotPassword')}</Link>
-        </div>
-        <button type="submit" className="btn btn-rv-primary w-100 py-2" disabled={loading}>
+        <AuthField icon="fa-envelope" label={t('auth.email')}>
+          <input type="email" className="form-control" value={email} onChange={e => setEmail(e.target.value)}
+            placeholder="nom@clinique.com" autoComplete="email" required autoFocus />
+        </AuthField>
+        <AuthField icon="fa-lock" label={
+          <span className="d-flex justify-content-between w-100">
+            {t('auth.password')}
+            <Link to="/forgot-password" className="auth-link-small">{t('auth.forgotPassword')}</Link>
+          </span>
+        }>
+          <PasswordInput value={password} onChange={e => setPassword(e.target.value)} autoComplete="current-password" required />
+        </AuthField>
+        <button type="submit" className="btn btn-rv-primary auth-submit" disabled={loading}>
           {loading ? <span className="spinner-border spinner-border-sm me-2" /> : <i className="fas fa-sign-in-alt me-2" />}
           {t('auth.signIn')}
         </button>
       </form>
-      <div className="text-center mt-3">
-        <small>{t('auth.noAccount')} <Link to={`/register${location.search}`} className="text-decoration-none fw-bold" style={{ color: 'var(--rv-primary)' }}>{t('auth.signUp')}</Link></small>
+      <div className="auth-switch">
+        {t('auth.noAccount')} <Link to={`/register${location.search}`}>{t('auth.signUp')}</Link>
       </div>
     </>
   )

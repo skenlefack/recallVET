@@ -5,6 +5,14 @@ import { useAuth } from '../../context/AuthContext'
 import { api } from '../../services/api'
 import { readCheckout, postAuthPath } from '../../utils/checkout'
 import { formatMoney } from '../../utils/format'
+import { AuthField, PasswordInput, PasswordStrength } from '../../components/auth/AuthFields'
+
+const PRACTICE_TYPES = [
+  { value: 'clinic', icon: 'fa-clinic-medical' },
+  { value: 'pharmacy', icon: 'fa-prescription-bottle-alt' },
+  { value: 'farm_practice', icon: 'fa-tractor' },
+  { value: 'mixed', icon: 'fa-layer-group' }
+]
 
 export default function Register() {
   const { t, i18n } = useTranslation()
@@ -30,6 +38,7 @@ export default function Register() {
   const price = plan && Number(checkout.cycle === 'yearly' ? plan.price_yearly : plan.price_monthly)
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value })
+  const mismatch = form.confirm_password && form.password !== form.confirm_password
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -48,16 +57,19 @@ export default function Register() {
 
   return (
     <>
-      <h4 className="mb-3 text-center">{t('auth.register')}</h4>
+      <div className="auth-heading">
+        <h1>{t('auth.register')}</h1>
+        <p>{t('auth.registerSubtitle')}</p>
+      </div>
       {checkout && plan ? (
-        <div className="border rounded p-3 mb-3" style={{ background: '#f4faf6', borderColor: '#cfe8d8' }}>
-          <div className="small text-muted mb-1"><i className="fas fa-shopping-cart me-1" />{t('auth.checkout.title')}</div>
+        <div className="auth-checkout">
+          <div className="auth-checkout-title"><i className="fas fa-shopping-cart me-1" />{t('auth.checkout.title')}</div>
           <div className="d-flex justify-content-between align-items-center flex-wrap gap-2">
             <strong>{(i18n.language?.startsWith('fr') ? plan.name_fr : plan.name_en) || plan.code}</strong>
-            <div className="btn-group btn-group-sm" role="group" aria-label={t('auth.checkout.cycle')}>
-              <button type="button" className={`btn ${checkout.cycle === 'monthly' ? 'btn-rv-primary' : 'btn-outline-secondary'}`}
+            <div className="auth-cycle" role="group" aria-label={t('auth.checkout.cycle')}>
+              <button type="button" className={checkout.cycle === 'monthly' ? 'active' : ''}
                 onClick={() => setCycle('monthly')}>{t('auth.checkout.monthly')}</button>
-              <button type="button" className={`btn ${checkout.cycle === 'yearly' ? 'btn-rv-primary' : 'btn-outline-secondary'}`}
+              <button type="button" className={checkout.cycle === 'yearly' ? 'active' : ''}
                 onClick={() => setCycle('yearly')}>{t('auth.checkout.yearly')}</button>
             </div>
           </div>
@@ -68,50 +80,64 @@ export default function Register() {
           <div className="small text-muted mt-2">{t('auth.checkout.howItWorks')}</div>
         </div>
       ) : (
-        <p className="text-muted text-center small mb-3">{t('auth.trialInfo')}</p>
+        <div className="auth-trial-badge"><i className="fas fa-gift me-2" />{t('auth.trialInfo')}</div>
       )}
-      {error && <div className="alert alert-danger py-2">{error}</div>}
+      {error && <div className="alert alert-danger auth-alert"><i className="fas fa-exclamation-circle me-2" />{error}</div>}
       <form onSubmit={handleSubmit}>
-        <div className="row">
-          <div className="col-6 mb-2">
-            <input type="text" className="form-control form-control-sm" name="first_name" placeholder={`${t('auth.firstName')} *`} value={form.first_name} onChange={handleChange} required />
+        <div className="auth-section-title"><span>1</span>{t('auth.sectionYou')}</div>
+        <div className="row g-2">
+          <div className="col-sm-6">
+            <AuthField icon="fa-user" label={t('auth.firstName')} required>
+              <input type="text" className="form-control" name="first_name" value={form.first_name} onChange={handleChange} autoComplete="given-name" required autoFocus />
+            </AuthField>
           </div>
-          <div className="col-6 mb-2">
-            <input type="text" className="form-control form-control-sm" name="last_name" placeholder={`${t('auth.lastName')} *`} value={form.last_name} onChange={handleChange} required />
-          </div>
-        </div>
-        <div className="mb-2">
-          <input type="email" className="form-control form-control-sm" name="email" placeholder={`${t('auth.email')} *`} value={form.email} onChange={handleChange} required />
-        </div>
-        <div className="mb-2">
-          <input type="tel" className="form-control form-control-sm" name="phone" placeholder={t('auth.phone')} value={form.phone} onChange={handleChange} />
-        </div>
-        <div className="mb-2">
-          <input type="text" className="form-control form-control-sm" name="practice_name" placeholder={t('auth.practiceNamePlaceholder')} value={form.practice_name} onChange={handleChange} />
-        </div>
-        <div className="mb-2">
-          <select className="form-select form-select-sm" name="practice_type" value={form.practice_type} onChange={handleChange}>
-            <option value="clinic">{t('auth.practiceTypes.clinic')}</option>
-            <option value="pharmacy">{t('auth.practiceTypes.pharmacy')}</option>
-            <option value="farm_practice">{t('auth.practiceTypes.farm_practice')}</option>
-            <option value="mixed">{t('auth.practiceTypes.mixed')}</option>
-          </select>
-        </div>
-        <div className="row mb-2">
-          <div className="col-6">
-            <input type="password" className="form-control form-control-sm" name="password" placeholder={`${t('auth.password')} *`} value={form.password} onChange={handleChange} required />
-          </div>
-          <div className="col-6">
-            <input type="password" className="form-control form-control-sm" name="confirm_password" placeholder={`${t('auth.confirmShort')} *`} value={form.confirm_password} onChange={handleChange} required />
+          <div className="col-sm-6">
+            <AuthField icon="fa-user" label={t('auth.lastName')} required>
+              <input type="text" className="form-control" name="last_name" value={form.last_name} onChange={handleChange} autoComplete="family-name" required />
+            </AuthField>
           </div>
         </div>
-        <button type="submit" className="btn btn-rv-primary w-100 py-2 mt-2" disabled={loading}>
+        <AuthField icon="fa-envelope" label={t('auth.email')} required>
+          <input type="email" className="form-control" name="email" value={form.email} onChange={handleChange} placeholder="nom@clinique.com" autoComplete="email" required />
+        </AuthField>
+        <AuthField icon="fa-phone" label={t('auth.phone')}>
+          <input type="tel" className="form-control" name="phone" value={form.phone} onChange={handleChange} placeholder="6 90 12 34 56" autoComplete="tel" />
+        </AuthField>
+
+        <div className="auth-section-title"><span>2</span>{t('auth.sectionPractice')}</div>
+        <AuthField icon="fa-hospital" label={t('auth.practiceName')}>
+          <input type="text" className="form-control" name="practice_name" value={form.practice_name} onChange={handleChange} placeholder={t('auth.practiceNamePlaceholder')} autoComplete="organization" />
+        </AuthField>
+        <div className="auth-field">
+          <label className="auth-label">{t('auth.practiceType')}</label>
+          <div className="auth-type-grid" role="radiogroup" aria-label={t('auth.practiceType')}>
+            {PRACTICE_TYPES.map(pt => (
+              <button key={pt.value} type="button" role="radio" aria-checked={form.practice_type === pt.value}
+                className={`auth-type-card ${form.practice_type === pt.value ? 'active' : ''}`}
+                onClick={() => setForm({ ...form, practice_type: pt.value })}>
+                <i className={`fas ${pt.icon}`} />
+                <span>{t(`auth.practiceTypes.${pt.value}`)}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="auth-section-title"><span>3</span>{t('auth.sectionSecurity')}</div>
+        <AuthField icon="fa-lock" label={t('auth.password')} required hint={<PasswordStrength password={form.password} />}>
+          <PasswordInput name="password" value={form.password} onChange={handleChange} autoComplete="new-password" required />
+        </AuthField>
+        <AuthField icon="fa-lock" label={t('auth.confirmPassword')} required
+          hint={mismatch && <small className="text-danger"><i className="fas fa-times-circle me-1" />{t('auth.passwordMismatch')}</small>}>
+          <PasswordInput name="confirm_password" value={form.confirm_password} onChange={handleChange} autoComplete="new-password" required />
+        </AuthField>
+
+        <button type="submit" className="btn btn-rv-primary auth-submit" disabled={loading}>
           {loading ? <span className="spinner-border spinner-border-sm me-2" /> : <i className={`fas ${checkout && plan ? 'fa-lock' : 'fa-rocket'} me-2`} />}
           {checkout && plan ? t('auth.checkout.submit') : t('auth.startTrial')}
         </button>
       </form>
-      <div className="text-center mt-3">
-        <small>{t('auth.hasAccount')} <Link to={`/login${location.search}`} className="text-decoration-none fw-bold" style={{ color: 'var(--rv-primary)' }}>{t('auth.signIn')}</Link></small>
+      <div className="auth-switch">
+        {t('auth.hasAccount')} <Link to={`/login${location.search}`}>{t('auth.signIn')}</Link>
       </div>
     </>
   )

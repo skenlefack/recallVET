@@ -113,7 +113,11 @@
       "f1": "Kliniki na rekodi za wagonjwa",
       "f2": "Duka la dawa na usimamizi wa akiba",
       "f3": "Mifugo na ufuatiliaji wa afya",
-      "f4": "Ankara na ripoti"
+      "f4": "Ankara na ripoti",
+      "previewTitle": "Kikumbusho cha chanjo",
+      "previewFrom": "Kliniki ya Mifugo ya Kati",
+      "previewText": "Habari, chanjo ya nyongeza ya kichaa cha mbwa ya Rex ni tarehe 15 Januari. Thibitisha kwa mbofyo mmoja.",
+      "previewButton": "Ninathibitisha"
     },
     "checkout": {
       "title": "Agizo lako",
@@ -123,7 +127,22 @@
       "total": "Jumla ya kulipa",
       "howItWorks": "Fungua akaunti yako, kisha lipa kwa Mobile Money (MTN, Orange) au kadi kupitia NOKASH. Usajili wako unaanza mara malipo yanapothibitishwa.",
       "submit": "Fungua akaunti na ulipe"
-    }
+    },
+    "welcomeBack": "Karibu tena 👋",
+    "loginSubtitle": "Ingia ili kurudi kwenye kliniki yako.",
+    "registerSubtitle": "Taarifa chache na nafasi yako itakuwa tayari ndani ya dakika moja.",
+    "showPassword": "Onyesha nenosiri",
+    "hidePassword": "Ficha nenosiri",
+    "strength": {
+      "weak": "Dhaifu",
+      "fair": "Wastani",
+      "good": "Nzuri",
+      "strong": "Imara sana"
+    },
+    "sectionYou": "Wewe",
+    "sectionPractice": "Kituo chako",
+    "sectionSecurity": "Usalama",
+    "secureNote": "Muunganisho uliosimbwa · Data yako ni yako"
   },
   "common": {
     "save": "Hifadhi",

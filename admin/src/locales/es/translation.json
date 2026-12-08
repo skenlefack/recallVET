@@ -113,7 +113,11 @@
       "f1": "Clínica e historias clínicas",
       "f2": "Farmacia y gestión de inventario",
       "f3": "Ganadería y seguimiento sanitario",
-      "f4": "Facturación e informes"
+      "f4": "Facturación e informes",
+      "previewTitle": "Recordatorio de vacunación",
+      "previewFrom": "Clínica Veterinaria del Centro",
+      "previewText": "Hola, el refuerzo antirrábico de Rex está previsto para el 15 de enero. Confirme con un clic.",
+      "previewButton": "Confirmo"
     },
     "checkout": {
       "title": "Su pedido",
@@ -123,7 +127,22 @@
       "total": "Total a pagar",
       "howItWorks": "Cree su cuenta y pague con Mobile Money (MTN, Orange) o con tarjeta mediante NOKASH. Su suscripción comienza en cuanto se confirma el pago.",
       "submit": "Crear mi cuenta y pagar"
-    }
+    },
+    "welcomeBack": "Bienvenido de nuevo 👋",
+    "loginSubtitle": "Inicie sesión para volver a su clínica.",
+    "registerSubtitle": "Unos datos y su espacio estará listo en un minuto.",
+    "showPassword": "Mostrar contraseña",
+    "hidePassword": "Ocultar contraseña",
+    "strength": {
+      "weak": "Débil",
+      "fair": "Aceptable",
+      "good": "Buena",
+      "strong": "Excelente"
+    },
+    "sectionYou": "Usted",
+    "sectionPractice": "Su establecimiento",
+    "sectionSecurity": "Seguridad",
+    "secureNote": "Conexión cifrada · Sus datos son suyos"
   },
   "common": {
     "save": "Guardar",

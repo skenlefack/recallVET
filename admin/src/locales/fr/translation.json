@@ -113,7 +113,11 @@
       "f1": "Clinique & dossiers patients",
       "f2": "Pharmacie & gestion stock",
       "f3": "Élevage & suivi sanitaire",
-      "f4": "Facturation & rapports"
+      "f4": "Facturation & rapports",
+      "previewTitle": "Rappel de vaccination",
+      "previewFrom": "Clinique Vétérinaire du Centre",
+      "previewText": "Bonjour, le rappel antirabique de Rex est prévu le 15 janvier. Confirmez en un clic.",
+      "previewButton": "Je confirme"
     },
     "checkout": {
       "title": "Votre commande",
@@ -123,7 +127,22 @@
       "total": "Total à payer",
       "howItWorks": "Créez votre compte, puis réglez par Mobile Money (MTN, Orange) ou par carte via NOKASH. Votre abonnement démarre dès la confirmation du paiement.",
       "submit": "Créer mon compte et payer"
-    }
+    },
+    "welcomeBack": "Bon retour 👋",
+    "loginSubtitle": "Connectez-vous pour retrouver votre clinique.",
+    "registerSubtitle": "Quelques informations et votre espace est prêt en 1 minute.",
+    "showPassword": "Afficher le mot de passe",
+    "hidePassword": "Masquer le mot de passe",
+    "strength": {
+      "weak": "Faible",
+      "fair": "Moyen",
+      "good": "Bon",
+      "strong": "Excellent"
+    },
+    "sectionYou": "Vous",
+    "sectionPractice": "Votre établissement",
+    "sectionSecurity": "Sécurité",
+    "secureNote": "Connexion chiffrée · Vos données restent les vôtres"
   },
   "common": {
     "save": "Enregistrer",
