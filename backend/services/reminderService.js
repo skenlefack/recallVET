@@ -426,7 +426,12 @@ async function confirmByLink(logId, token) {
     ['Confirmé par e-mail', log.id]
   );
   if (!claim.affectedRows) return log.status === 'sent' ? 'expired' : 'invalid';
-  await afterReply(log, 'confirmed', log.recipient, "Confirmé avec le bouton de l'e-mail");
+  // The client's answer is recorded: a failure to notify the team must not show them an error
+  try {
+    await afterReply(log, 'confirmed', log.recipient, "Confirmé avec le bouton de l'e-mail");
+  } catch (err) {
+    logger.error(`Reminder #${log.id} confirmed by e-mail, team not notified: ${err.message}`);
+  }
   return 'confirmed';
 }
 
