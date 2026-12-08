@@ -21,6 +21,13 @@ const STATUS_COLORS = {
   no_show: '#212529'
 };
 
+// Built once: FullCalendar re-applies its options whenever an array/object prop changes identity,
+// and re-applying them fires datesSet again (an update loop when datesSet sets state)
+const PLUGINS = [dayGridPlugin, timeGridPlugin, interactionPlugin];
+const HEADER_TOOLBAR = { left: 'prev,next today', center: 'title', right: 'dayGridMonth,timeGridWeek,timeGridDay' };
+// Swahili has no FullCalendar locale and falls back to English
+const LOCALES = [frLocale, ptLocale, esLocale, arLocale];
+
 // rv_appointment stores scheduled_date + start_time/end_time; FullCalendar works with local Date objects
 const pad = (n) => String(n).padStart(2, '0');
 const localDate = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -97,7 +104,8 @@ const AppointmentCalendar = () => {
   const handleDatesSet = (arg) => {
     const start = arg.startStr.split('T')[0];
     const end = arg.endStr.split('T')[0];
-    setDateRange({ start, end });
+    // Same range: keep the same object so nothing re-renders
+    setDateRange(prev => (prev.start === start && prev.end === end ? prev : { start, end }));
   };
 
   const handleEventClick = (info) => {
@@ -181,13 +189,9 @@ const AppointmentCalendar = () => {
           </div>
 
           <FullCalendar
-            plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
+            plugins={PLUGINS}
             initialView="dayGridMonth"
-            headerToolbar={{
-              left: 'prev,next today',
-              center: 'title',
-              right: 'dayGridMonth,timeGridWeek,timeGridDay'
-            }}
+            headerToolbar={HEADER_TOOLBAR}
             events={events}
             datesSet={handleDatesSet}
             eventClick={handleEventClick}
@@ -197,8 +201,7 @@ const AppointmentCalendar = () => {
             eventResize={handleEventResize}
             selectable={true}
             height="auto"
-            // Swahili has no FullCalendar locale and falls back to English
-            locales={[frLocale, ptLocale, esLocale, arLocale]}
+            locales={LOCALES}
             locale={i18n.language}
             direction={i18n.dir()}
           />
