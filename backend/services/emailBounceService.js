@@ -50,6 +50,17 @@ function parseBounce(source, ownMessageId = null) {
   return failures;
 }
 
+/**
+ * Is a fetched message (envelope + Content-Type header) a delivery notification?
+ * Sent by MAILER-DAEMON / postmaster, or a multipart/report of type delivery-status.
+ */
+function isBounceNotice(msg) {
+  const from = (msg?.envelope?.from || []).map(a => String(a.address || '').toLowerCase());
+  if (from.some(a => a.startsWith('mailer-daemon@') || a.startsWith('postmaster@'))) return true;
+  const contentType = String(msg?.headers || '').replace(/\r?\n[ \t]+/g, ' ').toLowerCase();
+  return contentType.includes('multipart/report') && contentType.includes('delivery-status');
+}
+
 /** Read the recent delivery notifications and record the permanent failures. Returns counters. */
 async function processBounces() {
   const stats = { checked: 0, bounces: 0, fallback_sent: 0, fallback_failed: 0, flagged: 0, ignored: 0 };
@@ -70,12 +81,14 @@ async function processBounces() {
   const lock = await client.getMailboxLock(process.env.BOUNCE_MAILBOX || 'INBOX');
   try {
     const since = new Date(Date.now() - LOOKBACK_DAYS * 24 * 3600 * 1000);
-    const uids = await client.search({
-      since,
-      or: [{ from: 'mailer-daemon' }, { from: 'postmaster' }, { header: { 'content-type': 'delivery-status' } }]
-    }, { uid: true });
+    // Only SINCE goes to the server: Infomaniak's IMAP answers FROM / HEADER searches with nothing,
+    // even for a MAILER-DAEMON notice, so the sender / report type is checked here
+    const uids = [];
+    for await (const m of client.fetch({ since }, { uid: true, envelope: true, headers: ['content-type'] }, { uid: true })) {
+      if (isBounceNotice(m)) uids.push(m.uid);
+    }
 
-    for (const uid of uids || []) {
+    for (const uid of uids) {
       // imapflow reads the source with BODY.PEEK[]: the message stays unread
       const msg = await client.fetchOne(String(uid), { source: true, envelope: true }, { uid: true });
       if (!msg?.source) continue;
@@ -98,4 +111,4 @@ async function processBounces() {
   return stats;
 }
 
-module.exports = { processBounces, parseBounce, isEnabled };
+module.exports = { processBounces, parseBounce, isBounceNotice, isEnabled };

@@ -1,6 +1,6 @@
 jest.mock('../../../services/reminderService', () => ({ handleEmailBounce: jest.fn() }));
 
-const { parseBounce } = require('../../../services/emailBounceService');
+const { parseBounce, isBounceNotice } = require('../../../services/emailBounceService');
 
 // Notification as sent by Postfix (Infomaniak) for an unknown Gmail address
 const postfixBounce = [
@@ -63,5 +63,22 @@ describe('emailBounceService.parseBounce', () => {
   it('lists every failed recipient of a notification', () => {
     const two = postfixBounce.replace('Diagnostic-Code:', 'Diagnostic-Code: smtp; 550 no mailbox\r\n\r\nFinal-Recipient: rfc822; other@example.com\r\nAction: failed\r\nStatus: 5.1.2\r\nX-Old-Diagnostic:');
     expect(parseBounce(two).map(f => f.recipient)).toEqual(['nobody.here@gmail.com', 'other@example.com']);
+  });
+});
+
+// Infomaniak's IMAP ignores FROM / HEADER searches, so notices are picked out of the fetched envelopes
+describe('emailBounceService.isBounceNotice', () => {
+  it('recognizes the mailer daemon and postmaster', () => {
+    expect(isBounceNotice({ envelope: { from: [{ address: 'MAILER-DAEMON@mail.infomaniak.ch' }] } })).toBe(true);
+    expect(isBounceNotice({ envelope: { from: [{ address: 'postmaster@outlook.com' }] } })).toBe(true);
+  });
+
+  it('recognizes a delivery-status report from another sender', () => {
+    const headers = Buffer.from('Content-Type: multipart/report;\r\n report-type=delivery-status; boundary="x"\r\n');
+    expect(isBounceNotice({ envelope: { from: [{ address: 'mail@relay.example' }] }, headers })).toBe(true);
+  });
+
+  it('leaves ordinary mail alone', () => {
+    expect(isBounceNotice({ envelope: { from: [{ address: 'support@postmarkapp.com' }] }, headers: Buffer.from('Content-Type: text/html\r\n') })).toBe(false);
   });
 });
