@@ -41,7 +41,7 @@ class ErrorBoundary extends React.Component {
               <button className="btn btn-success" onClick={this.handleReload}>
                 <i className="fas fa-sync-alt me-2"></i>{i18n.t('ui.errorBoundary.reload')}
               </button>
-              <Link to="/dashboard" className="btn btn-outline-secondary" onClick={() => this.setState({ hasError: false, error: null, errorInfo: null })}>
+              <Link to="/home" className="btn btn-outline-secondary" onClick={() => this.setState({ hasError: false, error: null, errorInfo: null })}>
                 <i className="fas fa-home me-2"></i>{i18n.t('ui.errorBoundary.backToDashboard')}
               </Link>
             </div>

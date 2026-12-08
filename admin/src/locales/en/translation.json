@@ -330,7 +330,8 @@
     "searchPlaceholder": "Search... (Ctrl+K)",
     "noResults": "No results for \"{{query}}\"",
     "switchTenant": "Switch practice",
-    "language": "Language"
+    "language": "Language",
+    "tagline": "Veterinary software"
   },
   "dashboard": {
     "morning": "Good morning",
@@ -392,6 +393,17 @@
         "label": "Platform",
         "hint": "RecallVET administration"
       }
-    }
+    },
+    "allApps": "All apps",
+    "otherApps": "Other apps"
+  },
+  "home": {
+    "greeting": {
+      "morning": "Good morning {{name}} 👋",
+      "afternoon": "Good afternoon {{name}} 👋",
+      "evening": "Good evening {{name}} 👋"
+    },
+    "subtitle": "What would you like to do today?",
+    "subtitleTenant": "{{name}} · what would you like to do today?"
   }
 }

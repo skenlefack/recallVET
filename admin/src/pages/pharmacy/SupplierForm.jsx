@@ -62,7 +62,7 @@ const SupplierForm = () => {
             )}
 
             <div className="rv-breadcrumb">
-                <Link to="/dashboard">{t('nav.home')}</Link>
+                <Link to="/home">{t('nav.home')}</Link>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
                 <Link to="/pharmacy/suppliers">{t('nav.suppliers')}</Link>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>

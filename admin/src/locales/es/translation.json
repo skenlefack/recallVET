@@ -330,7 +330,8 @@
     "searchPlaceholder": "Buscar... (Ctrl+K)",
     "noResults": "Sin resultados para \"{{query}}\"",
     "switchTenant": "Cambiar de establecimiento",
-    "language": "Idioma"
+    "language": "Idioma",
+    "tagline": "Software veterinario"
   },
   "dashboard": {
     "morning": "Buenos días",
@@ -392,6 +393,17 @@
         "label": "Plataforma",
         "hint": "Administración de RecallVET"
       }
-    }
+    },
+    "allApps": "Todas las aplicaciones",
+    "otherApps": "Otras aplicaciones"
+  },
+  "home": {
+    "greeting": {
+      "morning": "Buenos días {{name}} 👋",
+      "afternoon": "Buenas tardes {{name}} 👋",
+      "evening": "Buenas noches {{name}} 👋"
+    },
+    "subtitle": "¿Qué desea hacer hoy?",
+    "subtitleTenant": "{{name}} · ¿qué desea hacer hoy?"
   }
 }

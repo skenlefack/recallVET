@@ -143,7 +143,7 @@ const VisitForm = () => {
             )}
 
             <div className="rv-breadcrumb">
-                <Link to="/dashboard">{t('nav.home')}</Link>
+                <Link to="/home">{t('nav.home')}</Link>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
                 <Link to="/farm/visits">{t('nav.visits')}</Link>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>

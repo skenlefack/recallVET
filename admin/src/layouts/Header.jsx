@@ -1,13 +1,14 @@
 import { useAuth } from '../context/AuthContext'
 import { useTenant } from '../context/TenantContext'
-import { useNavigate } from 'react-router-dom'
+import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useState, useRef, useEffect } from 'react'
+import AppLogo from '../components/AppLogo'
 import NotificationBell from '../components/NotificationBell'
 import OfflineIndicator from '../components/OfflineIndicator'
 import api from '../services/api'
 import { useTranslation } from 'react-i18next'
 
-export default function Header({ onOpenApps }) {
+export default function Header() {
   const { user, tenants, logout } = useAuth()
   const { tenant, switchTenant } = useTenant()
   const navigate = useNavigate()
@@ -89,13 +90,15 @@ export default function Header({ onOpenApps }) {
 
   return (
     <header className="app-header" ref={dropdownRef}>
-      {/* Left: app launcher (mobile; the dock is always visible on desktop) + search */}
+      {/* Left: logo, all apps, search */}
       <div className="header-left">
-        {onOpenApps && (
-          <button className="header-toggle" onClick={onOpenApps} title={t('header.menu')}>
-            <i className="fas fa-grip" />
-          </button>
-        )}
+        <Link to="/home" className="header-logo" aria-label="RecallVET">
+          <AppLogo tagline={t('header.tagline')} />
+        </Link>
+        <NavLink to="/home" end className={({ isActive }) => `header-apps ${isActive ? 'active' : ''}`} title={t('dock.allApps')}>
+          <i className="fas fa-grip" />
+          <span className="d-none d-xl-inline">{t('dock.apps')}</span>
+        </NavLink>
         {/* Global search */}
         <div className="header-search-wrapper d-none d-md-block" ref={searchRef}>
           <div className="header-search">

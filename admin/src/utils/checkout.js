@@ -9,6 +9,6 @@ export function readCheckout(search) {
 // Where to land after login / sign-up: the billing page opens the payment directly when a plan was picked
 export function postAuthPath(search, cycle) {
   const checkout = readCheckout(search)
-  if (!checkout) return '/dashboard'
+  if (!checkout) return '/home'
   return `/settings/billing?plan=${checkout.plan}&cycle=${cycle || checkout.cycle}`
 }

@@ -42,7 +42,7 @@ export default function SubscriptionList() {
   return (
     <div>
       <div className="rv-breadcrumb">
-        <Link to="/dashboard">{t('nav.home')}</Link>
+        <Link to="/home">{t('nav.home')}</Link>
         <span className="separator"><i className="fas fa-chevron-right" /></span>
         <span>{t('admin.superAdmin')}</span>
         <span className="separator"><i className="fas fa-chevron-right" /></span>

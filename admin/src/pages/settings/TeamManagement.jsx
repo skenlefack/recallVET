@@ -105,7 +105,7 @@ export default function TeamManagement() {
   return (
     <div className="container-fluid py-4">
       <div className="rv-breadcrumb">
-        <Link to="/dashboard">{t('nav.home')}</Link>
+        <Link to="/home">{t('nav.home')}</Link>
         <span className="separator"><i className="fas fa-chevron-right" /></span>
         <Link to="/settings">{t('nav.settings')}</Link>
         <span className="separator"><i className="fas fa-chevron-right" /></span>

@@ -330,7 +330,8 @@
     "searchPlaceholder": "بحث... (Ctrl+K)",
     "noResults": "لا توجد نتائج لـ \"{{query}}\"",
     "switchTenant": "تغيير المنشأة",
-    "language": "اللغة"
+    "language": "اللغة",
+    "tagline": "برنامج بيطري"
   },
   "dashboard": {
     "morning": "صباح الخير",
@@ -392,6 +393,17 @@
         "label": "المنصة",
         "hint": "إدارة RecallVET"
       }
-    }
+    },
+    "allApps": "كل التطبيقات",
+    "otherApps": "تطبيقات أخرى"
+  },
+  "home": {
+    "greeting": {
+      "morning": "صباح الخير {{name}} 👋",
+      "afternoon": "مساء الخير {{name}} 👋",
+      "evening": "مساء الخير {{name}} 👋"
+    },
+    "subtitle": "ماذا تريد أن تفعل اليوم؟",
+    "subtitleTenant": "{{name}} · ماذا تريد أن تفعل اليوم؟"
   }
 }

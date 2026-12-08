@@ -330,7 +330,8 @@
     "searchPlaceholder": "Tafuta... (Ctrl+K)",
     "noResults": "Hakuna matokeo ya \"{{query}}\"",
     "switchTenant": "Badilisha kituo",
-    "language": "Lugha"
+    "language": "Lugha",
+    "tagline": "Programu ya mifugo"
   },
   "dashboard": {
     "morning": "Habari za asubuhi",
@@ -392,6 +393,17 @@
         "label": "Jukwaa",
         "hint": "Usimamizi wa RecallVET"
       }
-    }
+    },
+    "allApps": "Programu zote",
+    "otherApps": "Programu nyingine"
+  },
+  "home": {
+    "greeting": {
+      "morning": "Habari za asubuhi {{name}} 👋",
+      "afternoon": "Habari za mchana {{name}} 👋",
+      "evening": "Habari za jioni {{name}} 👋"
+    },
+    "subtitle": "Ungependa kufanya nini leo?",
+    "subtitleTenant": "{{name}} · ungependa kufanya nini leo?"
   }
 }

@@ -1,154 +1,74 @@
-import { useState, useEffect } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { useAuth } from '../context/AuthContext'
-import { groupsFor, activeItem } from './navigation'
 
-const gradient = (group) => ({ '--app-c1': group.colors[0], '--app-c2': group.colors[1] })
+export const appColors = (group) => group ? { '--app-c1': group.colors[0], '--app-c2': group.colors[1] } : undefined
 
-function AppIcon({ group, size = '' }) {
+// iOS / Android style app icon in the group's colors
+export function AppIcon({ group, icon, size = '' }) {
   return (
-    <span className={`rv-app-icon ${size}`} style={gradient(group)}>
-      <i className={group.icon} />
+    <span className={`rv-app-icon ${size}`} style={appColors(group)}>
+      <i className={icon || group.icon} />
     </span>
   )
 }
 
-/** Banner + links of one app, shared by the desktop panel and the mobile launcher */
-function AppPanel({ group, current, onClose, onBack }) {
+/** Desktop: links of the app the current page belongs to, plus a way back to every app */
+export function ContextSidebar({ group, current, groups }) {
   const { t } = useTranslation()
+  const others = groups.filter(g => g.key !== group.key)
   return (
-    <>
-      <div className="rv-panel-banner" style={gradient(group)}>
-        {onBack && (
-          <button type="button" className="rv-panel-back" onClick={onBack} aria-label={t('dock.back')}>
-            <i className="fas fa-chevron-left" />
-          </button>
-        )}
+    <aside className="rv-context" style={appColors(group)} aria-label={t(`dock.groups.${group.key}.label`)}>
+      <Link to="/home" className="rv-context-home">
+        <span className="rv-context-home-icon"><i className="fas fa-grip" /></span>
+        {t('dock.allApps')}
+      </Link>
+
+      <div className="rv-context-banner">
         <AppIcon group={group} size="lg" />
-        <div className="rv-panel-title">
+        <div>
           <h2>{t(`dock.groups.${group.key}.label`)}</h2>
           <p>{t(`dock.groups.${group.key}.hint`)}</p>
         </div>
-        <button type="button" className="rv-panel-close" onClick={onClose} aria-label={t('dock.close')}>
-          <i className="fas fa-xmark" />
-        </button>
       </div>
-      <div className="rv-panel-links" style={gradient(group)}>
+
+      <nav className="rv-context-links">
         {group.items.map(item => {
           const active = current?.item.to === item.to
           return (
-            <Link key={item.to} to={item.to} onClick={onClose}
-              className={`rv-panel-link ${active ? 'active' : ''}`} aria-current={active ? 'page' : undefined}>
-              <span className="rv-panel-link-icon"><i className={item.icon} /></span>
-              <span className="rv-panel-link-label">{t(item.title)}</span>
-              <i className="fas fa-chevron-right rv-panel-link-arrow" />
+            <Link key={item.to} to={item.to} className={`rv-context-link ${active ? 'active' : ''}`}
+              aria-current={active ? 'page' : undefined}>
+              <span className="rv-context-link-icon"><i className={item.icon} /></span>
+              <span className="rv-context-link-label">{t(item.title)}</span>
             </Link>
           )
         })}
-      </div>
-    </>
-  )
-}
-
-// Escape closes whichever menu is open
-function useEscape(active, close) {
-  useEffect(() => {
-    if (!active) return
-    const onKey = (e) => { if (e.key === 'Escape') close() }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [active, close])
-}
-
-/** Desktop: icon dock on the side, the chosen app's links in a floating panel next to it */
-export function AppDock() {
-  const { t } = useTranslation()
-  const { user } = useAuth()
-  const { pathname } = useLocation()
-  const groups = groupsFor(user)
-  const current = activeItem(pathname, groups)
-  const [openKey, setOpenKey] = useState(null)
-  const open = groups.find(g => g.key === openKey)
-  const close = () => setOpenKey(null)
-
-  useEffect(close, [pathname])
-  useEscape(!!open, close)
-
-  return (
-    <>
-      <nav className="rv-dock" aria-label={t('dock.apps')}>
-        <Link to="/dashboard" className="rv-dock-brand" title="RecallVET">
-          <i className="fas fa-paw" />
-        </Link>
-        <div className="rv-dock-apps">
-          {groups.map(group => {
-            const isCurrent = current?.group.key === group.key
-            const isOpen = openKey === group.key
-            return (
-              <button key={group.key} type="button"
-                className={`rv-dock-app ${isCurrent ? 'current' : ''} ${isOpen ? 'open' : ''}`}
-                onClick={() => setOpenKey(isOpen ? null : group.key)}
-                aria-expanded={isOpen} aria-controls="rv-app-panel">
-                <AppIcon group={group} />
-                <span className="rv-dock-label">{t(`dock.groups.${group.key}.label`)}</span>
-              </button>
-            )
-          })}
-        </div>
       </nav>
 
-      {open && (
-        <>
-          <div className="rv-panel-backdrop" onClick={close} />
-          <aside id="rv-app-panel" className="rv-panel" key={open.key} role="dialog" aria-label={t(`dock.groups.${open.key}.label`)}>
-            <AppPanel group={open} current={current} onClose={close} />
-          </aside>
-        </>
-      )}
-    </>
+      <div className="rv-context-others">
+        <div className="rv-context-others-title">{t('dock.otherApps')}</div>
+        <div className="rv-context-others-grid">
+          {others.map(g => (
+            <Link key={g.key} to={g.items[0].to} className="rv-context-other" title={t(`dock.groups.${g.key}.label`)}>
+              <AppIcon group={g} size="sm" />
+            </Link>
+          ))}
+        </div>
+      </div>
+    </aside>
   )
 }
 
-/** Mobile: full-screen grid of app icons; tapping one shows its links */
-export function AppLauncher({ onClose }) {
+/** Mobile: the current app's links as a scrollable strip under the header */
+export function ContextChips({ group, current }) {
   const { t } = useTranslation()
-  const { user } = useAuth()
-  const { pathname } = useLocation()
-  const groups = groupsFor(user)
-  const current = activeItem(pathname, groups)
-  const [openKey, setOpenKey] = useState(null)
-  const open = groups.find(g => g.key === openKey)
-
-  useEscape(true, onClose)
-
   return (
-    <div className="rv-launcher" role="dialog" aria-label={t('dock.apps')}>
-      {open ? (
-        <div className="rv-launcher-panel" key={open.key}>
-          <AppPanel group={open} current={current} onClose={onClose} onBack={() => setOpenKey(null)} />
-        </div>
-      ) : (
-        <>
-          <div className="rv-launcher-head">
-            <span className="rv-dock-brand"><i className="fas fa-paw" /></span>
-            <strong>RecallVET</strong>
-            <button type="button" className="rv-launcher-close" onClick={onClose} aria-label={t('dock.close')}>
-              <i className="fas fa-xmark" />
-            </button>
-          </div>
-          <div className="rv-launcher-grid">
-            {groups.map(group => (
-              <button key={group.key} type="button"
-                className={`rv-launcher-app ${current?.group.key === group.key ? 'current' : ''}`}
-                onClick={() => setOpenKey(group.key)}>
-                <AppIcon group={group} size="xl" />
-                <span>{t(`dock.groups.${group.key}.label`)}</span>
-              </button>
-            ))}
-          </div>
-        </>
-      )}
-    </div>
+    <nav className="rv-context-chips" style={appColors(group)}>
+      <Link to="/home" className="rv-chip rv-chip-home" aria-label={t('dock.allApps')}><i className="fas fa-grip" /></Link>
+      {group.items.map(item => (
+        <Link key={item.to} to={item.to} className={`rv-chip ${current?.item.to === item.to ? 'active' : ''}`}>
+          <i className={item.icon} />{t(item.title)}
+        </Link>
+      ))}
+    </nav>
   )
 }

@@ -13,7 +13,8 @@ import Register from './pages/auth/Register'
 import ForgotPassword from './pages/auth/ForgotPassword'
 import ResetPassword from './pages/auth/ResetPassword'
 
-// Dashboard
+// Home screen (every app as an icon) and dashboards
+const Home = lazy(() => import('./pages/Home'))
 const Dashboard = lazy(() => import('./pages/dashboard/Dashboard'))
 const AnalyticsDashboard = lazy(() => import('./pages/dashboard/AnalyticsDashboard'))
 const MultiClinicDashboard = lazy(() => import('./pages/dashboard/MultiClinicDashboard'))
@@ -113,7 +114,8 @@ export default function AppRouter() {
 
       {/* App */}
       <Route element={<MainLayout />}>
-        <Route path="/" element={<Navigate to="/dashboard" replace />} />
+        <Route path="/" element={<Navigate to="/home" replace />} />
+        <Route path="/home" element={<L><Home /></L>} />
         <Route path="/dashboard" element={<L><Dashboard /></L>} />
         <Route path="/analytics" element={<L><AnalyticsDashboard /></L>} />
         <Route path="/multi-clinic" element={<L><MultiClinicDashboard /></L>} />
@@ -219,7 +221,7 @@ export default function AppRouter() {
       </Route>
 
       {/* Catch-all */}
-      <Route path="*" element={<Navigate to="/dashboard" replace />} />
+      <Route path="*" element={<Navigate to="/home" replace />} />
     </Routes>
   )
 }

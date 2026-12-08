@@ -95,7 +95,7 @@ const StockOverview = () => {
     return (
         <div className="container-fluid">
             <div className="rv-breadcrumb">
-                <Link to="/dashboard">{t('nav.home')}</Link>
+                <Link to="/home">{t('nav.home')}</Link>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
                 <span>{t('nav.pharmacy')}</span>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>

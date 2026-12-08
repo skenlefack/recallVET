@@ -122,7 +122,7 @@ export default function ReferenceData() {
       )}
 
       <div className="rv-breadcrumb">
-        <Link to="/dashboard">{t('nav.home')}</Link>
+        <Link to="/home">{t('nav.home')}</Link>
         <span className="separator"><i className="fas fa-chevron-right" /></span>
         <span>{t('nav.settings')}</span>
         <span className="separator"><i className="fas fa-chevron-right" /></span>

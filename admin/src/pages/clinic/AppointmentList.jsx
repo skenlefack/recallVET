@@ -65,7 +65,7 @@ const AppointmentList = () => {
         <div className="container-fluid">
             {dialog}
             <div className="rv-breadcrumb">
-                <Link to="/dashboard">{t('nav.home')}</Link>
+                <Link to="/home">{t('nav.home')}</Link>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
                 <span>{t('nav.clinic')}</span>
                 <span className="separator"><i className="fas fa-chevron-right" /></span>
