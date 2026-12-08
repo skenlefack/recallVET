@@ -24,8 +24,9 @@ const NEGATIVE_REPLIES = ['non', 'no', 'n', '0', 'stop'];
 
 const formatDate = (d, lang) => new Date(d).toLocaleDateString(lang === 'en' ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'long' });
 
-// WhatsApp first: about 4 times cheaper than an SMS and shows the RecallVET name. Override with REMINDER_CHANNEL_ORDER.
-const DEFAULT_CHANNEL_ORDER = ['whatsapp', 'sms', 'email'];
+// E-mail first (free, no sender registration), then WhatsApp, then SMS for clients without an address.
+// Override with REMINDER_CHANNEL_ORDER.
+const DEFAULT_CHANNEL_ORDER = ['email', 'whatsapp', 'sms'];
 
 /**
  * Usable channels for a client, best first: preferred channel, then REMINDER_CHANNEL_ORDER.

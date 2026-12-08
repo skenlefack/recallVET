@@ -8,6 +8,7 @@ const { createNotification } = require('../../../services/notificationService');
 const { pickChannel, channelCandidates, sendReminder, handleReply, handleWhatsAppStatus } = require('../../../services/reminderService');
 
 const party = { id: 3, phone_primary: '690 12 34 56', whatsapp_number: null, email: 'owner@example.com', preferred_channel: null };
+const phoneOnly = { ...party, email: null };
 
 describe('reminderService', () => {
   const env = { ...process.env };
@@ -31,40 +32,41 @@ describe('reminderService', () => {
   afterAll(() => { process.env = env; });
 
   describe('pickChannel', () => {
-    it('uses SMS with a normalized number when SMS is configured', () => {
-      expect(pickChannel(party)).toEqual({ channel: 'sms', recipient: '+237690123456' });
+    it('uses e-mail first when the client has an address', () => {
+      expect(pickChannel(party)).toEqual({ channel: 'email', recipient: 'owner@example.com' });
     });
 
-    it('falls back to email when SMS is not configured', () => {
+    it('uses SMS with a normalized number for clients without e-mail', () => {
+      expect(pickChannel(phoneOnly)).toEqual({ channel: 'sms', recipient: '+237690123456' });
       delete process.env.SMS_PROVIDER;
-      expect(pickChannel(party)).toEqual({ channel: 'email', recipient: 'owner@example.com' });
+      expect(pickChannel(phoneOnly)).toEqual({ channel: null, recipient: null });
     });
 
     it('ignores WhatsApp without an approved template', () => {
       enableWhatsApp();
-      expect(pickChannel({ ...party, preferred_channel: 'whatsapp' }).channel).toBe('sms');
-      expect(pickChannel({ ...party, preferred_channel: 'whatsapp' }, { whatsappTemplate: template }).channel).toBe('whatsapp');
+      expect(pickChannel({ ...phoneOnly, preferred_channel: 'whatsapp' }).channel).toBe('sms');
+      expect(pickChannel({ ...phoneOnly, preferred_channel: 'whatsapp' }, { whatsappTemplate: template }).channel).toBe('whatsapp');
     });
 
-    it('prefers WhatsApp by default, then SMS, then e-mail', () => {
+    it('prefers e-mail by default, then WhatsApp, then SMS', () => {
       enableWhatsApp();
       expect(channelCandidates(party, { whatsappTemplate: template })).toEqual([
+        { channel: 'email', recipient: 'owner@example.com' },
         { channel: 'whatsapp', recipient: '+237690123456' },
-        { channel: 'sms', recipient: '+237690123456' },
-        { channel: 'email', recipient: 'owner@example.com' }
+        { channel: 'sms', recipient: '+237690123456' }
       ]);
     });
 
     it('keeps the client preference and REMINDER_CHANNEL_ORDER first', () => {
       enableWhatsApp();
-      expect(pickChannel({ ...party, preferred_channel: 'email' }, { whatsappTemplate: template }).channel).toBe('email');
+      expect(pickChannel({ ...party, preferred_channel: 'sms' }, { whatsappTemplate: template }).channel).toBe('sms');
       process.env.REMINDER_CHANNEL_ORDER = 'sms,whatsapp';
       expect(channelCandidates(party, { whatsappTemplate: template }).map(c => c.channel)).toEqual(['sms', 'whatsapp', 'email']);
     });
 
     it('sends WhatsApp to the WhatsApp number and SMS to the main phone', () => {
       enableWhatsApp();
-      const candidates = channelCandidates({ ...party, whatsapp_number: '677 00 11 22' }, { whatsappTemplate: template });
+      const candidates = channelCandidates({ ...phoneOnly, whatsapp_number: '677 00 11 22' }, { whatsappTemplate: template });
       expect(candidates[0]).toEqual({ channel: 'whatsapp', recipient: '+237677001122' });
       expect(candidates[1]).toEqual({ channel: 'sms', recipient: '+237690123456' });
     });
@@ -75,7 +77,7 @@ describe('reminderService', () => {
   });
 
   describe('sendReminder', () => {
-    const args = { tenantId: 1, type: 'vaccination', referenceId: 10, stage: 'D-7', party, animalId: 5, message: 'Rappel' };
+    const args = { tenantId: 1, type: 'vaccination', referenceId: 10, stage: 'D-7', party: phoneOnly, animalId: 5, message: 'Rappel' };
 
     it('claims the stage, sends, and records the provider id', async () => {
       db.query
@@ -123,11 +125,11 @@ describe('reminderService', () => {
         .mockResolvedValueOnce([{ affectedRows: 1 }]);
       sendMessage.mockResolvedValue({ sent: false, reason: 'InsufficientBalance' });
 
-      await expect(sendReminder(args)).resolves.toBe('failed');
-      expect(sendMessage).toHaveBeenCalledTimes(2); // SMS, then e-mail
+      await expect(sendReminder({ ...args, party })).resolves.toBe('failed');
+      expect(sendMessage).toHaveBeenCalledTimes(2); // e-mail, then SMS
       const [, params] = db.query.mock.calls[1];
       expect(params[0]).toBe('failed');
-      expect(params[5]).toBe('sms: InsufficientBalance | email: InsufficientBalance');
+      expect(params[5]).toBe('email: InsufficientBalance | sms: InsufficientBalance');
     });
   });
 
