@@ -6,7 +6,7 @@ import LocationPicker from '../../components/map/LocationPicker';
 import { useTranslation } from 'react-i18next';
 
 const PartyForm = () => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const { id } = useParams();
     const navigate = useNavigate();
     const token = getToken();
@@ -23,6 +23,8 @@ const PartyForm = () => {
     const [saving, setSaving] = useState(false);
     const [toast, setToast] = useState(null);
     const [errors, setErrors] = useState({});
+    // Address as loaded: the "not delivered" notice disappears as soon as it is edited
+    const [savedEmail, setSavedEmail] = useState(null);
 
     useEffect(() => {
         if (isEdit) loadParty();
@@ -31,9 +33,14 @@ const PartyForm = () => {
     const loadParty = async () => {
         setLoading(true);
         const res = await api.get(`/v1/clinic/parties/${id}`, token);
-        if (res.success && res.data) setForm(prev => ({ ...prev, ...res.data }));
+        if (res.success && res.data) {
+            setForm(prev => ({ ...prev, ...res.data }));
+            setSavedEmail(res.data.email || null);
+        }
         setLoading(false);
     };
+
+    const bounced = !!form.email_bounced_at && (form.email || null) === savedEmail;
 
     const handleChange = (e) => {
         const { name, value, type, checked } = e.target;
@@ -139,6 +146,27 @@ const PartyForm = () => {
                     <div className="card-header"><h6 className="mb-0"><i className="fas fa-phone me-2"></i>{t('clinic.partyForm.contact')}</h6></div>
                     <div className="card-body">
                         <div className="row g-3">
+                            {/* E-mail first: it is the main reminder channel */}
+                            <div className="col-md-8">
+                                <label className="form-label fw-semibold"><i className="fas fa-envelope me-1 text-success" />{t('clinic.partyForm.email')}</label>
+                                <input type="email" className={`form-control ${errors.email ? 'is-invalid' : ''}`} name="email" value={form.email || ''} onChange={handleChange} />
+                                {errors.email && <div className="invalid-feedback">{errors.email}</div>}
+                                {!form.email?.trim() ? (
+                                    <div className="alert alert-warning small py-2 mt-2 mb-0">
+                                        <i className="fas fa-exclamation-triangle me-1" />{t('clinic.partyForm.noEmailWarning')}
+                                    </div>
+                                ) : bounced ? (
+                                    <div className="alert alert-danger small py-2 mt-2 mb-0">
+                                        <i className="fas fa-times-circle me-1" />
+                                        {t('clinic.partyForm.emailBounced', {
+                                            date: new Date(form.email_bounced_at).toLocaleDateString(i18n.language),
+                                            reason: form.email_bounce_reason || '-'
+                                        })}
+                                    </div>
+                                ) : (
+                                    <small className="text-muted">{t('clinic.partyForm.emailHint')}</small>
+                                )}
+                            </div>
                             <div className="col-md-4">
                                 <label className="form-label">{t('clinic.partyForm.phonePrimary')}</label>
                                 <input type="text" className={`form-control ${errors.phone_primary ? 'is-invalid' : ''}`} name="phone_primary" value={form.phone_primary} onChange={handleChange} />
@@ -151,11 +179,6 @@ const PartyForm = () => {
                             <div className="col-md-4">
                                 <label className="form-label">{t('clinic.partyForm.whatsapp')}</label>
                                 <input type="text" className="form-control" name="whatsapp_number" value={form.whatsapp_number} onChange={handleChange} />
-                            </div>
-                            <div className="col-md-6">
-                                <label className="form-label">{t('clinic.partyForm.email')}</label>
-                                <input type="email" className={`form-control ${errors.email ? 'is-invalid' : ''}`} name="email" value={form.email} onChange={handleChange} />
-                                {errors.email && <div className="invalid-feedback">{errors.email}</div>}
                             </div>
                         </div>
                     </div>

@@ -18,21 +18,29 @@ function getTransporter() {
   return transporter;
 }
 
-async function sendEmail({ to, subject, html, text }) {
+/**
+ * Send one e-mail. Never throws: returns { sent, messageId?, reason? }.
+ * messageId is the Message-ID header, quoted back by the mail server when the address bounces.
+ */
+async function deliverEmail({ to, subject, html, text }) {
   try {
     const t = getTransporter();
-    await t.sendMail({
+    const info = await t.sendMail({
       from: process.env.SMTP_FROM || 'noreply@recallvet.com',
       to,
       subject,
       html,
       text
     });
-    return true;
+    return { sent: true, provider: 'email', messageId: info.messageId || null };
   } catch (error) {
     console.error('Email send error:', error.message);
-    return false;
+    return { sent: false, provider: 'email', reason: error.message };
   }
+}
+
+async function sendEmail(params) {
+  return (await deliverEmail(params)).sent;
 }
 
 async function sendWelcomeEmail(user) {
@@ -111,4 +119,4 @@ async function sendAppointmentReminder({ to, ownerName, animalName, clinicName, 
   });
 }
 
-module.exports = { sendEmail, sendWelcomeEmail, sendPasswordResetEmail, sendInvitationEmail, sendAppointmentReminder };
+module.exports = { sendEmail, deliverEmail, sendWelcomeEmail, sendPasswordResetEmail, sendInvitationEmail, sendAppointmentReminder };

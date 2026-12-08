@@ -3,7 +3,8 @@
  * adding a provider means adding an entry here, or creating a "custom" connector from the admin.
  *
  * Preset shape:
- *   key, category ('payment' | 'sms'), label, description, docs_url
+ *   key, category ('payment' | 'sms' | 'whatsapp'), label, description, docs_url
+ *   native: true → sent by a dedicated service (WhatsApp), no HTTP connector to customize
  *   flow: 'push' (the client validates on their phone) | 'redirect' (hosted payment page)
  *   base_urls: { sandbox, live }          → available as {{base_url}} (overridable with settings.base_url)
  *   fields: [{ key, label, type, secret, required, default, options, help }]
@@ -534,6 +535,28 @@ const PRESETS = [
         }
       }
     }
+  },
+
+  // ───────────────────────────── WhatsApp (platform only) ─────────────────────────────
+  {
+    // Native: sent by whatsappService (template messages), not by the generic HTTP engine
+    key: 'whatsapp_cloud',
+    category: 'whatsapp',
+    native: true,
+    label: 'WhatsApp Cloud API (Meta)',
+    description: 'Rappels WhatsApp via un numéro WhatsApp Business et des modèles de messages approuvés par Meta.',
+    docs_url: 'https://developers.facebook.com/docs/whatsapp/cloud-api',
+    base_urls: { sandbox: '', live: '' },
+    fields: [
+      { key: 'phone_number_id', label: 'Phone Number ID', type: 'text', required: true, help: 'App Meta → WhatsApp → Configuration de l\'API (l\'identifiant du numéro, pas le numéro).' },
+      { key: 'access_token', label: 'Token d\'accès permanent', type: 'password', secret: true, required: true, help: 'Token d\'un utilisateur système (Business Manager → Utilisateurs système), pas le token temporaire de 24 h.' },
+      { key: 'app_secret', label: 'Clé secrète de l\'app (App Secret)', type: 'password', secret: true, required: true, help: 'App Meta → Paramètres → Général. Vérifie que les notifications viennent bien de Meta.' },
+      { key: 'verify_token', label: 'Jeton de vérification du webhook', type: 'password', secret: true, required: true, help: 'Texte libre, à saisir aussi dans Meta → WhatsApp → Configuration → Webhook.' },
+      { key: 'template_vaccine_reminder', label: 'Modèle : rappel de vaccin', type: 'text', help: 'Nom du modèle approuvé, ex. vaccine_reminder. Sans lui, les rappels de vaccin ne passent pas par WhatsApp.' },
+      { key: 'template_vaccine_overdue', label: 'Modèle : vaccin en retard', type: 'text', help: 'Optionnel, ex. vaccine_overdue. Vide : le modèle de rappel de vaccin est utilisé.' },
+      { key: 'template_appointment_reminder', label: 'Modèle : rappel de rendez-vous', type: 'text', help: 'Ex. appointment_reminder.' },
+      { key: 'template_languages', label: 'Langues des modèles', type: 'text', default: 'fr,en', help: 'Langues dans lesquelles les modèles sont approuvés ; la première sert aux autres langues.' }
+    ]
   }
 ];
 

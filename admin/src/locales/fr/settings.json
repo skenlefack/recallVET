@@ -182,6 +182,10 @@
       "sms": {
         "label": "Passerelle SMS",
         "hint": "Envoi des rappels de vaccins et de rendez-vous par SMS."
+      },
+      "whatsapp": {
+        "label": "WhatsApp",
+        "hint": "Rappels par WhatsApp avec les modèles approuvés par Meta. Un seul compte pour toutes les cliniques."
       }
     },
     "txStatus": {
@@ -241,10 +245,12 @@
       "defaultMessage": "RecallVET : message de test de votre passerelle SMS.",
       "providerStatus": "Statut fournisseur : {{status}}",
       "openPaymentPage": "Ouvrir la page de paiement",
-      "run": "Lancer le test"
+      "run": "Lancer le test",
+      "whatsappNotice": "Le test vérifie le compte auprès de Meta (numéro, nom, qualité) sans envoyer de message."
     },
     "platformPaymentHint": "Encaissement des abonnements RecallVET des cliniques (Mobile Money, carte) sur le compte de la plateforme.",
-    "credit": "Crédit restant : {{value}}"
+    "credit": "Crédit restant : {{value}}",
+    "whatsappWebhookHint": "À saisir dans l'app Meta → WhatsApp → Configuration → Webhook, avec le jeton de vérification ci-dessus, puis abonnez le champ « messages »."
   },
   "teamManagement": {
     "breadcrumb": "Équipe"

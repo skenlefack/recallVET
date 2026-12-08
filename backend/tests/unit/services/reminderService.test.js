@@ -1,12 +1,17 @@
 jest.mock('../../../config/db', () => ({ query: jest.fn() }));
 jest.mock('../../../services/messagingService', () => ({ sendMessage: jest.fn() }));
 jest.mock('../../../services/notificationService', () => ({ createNotification: jest.fn().mockResolvedValue(1) }));
+jest.mock('../../../services/integrations/integrationStore', () => ({
+  resolveIntegration: jest.fn().mockResolvedValue(null),
+  hasActiveIntegration: jest.fn().mockResolvedValue(false),
+  cacheGeneration: jest.fn(() => 0)
+}));
 
 const db = require('../../../config/db');
 const { sendMessage } = require('../../../services/messagingService');
 const { createNotification } = require('../../../services/notificationService');
 const {
-  pickChannel, channelCandidates, sendReminder, handleReply, handleWhatsAppStatus, vaccinationMessage, confirmByLink, confirmUrl
+  pickChannel, channelCandidates, sendReminder, handleReply, handleWhatsAppStatus, handleEmailBounce, vaccinationMessage, confirmByLink, confirmUrl
 } = require('../../../services/reminderService');
 
 const party = { id: 3, phone_primary: '690 12 34 56', whatsapp_number: null, email: 'owner@example.com', preferred_channel: null };
@@ -71,6 +76,10 @@ describe('reminderService', () => {
       const candidates = channelCandidates({ ...phoneOnly, whatsapp_number: '677 00 11 22' }, { whatsappTemplate: template });
       expect(candidates[0]).toEqual({ channel: 'whatsapp', recipient: '+237677001122' });
       expect(candidates[1]).toEqual({ channel: 'sms', recipient: '+237690123456' });
+    });
+
+    it('skips an address the mail server rejected', () => {
+      expect(pickChannel({ ...party, email_bounced_at: '2026-12-08' })).toEqual({ channel: 'sms', recipient: '+237690123456' });
     });
 
     it('returns no channel when the client has no contact', () => {
@@ -189,6 +198,46 @@ describe('reminderService', () => {
     it('ignores statuses of messages that are not reminders', async () => {
       db.query.mockResolvedValueOnce([[]]);
       await expect(handleWhatsAppStatus({ id: 'wamid.3', status: 'failed' })).resolves.toBe('ignored');
+    });
+  });
+
+  describe('handleEmailBounce', () => {
+    const log = { id: 12, tenant_id: 1, party_id: 3, reminder_type: 'vaccination', channel: 'email', status: 'sent', recipient: 'owner@example.com', message: 'Rappel SMS', sent_at: '2026-12-08' };
+
+    it('flags the address and resends the reminder by SMS', async () => {
+      db.query
+        .mockResolvedValueOnce([{ affectedRows: 1 }])                          // flag the address
+        .mockResolvedValueOnce([[log]])                                        // reminder by Message-ID
+        .mockResolvedValueOnce([{ affectedRows: 1 }])                          // claim
+        .mockResolvedValueOnce([[{ ...party, email_bounced_at: new Date() }]]) // client, address now flagged
+        .mockResolvedValueOnce([{ affectedRows: 1 }]);                         // record the resend
+      sendMessage.mockResolvedValue({ sent: true, messageId: 'ATXid_9' });
+
+      const outcome = await handleEmailBounce({ recipient: 'Owner@Example.com', messageIds: ['<abc@recallvet.com>'], reason: '5.1.1 User unknown' });
+
+      expect(outcome).toBe('fallback_sent');
+      expect(db.query.mock.calls[0][1]).toEqual(['5.1.1 User unknown', 'owner@example.com']);
+      expect(db.query.mock.calls[1][1][0]).toContain('<abc@recallvet.com>');
+      expect(sendMessage).toHaveBeenCalledTimes(1);
+      expect(sendMessage.mock.calls[0][0]).toMatchObject({ channel: 'sms', message: 'Rappel SMS' });
+      const [, params] = db.query.mock.calls[4];
+      expect(params.slice(0, 3)).toEqual(['sent', 'sms', '+237690123456']);
+      expect(params[5]).toBe('email: 5.1.1 User unknown');
+    });
+
+    it('only flags the address when no reminder matches', async () => {
+      db.query.mockResolvedValueOnce([{ affectedRows: 1 }]).mockResolvedValueOnce([[]]);
+      await expect(handleEmailBounce({ recipient: 'x@example.com', messageIds: ['<other@x>'] })).resolves.toBe('flagged');
+      expect(sendMessage).not.toHaveBeenCalled();
+    });
+
+    it('does not resend twice when the bounce is read again', async () => {
+      db.query
+        .mockResolvedValueOnce([{ affectedRows: 0 }])
+        .mockResolvedValueOnce([[{ ...log, status: 'failed' }]])
+        .mockResolvedValueOnce([{ affectedRows: 0 }]);
+      await expect(handleEmailBounce({ recipient: 'owner@example.com', messageIds: ['<abc@recallvet.com>'] })).resolves.toBe('ignored');
+      expect(sendMessage).not.toHaveBeenCalled();
     });
   });
 

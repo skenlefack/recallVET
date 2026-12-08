@@ -17,7 +17,9 @@
     "city": "Ciudad",
     "itemName": "clientes",
     "deleteTitle": "Eliminar cliente",
-    "deleteMessage": "¿Archivar \"{{name}}\"? El cliente ya no aparecerá en la lista; su historial (animales, facturas) se conserva."
+    "deleteMessage": "¿Archivar \"{{name}}\"? El cliente ya no aparecerá en la lista; su historial (animales, facturas) se conserva.",
+    "noEmail": "Sin correo: sin recordatorios por correo",
+    "emailBounced": "Dirección no válida: los correos no se entregan"
   },
   "common": {
     "patient": "Paciente",
@@ -77,7 +79,10 @@
     "consentTitle": "Consentimiento para el tratamiento de datos personales",
     "consentLabel": "El cliente consiente el tratamiento de sus datos personales conforme a nuestra política de privacidad",
     "updated": "Cliente actualizado",
-    "created": "Cliente creado correctamente"
+    "created": "Cliente creado correctamente",
+    "emailHint": "Canal principal de los recordatorios de vacunas y citas.",
+    "noEmailWarning": "Sin correo electrónico, este cliente no recibirá los recordatorios por correo, el canal principal: solo por WhatsApp o SMS, si esos canales están activos.",
+    "emailBounced": "Los correos enviados a esta dirección no se entregan (desde el {{date}}: {{reason}}). Corrija la dirección: mientras tanto, los recordatorios no la usan."
   },
   "partyMap": {
     "map": "Mapa",

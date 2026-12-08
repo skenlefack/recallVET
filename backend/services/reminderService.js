@@ -9,7 +9,7 @@ const db = require('../config/db');
 const logger = require('./logger');
 const { sendMessage } = require('./messagingService');
 const { isSMSConfigured, isSMSAvailable, normalizePhone } = require('./smsService');
-const { isWhatsAppConfigured, templateLanguage } = require('./whatsappService');
+const { isWhatsAppConfigured, templateLanguage, getConfig: whatsappConfig, refreshConfig: refreshWhatsAppConfig } = require('./whatsappService');
 const { createNotification } = require('./notificationService');
 
 // Vaccination reminder stages, relative to next_due_date (days)
@@ -39,7 +39,8 @@ function channelCandidates(party, { whatsappTemplate, smsAvailable = isSMSConfig
   const usable = {
     sms: smsAvailable && !!normalizePhone(party.phone_primary),
     whatsapp: isWhatsAppConfigured() && !!whatsappTemplate && !!normalizePhone(phone),
-    email: !!party.email
+    // An address the mail server rejected is skipped until the clinic corrects it
+    email: !!party.email && !party.email_bounced_at
   };
   const recipient = {
     sms: normalizePhone(party.phone_primary),
@@ -64,7 +65,7 @@ function whatsappTemplate(name, lang, params) {
 /** Vaccine recall template; overdue recalls use their own template when one was approved. */
 function vaccinationTemplate(row, stage, lang) {
   return whatsappTemplate(
-    (stage === 'OVERDUE-7' && process.env.WHATSAPP_TEMPLATE_VACCINE_OVERDUE) || process.env.WHATSAPP_TEMPLATE_VACCINE_REMINDER,
+    (stage === 'OVERDUE-7' && whatsappConfig().templates.overdue) || whatsappConfig().templates.vaccine,
     lang,
     [row.clinic_name, row.animal_name, row.product_name, formatDate(row.next_due_date, templateLanguage(lang))]
   );
@@ -107,6 +108,7 @@ function reminderEmail({ logId, type, lang, message }) {
  * Returns 'sent' | 'failed' | 'skipped' | 'duplicate'.
  */
 async function sendReminder({ tenantId, type, referenceId, stage, party, animalId, message, emailMessage, lang = 'fr', subject, whatsappTemplate }) {
+  await refreshWhatsAppConfig();
   const smsAvailable = await isSMSAvailable(tenantId);
   const candidates = channelCandidates(party, { whatsappTemplate, smsAvailable });
   const { channel, recipient } = candidates[0] || { channel: null, recipient: null };
@@ -182,9 +184,19 @@ async function handleWhatsAppStatus({ id, status, errors }) {
   );
   if (!claim.affectedRows) return 'ignored';
 
-  const [parties] = await db.query('SELECT id, phone_primary, email FROM rv_party WHERE id = ?', [log.party_id || 0]);
+  return resendAfterFailure(log, reason, 'whatsapp');
+}
+
+/**
+ * Same reminder through the next channels after the provider reported, after sending, that it was not
+ * delivered. The log row must already be claimed (status 'failed').
+ * Returns 'fallback_sent' | 'fallback_failed'.
+ */
+async function resendAfterFailure(log, reason, failedChannel) {
+  const [parties] = await db.query('SELECT id, phone_primary, whatsapp_number, email, email_bounced_at FROM rv_party WHERE id = ?', [log.party_id || 0]);
   const candidates = parties.length
     ? channelCandidates({ ...parties[0], preferred_channel: null }, { smsAvailable: await isSMSAvailable(log.tenant_id) })
+      .filter(c => c.channel !== failedChannel)
     : [];
   if (!candidates.length) return 'fallback_failed';
 
@@ -196,6 +208,42 @@ async function handleWhatsAppStatus({ id, status, errors }) {
       result.messageId, [reason, ...result.errors].join(' | ').slice(0, 500), log.id]
   );
   return result.sent ? 'fallback_sent' : 'fallback_failed';
+}
+
+/**
+ * Permanent delivery failure of an e-mail (bounce read from the sender mailbox).
+ * Flags the address on every client using it, so reminders skip it until it is corrected, and resends a
+ * reminder sent to it through the next channel.
+ * messageIds: Message-IDs quoted in the bounce (the original message). Returns 'fallback_sent' |
+ * 'fallback_failed' | 'flagged' (no reminder concerned) | 'ignored'.
+ */
+async function handleEmailBounce({ recipient, messageIds = [], reason }) {
+  const address = String(recipient || '').trim().toLowerCase();
+  if (!address) return 'ignored';
+  const detail = String(reason || 'adresse refusée par le serveur de messagerie').slice(0, 255);
+  await db.query(
+    'UPDATE rv_party SET email_bounced_at = NOW(), email_bounce_reason = ? WHERE LOWER(email) = ? AND email_bounced_at IS NULL',
+    [detail, address]
+  );
+
+  const ids = messageIds.map(id => String(id).trim()).filter(Boolean);
+  const [logs] = ids.length
+    ? await db.query(
+      "SELECT * FROM rv_reminder_log WHERE channel = 'email' AND provider_message_id IN (?) ORDER BY id DESC LIMIT 1",
+      [ids.flatMap(id => [id, id.replace(/^<|>$/g, ''), `<${id.replace(/^<|>$/g, '')}>`])]
+    )
+    : [[]];
+  const log = logs[0];
+  if (!log || String(log.recipient).toLowerCase() !== address) return 'flagged';
+
+  // Claim first: the same bounce is read again until it leaves the mailbox window
+  const error = `email: ${detail}`;
+  const [claim] = await db.query(
+    "UPDATE rv_reminder_log SET status = 'failed', error = ? WHERE id = ? AND channel = 'email' AND status = 'sent'",
+    [error.slice(0, 500), log.id]
+  );
+  if (!claim.affectedRows) return 'ignored';
+  return resendAfterFailure(log, error, 'email');
 }
 
 /** Vaccine recall text; the e-mail version points to the button instead of asking for a reply. */
@@ -219,11 +267,12 @@ function vaccinationMessage(row, stage, lang, { email = false } = {}) {
  */
 async function runVaccinationReminders() {
   const stats = { sent: 0, failed: 0, skipped: 0, duplicate: 0 };
+  await refreshWhatsAppConfig();
   for (const { stage, offset } of VACCINATION_STAGES) {
     const [rows] = await db.query(
       `SELECT v.id, v.tenant_id, v.animal_id, v.product_name, v.next_due_date,
               a.name AS animal_name,
-              p.id AS party_id, p.display_name, p.phone_primary, p.whatsapp_number, p.email, p.preferred_channel,
+              p.id AS party_id, p.display_name, p.phone_primary, p.whatsapp_number, p.email, p.email_bounced_at, p.preferred_channel,
               t.name AS clinic_name, t.default_language,
               (SELECT s.phone FROM rv_structure s WHERE s.tenant_id = t.id AND s.phone IS NOT NULL LIMIT 1) AS clinic_phone
        FROM rv_vaccination_event v
@@ -247,7 +296,7 @@ async function runVaccinationReminders() {
           referenceId: row.id,
           stage,
           animalId: row.animal_id,
-          party: { id: row.party_id, phone_primary: row.phone_primary, whatsapp_number: row.whatsapp_number, email: row.email, preferred_channel: row.preferred_channel },
+          party: { id: row.party_id, phone_primary: row.phone_primary, whatsapp_number: row.whatsapp_number, email: row.email, email_bounced_at: row.email_bounced_at, preferred_channel: row.preferred_channel },
           message: vaccinationMessage(row, stage, lang),
           emailMessage: vaccinationMessage(row, stage, lang, { email: true }),
           lang,
@@ -270,10 +319,11 @@ async function runVaccinationReminders() {
  */
 async function runAppointmentReminders() {
   const stats = { sent: 0, failed: 0, skipped: 0, duplicate: 0 };
+  await refreshWhatsAppConfig();
   const [rows] = await db.query(
     `SELECT ap.id, ap.tenant_id, ap.animal_id, ap.scheduled_date, ap.start_time, ap.reminder_channel, ap.vet_user_id,
             an.name AS animal_name,
-            p.id AS party_id, p.display_name, p.phone_primary, p.whatsapp_number, p.email, p.preferred_channel,
+            p.id AS party_id, p.display_name, p.phone_primary, p.whatsapp_number, p.email, p.email_bounced_at, p.preferred_channel,
             t.name AS clinic_name, t.default_language
      FROM rv_appointment ap
      JOIN rv_animal an ON an.id = ap.animal_id
@@ -302,13 +352,13 @@ async function runAppointmentReminders() {
         stage: 'D-1',
         animalId: row.animal_id,
         // The channel chosen on the appointment wins over the client's preference
-        party: { id: row.party_id, phone_primary: row.phone_primary, whatsapp_number: row.whatsapp_number, email: row.email, preferred_channel: row.reminder_channel || row.preferred_channel },
+        party: { id: row.party_id, phone_primary: row.phone_primary, whatsapp_number: row.whatsapp_number, email: row.email, email_bounced_at: row.email_bounced_at, preferred_channel: row.reminder_channel || row.preferred_channel },
         message,
         emailMessage,
         lang,
         subject: lang === 'en' ? `Appointment reminder for ${row.animal_name}` : `Rappel de rendez-vous pour ${row.animal_name}`,
         whatsappTemplate: whatsappTemplate(
-          process.env.WHATSAPP_TEMPLATE_APPOINTMENT_REMINDER,
+          whatsappConfig().templates.appointment,
           lang,
           [row.clinic_name, row.animal_name, formatDate(row.scheduled_date, templateLanguage(lang)),
             time || (templateLanguage(lang) === 'en' ? 'the agreed time' : "l'heure convenue")]
@@ -436,6 +486,6 @@ async function confirmByLink(logId, token) {
 }
 
 module.exports = {
-  runVaccinationReminders, runAppointmentReminders, handleReply, handleWhatsAppStatus, pickChannel, channelCandidates,
+  runVaccinationReminders, runAppointmentReminders, handleReply, handleWhatsAppStatus, handleEmailBounce, pickChannel, channelCandidates,
   sendReminder, vaccinationMessage, vaccinationTemplate, getConfirmLink, confirmByLink, confirmUrl
 };

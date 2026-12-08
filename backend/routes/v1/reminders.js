@@ -6,7 +6,7 @@ const validate = require('../../middleware/validate');
 const asyncHandler = require('../../utils/asyncHandler');
 const { sendReminder, vaccinationMessage, vaccinationTemplate } = require('../../services/reminderService');
 const { isSMSAvailable } = require('../../services/smsService');
-const { isWhatsAppConfigured } = require('../../services/whatsappService');
+const { isWhatsAppConfigured, refreshConfig: refreshWhatsAppConfig } = require('../../services/whatsappService');
 
 // GET /api/v1/reminders — reminder history (sent, failed, confirmed...)
 router.get('/', [
@@ -45,6 +45,7 @@ router.get('/stats', asyncHandler(async (req, res) => {
     [req.tenant.id]
   );
   const counts = Object.fromEntries(rows.map(r => [r.status, Number(r.count)]));
+  await refreshWhatsAppConfig();
   res.json({
     success: true,
     data: {
@@ -62,7 +63,7 @@ router.get('/upcoming', [
   const days = parseInt(req.query.days) || 30;
   const [rows] = await db.query(
     `SELECT v.id, v.animal_id, v.product_name, v.next_due_date,
-            a.name AS animal_name, p.id AS party_id, p.display_name AS owner_name, p.phone_primary, p.email,
+            a.name AS animal_name, p.id AS party_id, p.display_name AS owner_name, p.phone_primary, p.email, p.email_bounced_at,
             (SELECT MAX(r.sent_at) FROM rv_reminder_log r WHERE r.reminder_type = 'vaccination' AND r.reference_id = v.id AND r.status IN ('sent','confirmed')) AS last_reminder_at,
             (SELECT COUNT(*) FROM rv_reminder_log r WHERE r.reminder_type = 'vaccination' AND r.reference_id = v.id AND r.status = 'confirmed') AS confirmed
      FROM rv_vaccination_event v
@@ -88,7 +89,7 @@ router.post('/vaccinations/:id/send', [
 ], asyncHandler(async (req, res) => {
   const [rows] = await db.query(
     `SELECT v.id, v.animal_id, v.product_name, v.next_due_date, a.name AS animal_name,
-            p.id AS party_id, p.phone_primary, p.whatsapp_number, p.email, p.preferred_channel,
+            p.id AS party_id, p.phone_primary, p.whatsapp_number, p.email, p.email_bounced_at, p.preferred_channel,
             t.name AS clinic_name, t.default_language
      FROM rv_vaccination_event v
      JOIN rv_animal a ON a.id = v.animal_id
@@ -102,6 +103,7 @@ router.post('/vaccinations/:id/send', [
   if (!v.next_due_date) return res.status(400).json({ success: false, message: 'This vaccination has no due date.' });
 
   const lang = v.default_language === 'en' ? 'en' : 'fr';
+  await refreshWhatsAppConfig();
 
   const outcome = await sendReminder({
     tenantId: req.tenant.id,
@@ -109,7 +111,7 @@ router.post('/vaccinations/:id/send', [
     referenceId: v.id,
     stage: `MANUAL-${new Date().toISOString().slice(0, 10)}`,
     animalId: v.animal_id,
-    party: { id: v.party_id, phone_primary: v.phone_primary, whatsapp_number: v.whatsapp_number, email: v.email, preferred_channel: v.preferred_channel },
+    party: { id: v.party_id, phone_primary: v.phone_primary, whatsapp_number: v.whatsapp_number, email: v.email, email_bounced_at: v.email_bounced_at, preferred_channel: v.preferred_channel },
     message: vaccinationMessage(v, 'MANUAL', lang),
     emailMessage: vaccinationMessage(v, 'MANUAL', lang, { email: true }),
     lang,

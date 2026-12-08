@@ -17,7 +17,9 @@
     "city": "Cidade",
     "itemName": "clientes",
     "deleteTitle": "Excluir cliente",
-    "deleteMessage": "Arquivar \"{{name}}\"? O cliente não aparecerá mais na lista; o histórico (animais, faturas) é mantido."
+    "deleteMessage": "Arquivar \"{{name}}\"? O cliente não aparecerá mais na lista; o histórico (animais, faturas) é mantido.",
+    "noEmail": "Sem e-mail: sem lembretes por e-mail",
+    "emailBounced": "Endereço inválido: os e-mails não são entregues"
   },
   "common": {
     "patient": "Paciente",
@@ -77,7 +79,10 @@
     "consentTitle": "Consentimento para o tratamento de dados pessoais",
     "consentLabel": "O cliente consente com o tratamento dos seus dados pessoais de acordo com a nossa política de privacidade",
     "updated": "Cliente atualizado",
-    "created": "Cliente criado com sucesso"
+    "created": "Cliente criado com sucesso",
+    "emailHint": "Canal principal dos lembretes de vacinas e consultas.",
+    "noEmailWarning": "Sem e-mail, este cliente não receberá os lembretes por e-mail, o canal principal: apenas por WhatsApp ou SMS, se esses canais estiverem ativos.",
+    "emailBounced": "Os e-mails enviados para este endereço não são entregues (desde {{date}}: {{reason}}). Corrija o endereço: até lá, os lembretes não o utilizam."
   },
   "partyMap": {
     "map": "Mapa",

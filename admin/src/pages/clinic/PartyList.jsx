@@ -146,7 +146,17 @@ const PartyList = () => {
                                             <td><strong>{p.display_name}</strong></td>
                                             <td>{typeBadge(p.party_type)}</td>
                                             <td>{p.phone_primary || '-'}</td>
-                                            <td>{p.email || '-'}</td>
+                                            <td>
+                                                {!p.email ? (
+                                                    <span className="text-warning" title={t('clinic.partyList.noEmail')}>
+                                                        <i className="fas fa-exclamation-triangle me-1" />-
+                                                    </span>
+                                                ) : p.email_bounced_at ? (
+                                                    <span className="text-danger" title={t('clinic.partyList.emailBounced')}>
+                                                        <i className="fas fa-times-circle me-1" /><s>{p.email}</s>
+                                                    </span>
+                                                ) : p.email}
+                                            </td>
                                             <td>{p.city || '-'}</td>
                                             <td><span className="badge bg-light text-dark">{p.animal_count || 0}</span></td>
                                             <td>

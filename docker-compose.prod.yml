@@ -64,6 +64,9 @@ services:
       WHATSAPP_TEMPLATE_VACCINE_OVERDUE: ${WHATSAPP_TEMPLATE_VACCINE_OVERDUE:-}
       WHATSAPP_TEMPLATE_LANGUAGES: ${WHATSAPP_TEMPLATE_LANGUAGES:-fr,en}
       REMINDER_CHANNEL_ORDER: ${REMINDER_CHANNEL_ORDER:-email,whatsapp,sms}
+      # Undelivered e-mails read from the sender mailbox (IMAP); empty host = disabled
+      BOUNCE_IMAP_HOST: ${BOUNCE_IMAP_HOST:-}
+      BOUNCE_IMAP_PORT: ${BOUNCE_IMAP_PORT:-993}
       # Push notifications (Firebase)
       FIREBASE_SERVICE_ACCOUNT: ${FIREBASE_SERVICE_ACCOUNT:-}
       CRON_TIMEZONE: ${CRON_TIMEZONE:-Africa/Douala}

@@ -10,8 +10,11 @@ const { render } = require('./template');
 const { METHODS, clearTokenCache } = require('./httpConnector');
 
 const publicApiUrl = () => (process.env.PUBLIC_API_URL || 'https://api.recallvet.com').replace(/\/+$/, '');
-// Payment connectors receive payment notifications; SMS connectors receive client replies ("OUI")
-const webhookUrl = (row) => `${publicApiUrl()}/api/webhooks/${row.category === 'sms' ? 'messaging/sms' : 'payments'}/${row.webhook_token}`;
+// Payment connectors receive payment notifications; SMS connectors receive client replies ("OUI").
+// WhatsApp has a single callback URL, set once in the Meta app (checked with the verify token and app secret).
+const webhookUrl = (row) => (row.category === 'whatsapp'
+  ? `${publicApiUrl()}/api/webhooks/messaging/whatsapp`
+  : `${publicApiUrl()}/api/webhooks/${row.category === 'sms' ? 'messaging/sms' : 'payments'}/${row.webhook_token}`);
 const newWebhookToken = () => crypto.randomBytes(24).toString('hex');
 
 const parseJson = (v) => {
@@ -89,7 +92,13 @@ function toPublic(row) {
 // Small per-process cache for "is there an active SMS connector for this tenant?" (reminder jobs ask per row)
 const activeCache = new Map();
 const ACTIVE_TTL_MS = 60 * 1000;
-const invalidateCache = () => activeCache.clear();
+// Bumped on every connector change, so other caches (WhatsApp configuration) know they are stale
+let generation = 0;
+const invalidateCache = () => { activeCache.clear(); generation++; };
+const cacheGeneration = () => generation;
+
+// Categories with a platform-level connector used by every clinic
+const PLATFORM_CATEGORIES = ['sms', 'whatsapp'];
 
 /**
  * Pick the connector to use: an explicit id (must belong to the tenant), else the tenant default,
@@ -98,7 +107,7 @@ const invalidateCache = () => activeCache.clear();
 async function resolveIntegration(category, tenantId, integrationId = null) {
   if (integrationId) {
     const [rows] = await db.query(
-      'SELECT * FROM rv_integration WHERE id = ? AND category = ? AND is_active = 1 AND (tenant_id = ? OR (tenant_id IS NULL AND category = \'sms\'))',
+      'SELECT * FROM rv_integration WHERE id = ? AND category = ? AND is_active = 1 AND (tenant_id = ? OR (tenant_id IS NULL AND category IN (\'sms\', \'whatsapp\')))',
       [integrationId, category, tenantId || 0]
     );
     return rows.length ? hydrate(rows[0]) : null;
@@ -110,7 +119,7 @@ async function resolveIntegration(category, tenantId, integrationId = null) {
     );
     if (rows.length) return hydrate(rows[0]);
   }
-  if (category !== 'sms') return null;
+  if (!PLATFORM_CATEGORIES.includes(category)) return null;
   const [rows] = await db.query(
     'SELECT * FROM rv_integration WHERE tenant_id IS NULL AND category = ? AND is_active = 1 ORDER BY is_default DESC, id ASC LIMIT 1',
     [category]
@@ -126,7 +135,7 @@ async function hasActiveIntegration(category, tenantId) {
   try {
     const [[row]] = await db.query(
       `SELECT COUNT(*) AS n FROM rv_integration
-       WHERE category = ? AND is_active = 1 AND (tenant_id = ? ${category === 'sms' ? 'OR tenant_id IS NULL' : ''})`,
+       WHERE category = ? AND is_active = 1 AND (tenant_id = ? ${PLATFORM_CATEGORIES.includes(category) ? 'OR tenant_id IS NULL' : ''})`,
       [category, tenantId || 0]
     );
     value = Number(row?.n) > 0;
@@ -230,6 +239,7 @@ module.exports = {
   resolveIntegration,
   hasActiveIntegration,
   invalidateCache,
+  cacheGeneration,
   validateConnector,
   validateFields,
   mergeSecrets,

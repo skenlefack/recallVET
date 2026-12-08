@@ -7,15 +7,24 @@ import ConfirmModal from '../../components/ConfirmModal';
 import ConnectorEditor from '../../components/integrations/ConnectorEditor';
 
 /**
- * Configurable connectors (payment aggregators, SMS gateways).
+ * Configurable connectors (payment aggregators, SMS gateways, WhatsApp).
  *   scope="tenant"   → /v1/integrations   (clinic: Mobile Money + its own SMS gateway)
- *   scope="platform" → /admin/integrations (superadmin: subscription payments, default SMS gateway for every clinic)
+ *   scope="platform" → /admin/integrations (superadmin: subscription payments, default SMS gateway and the
+ *                                           WhatsApp account used for every clinic)
  */
 
 // Labels and hints in settings.integrations.categories.<category>
 const CATEGORY_INFO = {
     payment: { icon: 'fas fa-mobile-alt' },
-    sms: { icon: 'fas fa-sms' }
+    sms: { icon: 'fas fa-sms' },
+    whatsapp: { icon: 'fab fa-whatsapp' }
+};
+
+// Labels of the callback URL shown in the edit dialog, per category
+const WEBHOOK_TEXTS = {
+    payment: { label: 'settings.integrations.webhookUrl', hint: 'settings.integrations.webhookHint' },
+    sms: { label: 'settings.integrations.smsInboundUrl', hint: 'settings.integrations.smsInboundHint' },
+    whatsapp: { label: 'settings.integrations.webhookUrl', hint: 'settings.integrations.whatsappWebhookHint' }
 };
 
 const FINAL = ['success', 'failed', 'cancelled', 'expired'];
@@ -223,22 +232,18 @@ const IntegrationModal = ({ base, presets, initial, onClose, onSaved }) => {
 
                         {isEdit && initial.webhook_url && (
                             <div className="alert alert-light border small">
-                                <strong>{preset.category === 'sms' ? t('settings.integrations.smsInboundUrl') : t('settings.integrations.webhookUrl')}</strong>
+                                <strong>{t(WEBHOOK_TEXTS[preset.category].label)}</strong>
                                 <div className="input-group input-group-sm mt-1">
                                     <input className="form-control font-monospace" readOnly value={initial.webhook_url} />
                                     <button type="button" className="btn btn-outline-secondary" onClick={() => copy(initial.webhook_url)}>
                                         <i className="fas fa-copy" />
                                     </button>
                                 </div>
-                                <span className="text-muted">
-                                    {preset.category === 'sms'
-                                        ? t('settings.integrations.smsInboundHint')
-                                        : t('settings.integrations.webhookHint')}
-                                </span>
+                                <span className="text-muted">{t(WEBHOOK_TEXTS[preset.category].hint)}</span>
                             </div>
                         )}
 
-                        {(preset.custom || form.connector) ? (
+                        {preset.native ? null : (preset.custom || form.connector) ? (
                             <div className="border-top pt-3">
                                 <div className="d-flex justify-content-between align-items-center mb-2">
                                     <h6 className="mb-0"><i className="fas fa-sliders-h me-2" />{t('settings.integrations.advancedConnector')}</h6>
@@ -312,6 +317,7 @@ const TestModal = ({ base, integration, onClose, onTested }) => {
     const { t } = useTranslation();
     const token = getToken();
     const isPayment = integration.category === 'payment';
+    const isWhatsApp = integration.category === 'whatsapp';
     const [phone, setPhone] = useState('');
     const [amount, setAmount] = useState(100);
     const [message, setMessage] = useState(() => t('settings.integrations.test.defaultMessage'));
@@ -338,7 +344,7 @@ const TestModal = ({ base, integration, onClose, onTested }) => {
         setResult(null);
         setTx(null);
         const res = await api.send(`${base}/${integration.id}/test`, 'POST',
-            isPayment ? { phone, amount: Number(amount) } : { phone, message }, token);
+            isWhatsApp ? {} : isPayment ? { phone, amount: Number(amount) } : { phone, message }, token);
         setBusy(false);
         setResult({ ok: res.success, message: res.message });
         if (isPayment && res.data?.id) {
@@ -360,11 +366,15 @@ const TestModal = ({ base, integration, onClose, onTested }) => {
                         {' '}{t('settings.integrations.test.noInvoice')}
                     </div>
                 )}
-                <div className="mb-3">
-                    <label className="form-label">{t('settings.integrations.test.phone')}</label>
-                    <input className="form-control" value={phone} onChange={e => setPhone(e.target.value)} placeholder="6 90 12 34 56" />
-                </div>
-                {isPayment ? (
+                {isWhatsApp ? (
+                    <div className="alert alert-info small">{t('settings.integrations.test.whatsappNotice')}</div>
+                ) : (
+                    <div className="mb-3">
+                        <label className="form-label">{t('settings.integrations.test.phone')}</label>
+                        <input className="form-control" value={phone} onChange={e => setPhone(e.target.value)} placeholder="6 90 12 34 56" />
+                    </div>
+                )}
+                {isWhatsApp ? null : isPayment ? (
                     <div className="mb-3">
                         <label className="form-label">{t('settings.integrations.test.amount')}</label>
                         <input type="number" min="1" className="form-control" value={amount} onChange={e => setAmount(e.target.value)} />
@@ -399,7 +409,7 @@ const TestModal = ({ base, integration, onClose, onTested }) => {
             </Modal.Body>
             <Modal.Footer>
                 <button type="button" className="btn btn-outline-secondary" onClick={onClose}>{t('common.close')}</button>
-                <button type="button" className="btn btn-rv-primary" onClick={run} disabled={busy || !phone.trim()}>
+                <button type="button" className="btn btn-rv-primary" onClick={run} disabled={busy || (!isWhatsApp && !phone.trim())}>
                     {busy ? <span className="spinner-border spinner-border-sm me-1" /> : <i className="fas fa-paper-plane me-1" />}{t('settings.integrations.test.run')}
                 </button>
             </Modal.Footer>
@@ -454,7 +464,7 @@ const Integrations = ({ scope = 'tenant' }) => {
         else setDeleteState({ busy: false, error: res.message || t('settings.common.deleteFailed') });
     };
 
-    const categories = ['payment', 'sms'];
+    const categories = scope === 'platform' ? ['payment', 'sms', 'whatsapp'] : ['payment', 'sms'];
 
     return (
         <div className="container-fluid">
@@ -567,9 +577,11 @@ const Integrations = ({ scope = 'tenant' }) => {
                                                         <button className="btn btn-sm btn-outline-secondary me-1" title={t('settings.integrations.copyWebhook')} onClick={() => { copy(item.webhook_url); setToast({ type: 'info', message: t('settings.integrations.urlCopied') }); }}>
                                                             <i className="fas fa-link" />
                                                         </button>
-                                                        <button className="btn btn-sm btn-outline-secondary me-1" title={t('settings.integrations.rotateWebhook')} onClick={() => rotateWebhook(item)}>
-                                                            <i className="fas fa-sync-alt" />
-                                                        </button>
+                                                        {item.category !== 'whatsapp' && (
+                                                            <button className="btn btn-sm btn-outline-secondary me-1" title={t('settings.integrations.rotateWebhook')} onClick={() => rotateWebhook(item)}>
+                                                                <i className="fas fa-sync-alt" />
+                                                            </button>
+                                                        )}
                                                         <button className="btn btn-sm btn-outline-danger" title={t('common.delete')} onClick={() => { setDeleting(item); setDeleteState({ busy: false, error: null }); }}>
                                                             <i className="fas fa-trash" />
                                                         </button>

@@ -182,6 +182,10 @@
       "sms": {
         "label": "Gateway SMS",
         "hint": "Envio de lembretes de vacinas e de consultas por SMS."
+      },
+      "whatsapp": {
+        "label": "WhatsApp",
+        "hint": "Lembretes por WhatsApp com os modelos aprovados pela Meta. Uma única conta para todas as clínicas."
       }
     },
     "txStatus": {
@@ -241,10 +245,12 @@
       "defaultMessage": "RecallVET: mensagem de teste do seu gateway SMS.",
       "providerStatus": "Estado no fornecedor: {{status}}",
       "openPaymentPage": "Abrir a página de pagamento",
-      "run": "Executar o teste"
+      "run": "Executar o teste",
+      "whatsappNotice": "O teste verifica a conta junto da Meta (número, nome, qualidade) sem enviar nenhuma mensagem."
     },
     "platformPaymentHint": "Cobrança das subscrições RecallVET das clínicas (Mobile Money, cartão) na conta da plataforma.",
-    "credit": "Crédito restante: {{value}}"
+    "credit": "Crédito restante: {{value}}",
+    "whatsappWebhookHint": "Introduza-a na app da Meta → WhatsApp → Configuração → Webhook, com o token de verificação acima, e subscreva o campo «messages»."
   },
   "teamManagement": {
     "breadcrumb": "Equipa"

@@ -182,6 +182,10 @@
       "sms": {
         "label": "SMS gateway",
         "hint": "Sends vaccine and appointment reminders by SMS."
+      },
+      "whatsapp": {
+        "label": "WhatsApp",
+        "hint": "WhatsApp reminders with templates approved by Meta. One account for every clinic."
       }
     },
     "txStatus": {
@@ -241,10 +245,12 @@
       "defaultMessage": "RecallVET: test message from your SMS gateway.",
       "providerStatus": "Provider status: {{status}}",
       "openPaymentPage": "Open payment page",
-      "run": "Run test"
+      "run": "Run test",
+      "whatsappNotice": "The test checks the account with Meta (number, name, quality) without sending a message."
     },
     "platformPaymentHint": "Collects the clinics' RecallVET subscriptions (Mobile Money, card) on the platform account.",
-    "credit": "Credit left: {{value}}"
+    "credit": "Credit left: {{value}}",
+    "whatsappWebhookHint": "Enter it in the Meta app → WhatsApp → Configuration → Webhook, with the verify token above, then subscribe to the \"messages\" field."
   },
   "teamManagement": {
     "breadcrumb": "Team"

@@ -3,7 +3,7 @@
  * Routes messages to the appropriate channel (email, SMS, WhatsApp, phone)
  */
 
-const { sendEmail } = require('./emailService');
+const { sendEmail, deliverEmail } = require('./emailService');
 const { sendSMS, isSMSConfigured } = require('./smsService');
 const { sendWhatsApp, isWhatsAppConfigured } = require('./whatsappService');
 
@@ -24,7 +24,7 @@ const escapeHtml = (str) => String(str)
 async function sendMessage({ channel, to, message, subject, html, template, tenantId }) {
   switch (channel) {
     case 'email':
-      return sendEmail({
+      return deliverEmail({
         to,
         subject: subject || 'RecallVET Notification',
         html: html || `<p>${escapeHtml(message).replace(/\n/g, '<br>')}</p>`,

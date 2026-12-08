@@ -17,7 +17,9 @@
     "city": "City",
     "itemName": "clients",
     "deleteTitle": "Delete client",
-    "deleteMessage": "Archive \"{{name}}\"? The client will no longer appear in the list; their history (animals, invoices) is kept."
+    "deleteMessage": "Archive \"{{name}}\"? The client will no longer appear in the list; their history (animals, invoices) is kept.",
+    "noEmail": "No e-mail: no e-mail reminders",
+    "emailBounced": "Invalid address: e-mails are not delivered"
   },
   "common": {
     "patient": "Patient",
@@ -77,7 +79,10 @@
     "consentTitle": "Consent to personal data processing",
     "consentLabel": "The client consents to the processing of their personal data in accordance with our privacy policy",
     "updated": "Client updated",
-    "created": "Client created successfully"
+    "created": "Client created successfully",
+    "emailHint": "Main channel for vaccine and appointment reminders.",
+    "noEmailWarning": "Without an e-mail, this client will not get reminders by e-mail, the main channel: only by WhatsApp or SMS, when those channels are active.",
+    "emailBounced": "E-mails sent to this address are not delivered (since {{date}}: {{reason}}). Correct the address: reminders do not use it until then."
   },
   "partyMap": {
     "map": "Map",

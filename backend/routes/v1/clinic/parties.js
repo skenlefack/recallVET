@@ -321,6 +321,10 @@ router.put('/:id', updateParty, validate, asyncHandler(async (req, res) => {
         notes ?? existing[0].notes,
         status || existing[0].status, partyId, tenantId]
     );
+    // A corrected address gets another chance: reminders use it again until it bounces
+    if (email !== undefined && (email || null) !== (existing[0].email || null)) {
+      await conn.query('UPDATE rv_party SET email_bounced_at = NULL, email_bounce_reason = NULL WHERE id = ?', [partyId]);
+    }
 
     // Replace contacts if provided
     if (contacts) {

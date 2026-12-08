@@ -4,8 +4,9 @@
  *   POST /api/webhooks/messaging/sms?token=SMS_WEBHOOK_SECRET   Africa's Talking (from, text) or Twilio (From, Body)
  *   ALL  /api/webhooks/messaging/sms/:token                      same, for a gateway configured in the admin
  *                                                                (token = rv_integration.webhook_token)
- *   GET  /api/webhooks/messaging/whatsapp                        Meta verification (WHATSAPP_VERIFY_TOKEN)
- *   POST /api/webhooks/messaging/whatsapp                        Meta events, signed with WHATSAPP_APP_SECRET:
+ *   GET  /api/webhooks/messaging/whatsapp                        Meta verification (verify token of the WhatsApp
+ *                                                                connector, or WHATSAPP_VERIFY_TOKEN)
+ *   POST /api/webhooks/messaging/whatsapp                        Meta events, signed with the app secret:
  *                                                                client replies and delivery statuses
  *
  * Mounted before the global JSON parser: the WhatsApp signature is computed on the raw body.
@@ -18,6 +19,7 @@ const db = require('../../config/db');
 const { handleReply, handleWhatsAppStatus } = require('../../services/reminderService');
 const { renderFirst } = require('../../services/integrations/template');
 const { hydrate } = require('../../services/integrations/integrationStore');
+const { refreshConfig } = require('../../services/whatsappService');
 
 const safeEqual = (a, b) => {
   const ba = Buffer.from(String(a || ''));
@@ -63,16 +65,17 @@ router.all('/sms/:token', express.urlencoded({ extended: false }), express.json(
 });
 
 // ── WhatsApp (Meta Cloud API) ──
-router.get('/whatsapp', (req, res) => {
-  if (req.query['hub.mode'] === 'subscribe' && process.env.WHATSAPP_VERIFY_TOKEN &&
-      safeEqual(req.query['hub.verify_token'], process.env.WHATSAPP_VERIFY_TOKEN)) {
+router.get('/whatsapp', async (req, res) => {
+  const { verifyToken } = await refreshConfig();
+  if (req.query['hub.mode'] === 'subscribe' && verifyToken &&
+      safeEqual(req.query['hub.verify_token'], verifyToken)) {
     return res.status(200).send(req.query['hub.challenge']);
   }
   res.sendStatus(403);
 });
 
 router.post('/whatsapp', express.raw({ type: 'application/json' }), async (req, res) => {
-  const secret = process.env.WHATSAPP_APP_SECRET;
+  const { appSecret: secret } = await refreshConfig();
   const signature = req.headers['x-hub-signature-256'];
   const expected = secret ? 'sha256=' + crypto.createHmac('sha256', secret).update(req.body).digest('hex') : null;
   if (!expected || !safeEqual(signature, expected)) return res.sendStatus(403);

@@ -45,6 +45,17 @@ describe('Integrations (tenant connectors)', () => {
     expect(res.body.data.every(p => p.category === 'payment')).toBe(true);
   });
 
+  it('leaves WhatsApp to the platform (one Meta account for every clinic)', async () => {
+    mockAuthChain();
+    const presets = await request(app).get('/api/v1/integrations/presets').set('Authorization', `Bearer ${token}`);
+    expect(presets.body.data.some(p => p.category === 'whatsapp')).toBe(false);
+
+    mockAuthChain();
+    const res = await request(app).post('/api/v1/integrations').set('Authorization', `Bearer ${token}`)
+      .send({ category: 'whatsapp', provider: 'whatsapp_cloud', settings: { phone_number_id: '1' } });
+    expect(res.status).toBe(422);
+  });
+
   it('is reserved to owners and admins', async () => {
     mockAuthChain('assistant');
     const res = await request(app).get('/api/v1/integrations').set('Authorization', `Bearer ${token}`);

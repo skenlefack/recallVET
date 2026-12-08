@@ -182,6 +182,10 @@
       "sms": {
         "label": "Lango la SMS",
         "hint": "Kutuma vikumbusho vya chanjo na miadi kwa SMS."
+      },
+      "whatsapp": {
+        "label": "WhatsApp",
+        "hint": "Vikumbusho kwa WhatsApp kwa violezo vilivyoidhinishwa na Meta. Akaunti moja kwa kliniki zote."
       }
     },
     "txStatus": {
@@ -241,10 +245,12 @@
       "defaultMessage": "RecallVET: ujumbe wa majaribio kutoka kwa lango lako la SMS.",
       "providerStatus": "Hali kwa mtoa huduma: {{status}}",
       "openPaymentPage": "Fungua ukurasa wa malipo",
-      "run": "Endesha jaribio"
+      "run": "Endesha jaribio",
+      "whatsappNotice": "Jaribio linakagua akaunti kwa Meta (namba, jina, ubora) bila kutuma ujumbe."
     },
     "platformPaymentHint": "Ukusanyaji wa usajili wa RecallVET wa kliniki (Mobile Money, kadi) kwenye akaunti ya jukwaa.",
-    "credit": "Salio lililobaki: {{value}}"
+    "credit": "Salio lililobaki: {{value}}",
+    "whatsappWebhookHint": "Iweke kwenye programu ya Meta → WhatsApp → Configuration → Webhook, pamoja na tokeni ya uthibitisho hapo juu, kisha jiandikishe kwenye sehemu ya \"messages\"."
   },
   "teamManagement": {
     "breadcrumb": "Timu"

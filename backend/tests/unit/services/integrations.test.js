@@ -59,7 +59,8 @@ describe('secretBox', () => {
 
 describe('connector validation', () => {
   it('accepts every built-in preset', () => {
-    for (const preset of PRESETS) {
+    // Native presets (WhatsApp) are sent by their own service, without an HTTP connector
+    for (const preset of PRESETS.filter(p => !p.native)) {
       expect({ key: preset.key, errors: validateConnector(preset.connector, preset.category) }).toEqual({ key: preset.key, errors: [] });
     }
   });

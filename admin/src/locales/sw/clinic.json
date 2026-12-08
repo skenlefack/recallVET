@@ -17,7 +17,9 @@
     "city": "Mji",
     "itemName": "wateja",
     "deleteTitle": "Futa mteja",
-    "deleteMessage": "Hifadhi \"{{name}}\" kwenye kumbukumbu? Mteja hataonekana tena kwenye orodha; historia yake (wanyama, ankara) inahifadhiwa."
+    "deleteMessage": "Hifadhi \"{{name}}\" kwenye kumbukumbu? Mteja hataonekana tena kwenye orodha; historia yake (wanyama, ankara) inahifadhiwa.",
+    "noEmail": "Hakuna barua pepe: hakuna vikumbusho kwa barua pepe",
+    "emailBounced": "Anwani si sahihi: barua pepe hazifiki"
   },
   "common": {
     "patient": "Mgonjwa",
@@ -77,7 +79,10 @@
     "consentTitle": "Idhini ya kuchakata taarifa binafsi",
     "consentLabel": "Mteja anakubali taarifa zake binafsi kuchakatwa kwa mujibu wa sera yetu ya faragha",
     "updated": "Mteja amesasishwa",
-    "created": "Mteja ameundwa kwa mafanikio"
+    "created": "Mteja ameundwa kwa mafanikio",
+    "emailHint": "Njia kuu ya vikumbusho vya chanjo na miadi.",
+    "noEmailWarning": "Bila barua pepe, mteja huyu hatapokea vikumbusho kwa barua pepe, njia kuu: atavipokea tu kwa WhatsApp au SMS, ikiwa njia hizo zimewashwa.",
+    "emailBounced": "Barua pepe zinazotumwa kwa anwani hii hazifiki (tangu {{date}}: {{reason}}). Sahihisha anwani: hadi wakati huo vikumbusho haviitumii."
   },
   "partyMap": {
     "map": "Ramani",

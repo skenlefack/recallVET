@@ -17,7 +17,9 @@
     "city": "Ville",
     "itemName": "clients",
     "deleteTitle": "Supprimer le client",
-    "deleteMessage": "Archiver « {{name}} » ? Le client n'apparaîtra plus dans la liste ; son historique (animaux, factures) est conservé."
+    "deleteMessage": "Archiver « {{name}} » ? Le client n'apparaîtra plus dans la liste ; son historique (animaux, factures) est conservé.",
+    "noEmail": "Pas d'e-mail : pas de rappel par e-mail",
+    "emailBounced": "Adresse invalide : les e-mails ne sont pas distribués"
   },
   "common": {
     "patient": "Patient",
@@ -77,7 +79,10 @@
     "consentTitle": "Consentement au traitement des données personnelles",
     "consentLabel": "Le client consent au traitement de ses données personnelles conformément à notre politique de confidentialité",
     "updated": "Client mis à jour",
-    "created": "Client créé avec succès"
+    "created": "Client créé avec succès",
+    "emailHint": "Canal principal des rappels de vaccins et de rendez-vous.",
+    "noEmailWarning": "Sans e-mail, ce client ne recevra pas les rappels par e-mail, le canal principal : il ne les recevra que par WhatsApp ou SMS, si ces canaux sont actifs.",
+    "emailBounced": "Les e-mails envoyés à cette adresse ne sont pas distribués (depuis le {{date}} : {{reason}}). Corrigez l'adresse : les rappels ne l'utilisent plus d'ici là."
   },
   "partyMap": {
     "map": "Carte",

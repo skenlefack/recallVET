@@ -1,7 +1,7 @@
 /**
  * CRUD + test for configurable connectors, shared by:
  *   /api/v1/integrations      tenant connectors (payment aggregators, SMS gateway) — owner/admin
- *   /api/admin/integrations   platform connectors (default SMS gateway, subscription payments) — superadmin
+ *   /api/admin/integrations   platform connectors (default SMS gateway, subscription payments, WhatsApp) — superadmin
  */
 const express = require('express');
 const { body, param, query } = require('express-validator');
@@ -13,11 +13,12 @@ const logger = require('../../services/logger');
 const { getPreset, listPresets } = require('../../services/integrations/presets');
 const store = require('../../services/integrations/integrationStore');
 const { sendSMS } = require('../../services/smsService');
+const { checkConnection } = require('../../services/whatsappService');
 const { initiatePayment, PaymentError } = require('../../services/paymentService');
 
 const SCOPES = {
   tenant: { categories: ['payment', 'sms'] },
-  platform: { categories: ['sms', 'payment'] }
+  platform: { categories: ['sms', 'payment', 'whatsapp'] }
 };
 
 function createIntegrationRouter(scope) {
@@ -110,7 +111,7 @@ function createIntegrationRouter(scope) {
     }
     const settings = b.settings || {};
     const secrets = store.mergeSecrets({}, b.secrets);
-    const connector = b.connector || (preset.custom ? preset.connector : null);
+    const connector = preset.native ? null : (b.connector || (preset.custom ? preset.connector : null));
     const errors = [
       ...store.validateFields(preset, settings, secrets),
       ...(connector ? store.validateConnector(connector, b.category) : [])
@@ -145,7 +146,7 @@ function createIntegrationRouter(scope) {
     const settings = b.settings !== undefined ? (b.settings || {}) : storedSettings;
     const secrets = store.mergeSecrets(existingSecrets, b.secrets);
     let connector = row.connector ? (typeof row.connector === 'string' ? JSON.parse(row.connector) : row.connector) : null;
-    if (b.connector !== undefined) connector = b.connector;
+    if (b.connector !== undefined && !preset?.native) connector = b.connector;
     if (!connector && preset?.custom) connector = preset.connector;
 
     const errors = [
@@ -203,10 +204,11 @@ function createIntegrationRouter(scope) {
     res.json({ success: true, message: 'Connecteur supprimé' });
   }));
 
-  // POST /:id/test — SMS: send a real message; payment (tenant only): request a real payment flagged as test
+  // POST /:id/test — SMS: send a real message; payment (tenant only): request a real payment flagged as test;
+  // WhatsApp: check the account with Meta, nothing is sent
   router.post('/:id/test', [
     param('id').isInt({ min: 1 }),
-    body('phone').isString().trim().notEmpty().withMessage('Numéro de téléphone obligatoire'),
+    body('phone').optional().isString().trim(),
     body('amount').optional().isFloat({ min: 1 }),
     body('message').optional().isString().isLength({ max: 480 }),
     validate
@@ -217,7 +219,14 @@ function createIntegrationRouter(scope) {
     let success = false;
     let message;
     let data = null;
-    if (row.category === 'sms') {
+    if (row.category !== 'whatsapp' && !req.body.phone) {
+      return res.status(400).json({ success: false, message: 'Numéro de téléphone obligatoire' });
+    }
+    if (row.category === 'whatsapp') {
+      const result = await checkConnection(store.hydrate(row));
+      success = result.ok;
+      message = result.message;
+    } else if (row.category === 'sms') {
       const result = await sendSMS({
         to: req.body.phone,
         message: req.body.message || 'RecallVET : message de test de votre passerelle SMS.',
