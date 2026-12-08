@@ -4,6 +4,7 @@
  * Every reminder stage is claimed in rv_reminder_log (unique on type + reference + stage) before sending,
  * so a job that runs twice, or on two instances, never sends the same reminder twice.
  */
+const crypto = require('crypto');
 const db = require('../config/db');
 const logger = require('./logger');
 const { sendMessage } = require('./messagingService');
@@ -69,11 +70,43 @@ function vaccinationTemplate(row, stage, lang) {
   );
 }
 
+const escapeHtml = (str) => String(str)
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+/** Signature of the confirmation link sent by e-mail (nobody can confirm another client's reminder). */
+function confirmToken(logId) {
+  return crypto.createHmac('sha256', process.env.JWT_SECRET || 'recallvet').update(`reminder-confirm:${logId}`).digest('hex').slice(0, 32);
+}
+
+function confirmUrl(logId) {
+  const base = (process.env.PUBLIC_API_URL || 'https://api.recallvet.com').replace(/\/+$/, '');
+  return `${base}/api/public/reminders/${logId}/confirm?t=${confirmToken(logId)}`;
+}
+
+/**
+ * E-mail version of a reminder: clients cannot answer "OUI" by e-mail, so they get a button instead.
+ * Returns { text, html }.
+ */
+function reminderEmail({ logId, type, lang, message }) {
+  const url = confirmUrl(logId);
+  const label = type === 'appointment'
+    ? (lang === 'en' ? 'I confirm the appointment' : 'Je confirme le rendez-vous')
+    : (lang === 'en' ? 'I would like to book' : 'Je souhaite prendre rendez-vous');
+  return {
+    text: `${message}\n\n${label} : ${url}`,
+    html: `<p>${escapeHtml(message).replace(/\n/g, '<br>')}</p>
+<p style="margin:24px 0;"><a href="${url}" style="display:inline-block;padding:12px 24px;background:#0d9488;color:#ffffff;text-decoration:none;border-radius:6px;font-weight:bold;">${escapeHtml(label)}</a></p>
+<p style="color:#6b7280;font-size:12px;">RecallVET</p>`
+  };
+}
+
 /**
  * Claim then send one reminder stage, falling back to the next channel when one fails.
+ * emailMessage is the text used when the reminder goes by e-mail (without the "reply YES" instruction).
  * Returns 'sent' | 'failed' | 'skipped' | 'duplicate'.
  */
-async function sendReminder({ tenantId, type, referenceId, stage, party, animalId, message, subject, whatsappTemplate }) {
+async function sendReminder({ tenantId, type, referenceId, stage, party, animalId, message, emailMessage, lang = 'fr', subject, whatsappTemplate }) {
   const smsAvailable = await isSMSAvailable(tenantId);
   const candidates = channelCandidates(party, { whatsappTemplate, smsAvailable });
   const { channel, recipient } = candidates[0] || { channel: null, recipient: null };
@@ -91,7 +124,8 @@ async function sendReminder({ tenantId, type, referenceId, stage, party, animalI
     return 'skipped';
   }
 
-  const { sent, used, messageId, errors } = await sendFirst(candidates, { message, subject, template: whatsappTemplate, tenantId });
+  const email = reminderEmail({ logId, type, lang, message: emailMessage || message });
+  const { sent, used, messageId, errors } = await sendFirst(candidates, { message, subject, template: whatsappTemplate, tenantId, email });
   await db.query(
     'UPDATE rv_reminder_log SET status = ?, channel = ?, recipient = ?, sent_at = ?, provider_message_id = ?, error = ? WHERE id = ?',
     [sent ? 'sent' : 'failed', used.channel, used.recipient, sent ? new Date() : null, messageId,
@@ -104,10 +138,11 @@ async function sendReminder({ tenantId, type, referenceId, stage, party, animalI
  * Try each candidate channel in turn until one accepts the message.
  * Returns { sent, used: { channel, recipient }, messageId, errors }; errors lists the channels that failed.
  */
-async function sendFirst(candidates, { message, subject, template, tenantId }) {
+async function sendFirst(candidates, { message, subject, template, tenantId, email }) {
   const errors = [];
   for (const candidate of candidates) {
-    const result = await sendMessage({ channel: candidate.channel, to: candidate.recipient, message, subject, template, tenantId });
+    const content = candidate.channel === 'email' && email ? { message: email.text, html: email.html } : { message };
+    const result = await sendMessage({ channel: candidate.channel, to: candidate.recipient, ...content, subject, template, tenantId });
     // emailService returns a boolean, SMS / WhatsApp return { sent, messageId, reason }
     if (result === true || (result && result.sent)) {
       return { sent: true, used: candidate, messageId: result?.messageId || null, errors };
@@ -163,17 +198,20 @@ async function handleWhatsAppStatus({ id, status, errors }) {
   return result.sent ? 'fallback_sent' : 'fallback_failed';
 }
 
-function vaccinationMessage(row, stage, lang) {
+/** Vaccine recall text; the e-mail version points to the button instead of asking for a reply. */
+function vaccinationMessage(row, stage, lang, { email = false } = {}) {
   const date = formatDate(row.next_due_date, lang);
   const contact = row.clinic_phone ? (lang === 'en' ? ` or call ${row.clinic_phone}` : ` ou appelez le ${row.clinic_phone}`) : '';
   if (lang === 'en') {
+    const action = email ? `To book, use the button below${contact}.` : `Reply YES to book${contact}.`;
     return stage === 'OVERDUE-7'
-      ? `${row.clinic_name}: ${row.animal_name}'s ${row.product_name} vaccine is overdue (due ${date}). Reply YES to book${contact}.`
-      : `${row.clinic_name}: ${row.animal_name}'s ${row.product_name} vaccine is due on ${date}. Reply YES to book${contact}.`;
+      ? `${row.clinic_name}: ${row.animal_name}'s ${row.product_name} vaccine is overdue (due ${date}). ${action}`
+      : `${row.clinic_name}: ${row.animal_name}'s ${row.product_name} vaccine is due on ${date}. ${action}`;
   }
+  const action = email ? `Pour prendre rendez-vous, utilisez le bouton ci-dessous${contact}.` : `Répondez OUI pour prendre RDV${contact}.`;
   return stage === 'OVERDUE-7'
-    ? `${row.clinic_name} : le vaccin ${row.product_name} de ${row.animal_name} est en retard (prévu le ${date}). Répondez OUI pour prendre RDV${contact}.`
-    : `${row.clinic_name} : rappel du vaccin ${row.product_name} de ${row.animal_name} le ${date}. Répondez OUI pour prendre RDV${contact}.`;
+    ? `${row.clinic_name} : le vaccin ${row.product_name} de ${row.animal_name} est en retard (prévu le ${date}). ${action}`
+    : `${row.clinic_name} : rappel du vaccin ${row.product_name} de ${row.animal_name} le ${date}. ${action}`;
 }
 
 /**
@@ -211,6 +249,8 @@ async function runVaccinationReminders() {
           animalId: row.animal_id,
           party: { id: row.party_id, phone_primary: row.phone_primary, whatsapp_number: row.whatsapp_number, email: row.email, preferred_channel: row.preferred_channel },
           message: vaccinationMessage(row, stage, lang),
+          emailMessage: vaccinationMessage(row, stage, lang, { email: true }),
+          lang,
           subject: lang === 'en' ? `Vaccination reminder for ${row.animal_name}` : `Rappel de vaccination pour ${row.animal_name}`,
           whatsappTemplate: vaccinationTemplate(row, stage, lang)
         });
@@ -249,9 +289,11 @@ async function runAppointmentReminders() {
       const lang = row.default_language === 'en' ? 'en' : 'fr';
       const date = formatDate(row.scheduled_date, lang);
       const time = row.start_time ? String(row.start_time).substring(0, 5) : null;
-      const message = lang === 'en'
-        ? `${row.clinic_name}: reminder, ${row.animal_name}'s appointment is tomorrow ${date}${time ? ' at ' + time : ''}. Reply YES to confirm.`
-        : `${row.clinic_name} : rappel, RDV de ${row.animal_name} demain ${date}${time ? ' à ' + time : ''}. Répondez OUI pour confirmer.`;
+      const when = lang === 'en'
+        ? `${row.clinic_name}: reminder, ${row.animal_name}'s appointment is tomorrow ${date}${time ? ' at ' + time : ''}.`
+        : `${row.clinic_name} : rappel, RDV de ${row.animal_name} demain ${date}${time ? ' à ' + time : ''}.`;
+      const message = `${when} ${lang === 'en' ? 'Reply YES to confirm.' : 'Répondez OUI pour confirmer.'}`;
+      const emailMessage = `${when} ${lang === 'en' ? 'Please confirm with the button below.' : 'Merci de confirmer avec le bouton ci-dessous.'}`;
 
       const outcome = await sendReminder({
         tenantId: row.tenant_id,
@@ -262,6 +304,8 @@ async function runAppointmentReminders() {
         // The channel chosen on the appointment wins over the client's preference
         party: { id: row.party_id, phone_primary: row.phone_primary, whatsapp_number: row.whatsapp_number, email: row.email, preferred_channel: row.reminder_channel || row.preferred_channel },
         message,
+        emailMessage,
+        lang,
         subject: lang === 'en' ? `Appointment reminder for ${row.animal_name}` : `Rappel de rendez-vous pour ${row.animal_name}`,
         whatsappTemplate: whatsappTemplate(
           process.env.WHATSAPP_TEMPLATE_APPOINTMENT_REMINDER,
@@ -314,7 +358,13 @@ async function handleReply(from, text) {
     'UPDATE rv_reminder_log SET reply_text = ?, status = IF(? = \'confirmed\', \'confirmed\', status), confirmed_at = IF(? = \'confirmed\', NOW(), confirmed_at) WHERE id = ?',
     [String(text || '').slice(0, 500), action, action, log.id]
   );
+  await afterReply(log, action, phone, text);
 
+  return { matched: true, action, reminderId: log.id };
+}
+
+/** Confirms the appointment when relevant and tells the clinic team so someone follows up. */
+async function afterReply(log, action, from, text) {
   if (action === 'confirmed' && log.reminder_type === 'appointment') {
     await db.query("UPDATE rv_appointment SET status = 'confirmed' WHERE id = ? AND tenant_id = ? AND status = 'scheduled'", [log.reference_id, log.tenant_id]);
   }
@@ -336,13 +386,51 @@ async function handleReply(from, text) {
     await createNotification(log.tenant_id, user_id, {
       type: action === 'declined' ? 'warning' : 'info',
       title,
-      body: `${phone} : « ${String(text || '').slice(0, 140)} »`,
+      body: `${from} : « ${String(text || '').slice(0, 140)} »`,
       event_type: 'reminder_reply',
       data: { reminder_id: log.id, reminder_type: log.reminder_type, reference_id: log.reference_id, animal_id: log.animal_id }
     });
   }
-
-  return { matched: true, action, reminderId: log.id };
 }
 
-module.exports = { runVaccinationReminders, runAppointmentReminders, handleReply, handleWhatsAppStatus, pickChannel, channelCandidates, sendReminder, vaccinationTemplate };
+/**
+ * Reminder behind an e-mail confirmation link, with what the confirmation page shows.
+ * Returns null when the link is invalid.
+ */
+async function getConfirmLink(logId, token) {
+  const expected = confirmToken(logId);
+  if (typeof token !== 'string' || token.length !== expected.length
+    || !crypto.timingSafeEqual(Buffer.from(token), Buffer.from(expected))) return null;
+  const [rows] = await db.query(
+    `SELECT r.*, a.name AS animal_name, t.name AS clinic_name, t.default_language
+     FROM rv_reminder_log r
+     LEFT JOIN rv_animal a ON a.id = r.animal_id
+     JOIN rv_tenant t ON t.id = r.tenant_id
+     WHERE r.id = ? AND r.channel = 'email'`,
+    [logId]
+  );
+  return rows[0] || null;
+}
+
+/**
+ * Confirmation from the e-mail button. Returns 'confirmed' | 'already' | 'expired' | 'invalid'.
+ */
+async function confirmByLink(logId, token) {
+  const log = await getConfirmLink(logId, token);
+  if (!log) return 'invalid';
+  if (log.status === 'confirmed') return 'already';
+  // A double click or a second tab must not notify the team twice
+  const [claim] = await db.query(
+    `UPDATE rv_reminder_log SET status = 'confirmed', confirmed_at = NOW(), reply_text = ?
+     WHERE id = ? AND status = 'sent' AND sent_at >= NOW() - INTERVAL 30 DAY`,
+    ['Confirmé par e-mail', log.id]
+  );
+  if (!claim.affectedRows) return log.status === 'sent' ? 'expired' : 'invalid';
+  await afterReply(log, 'confirmed', log.recipient, "Confirmé avec le bouton de l'e-mail");
+  return 'confirmed';
+}
+
+module.exports = {
+  runVaccinationReminders, runAppointmentReminders, handleReply, handleWhatsAppStatus, pickChannel, channelCandidates,
+  sendReminder, vaccinationMessage, vaccinationTemplate, getConfirmLink, confirmByLink, confirmUrl
+};

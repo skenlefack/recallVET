@@ -102,4 +102,7 @@ router.post('/newsletter/unsubscribe', asyncHandler(async (req, res) => {
   res.json({ success: true, message: 'Unsubscribed successfully.' });
 }));
 
+// Confirmation links of e-mail reminders
+router.use('/reminders', require('./reminders'));
+
 module.exports = router;

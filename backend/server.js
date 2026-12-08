@@ -10,6 +10,8 @@ const errorHandler = require('./middleware/errorHandler');
 const socketConfig = require('./config/socket');
 
 const app = express();
+// Behind nginx: client IPs come from X-Forwarded-For (rate limits are per client, not per proxy)
+app.set('trust proxy', 1);
 const server = http.createServer(app);
 const PORT = process.env.PORT || 5000;
 

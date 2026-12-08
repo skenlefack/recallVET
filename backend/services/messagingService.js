@@ -14,19 +14,20 @@ const { sendWhatsApp, isWhatsAppConfigured } = require('./whatsappService');
  * @param {string} params.to - Recipient (email address or phone number)
  * @param {string} params.message - Message body
  * @param {string} [params.subject] - Email subject (email channel only)
+ * @param {string} [params.html] - Email HTML body, instead of the message in a paragraph
  * @param {number} [params.tenantId] - Tenant whose SMS connector should be used
  */
 const escapeHtml = (str) => String(str)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
   .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
-async function sendMessage({ channel, to, message, subject, template, tenantId }) {
+async function sendMessage({ channel, to, message, subject, html, template, tenantId }) {
   switch (channel) {
     case 'email':
       return sendEmail({
         to,
         subject: subject || 'RecallVET Notification',
-        html: `<p>${escapeHtml(message).replace(/\n/g, '<br>')}</p>`,
+        html: html || `<p>${escapeHtml(message).replace(/\n/g, '<br>')}</p>`,
         text: message
       });
 

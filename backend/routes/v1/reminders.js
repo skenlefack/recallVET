@@ -4,7 +4,7 @@ const { query, param } = require('express-validator');
 const db = require('../../config/db');
 const validate = require('../../middleware/validate');
 const asyncHandler = require('../../utils/asyncHandler');
-const { sendReminder, vaccinationTemplate } = require('../../services/reminderService');
+const { sendReminder, vaccinationMessage, vaccinationTemplate } = require('../../services/reminderService');
 const { isSMSAvailable } = require('../../services/smsService');
 const { isWhatsAppConfigured } = require('../../services/whatsappService');
 
@@ -102,10 +102,6 @@ router.post('/vaccinations/:id/send', [
   if (!v.next_due_date) return res.status(400).json({ success: false, message: 'This vaccination has no due date.' });
 
   const lang = v.default_language === 'en' ? 'en' : 'fr';
-  const date = new Date(v.next_due_date).toLocaleDateString(lang === 'en' ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'long' });
-  const message = lang === 'en'
-    ? `${v.clinic_name}: ${v.animal_name}'s ${v.product_name} vaccine is due on ${date}. Reply YES to book.`
-    : `${v.clinic_name} : rappel du vaccin ${v.product_name} de ${v.animal_name} le ${date}. Répondez OUI pour prendre RDV.`;
 
   const outcome = await sendReminder({
     tenantId: req.tenant.id,
@@ -114,7 +110,9 @@ router.post('/vaccinations/:id/send', [
     stage: `MANUAL-${new Date().toISOString().slice(0, 10)}`,
     animalId: v.animal_id,
     party: { id: v.party_id, phone_primary: v.phone_primary, whatsapp_number: v.whatsapp_number, email: v.email, preferred_channel: v.preferred_channel },
-    message,
+    message: vaccinationMessage(v, 'MANUAL', lang),
+    emailMessage: vaccinationMessage(v, 'MANUAL', lang, { email: true }),
+    lang,
     subject: lang === 'en' ? `Vaccination reminder for ${v.animal_name}` : `Rappel de vaccination pour ${v.animal_name}`,
     whatsappTemplate: vaccinationTemplate(v, 'MANUAL', lang)
   });

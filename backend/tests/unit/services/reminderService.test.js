@@ -5,7 +5,9 @@ jest.mock('../../../services/notificationService', () => ({ createNotification: 
 const db = require('../../../config/db');
 const { sendMessage } = require('../../../services/messagingService');
 const { createNotification } = require('../../../services/notificationService');
-const { pickChannel, channelCandidates, sendReminder, handleReply, handleWhatsAppStatus } = require('../../../services/reminderService');
+const {
+  pickChannel, channelCandidates, sendReminder, handleReply, handleWhatsAppStatus, vaccinationMessage, confirmByLink, confirmUrl
+} = require('../../../services/reminderService');
 
 const party = { id: 3, phone_primary: '690 12 34 56', whatsapp_number: null, email: 'owner@example.com', preferred_channel: null };
 const phoneOnly = { ...party, email: null };
@@ -119,6 +121,21 @@ describe('reminderService', () => {
       expect(sendMessage).not.toHaveBeenCalled();
     });
 
+    it('sends e-mails with a confirmation button instead of "reply YES"', async () => {
+      db.query
+        .mockResolvedValueOnce([{ affectedRows: 1, insertId: 99 }])
+        .mockResolvedValueOnce([{ affectedRows: 1 }]);
+      sendMessage.mockResolvedValue(true);
+
+      await expect(sendReminder({ ...args, party, emailMessage: 'Rappel par e-mail' })).resolves.toBe('sent');
+      const call = sendMessage.mock.calls[0][0];
+      expect(call).toMatchObject({ channel: 'email', to: 'owner@example.com' });
+      expect(call.message).toContain('Rappel par e-mail');
+      expect(call.message).toContain(confirmUrl(99));
+      expect(call.html).toContain(`href="${confirmUrl(99)}"`);
+      expect(call.html).toContain('Je souhaite prendre rendez-vous');
+    });
+
     it('records the failure reason', async () => {
       db.query
         .mockResolvedValueOnce([{ affectedRows: 1, insertId: 99 }])
@@ -172,6 +189,55 @@ describe('reminderService', () => {
     it('ignores statuses of messages that are not reminders', async () => {
       db.query.mockResolvedValueOnce([[]]);
       await expect(handleWhatsAppStatus({ id: 'wamid.3', status: 'failed' })).resolves.toBe('ignored');
+    });
+  });
+
+  describe('vaccinationMessage', () => {
+    const row = { clinic_name: 'Clinique A', animal_name: 'Rex', product_name: 'Rage', next_due_date: '2026-12-15', clinic_phone: '699000000' };
+
+    it('asks for a reply by SMS and points to the button by e-mail', () => {
+      expect(vaccinationMessage(row, 'D-7', 'fr')).toContain('Répondez OUI pour prendre RDV ou appelez le 699000000.');
+      const email = vaccinationMessage(row, 'D-7', 'fr', { email: true });
+      expect(email).not.toContain('OUI');
+      expect(email).toContain('utilisez le bouton ci-dessous ou appelez le 699000000.');
+      expect(vaccinationMessage(row, 'OVERDUE-7', 'en', { email: true })).toContain('is overdue');
+    });
+  });
+
+  describe('confirmByLink', () => {
+    const token = (id) => new URL(confirmUrl(id)).searchParams.get('t');
+    const log = { id: 7, tenant_id: 1, reminder_type: 'appointment', reference_id: 42, animal_id: 5, status: 'sent', recipient: 'owner@example.com' };
+
+    it('rejects a wrong signature without reading the database', async () => {
+      await expect(confirmByLink(7, token(8))).resolves.toBe('invalid');
+      await expect(confirmByLink(7, undefined)).resolves.toBe('invalid');
+      expect(db.query).not.toHaveBeenCalled();
+    });
+
+    it('confirms the appointment and notifies the team once', async () => {
+      db.query
+        .mockResolvedValueOnce([[log]])                   // reminder
+        .mockResolvedValueOnce([{ affectedRows: 1 }])     // claim
+        .mockResolvedValueOnce([{ affectedRows: 1 }])     // confirm appointment
+        .mockResolvedValueOnce([[{ name: 'Rex' }]])       // animal
+        .mockResolvedValueOnce([[{ user_id: 2 }]]);       // staff
+
+      await expect(confirmByLink(7, token(7))).resolves.toBe('confirmed');
+      expect(db.query.mock.calls[1][0]).toContain("AND status = 'sent'");
+      expect(db.query.mock.calls[2][0]).toContain("SET status = 'confirmed'");
+      expect(createNotification).toHaveBeenCalledTimes(1);
+      expect(createNotification.mock.calls[0][2].body).toContain('owner@example.com');
+    });
+
+    it('does nothing more on a second click', async () => {
+      db.query.mockResolvedValueOnce([[{ ...log, status: 'confirmed' }]]);
+      await expect(confirmByLink(7, token(7))).resolves.toBe('already');
+
+      db.query
+        .mockResolvedValueOnce([[log]])
+        .mockResolvedValueOnce([{ affectedRows: 0 }]); // older than 30 days
+      await expect(confirmByLink(7, token(7))).resolves.toBe('expired');
+      expect(createNotification).not.toHaveBeenCalled();
     });
   });
 
