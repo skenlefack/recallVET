@@ -21,3 +21,6 @@ yarn-debug.log*
 yarn-error.log*
 backups/
 rclone/
+
+# Mailbox credentials kept locally
+Emailinfo@recallvet.com.txt
