@@ -350,5 +350,48 @@
     "newSale": "New sale",
     "yesterday": "Yesterday",
     "daysAgo": "{{count}} days ago"
+  },
+  "dock": {
+    "apps": "Apps",
+    "close": "Close",
+    "back": "Back",
+    "groups": {
+      "home": {
+        "label": "Home",
+        "hint": "Overview, clinics and analytics"
+      },
+      "patients": {
+        "label": "Patients",
+        "hint": "Clients, animals and map"
+      },
+      "agenda": {
+        "label": "Agenda",
+        "hint": "Appointments, calendar and reminders"
+      },
+      "care": {
+        "label": "Care",
+        "hint": "Consultations, vaccines, tests and procedures"
+      },
+      "billing": {
+        "label": "Finance",
+        "hint": "Invoices and Mobile Money payments"
+      },
+      "farm": {
+        "label": "Livestock",
+        "hint": "Farms, herds and health monitoring"
+      },
+      "pharmacy": {
+        "label": "Pharmacy",
+        "hint": "Products, sales, stock and purchasing"
+      },
+      "settings": {
+        "label": "Settings",
+        "hint": "Profile, practice, team and subscription"
+      },
+      "platform": {
+        "label": "Platform",
+        "hint": "RecallVET administration"
+      }
+    }
   }
 }

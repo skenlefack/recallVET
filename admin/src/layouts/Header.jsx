@@ -7,7 +7,7 @@ import OfflineIndicator from '../components/OfflineIndicator'
 import api from '../services/api'
 import { useTranslation } from 'react-i18next'
 
-export default function Header({ toggleSidebar }) {
+export default function Header({ onOpenApps }) {
   const { user, tenants, logout } = useAuth()
   const { tenant, switchTenant } = useTenant()
   const navigate = useNavigate()
@@ -89,11 +89,13 @@ export default function Header({ toggleSidebar }) {
 
   return (
     <header className="app-header" ref={dropdownRef}>
-      {/* Left: toggle + search */}
+      {/* Left: app launcher (mobile; the dock is always visible on desktop) + search */}
       <div className="header-left">
-        <button className="header-toggle" onClick={toggleSidebar} title={t('header.menu')}>
-          <i className="fas fa-bars" />
-        </button>
+        {onOpenApps && (
+          <button className="header-toggle" onClick={onOpenApps} title={t('header.menu')}>
+            <i className="fas fa-grip" />
+          </button>
+        )}
         {/* Global search */}
         <div className="header-search-wrapper d-none d-md-block" ref={searchRef}>
           <div className="header-search">

@@ -350,5 +350,48 @@
     "newSale": "Nouvelle vente",
     "yesterday": "Hier",
     "daysAgo": "Il y a {{count}} jours"
+  },
+  "dock": {
+    "apps": "Applications",
+    "close": "Fermer",
+    "back": "Retour",
+    "groups": {
+      "home": {
+        "label": "Accueil",
+        "hint": "Vue d’ensemble, cliniques et statistiques"
+      },
+      "patients": {
+        "label": "Patients",
+        "hint": "Clients, animaux et carte"
+      },
+      "agenda": {
+        "label": "Agenda",
+        "hint": "Rendez-vous, calendrier et rappels"
+      },
+      "care": {
+        "label": "Soins",
+        "hint": "Consultations, vaccins, examens et interventions"
+      },
+      "billing": {
+        "label": "Finances",
+        "hint": "Factures et paiements Mobile Money"
+      },
+      "farm": {
+        "label": "Élevage",
+        "hint": "Exploitations, troupeaux et suivi sanitaire"
+      },
+      "pharmacy": {
+        "label": "Pharmacie",
+        "hint": "Produits, ventes, stock et achats"
+      },
+      "settings": {
+        "label": "Réglages",
+        "hint": "Profil, établissement, équipe et abonnement"
+      },
+      "platform": {
+        "label": "Plateforme",
+        "hint": "Administration de RecallVET"
+      }
+    }
   }
 }

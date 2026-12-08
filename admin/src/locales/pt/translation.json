@@ -350,5 +350,48 @@
     "newSale": "Nova venda",
     "yesterday": "Ontem",
     "daysAgo": "Há {{count}} dias"
+  },
+  "dock": {
+    "apps": "Aplicações",
+    "close": "Fechar",
+    "back": "Voltar",
+    "groups": {
+      "home": {
+        "label": "Início",
+        "hint": "Visão geral, clínicas e estatísticas"
+      },
+      "patients": {
+        "label": "Pacientes",
+        "hint": "Clientes, animais e mapa"
+      },
+      "agenda": {
+        "label": "Agenda",
+        "hint": "Consultas marcadas, calendário e lembretes"
+      },
+      "care": {
+        "label": "Cuidados",
+        "hint": "Consultas, vacinas, exames e intervenções"
+      },
+      "billing": {
+        "label": "Finanças",
+        "hint": "Faturas e pagamentos Mobile Money"
+      },
+      "farm": {
+        "label": "Pecuária",
+        "hint": "Explorações, rebanhos e acompanhamento sanitário"
+      },
+      "pharmacy": {
+        "label": "Farmácia",
+        "hint": "Produtos, vendas, stock e compras"
+      },
+      "settings": {
+        "label": "Definições",
+        "hint": "Perfil, estabelecimento, equipa e subscrição"
+      },
+      "platform": {
+        "label": "Plataforma",
+        "hint": "Administração do RecallVET"
+      }
+    }
   }
 }

@@ -350,5 +350,48 @@
     "newSale": "Mauzo mapya",
     "yesterday": "Jana",
     "daysAgo": "Siku {{count}} zilizopita"
+  },
+  "dock": {
+    "apps": "Programu",
+    "close": "Funga",
+    "back": "Rudi",
+    "groups": {
+      "home": {
+        "label": "Nyumbani",
+        "hint": "Muhtasari, kliniki na takwimu"
+      },
+      "patients": {
+        "label": "Wagonjwa",
+        "hint": "Wateja, wanyama na ramani"
+      },
+      "agenda": {
+        "label": "Ratiba",
+        "hint": "Miadi, kalenda na vikumbusho"
+      },
+      "care": {
+        "label": "Huduma",
+        "hint": "Mashauriano, chanjo, vipimo na upasuaji"
+      },
+      "billing": {
+        "label": "Fedha",
+        "hint": "Ankara na malipo ya Mobile Money"
+      },
+      "farm": {
+        "label": "Mifugo",
+        "hint": "Mashamba, makundi na ufuatiliaji wa afya"
+      },
+      "pharmacy": {
+        "label": "Famasia",
+        "hint": "Bidhaa, mauzo, hisa na ununuzi"
+      },
+      "settings": {
+        "label": "Mipangilio",
+        "hint": "Wasifu, kituo, timu na usajili"
+      },
+      "platform": {
+        "label": "Jukwaa",
+        "hint": "Usimamizi wa RecallVET"
+      }
+    }
   }
 }

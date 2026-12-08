@@ -13,134 +13,410 @@ body {
   font-size: 0.9rem;
 }
 
-// ── Sidebar (bleu dauphin + filigrane vétérinaire) ──────────
-.sidebar {
+// ── App dock (icon apps, links in a side panel) ─────────────
+$dock-width: 88px;
+
+// iOS / Android style app icon: rounded square, vertical gradient, soft highlight
+.rv-app-icon {
+  --app-size: 44px;
+  position: relative;
+  width: var(--app-size);
+  height: var(--app-size);
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 28%;
+  background: linear-gradient(160deg, var(--app-c1) 0%, var(--app-c2) 100%);
+  color: white;
+  font-size: calc(var(--app-size) * 0.42);
+  box-shadow: 0 4px 10px -2px color-mix(in srgb, var(--app-c2) 55%, transparent),
+              inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  overflow: hidden;
+
+  // glossy top half
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 50% 0;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0));
+    pointer-events: none;
+  }
+
+  i { position: relative; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.15)); }
+
+  &.lg { --app-size: 56px; }
+  &.xl { --app-size: 62px; }
+}
+
+.app-wrapper.with-dock .main-content { margin-inline-start: $dock-width; }
+
+.rv-dock {
   position: fixed;
   top: 0;
   inset-inline-start: 0;
+  width: $dock-width;
   height: 100vh;
-  background: linear-gradient(175deg, #3a6186 0%, #2c4a6e 40%, #1e3a5f 100%);
-  color: white;
+  z-index: 1045;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 14px 0 10px;
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: saturate(180%) blur(18px);
+  -webkit-backdrop-filter: saturate(180%) blur(18px);
+  border-inline-end: 1px solid #e6ebf1;
+  box-shadow: 2px 0 18px rgba(15, 23, 42, 0.04);
+}
+
+.rv-dock-brand {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--rv-gradient);
+  color: var(--rv-accent);
+  font-size: 1.2rem;
+  text-decoration: none;
+  box-shadow: 0 6px 14px -4px rgba(13, 79, 43, 0.55);
+  margin-bottom: 14px;
+
+  &:hover { color: white; }
+}
+
+.rv-dock-apps {
+  flex: 1;
+  width: 100%;
   overflow-y: auto;
-  overflow-x: hidden;
-  transition: width 0.3s ease;
-  z-index: 1040;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255,255,255,0.15) transparent;
+  scrollbar-width: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 0 8px;
 
-  &.open { width: 250px; }
-  &.collapsed { width: 64px; }
+  &::-webkit-scrollbar { display: none; }
+}
 
-  // Filigrane icônes vétérinaires
+.rv-dock-app {
+  position: relative;
+  width: 76px;
+  border: 0;
+  background: transparent;
+  border-radius: 16px;
+  padding: 7px 4px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  color: #475569;
+  transition: background 0.15s;
+
+  .rv-app-icon { transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+  .rv-dock-label {
+    font-size: 0.68rem;
+    font-weight: 600;
+    line-height: 1.1;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &:hover {
+    background: #f1f5f9;
+    .rv-app-icon { transform: translateY(-2px) scale(1.06); }
+  }
+
+  &:focus-visible { outline: 2px solid var(--rv-primary); outline-offset: 1px; }
+
+  // section of the current page: dot under the icon, like a running app
+  &.current {
+    color: #0f172a;
+    &::after {
+      content: '';
+      position: absolute;
+      inset-inline-start: 3px;
+      top: 50%;
+      width: 4px;
+      height: 20px;
+      margin-top: -16px;
+      border-radius: 4px;
+      background: var(--rv-primary);
+    }
+  }
+
+  &.open {
+    background: #e9eef5;
+    color: #0f172a;
+  }
+}
+
+// Panel next to the dock
+.rv-panel-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1043;
+  background: rgba(15, 23, 42, 0.18);
+  backdrop-filter: blur(2px);
+  animation: rv-fade-in 0.18s ease;
+}
+
+.rv-panel {
+  position: fixed;
+  top: 12px;
+  max-height: calc(100vh - 24px);
+  inset-inline-start: $dock-width + 10px;
+  width: 340px;
+  z-index: 1044;
+  display: flex;
+  flex-direction: column;
+  background: white;
+  border-radius: 22px;
+  box-shadow: 0 24px 60px -12px rgba(15, 23, 42, 0.35), 0 0 0 1px rgba(15, 23, 42, 0.04);
+  overflow: hidden;
+  animation: rv-panel-in 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+}
+
+@keyframes rv-panel-in {
+  from { opacity: 0; transform: translateX(-14px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+.rv-panel-banner {
+  position: relative;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 26px 20px 22px;
+  color: white;
+  background:
+    radial-gradient(circle at 90% -20%, rgba(255, 255, 255, 0.35) 0, transparent 45%),
+    radial-gradient(circle at 0% 120%, rgba(0, 0, 0, 0.18) 0, transparent 50%),
+    linear-gradient(135deg, var(--app-c1) 0%, var(--app-c2) 100%);
+  overflow: hidden;
+
+  // big faded copy of the icon in the corner
   &::after {
     content: '';
     position: absolute;
-    top: 0; left: 0; right: 0; bottom: 0;
-    pointer-events: none;
-    z-index: 0;
-    background-image:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512' fill='rgba(255,255,255,0.025)'%3E%3Cpath d='M226.5 92.9c14.3 42.9-.3 86.2-32.6 96.8s-70.1-15.6-84.4-58.5.3-86.2 32.6-96.8 70.1 15.6 84.4 58.5zM100.4 198.6c18.9 32.4 14.3 70.1-10.2 84.1s-59.7-.9-78.5-33.3S-2.7 179.3 21.8 165.3s59.7.9 78.5 33.3zM69.2 401.2C121.6 259.9 214.7 224 256 224s134.4 35.9 186.8 177.2c3.6 9.7 5.2 20.1 5.2 30.5v.1c0 19.7-16 35.7-35.7 35.7H99.7C80 467.5 64 451.5 64 431.8v-.1c0-10.4 1.6-20.8 5.2-30.5zM312.2 34.4c32.3 10.6 46.9 53.9 32.6 96.8s-52.1 69.1-84.4 58.5-46.9-53.9-32.6-96.8 52.1-69.1 84.4-58.5zM490.1 165.3c24.5 14.1 29.1 51.7 10.2 84.1s-54 47.3-78.5 33.3-29.1-51.7-10.2-84.1 54-47.3 78.5-33.3z'/%3E%3C/svg%3E"),
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 576 512' fill='rgba(255,255,255,0.02)'%3E%3Cpath d='M142.4 21.9c5.6 16.8-3.5 34.9-20.2 40.5L96 71.1V192c0 53 43 96 96 96s96-43 96-96V71.1l-26.1-8.7c-16.8-5.6-25.8-23.7-20.2-40.5s23.7-25.8 40.5-20.2l26.1 8.7C334.4 19.1 352 43.5 352 71.1V192c0 77.2-54.6 141.6-127.3 156.7C231 404.6 278.4 448 336 448c61.9 0 112-50.1 112-112V265.3c-28.3-12.3-48-40.5-48-73.3 0-44.2 35.8-80 80-80s80 35.8 80 80c0 32.8-19.7 61-48 73.3V336c0 97.2-78.8 176-176 176-92.9 0-168.9-71.9-175.5-163.1C87.2 334.2 32 269.6 32 192V71.1c0-27.5 17.6-52 43.8-60.7l26.1-8.7c16.8-5.6 34.9 3.5 40.5 20.2z'/%3E%3C/svg%3E"),
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512' fill='rgba(255,255,255,0.02)'%3E%3Cpath d='M47.6 300.4L228.3 469.1c7.5 7 17.4 10.9 27.7 10.9s20.2-3.9 27.7-10.9L464.4 300.4c30.4-28.3 47.6-68 47.6-109.5v-5.8c0-69.9-50.5-129.5-119.4-141C347 36.5 300.6 51.4 268 84L256 96 244 84c-32.6-32.6-79-47.5-124.6-39.9C50.5 55.6 0 115.2 0 185.1v5.8c0 41.5 17.2 81.2 47.6 109.5z'/%3E%3C/svg%3E");
-    background-size: 35px 35px, 28px 28px, 24px 24px;
-    background-position: 15% 20%, 75% 55%, 40% 85%;
-    background-repeat: no-repeat;
+    width: 160px;
+    height: 160px;
+    inset-inline-end: -40px;
+    bottom: -70px;
+    border-radius: 50%;
+    border: 26px solid rgba(255, 255, 255, 0.1);
   }
 
-  &::-webkit-scrollbar { width: 4px; }
-  &::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 4px; }
+  .rv-app-icon {
+    background: rgba(255, 255, 255, 0.22);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 8px 18px -6px rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(6px);
+  }
 
-  .sidebar-brand {
-    display: flex;
-    align-items: center;
-    padding: 1rem;
-    border-bottom: 1px solid rgba(255,255,255,0.1);
+  .rv-panel-title {
+    flex: 1;
+    min-width: 0;
     position: relative;
     z-index: 1;
-    gap: 0.6rem;
 
-    .sidebar-brand-icon {
-      width: 36px; height: 36px;
-      background: rgba(255,255,255,0.15);
-      border-radius: 10px;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 1.1rem; color: #97d700;
-      flex-shrink: 0;
-    }
+    h2 { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.3px; margin: 0 0 2px; }
+    p { margin: 0; font-size: 0.8rem; opacity: 0.88; line-height: 1.35; }
+  }
+}
 
-    .sidebar-brand-text {
-      font-size: 1.2rem; font-weight: 800;
-      letter-spacing: -0.5px;
-    }
+.rv-panel-close, .rv-panel-back {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.2);
+  color: white;
+  align-self: flex-start;
+
+  &:hover { background: rgba(255, 255, 255, 0.32); }
+}
+
+.rv-panel-back { align-self: center; }
+
+.rv-panel-links {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rv-panel-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 10px;
+  border-radius: 14px;
+  color: #1e293b;
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 0.9rem;
+  transition: background 0.15s, transform 0.15s;
+  animation: rv-link-in 0.25s ease both;
+
+  @for $i from 1 through 10 {
+    &:nth-child(#{$i}) { animation-delay: #{$i * 0.025}s; }
   }
 
-  .sidebar-tenant {
-    padding: 0.5rem 1rem;
-    border-bottom: 1px solid rgba(255,255,255,0.08);
-    font-size: 0.75rem;
-    color: rgba(255,255,255,0.5);
-    display: flex; align-items: center;
-    position: relative; z-index: 1;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  .rv-panel-link-icon {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--app-c2) 12%, white);
+    color: var(--app-c2);
+    font-size: 0.95rem;
+    transition: background 0.15s, color 0.15s;
   }
 
-  .sidebar-menu {
-    padding: 0.5rem 0;
-    position: relative; z-index: 1;
+  .rv-panel-link-label { flex: 1; min-width: 0; }
+
+  .rv-panel-link-arrow {
+    font-size: 0.7rem;
+    color: #cbd5e1;
+    transition: transform 0.15s, color 0.15s;
   }
 
-  .sidebar-section {
-    margin-bottom: 0.25rem;
+  &:hover {
+    background: #f6f8fb;
+    color: #0f172a;
+    .rv-panel-link-arrow { color: var(--app-c2); transform: translateX(3px); }
   }
 
-  .sidebar-section-title {
-    padding: 0.5rem 1rem 0.25rem;
-    font-size: 0.65rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08rem;
-    color: rgba(255,255,255,0.35);
-    cursor: pointer;
-    display: flex; align-items: center; justify-content: space-between;
+  &.active {
+    background: color-mix(in srgb, var(--app-c2) 9%, white);
+    color: #0f172a;
+    font-weight: 700;
 
-    i { font-size: 0.55rem; }
-
-    &:hover { color: rgba(255,255,255,0.55); }
-  }
-
-  .sidebar-link {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    padding: 0.5rem 1rem;
-    color: rgba(255,255,255,0.7);
-    text-decoration: none;
-    font-size: 0.85rem;
-    border-inline-start: 3px solid transparent;
-    transition: all 0.2s;
-    position: relative;
-
-    i {
-      width: 18px; text-align: center;
-      font-size: 0.8rem; flex-shrink: 0;
-    }
-
-    span {
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-
-    &:hover {
-      background: rgba(255,255,255,0.08);
+    .rv-panel-link-icon {
+      background: linear-gradient(160deg, var(--app-c1), var(--app-c2));
       color: white;
-      border-inline-start-color: rgba(255,255,255,0.3);
+      box-shadow: 0 4px 10px -3px color-mix(in srgb, var(--app-c2) 60%, transparent);
     }
-
-    &.active {
-      background: rgba(255,255,255,0.12);
-      color: white;
-      border-inline-start-color: #97d700;
-      font-weight: 600;
-    }
+    .rv-panel-link-arrow { color: var(--app-c2); }
   }
+}
+
+@keyframes rv-link-in {
+  from { opacity: 0; transform: translateX(-6px); }
+  to { opacity: 1; transform: none; }
+}
+
+// Mobile launcher: home-screen grid
+.rv-launcher {
+  position: fixed;
+  inset: 0;
+  z-index: 1060;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(circle at 10% 0%, rgba(151, 215, 0, 0.18) 0, transparent 40%),
+    radial-gradient(circle at 100% 100%, rgba(37, 99, 235, 0.14) 0, transparent 45%),
+    #f1f5f9;
+  animation: rv-launcher-in 0.22s ease;
+  overflow-y: auto;
+}
+
+@keyframes rv-launcher-in {
+  from { opacity: 0; transform: scale(1.04); }
+  to { opacity: 1; transform: none; }
+}
+
+.rv-launcher-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 16px 8px;
+  font-size: 1.1rem;
+  color: #0f172a;
+
+  .rv-dock-brand { width: 36px; height: 36px; margin: 0; border-radius: 11px; font-size: 1rem; }
+  strong { flex: 1; font-weight: 800; }
+}
+
+.rv-launcher-close {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: white;
+  color: #334155;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1);
+}
+
+.rv-launcher-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px 8px;
+  padding: 24px 16px 32px;
+}
+
+.rv-launcher-app {
+  border: 0;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: #1e293b;
+  font-size: 0.78rem;
+  font-weight: 600;
+  animation: rv-pop-in 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+
+  @for $i from 1 through 9 {
+    &:nth-child(#{$i}) { animation-delay: #{$i * 0.03}s; }
+  }
+
+  &:active .rv-app-icon { transform: scale(0.92); }
+  &.current .rv-app-icon { box-shadow: 0 0 0 3px #f1f5f9, 0 0 0 5px var(--rv-primary); }
+}
+
+@keyframes rv-pop-in {
+  from { opacity: 0; transform: scale(0.6); }
+  to { opacity: 1; transform: none; }
+}
+
+.rv-launcher-panel {
+  min-height: 100%;
+  background: white;
+  display: flex;
+  flex-direction: column;
+  animation: rv-panel-in 0.22s ease;
+
+  .rv-panel-banner { padding-top: 22px; }
+  .rv-panel-links { padding: 14px 12px 32px; }
+  .rv-panel-link { padding: 11px 10px; font-size: 0.95rem; }
+}
+
+[dir='rtl'] {
+  .rv-panel { animation-name: rv-panel-in-rtl; }
+  .rv-panel-link:hover .rv-panel-link-arrow { transform: translateX(-3px) scaleX(-1); }
+}
+
+@keyframes rv-panel-in-rtl {
+  from { opacity: 0; transform: translateX(14px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rv-panel, .rv-panel-link, .rv-launcher, .rv-launcher-app, .rv-launcher-panel, .rv-panel-backdrop { animation: none; }
 }
 
 // ── Header (collé après sidebar, densifié) ──────────────────
@@ -505,12 +781,6 @@ body {
 
 // Responsive
 @media (max-width: 768px) {
-  .sidebar {
-    transform: translateX(-100%);
-    &.open { transform: translateX(0); width: 250px !important; }
-    &.collapsed { transform: translateX(-100%); }
-  }
-
   .main-content {
     margin-inline-start: 0 !important;
   }
@@ -1787,7 +2057,7 @@ body {
 
 // ── Print styles ────────────────────────────────────────────
 @media print {
-  .sidebar, .app-header, .rv-breadcrumb, .page-title-bar .btn { display: none !important; }
+  .rv-dock, .rv-panel, .rv-panel-backdrop, .app-header, .rv-breadcrumb, .page-title-bar .btn { display: none !important; }
   .main-content { margin-inline-start: 0 !important; }
   .content-body { padding: 0 !important; }
 }
@@ -1966,23 +2236,6 @@ body {
   .content-body.mobile-body {
     padding-bottom: 70px; // space for bottom nav
   }
-
-  .sidebar {
-    position: fixed;
-    top: 0;
-    inset-inline-start: 0;
-    z-index: 1050;
-    height: 100vh;
-    box-shadow: 4px 0 20px rgba(0, 0, 0, 0.3);
-  }
-}
-
-.rv-mobile-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.5);
-  z-index: 1040;
-  animation: rv-fade-in 0.2s ease;
 }
 
 @keyframes rv-fade-in {
@@ -2045,11 +2298,6 @@ body {
 // ── Right-to-left (Arabic) ──────────────────────────────────
 // Bootstrap switches to bootstrap.rtl.css (see i18n.js); these mirror the custom parts
 [dir='rtl'] {
-  @media (max-width: 768px) {
-    .sidebar, .sidebar.collapsed { transform: translateX(100%); }
-    .sidebar.open { transform: translateX(0); }
-  }
-  .app-wrapper.mobile .sidebar { box-shadow: -4px 0 20px rgba(0, 0, 0, 0.3); }
   .rv-breadcrumb .separator i, .fa-chevron-right, .fa-chevron-left, .fa-arrow-left, .fa-arrow-right { transform: scaleX(-1); }
   .rv-toast { animation-name: slideInLeft; }
   .offcanvas-panel { animation-name: slideInFromLeft; }
