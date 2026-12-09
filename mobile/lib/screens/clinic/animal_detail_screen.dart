@@ -6,7 +6,9 @@ import '../../widgets/api_list_screen.dart';
 import 'animal_form_screen.dart';
 import 'appointment_form_screen.dart';
 import 'vaccination_form_screen.dart';
+import 'encounter_form_screen.dart';
 import 'appointments_screen.dart' show appointmentStatusLabel, appointmentStatusColor;
+import '../../widgets/app_header.dart';
 
 /// Animal file: identity, vaccinations, appointments. Pops with true when something changed.
 class AnimalDetailScreen extends StatefulWidget {
@@ -69,8 +71,10 @@ class _AnimalDetailScreenState extends State<AnimalDetailScreen> {
       canPop: false,
       onPopInvokedWithResult: (didPop, _) { if (!didPop) Navigator.pop(context, _changed); },
       child: Scaffold(
-        appBar: AppBar(
-          title: Text(a?['name'] ?? a?['animal_code'] ?? 'Animal'),
+        appBar: AppHeader(
+          title: a?['name'] ?? a?['animal_code'] ?? 'Animal',
+          // PopScope blocks the pop to return whether the animal changed: keep the back button
+          showBack: true,
           actions: [
             if (a != null) IconButton(icon: const Icon(Icons.edit_outlined), tooltip: 'Modifier', onPressed: () => _open(AnimalFormScreen(animal: a))),
           ],
@@ -94,6 +98,14 @@ class _AnimalDetailScreenState extends State<AnimalDetailScreen> {
                       InfoRow('Propriétaire', [a['owner_name'], a['owner_phone']].where((s) => s != null && '$s'.isNotEmpty).join(' — ')),
                     ]),
                   ]),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      icon: const Icon(Icons.medical_services_outlined), label: const Text('Nouvelle consultation'),
+                      onPressed: () => _open(EncounterFormScreen(animal: a)),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
                   Row(children: [
                     Expanded(child: OutlinedButton.icon(
                       icon: const Icon(Icons.vaccines), label: const Text('Vaccination'),

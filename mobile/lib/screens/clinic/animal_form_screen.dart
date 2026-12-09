@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../services/api_service.dart';
 import '../../services/refresh_bus.dart';
 import '../../widgets/form_widgets.dart';
+import '../../widgets/app_header.dart';
 
 const animalSexLabels = {
   'M': 'Mâle',
@@ -110,7 +111,7 @@ class _AnimalFormScreenState extends State<AnimalFormScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(_editing ? 'Modifier l\'animal' : 'Nouvel animal')),
+      appBar: AppHeader(title: _editing ? 'Modifier l\'animal' : 'Nouvel animal'),
       body: Form(
         key: _formKey,
         child: ListView(padding: const EdgeInsets.all(12), children: [

@@ -1,22 +1,20 @@
 import 'package:flutter/material.dart';
 import '../config/theme.dart';
-import '../config/app_groups.dart';
-import '../widgets/app_logo.dart';
+import '../widgets/app_header.dart';
 import 'dashboard/home_screen.dart';
 import 'clinic/appointments_screen.dart';
 import 'clinic/animals_screen.dart';
 import 'clinic/reminders_screen.dart';
-import 'clinic/encounters_screen.dart';
+import 'clinic/encounter_form_screen.dart';
 import 'clinic/party_form_screen.dart';
 import 'clinic/party_detail_screen.dart';
 import 'clinic/animal_form_screen.dart';
 import 'clinic/appointment_form_screen.dart';
 import 'clinic/vaccination_form_screen.dart';
 import 'pharmacy/stock_screen.dart';
-import 'notifications/notifications_screen.dart';
 
 /// Bottom navigation (Accueil, Agenda, Rappels, Stock, Patients); every other page is an app icon on the home tab
-/// or in the Applications page, as on the web app.
+/// or in the Applications page (header), as on the web app.
 class MainShell extends StatefulWidget {
   const MainShell({super.key});
 
@@ -27,7 +25,7 @@ class MainShell extends StatefulWidget {
 class _MainShellState extends State<MainShell> {
   int _currentIndex = 0;
 
-  // null: the tab draws its own header (home hero, stock screen's own Scaffold)
+  // Title line of each tab's header (the stock screen has its own Scaffold)
   static const _titles = [null, 'Agenda', 'Rappels', null, 'Patients'];
 
   late final List<Widget> _screens = [
@@ -42,21 +40,8 @@ class _MainShellState extends State<MainShell> {
   Widget build(BuildContext context) {
     final title = _titles[_currentIndex];
     return Scaffold(
-      appBar: title == null ? null : AppBar(
-        title: Text(title),
-        actions: [
-          IconButton(
-            tooltip: 'Applications',
-            icon: const Icon(Icons.apps_rounded),
-            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ApplicationsScreen())),
-          ),
-          IconButton(
-            icon: const Icon(Icons.notifications_outlined),
-            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const NotificationsScreen())),
-          ),
-          const SizedBox(width: 4),
-        ],
-      ),
+      // Stock draws its own header; the home tab has no title line
+      appBar: _currentIndex == 3 ? null : AppHeader(title: title, showBack: false),
       body: IndexedStack(index: _currentIndex, children: _screens),
       bottomNavigationBar: DecoratedBox(
         decoration: BoxDecoration(
@@ -110,23 +95,10 @@ class _MainShellState extends State<MainShell> {
             onTap: () => open(sheet, const AnimalFormScreen())),
         ListTile(leading: const Icon(Icons.vaccines, color: AppTheme.success), title: const Text('Vaccination'),
             onTap: () => open(sheet, const VaccinationFormScreen())),
-        ListTile(leading: const Icon(Icons.medical_services_outlined, color: AppTheme.primary), title: const Text('Consultations'),
-            onTap: () { Navigator.pop(sheet); Navigator.push(context, MaterialPageRoute(builder: (_) => const EncountersScreen())); }),
+        ListTile(leading: const Icon(Icons.medical_services_outlined, color: AppTheme.primary), title: const Text('Consultation'),
+            onTap: () => open(sheet, const EncounterFormScreen())),
         const SizedBox(height: 8),
       ]),
-    );
-  }
-}
-
-/// Every page as an app icon, one block per feature (the web app's /home)
-class ApplicationsScreen extends StatelessWidget {
-  const ApplicationsScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const AppLogo(size: 30, light: true)),
-      body: ListView(padding: const EdgeInsets.all(16), children: const [AppGroupsGrid()]),
     );
   }
 }

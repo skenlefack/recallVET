@@ -7,6 +7,7 @@ import 'party_form_screen.dart';
 import 'animal_form_screen.dart';
 import 'animal_detail_screen.dart';
 import 'appointment_form_screen.dart';
+import '../../widgets/app_header.dart';
 
 /// Client file: contact details, animals and shortcuts. Pops with true when something changed.
 class PartyDetailScreen extends StatefulWidget {
@@ -47,8 +48,9 @@ class _PartyDetailScreenState extends State<PartyDetailScreen> {
       canPop: false,
       onPopInvokedWithResult: (didPop, _) { if (!didPop) Navigator.pop(context, _changed); },
       child: Scaffold(
-        appBar: AppBar(
-          title: Text(p?['display_name'] ?? 'Client'),
+        appBar: AppHeader(
+          title: p?['display_name'] ?? 'Client',
+          showBack: true,
           actions: [
             if (p != null) IconButton(icon: const Icon(Icons.edit_outlined), tooltip: 'Modifier', onPressed: () => _open(PartyFormScreen(party: p))),
           ],

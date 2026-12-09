@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/api_service.dart';
@@ -7,8 +6,6 @@ import '../../services/refresh_bus.dart';
 import '../../config/theme.dart';
 import '../../config/app_groups.dart';
 import '../../widgets/form_widgets.dart';
-import '../settings/profile_screen.dart';
-import '../notifications/notifications_screen.dart';
 import '../clinic/appointments_screen.dart';
 import '../clinic/animal_detail_screen.dart';
 
@@ -70,11 +67,7 @@ class _HomeScreenState extends State<HomeScreen> {
       child: ListView(
         padding: EdgeInsets.zero,
         children: [
-          // White status bar icons over the green hero (the home tab has no AppBar)
-          AnnotatedRegion<SystemUiOverlayStyle>(
-            value: SystemUiOverlayStyle.light,
-            child: _hero(auth.user, auth.tenants.isNotEmpty ? auth.tenants.first['name'] as String? : null),
-          ),
+          _hero(auth.user),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -98,33 +91,23 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _hero(Map<String, dynamic>? user, String? clinic) {
+  Widget _hero(Map<String, dynamic>? user) {
     final now = DateTime.now();
     final greeting = now.hour < 18 ? 'Bonjour' : 'Bonsoir';
-    final initials = '${user?['first_name']?[0] ?? ''}${user?['last_name']?[0] ?? ''}'.toUpperCase();
     return Container(
-      padding: EdgeInsets.fromLTRB(20, MediaQuery.of(context).padding.top + 16, 20, 20),
-      decoration: const BoxDecoration(
-        gradient: AppTheme.gradient,
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),
-      ),
+      margin: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(gradient: AppTheme.gradient, borderRadius: BorderRadius.circular(24)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(clinic ?? '${_weekdays[now.weekday - 1]} ${now.day} ${_months[now.month - 1]}',
+            // The clinic is in the header: the card shows the date
+            Text('${_weekdays[now.weekday - 1]} ${now.day} ${_months[now.month - 1]}',
                 style: TextStyle(color: Colors.white.withValues(alpha: 0.8), fontSize: 13), maxLines: 1, overflow: TextOverflow.ellipsis),
             const SizedBox(height: 4),
             Text('$greeting ${user?['first_name'] ?? ''}',
                 style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w800)),
           ])),
-          GestureDetector(
-            onTap: _accountMenu,
-            child: CircleAvatar(
-              radius: 21,
-              backgroundColor: Colors.white,
-              child: Text(initials, style: const TextStyle(color: AppTheme.primaryDark, fontWeight: FontWeight.w800, fontSize: 14)),
-            ),
-          ),
         ]),
         const SizedBox(height: 18),
         IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -134,31 +117,6 @@ class _HomeScreenState extends State<HomeScreen> {
           const SizedBox(width: 10),
           _heroStat('$_clients', 'Clients'),
         ])),
-      ]),
-    );
-  }
-
-  void _accountMenu() {
-    void open(BuildContext sheet, Widget screen) {
-      Navigator.pop(sheet);
-      Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
-    }
-
-    showModalBottomSheet(
-      context: context,
-      useSafeArea: true,
-      builder: (sheet) => Column(mainAxisSize: MainAxisSize.min, children: [
-        const SizedBox(height: 8),
-        ListTile(leading: const Icon(Icons.manage_accounts_outlined, color: AppTheme.primary), title: const Text('Mon profil'),
-            onTap: () => open(sheet, const ProfileScreen())),
-        ListTile(leading: const Icon(Icons.notifications_outlined, color: AppTheme.primary), title: const Text('Notifications'),
-            onTap: () => open(sheet, const NotificationsScreen())),
-        ListTile(leading: const Icon(Icons.logout, color: AppTheme.danger), title: const Text('Déconnexion', style: TextStyle(color: AppTheme.danger)),
-            onTap: () {
-              Navigator.pop(sheet);
-              context.read<AuthProvider>().logout();
-            }),
-        const SizedBox(height: 8),
       ]),
     );
   }

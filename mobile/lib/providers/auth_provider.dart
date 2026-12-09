@@ -28,25 +28,21 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Signs in. The login screen shows its own spinner: [loading] is only for the start-up check,
+  /// toggling it here would replace the login screen and lose the error message.
   Future<bool> login(String email, String password) async {
     _error = null;
-    _loading = true;
-    notifyListeners();
-
     final res = await _authService.login(email, password);
 
     if (res['success'] == true) {
       _user = res['user'];
       _tenants = res['tenants'] ?? [];
-      _loading = false;
       notifyListeners();
       PushService().registerDevice();
       return true;
     }
 
-    _error = res['message'] ?? 'Erreur de connexion';
-    _loading = false;
-    notifyListeners();
+    _error = res['message'] ?? 'Connexion impossible. Réessayez.';
     return false;
   }
 

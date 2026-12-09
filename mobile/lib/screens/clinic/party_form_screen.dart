@@ -3,6 +3,7 @@ import '../../services/api_service.dart';
 import '../../services/refresh_bus.dart';
 import '../../widgets/form_widgets.dart';
 import '../../config/theme.dart';
+import '../../widgets/app_header.dart';
 
 const partyTypeLabels = {
   'individual': 'Particulier',
@@ -102,7 +103,7 @@ class _PartyFormScreenState extends State<PartyFormScreen> {
     final individual = _type == 'individual';
     String? requiredText(String? v) => (v == null || v.trim().isEmpty) ? 'Obligatoire' : null;
     return Scaffold(
-      appBar: AppBar(title: Text(_editing ? 'Modifier le client' : 'Nouveau client')),
+      appBar: AppHeader(title: _editing ? 'Modifier le client' : 'Nouveau client'),
       body: Form(
         key: _formKey,
         child: ListView(padding: const EdgeInsets.all(12), children: [

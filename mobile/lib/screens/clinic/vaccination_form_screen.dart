@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../services/api_service.dart';
 import '../../services/refresh_bus.dart';
 import '../../widgets/form_widgets.dart';
+import '../../widgets/app_header.dart';
 
 const vaccinationRouteLabels = {
   'SC': 'Sous-cutanée (SC)',
@@ -94,7 +95,7 @@ class _VaccinationFormScreenState extends State<VaccinationFormScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Nouvelle vaccination')),
+      appBar: const AppHeader(title: 'Nouvelle vaccination'),
       body: Form(
         key: _formKey,
         child: ListView(padding: const EdgeInsets.all(12), children: [
@@ -136,7 +137,7 @@ class _VaccinationFormScreenState extends State<VaccinationFormScreen> {
           ]),
           FormSection(title: 'Rappel', children: [
             DateField(label: 'Prochain rappel', value: _nextDue, firstDate: DateTime.now(), onChanged: (d) => setState(() => _nextDue = d)),
-            Text('Le client sera prévenu automatiquement avant cette date (SMS / WhatsApp selon la configuration).',
+            Text('Le client sera prévenu automatiquement avant cette date (e-mail, puis WhatsApp ou SMS selon la configuration).',
                 style: TextStyle(fontSize: 12, color: Colors.grey[600])),
             TextFormField(controller: _notes, decoration: fieldDecoration('Notes'), maxLines: 2),
           ]),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../services/api_service.dart';
 import '../../config/theme.dart';
+import '../../widgets/app_header.dart';
 
 class StockScreen extends StatefulWidget {
   const StockScreen({super.key});
@@ -34,7 +35,7 @@ class _StockScreenState extends State<StockScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Stock')),
+      appBar: const AppHeader(title: 'Stock'),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : RefreshIndicator(

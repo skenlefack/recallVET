@@ -21,6 +21,7 @@ import '../screens/pharmacy/stock_movements_screen.dart';
 import '../screens/pharmacy/sales_screen.dart';
 import '../screens/settings/profile_screen.dart';
 import '../screens/notifications/notifications_screen.dart';
+import '../widgets/app_header.dart';
 
 /// One page of the app, shown as an app icon
 class AppItem {
@@ -41,7 +42,7 @@ class AppGroup {
 }
 
 /// Tab screens have no Scaffold of their own (the shell gives them one): wrap them when they are opened as a page
-Widget _page(String title, Widget body) => Scaffold(appBar: AppBar(title: Text(title)), body: body);
+Widget _page(String title, Widget body) => Scaffold(appBar: AppHeader(title: title), body: body);
 
 final List<AppGroup> appGroups = [
   AppGroup('Patients', 'Clients et animaux', Icons.pets_rounded, const [Color(0xFF34D399), Color(0xFF059669)], [

@@ -6,6 +6,7 @@ import '../../services/refresh_bus.dart';
 import '../../config/theme.dart';
 import '../../widgets/form_widgets.dart';
 import '../../widgets/api_list_screen.dart';
+import '../../widgets/app_header.dart';
 
 const invoiceStatusLabels = {
   'draft': 'Brouillon', 'sent': 'Émise', 'paid': 'Payée', 'partially_paid': 'Partiellement payée',
@@ -92,7 +93,7 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
       canPop: false,
       onPopInvokedWithResult: (didPop, _) { if (!didPop) Navigator.pop(context, _changed); },
       child: Scaffold(
-        appBar: AppBar(title: Text(inv?['invoice_number'] ?? 'Facture')),
+        appBar: AppHeader(title: inv?['invoice_number'] ?? 'Facture'),
         body: inv == null
             ? Center(child: _error != null ? Text(_error!, style: const TextStyle(color: AppTheme.danger)) : const CircularProgressIndicator())
             : RefreshIndicator(

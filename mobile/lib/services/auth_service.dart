@@ -1,5 +1,23 @@
 import 'api_service.dart';
 
+/// French message for a failed sign-in (the API answers in English, the network layer with exception text)
+String loginErrorMessage(Map<String, dynamic> res) {
+  final raw = '${res['message'] ?? ''}';
+  final m = raw.toLowerCase();
+  if (m.contains('invalid credentials')) return 'E-mail ou mot de passe incorrect.';
+  if (m.contains('locked')) {
+    return 'Compte bloqué pendant 15 minutes après 5 essais incorrects. Réessayez plus tard ou réinitialisez votre mot de passe sur le site.';
+  }
+  if (m.contains('not active')) return 'Ce compte est désactivé. Contactez l\'administrateur de votre clinique.';
+  if (m.contains('too many')) return 'Trop de tentatives de connexion. Patientez quelques minutes avant de réessayer.';
+  if (m.contains('socket') || m.contains('timeout') || m.contains('clientexception') || m.contains('failed host lookup') || m.contains('connection')) {
+    return 'Impossible de joindre le serveur. Vérifiez votre connexion Internet et réessayez.';
+  }
+  final errors = res['errors'];
+  if (errors is List && errors.isNotEmpty) return 'Vérifiez l\'e-mail et le mot de passe saisis.';
+  return 'Connexion impossible. Réessayez dans un instant.';
+}
+
 class AuthService {
   final ApiService _api = ApiService();
 
@@ -31,7 +49,7 @@ class AuthService {
 
     return {
       'success': false,
-      'message': res['message'] ?? 'Identifiants incorrects',
+      'message': loginErrorMessage(res),
     };
   }
 

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../config/theme.dart';
@@ -17,6 +18,8 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
   bool _submitting = false;
+  // Why the last sign-in failed, shown in the card until a field is edited
+  String? _error;
   late AnimationController _animController;
   late Animation<double> _fadeAnim;
   late Animation<Offset> _slideAnim;
@@ -42,30 +45,23 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
   Future<void> _handleLogin() async {
     if (!_formKey.currentState!.validate()) return;
 
-    setState(() => _submitting = true);
+    FocusScope.of(context).unfocus();
+    setState(() { _submitting = true; _error = null; });
     final auth = context.read<AuthProvider>();
     final success = await auth.login(_emailController.text.trim(), _passwordController.text);
-    setState(() => _submitting = false);
-
-    if (!success && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Row(children: [
-            const Icon(Icons.error_outline, color: Colors.white),
-            const SizedBox(width: 8),
-            Expanded(child: Text(auth.error ?? 'Identifiants incorrects')),
-          ]),
-          backgroundColor: AppTheme.danger,
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        ),
-      );
-    }
+    if (!mounted) return;
+    setState(() {
+      _submitting = false;
+      if (!success) _error = auth.error ?? 'Connexion impossible. Réessayez.';
+    });
   }
+
+  void _clearError() { if (_error != null) setState(() => _error = null); }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    // White status bar icons over the green background
+    return AnnotatedRegion<SystemUiOverlayStyle>(value: SystemUiOverlayStyle.light, child: Scaffold(
       body: Stack(
         children: [
           // Background gradient
@@ -156,6 +152,10 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                                     ),
                                     validator: (v) => v == null || v.isEmpty ? 'Mot de passe requis' : null,
                                     onSubmit: (_) => _handleLogin()),
+                                if (_error != null) ...[
+                                  const SizedBox(height: 16),
+                                  _errorBanner(_error!),
+                                ],
                                 const SizedBox(height: 28),
                                 SizedBox(
                                   height: 52,
@@ -194,13 +194,14 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
           ),
         ],
       ),
-    );
+    ));
   }
 
   Widget _buildField(TextEditingController ctrl, String label, IconData icon, TextInputType type,
       {bool obscure = false, Widget? suffixIcon, String? Function(String?)? validator, void Function(String)? onSubmit}) {
     return TextFormField(
       controller: ctrl, keyboardType: type, obscureText: obscure, onFieldSubmitted: onSubmit,
+      onChanged: (_) => _clearError(),
       textInputAction: onSubmit != null ? TextInputAction.done : TextInputAction.next,
       decoration: InputDecoration(
         labelText: label, prefixIcon: Icon(icon, color: AppTheme.primary.withValues(alpha: 0.7)),
@@ -211,6 +212,23 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
       validator: validator,
     );
   }
+
+  Widget _errorBanner(String message) => Semantics(
+    liveRegion: true,
+    child: Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppTheme.danger.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppTheme.danger.withValues(alpha: 0.3)),
+      ),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Icon(Icons.error_outline_rounded, color: AppTheme.danger, size: 20),
+        const SizedBox(width: 10),
+        Expanded(child: Text(message, style: const TextStyle(color: AppTheme.danger, fontSize: 13, fontWeight: FontWeight.w600, height: 1.3))),
+      ]),
+    ),
+  );
 
   Widget _decoCircle(double size, double opacity) => Container(
     width: size, height: size,

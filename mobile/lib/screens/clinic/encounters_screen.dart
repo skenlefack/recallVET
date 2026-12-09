@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../widgets/api_list_screen.dart';
-import '../../config/theme.dart';
+import '../../widgets/form_widgets.dart';
+import 'encounter_form_screen.dart';
 
 class EncountersScreen extends StatelessWidget {
   const EncountersScreen({super.key});
@@ -13,14 +14,19 @@ class EncountersScreen extends StatelessWidget {
       emptyIcon: Icons.medical_services_outlined,
       emptyText: 'Aucune consultation',
       searchable: true,
+      fabLabel: 'Nouvelle consultation',
+      onFabPressed: () => Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => const EncounterFormScreen())),
+      onItemTap: (item) => Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => EncounterFormScreen(encounter: item))),
       itemBuilder: (item) => ItemCard(
         icon: Icons.medical_services_outlined,
-        color: AppTheme.primary,
+        color: encounterStatusColor(item['status']),
         title: item['animal_name'] ?? 'Consultation #${item['id']}',
-        subtitle: '${item['encounter_date'] ?? ''} — ${item['party_name'] ?? ''}',
+        subtitle: [frDate(item['encounter_date']), item['visit_reason'], item['party_name']]
+            .where((s) => s != null && '$s'.trim().isNotEmpty)
+            .join(' — '),
         trailingWidget: StatusBadge(
-          label: item['status'] == 'completed' ? 'Terminée' : 'En cours',
-          color: item['status'] == 'completed' ? AppTheme.success : AppTheme.primary,
+          label: encounterStatusLabels[item['status']] ?? '${item['status'] ?? ''}',
+          color: encounterStatusColor(item['status']),
         ),
       ),
     );

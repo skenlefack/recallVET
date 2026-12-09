@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/api_service.dart';
 import '../config/theme.dart';
+import 'app_header.dart';
 
 /// Generic list screen that fetches data from an API endpoint.
 /// Supports pull-to-refresh, search, empty state, and custom item builder.
@@ -68,18 +69,18 @@ class _ApiListScreenState extends State<ApiListScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.title),
+      appBar: AppHeader(
+        title: widget.title,
         actions: [
           if (_total > 0)
-            Center(child: Padding(
-              padding: const EdgeInsets.only(right: 16),
+            Padding(
+              padding: const EdgeInsets.only(right: 12),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(12)),
-                child: Text('$_total', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                decoration: BoxDecoration(color: AppTheme.accentVeryLight, borderRadius: BorderRadius.circular(12)),
+                child: Text('$_total', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppTheme.primary)),
               ),
-            )),
+            ),
         ],
       ),
       body: Column(children: [

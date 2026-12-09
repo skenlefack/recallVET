@@ -4,6 +4,7 @@ import '../../providers/auth_provider.dart';
 import '../../services/api_service.dart';
 import '../../services/refresh_bus.dart';
 import '../../widgets/form_widgets.dart';
+import '../../widgets/app_header.dart';
 
 const appointmentTypeLabels = {
   'consultation': 'Consultation',
@@ -92,7 +93,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
   Widget build(BuildContext context) {
     final ownerFilter = widget.party != null && widget.animal == null ? '?owner_id=${widget.party!['id']}' : '';
     return Scaffold(
-      appBar: AppBar(title: const Text('Nouveau rendez-vous')),
+      appBar: const AppHeader(title: 'Nouveau rendez-vous'),
       body: Form(
         key: _formKey,
         child: ListView(padding: const EdgeInsets.all(12), children: [
