@@ -62,6 +62,9 @@ class AuthProvider extends ChangeNotifier {
     final res = await _authService.getProfile();
     if (res['success'] == true) {
       _user = res['data'];
+      // The profile has no clinics: the clinic name shown on the home screen comes from /auth/me
+      final me = await _apiService.get('/auth/me');
+      if (me['success'] == true && me['data'] is Map) _tenants = me['data']['tenants'] ?? [];
     } else {
       await _authService.logout();
     }

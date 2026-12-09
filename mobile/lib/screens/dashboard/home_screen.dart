@@ -1,15 +1,25 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/api_service.dart';
+import '../../services/refresh_bus.dart';
 import '../../config/theme.dart';
-import '../clinic/animals_screen.dart';
+import '../../config/app_groups.dart';
+import '../../widgets/form_widgets.dart';
+import '../settings/profile_screen.dart';
+import '../notifications/notifications_screen.dart';
 import '../clinic/appointments_screen.dart';
-import '../clinic/encounters_screen.dart';
-import '../clinic/invoices_screen.dart';
+import '../clinic/animal_detail_screen.dart';
 
+const _weekdays = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
+const _months = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+
+/// Home tab: greeting and day's figures, reminders to send, today's appointments, then every page as an app icon
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  /// Opens a bottom-navigation tab (1 = Agenda, 2 = Rappels)
+  final ValueChanged<int> onOpenTab;
+  const HomeScreen({super.key, required this.onOpenTab});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -17,258 +27,236 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final ApiService _api = ApiService();
-  Map<String, dynamic>? _stats;
-  Map<String, int> _counts = {};
-  List<dynamic> _recentNotifs = [];
+  List<dynamic> _today = [];
+  List<dynamic> _toRemind = [];
+  int _clients = 0;
   bool _loading = true;
 
   @override
   void initState() {
     super.initState();
     _loadAll();
+    RefreshBus.version.addListener(_loadAll);
   }
 
-  Future<void> _loadAll() async {
-    setState(() => _loading = true);
-    final results = await Future.wait([
-      _api.get('/v1/analytics/appointments-stats'),
-      _api.get('/v1/clinic/animals?limit=1'),
-      _api.get('/v1/clinic/parties?limit=1'),
-      _api.get('/v1/clinic/encounters?limit=1'),
-      _api.get('/v1/notifications?limit=5'),
-    ]);
+  @override
+  void dispose() { RefreshBus.version.removeListener(_loadAll); super.dispose(); }
 
+  Future<void> _loadAll() async {
+    final today = isoDate(DateTime.now());
+    final results = await Future.wait([
+      _api.get('/v1/clinic/appointments?limit=50&date=$today&order=asc'),
+      _api.get('/v1/reminders/upcoming?days=7'),
+      _api.get('/v1/clinic/parties?limit=1'),
+    ]);
+    if (!mounted) return;
     setState(() {
-      if (results[0]['success'] == true) _stats = results[0]['data'];
-      _counts = {
-        'animals': results[1]['pagination']?['total'] ?? 0,
-        'clients': results[2]['pagination']?['total'] ?? 0,
-        'encounters': results[3]['pagination']?['total'] ?? 0,
-      };
-      if (results[4]['success'] == true) _recentNotifs = results[4]['data'] ?? [];
+      _today = results[0]['success'] == true ? (results[0]['data'] ?? []) : [];
+      // Due within a week (or overdue) and no reminder sent yet
+      _toRemind = results[1]['success'] == true
+          ? (results[1]['data'] as List? ?? []).where((v) => v['last_reminder_at'] == null).toList()
+          : [];
+      _clients = results[2]['pagination']?['total'] ?? 0;
       _loading = false;
     });
   }
 
-  String _getGreeting() {
-    final h = DateTime.now().hour;
-    if (h < 12) return 'Bonjour';
-    if (h < 18) return "Bon après-midi";
-    return 'Bonsoir';
-  }
-
   @override
   Widget build(BuildContext context) {
-    final user = context.watch<AuthProvider>().user;
-
-    if (_loading) {
-      return const Center(child: CircularProgressIndicator());
-    }
-
+    final auth = context.watch<AuthProvider>();
     return RefreshIndicator(
       onRefresh: _loadAll,
       color: AppTheme.primary,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        padding: EdgeInsets.zero,
         children: [
-          _buildWelcomeCard(user),
-          const SizedBox(height: 20),
-          _buildStatsGrid(),
-          const SizedBox(height: 20),
-          _buildQuickActions(context),
-          const SizedBox(height: 20),
-          _buildAppointmentSummary(),
-          const SizedBox(height: 20),
-          _buildRecentActivity(),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildWelcomeCard(Map<String, dynamic>? user) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft, end: Alignment.bottomRight,
-          colors: [AppTheme.primaryDark, AppTheme.primary, AppTheme.primaryLight],
-        ),
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [BoxShadow(color: AppTheme.primary.withValues(alpha: 0.3), blurRadius: 16, offset: const Offset(0, 6))],
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('${_getGreeting()} ${user?['first_name'] ?? ''} !',
-                  style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white)),
-              const SizedBox(height: 6),
-              Text('Bienvenue sur RecallVET',
-                  style: TextStyle(color: Colors.white.withValues(alpha: 0.8), fontSize: 14)),
-            ]),
+          // White status bar icons over the green hero (the home tab has no AppBar)
+          AnnotatedRegion<SystemUiOverlayStyle>(
+            value: SystemUiOverlayStyle.light,
+            child: _hero(auth.user, auth.tenants.isNotEmpty ? auth.tenants.first['name'] as String? : null),
           ),
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(16)),
-            child: const Icon(Icons.pets, color: Colors.white, size: 32),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildStatsGrid() {
-    final items = [
-      _StatData('Clients', '${_counts['clients'] ?? 0}', Icons.people_alt_outlined, AppTheme.primary),
-      _StatData('Animaux', '${_counts['animals'] ?? 0}', Icons.pets, AppTheme.accent),
-      _StatData('Consultations', '${_counts['encounters'] ?? 0}', Icons.medical_services_outlined, AppTheme.success),
-      _StatData('RDV ce mois', '${(_stats?['scheduled'] ?? 0) + (_stats?['completed'] ?? 0)}', Icons.calendar_month, AppTheme.warning),
-    ];
-
-    return GridView.count(
-      crossAxisCount: 2, shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),
-      crossAxisSpacing: 12, mainAxisSpacing: 12, childAspectRatio: 1.5,
-      children: items.map((s) => Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: Colors.white, borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: s.color.withValues(alpha: 0.15)),
-        ),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(color: s.color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(10)),
-            child: Icon(s.icon, color: s.color, size: 20),
-          ),
-          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(s.value, style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: s.color)),
-            Text(s.label, style: TextStyle(fontSize: 12, color: Colors.grey[600])),
-          ]),
-        ]),
-      )).toList(),
-    );
-  }
-
-  void _open(BuildContext context, Widget screen) {
-    Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
-  }
-
-  Widget _buildQuickActions(BuildContext context) {
-    final actions = [
-      // Creation forms come with the full mobile module (phase 7); open the lists meanwhile
-      _Action('Consultations', Icons.add_circle, AppTheme.primary, () => _open(context, const EncountersScreen())),
-      _Action('RDV', Icons.calendar_today, AppTheme.accent, () => _open(context, const AppointmentsScreen())),
-      _Action('Animaux', Icons.pets, AppTheme.success, () => _open(context, const AnimalsScreen())),
-      _Action('Factures', Icons.receipt_long, AppTheme.warning, () => _open(context, const InvoicesScreen())),
-    ];
-
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      const Text('Actions rapides', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
-      const SizedBox(height: 12),
-      Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: actions.map((a) => InkWell(
-          onTap: a.onTap, borderRadius: BorderRadius.circular(16),
-          child: SizedBox(
-            width: 75,
-            child: Column(children: [
-              Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: a.color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(16),
-                ),
-                child: Icon(a.icon, color: a.color, size: 24),
-              ),
-              const SizedBox(height: 6),
-              Text(a.label, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w500), textAlign: TextAlign.center),
-            ]),
-          ),
-        )).toList(),
-      ),
-    ]);
-  }
-
-  Widget _buildAppointmentSummary() {
-    if (_stats == null) return const SizedBox.shrink();
-
-    final items = [
-      _BarItem('Programmés', _stats!['scheduled'] ?? 0, AppTheme.primary),
-      _BarItem('Terminés', _stats!['completed'] ?? 0, AppTheme.success),
-      _BarItem('Annulés', _stats!['cancelled'] ?? 0, AppTheme.warning),
-      _BarItem('Absents', _stats!['no_show'] ?? 0, AppTheme.danger),
-    ];
-    final total = items.fold<int>(0, (sum, i) => sum + i.value);
-
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: Colors.grey.shade100)),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Text('Rendez-vous du mois', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-        const SizedBox(height: 14),
-        // Horizontal bar
-        if (total > 0)
-          ClipRRect(
-            borderRadius: BorderRadius.circular(6),
-            child: Row(children: items.where((i) => i.value > 0).map((i) => Expanded(
-              flex: i.value,
-              child: Container(height: 10, color: i.color),
-            )).toList()),
-          ),
-        if (total == 0)
-          Container(height: 10, decoration: BoxDecoration(color: Colors.grey[200], borderRadius: BorderRadius.circular(6))),
-        const SizedBox(height: 12),
-        Wrap(spacing: 16, runSpacing: 8, children: items.map((i) => Row(mainAxisSize: MainAxisSize.min, children: [
-          Container(width: 10, height: 10, decoration: BoxDecoration(color: i.color, borderRadius: BorderRadius.circular(3))),
-          const SizedBox(width: 6),
-          Text('${i.label}: ${i.value}', style: TextStyle(fontSize: 12, color: Colors.grey[700])),
-        ])).toList()),
-      ]),
-    );
-  }
-
-  Widget _buildRecentActivity() {
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: Colors.grey.shade100)),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          const Text('Activité récente', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-          Icon(Icons.history, size: 20, color: Colors.grey[400]),
-        ]),
-        const SizedBox(height: 12),
-        if (_recentNotifs.isEmpty)
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 16),
-            child: Center(child: Text('Aucune activité récente', style: TextStyle(color: Colors.grey[500]))),
-          )
-        else
-          ..._recentNotifs.take(4).map((n) => Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: Row(children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: _notifColor(n['type']).withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(_notifIcon(n['type']), size: 16, color: _notifColor(n['type'])),
-              ),
-              const SizedBox(width: 12),
-              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(n['title'] ?? '', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500), maxLines: 1, overflow: TextOverflow.ellipsis),
-                if (n['body'] != null)
-                  Text(n['body'], style: TextStyle(fontSize: 11, color: Colors.grey[500]), maxLines: 1, overflow: TextOverflow.ellipsis),
-              ])),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              if (_loading)
+                const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator()))
+              else ...[
+                _remindersCard(),
+                const SizedBox(height: 20),
+                _sectionTitle('Rendez-vous du jour', 'Agenda', () => widget.onOpenTab(1)),
+                const SizedBox(height: 10),
+                _todayList(),
+              ],
+              const SizedBox(height: 24),
+              _sectionTitle('Applications', null, null),
+              const SizedBox(height: 10),
+              const AppGroupsGrid(),
             ]),
-          )),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _hero(Map<String, dynamic>? user, String? clinic) {
+    final now = DateTime.now();
+    final greeting = now.hour < 18 ? 'Bonjour' : 'Bonsoir';
+    final initials = '${user?['first_name']?[0] ?? ''}${user?['last_name']?[0] ?? ''}'.toUpperCase();
+    return Container(
+      padding: EdgeInsets.fromLTRB(20, MediaQuery.of(context).padding.top + 16, 20, 20),
+      decoration: const BoxDecoration(
+        gradient: AppTheme.gradient,
+        borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(clinic ?? '${_weekdays[now.weekday - 1]} ${now.day} ${_months[now.month - 1]}',
+                style: TextStyle(color: Colors.white.withValues(alpha: 0.8), fontSize: 13), maxLines: 1, overflow: TextOverflow.ellipsis),
+            const SizedBox(height: 4),
+            Text('$greeting ${user?['first_name'] ?? ''}',
+                style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w800)),
+          ])),
+          GestureDetector(
+            onTap: _accountMenu,
+            child: CircleAvatar(
+              radius: 21,
+              backgroundColor: Colors.white,
+              child: Text(initials, style: const TextStyle(color: AppTheme.primaryDark, fontWeight: FontWeight.w800, fontSize: 14)),
+            ),
+          ),
+        ]),
+        const SizedBox(height: 18),
+        IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          _heroStat('${_today.length}', 'Rendez-vous\naujourd\'hui'),
+          const SizedBox(width: 10),
+          _heroStat('${_toRemind.length}', 'Rappels\nà envoyer'),
+          const SizedBox(width: 10),
+          _heroStat('$_clients', 'Clients'),
+        ])),
       ]),
     );
   }
 
-  Color _notifColor(String? type) => switch (type) { 'success' => AppTheme.success, 'warning' => AppTheme.warning, 'error' => AppTheme.danger, _ => AppTheme.primary };
-  IconData _notifIcon(String? type) => switch (type) { 'success' => Icons.check_circle, 'warning' => Icons.warning_amber, 'error' => Icons.error, _ => Icons.info_outline };
-}
+  void _accountMenu() {
+    void open(BuildContext sheet, Widget screen) {
+      Navigator.pop(sheet);
+      Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
+    }
 
-class _StatData { final String label, value; final IconData icon; final Color color; _StatData(this.label, this.value, this.icon, this.color); }
-class _Action { final String label; final IconData icon; final Color color; final VoidCallback onTap; _Action(this.label, this.icon, this.color, this.onTap); }
-class _BarItem { final String label; final int value; final Color color; _BarItem(this.label, this.value, this.color); }
+    showModalBottomSheet(
+      context: context,
+      useSafeArea: true,
+      builder: (sheet) => Column(mainAxisSize: MainAxisSize.min, children: [
+        const SizedBox(height: 8),
+        ListTile(leading: const Icon(Icons.manage_accounts_outlined, color: AppTheme.primary), title: const Text('Mon profil'),
+            onTap: () => open(sheet, const ProfileScreen())),
+        ListTile(leading: const Icon(Icons.notifications_outlined, color: AppTheme.primary), title: const Text('Notifications'),
+            onTap: () => open(sheet, const NotificationsScreen())),
+        ListTile(leading: const Icon(Icons.logout, color: AppTheme.danger), title: const Text('Déconnexion', style: TextStyle(color: AppTheme.danger)),
+            onTap: () {
+              Navigator.pop(sheet);
+              context.read<AuthProvider>().logout();
+            }),
+        const SizedBox(height: 8),
+      ]),
+    );
+  }
+
+  Widget _heroStat(String value, String label) => Expanded(
+        child: Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.15)),
+          ),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(_loading ? '–' : value, style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 2),
+            Text(label, style: TextStyle(color: Colors.white.withValues(alpha: 0.8), fontSize: 11, height: 1.2)),
+          ]),
+        ),
+      );
+
+  Widget _remindersCard() {
+    final count = _toRemind.length;
+    final products = _toRemind.map((v) => '${v['product_name'] ?? ''}').where((s) => s.isNotEmpty).toSet().take(3).join(', ');
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: Colors.grey.shade100)),
+      child: Row(children: [
+        Container(
+          width: 46, height: 46,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(color: AppTheme.accentVeryLight, borderRadius: BorderRadius.circular(14)),
+          child: Text('$count', style: const TextStyle(color: AppTheme.primary, fontSize: 18, fontWeight: FontWeight.w800)),
+        ),
+        const SizedBox(width: 12),
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(count == 0 ? 'Aucun rappel en attente' : 'Rappels à envoyer cette semaine',
+              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+          const SizedBox(height: 2),
+          Text(count == 0 ? 'Les vaccins des 7 prochains jours sont déjà rappelés' : products,
+              style: TextStyle(color: Colors.grey[600], fontSize: 12), maxLines: 1, overflow: TextOverflow.ellipsis),
+        ])),
+        const SizedBox(width: 8),
+        FilledButton(
+          onPressed: () => widget.onOpenTab(2),
+          style: FilledButton.styleFrom(shape: const StadiumBorder()),
+          child: Text(count == 0 ? 'Voir' : 'Envoyer'),
+        ),
+      ]),
+    );
+  }
+
+  Widget _sectionTitle(String title, String? action, VoidCallback? onAction) => Row(children: [
+        Expanded(child: Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800))),
+        if (action != null)
+          TextButton(onPressed: onAction, child: Text(action, style: const TextStyle(fontWeight: FontWeight.w700))),
+      ]);
+
+  Widget _todayList() {
+    if (_today.isEmpty) {
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: Colors.grey.shade100)),
+        child: Text('Aucun rendez-vous aujourd\'hui', textAlign: TextAlign.center, style: TextStyle(color: Colors.grey[500])),
+      );
+    }
+    return Column(children: _today.take(6).map((a) {
+      final time = '${a['start_time'] ?? ''}';
+      final color = appointmentStatusColor(a['status']);
+      return GestureDetector(
+        onTap: a['animal_id'] == null
+            ? null
+            : () => Navigator.push(context, MaterialPageRoute(builder: (_) => AnimalDetailScreen(animalId: a['animal_id']))),
+        child: Container(
+          margin: const EdgeInsets.only(bottom: 8),
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: Colors.grey.shade100)),
+          child: Row(children: [
+            SizedBox(
+              width: 52,
+              child: Text(time.length >= 5 ? time.substring(0, 5) : '--:--',
+                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+            ),
+            Container(width: 1, height: 34, color: Colors.grey.shade200, margin: const EdgeInsets.only(right: 12)),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(a['animal_name'] ?? 'RDV #${a['id']}', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                  maxLines: 1, overflow: TextOverflow.ellipsis),
+              Text([a['owner_name'], a['reason']].where((s) => s != null && '$s'.trim().isNotEmpty).join(' · '),
+                  style: TextStyle(color: Colors.grey[600], fontSize: 12), maxLines: 1, overflow: TextOverflow.ellipsis),
+            ])),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(20)),
+              child: Text(appointmentStatusLabel(a['status']), style: TextStyle(fontSize: 11, color: color, fontWeight: FontWeight.w700)),
+            ),
+          ]),
+        ),
+      );
+    }).toList());
+  }
+}

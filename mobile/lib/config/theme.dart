@@ -1,40 +1,52 @@
 import 'package:flutter/material.dart';
 
 class AppTheme {
-  // Bleu dauphin palette
-  static const Color primary = Color(0xFF0077B6);
-  static const Color primaryDark = Color(0xFF023E8A);
-  static const Color primaryLight = Color(0xFF00B4D8);
-  static const Color accent = Color(0xFF48CAE4);
-  static const Color accentLight = Color(0xFF90E0EF);
-  static const Color accentVeryLight = Color(0xFFCAF0F8);
-  static const Color bgLight = Color(0xFFF0F7FF);
-  static const Color success = Color(0xFF2DC653);
-  static const Color warning = Color(0xFFFFB703);
-  static const Color danger = Color(0xFFE63946);
+  // RecallVET green, same palette as the web app (--rv-primary / --rv-primary-dark / --rv-accent)
+  static const Color primary = Color(0xFF1A8B3F);
+  static const Color primaryDark = Color(0xFF0D4F2B);
+  static const Color primaryLight = Color(0xFF2DB85A);
+  static const Color accent = Color(0xFF97D700);
+  static const Color accentLight = Color(0xFFD9F2C4);
+  static const Color accentVeryLight = Color(0xFFEAF6EE);
+  static const Color bgLight = Color(0xFFF4F7F5);
+  static const Color success = Color(0xFF16A34A);
+  static const Color warning = Color(0xFFD97706);
+  static const Color danger = Color(0xFFDC2626);
+
+  static const LinearGradient gradient = LinearGradient(
+    begin: Alignment.topLeft, end: Alignment.bottomRight,
+    colors: [primary, primaryDark],
+  );
 
   static ThemeData get lightTheme => ThemeData(
     useMaterial3: true,
     colorScheme: ColorScheme.fromSeed(
       seedColor: primary,
       primary: primary,
-      secondary: accent,
+      secondary: primaryLight,
       surface: Colors.white,
       brightness: Brightness.light,
     ),
     scaffoldBackgroundColor: bgLight,
     appBarTheme: const AppBarTheme(
-      backgroundColor: primary,
+      backgroundColor: primaryDark,
       foregroundColor: Colors.white,
       elevation: 0,
       centerTitle: false,
     ),
-    bottomNavigationBarTheme: const BottomNavigationBarThemeData(
-      selectedItemColor: primary,
-      unselectedItemColor: Color(0xFF94A3B8),
-      type: BottomNavigationBarType.fixed,
-      showUnselectedLabels: true,
-      elevation: 12,
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: Colors.white,
+      indicatorColor: accentVeryLight,
+      elevation: 0,
+      height: 66,
+      iconTheme: WidgetStateProperty.resolveWith((s) => IconThemeData(
+        color: s.contains(WidgetState.selected) ? primary : const Color(0xFF94A3B8),
+      )),
+      labelTextStyle: WidgetStateProperty.resolveWith((s) => TextStyle(
+        fontSize: 11,
+        fontWeight: s.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
+        color: s.contains(WidgetState.selected) ? primary : const Color(0xFF64748B),
+      )),
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(

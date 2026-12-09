@@ -1,7 +1,7 @@
 name: recallvet_mobile
 description: "RecallVET - Application mobile de gestion vétérinaire"
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.1.0+2
 
 environment:
   sdk: ^3.10.1
@@ -53,8 +53,9 @@ flutter_launcher_icons:
   android: true
   ios: true
   image_path: "assets/images/app_icon.png"
-  adaptive_icon_background: "#0077B6"
-  adaptive_icon_foreground: "assets/images/app_icon.png"
+  adaptive_icon_background: "#1A8B3F"
+  adaptive_icon_foreground: "assets/images/app_icon_foreground.png"
+  remove_alpha_ios: true
 
 flutter:
   uses-material-design: true

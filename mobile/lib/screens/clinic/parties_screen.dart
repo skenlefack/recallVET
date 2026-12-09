@@ -29,7 +29,12 @@ class PartiesScreen extends StatelessWidget {
         color: AppTheme.primary,
         title: item['display_name'] ?? 'Client #${item['id']}',
         subtitle: item['phone_primary'] ?? item['email'] ?? '',
-        trailing: partyTypeLabels[item['party_type']] ?? '',
+        // Flags the clients e-mail reminders cannot reach (no address, or address bounced)
+        trailingWidget: '${item['email'] ?? ''}'.trim().isEmpty
+            ? const Tooltip(message: "Pas d'e-mail : pas de rappel par e-mail", child: Icon(Icons.warning_amber_rounded, color: AppTheme.warning, size: 20))
+            : item['email_bounced_at'] != null
+                ? const Tooltip(message: 'Adresse invalide : les e-mails ne sont pas distribués', child: Icon(Icons.cancel_outlined, color: AppTheme.danger, size: 20))
+                : Text(partyTypeLabels[item['party_type']] ?? '', style: TextStyle(color: Colors.grey[400], fontSize: 11)),
       ),
     );
   }

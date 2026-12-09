@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../config/theme.dart';
+import '../../widgets/app_logo.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -73,7 +74,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [Color(0xFF023E8A), Color(0xFF0077B6), Color(0xFF00B4D8)],
+                colors: [AppTheme.primaryDark, AppTheme.primary, AppTheme.primaryLight],
               ),
             ),
           ),
@@ -110,20 +111,18 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                       children: [
                         // Logo
                         Container(
-                          width: 85, height: 85,
                           decoration: BoxDecoration(
-                            color: Colors.white,
                             borderRadius: BorderRadius.circular(22),
                             boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.2), blurRadius: 24, offset: const Offset(0, 8))],
                           ),
-                          child: const Icon(Icons.pets, color: AppTheme.primary, size: 42),
+                          child: const AppLogo(size: 85, compact: true),
                         ),
                         const SizedBox(height: 18),
                         RichText(text: TextSpan(
                           style: const TextStyle(fontSize: 30, fontWeight: FontWeight.bold, letterSpacing: 1),
                           children: [
                             const TextSpan(text: 'Recall', style: TextStyle(color: Colors.white)),
-                            TextSpan(text: 'VET', style: TextStyle(color: AppTheme.accentLight)),
+                            TextSpan(text: 'VET', style: TextStyle(color: AppTheme.accent)),
                           ],
                         )),
                         const SizedBox(height: 6),

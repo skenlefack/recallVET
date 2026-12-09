@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../services/api_service.dart';
 import '../../services/refresh_bus.dart';
 import '../../widgets/form_widgets.dart';
+import '../../config/theme.dart';
 
 const partyTypeLabels = {
   'individual': 'Particulier',
@@ -24,9 +25,12 @@ class _PartyFormScreenState extends State<PartyFormScreen> {
   final _formKey = GlobalKey<FormState>();
   late String _type;
   late final TextEditingController _first, _last, _name, _phone, _whatsapp, _email, _city, _notes;
-  String _channel = 'sms';
+  // E-mail is the main reminder channel (WhatsApp, then SMS, take over when it fails)
+  String _channel = 'email';
   bool _consent = true;
   bool _busy = false;
+  // Address as loaded: the "not delivered" notice disappears as soon as it is edited
+  String? _savedEmail;
 
   bool get _editing => widget.party != null;
 
@@ -45,6 +49,8 @@ class _PartyFormScreenState extends State<PartyFormScreen> {
     _city = TextEditingController(text: v('city'));
     _notes = TextEditingController(text: v('notes'));
     if (['sms', 'whatsapp', 'email', 'phone'].contains(p['preferred_channel'])) _channel = p['preferred_channel'];
+    _savedEmail = p['email'] as String?;
+    _email.addListener(() => setState(() {}));
     if (p['data_processing_consent'] != null) _consent = p['data_processing_consent'] == 1 || p['data_processing_consent'] == true;
   }
 
@@ -115,23 +121,36 @@ class _PartyFormScreenState extends State<PartyFormScreen> {
               TextFormField(controller: _name, decoration: fieldDecoration('Raison sociale', required: true), validator: requiredText),
           ]),
           FormSection(title: 'Contact', children: [
-            TextFormField(controller: _phone, decoration: fieldDecoration('Téléphone', icon: Icons.phone), keyboardType: TextInputType.phone),
-            TextFormField(controller: _whatsapp, decoration: fieldDecoration('WhatsApp', icon: Icons.chat), keyboardType: TextInputType.phone),
+            // E-mail first: it is the main reminder channel
             TextFormField(
               controller: _email, decoration: fieldDecoration('E-mail', icon: Icons.email_outlined), keyboardType: TextInputType.emailAddress,
               validator: (v) => v != null && v.trim().isNotEmpty && !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(v.trim()) ? 'E-mail invalide' : null,
             ),
+            if (_email.text.trim().isEmpty)
+              const _Notice(
+                color: AppTheme.warning, icon: Icons.warning_amber_rounded,
+                text: 'Sans e-mail, ce client ne recevra pas les rappels par e-mail, le canal principal : '
+                    'il ne les recevra que par WhatsApp ou SMS, si ces canaux sont actifs.',
+              )
+            else if (widget.party?['email_bounced_at'] != null && _email.text.trim() == (_savedEmail ?? '').trim())
+              _Notice(
+                color: AppTheme.danger, icon: Icons.cancel_outlined,
+                text: 'Les e-mails envoyés à cette adresse ne sont pas distribués (depuis le ${frDate(widget.party!['email_bounced_at'])} : '
+                    "${widget.party!['email_bounce_reason'] ?? '-'}). Corrigez l'adresse : les rappels ne l'utilisent plus d'ici là.",
+              ),
+            TextFormField(controller: _phone, decoration: fieldDecoration('Téléphone', icon: Icons.phone), keyboardType: TextInputType.phone),
+            TextFormField(controller: _whatsapp, decoration: fieldDecoration('WhatsApp', icon: Icons.chat), keyboardType: TextInputType.phone),
             TextFormField(controller: _city, decoration: fieldDecoration('Ville', icon: Icons.location_city)),
             DropdownButtonFormField<String>(
               value: _channel,
               decoration: fieldDecoration('Canal des rappels'),
               items: const [
-                DropdownMenuItem(value: 'sms', child: Text('SMS')),
-                DropdownMenuItem(value: 'whatsapp', child: Text('WhatsApp')),
                 DropdownMenuItem(value: 'email', child: Text('E-mail')),
+                DropdownMenuItem(value: 'whatsapp', child: Text('WhatsApp')),
+                DropdownMenuItem(value: 'sms', child: Text('SMS')),
                 DropdownMenuItem(value: 'phone', child: Text('Appel')),
               ],
-              onChanged: (v) => setState(() => _channel = v ?? 'sms'),
+              onChanged: (v) => setState(() => _channel = v ?? 'email'),
             ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
@@ -149,4 +168,23 @@ class _PartyFormScreenState extends State<PartyFormScreen> {
       ),
     );
   }
+}
+
+class _Notice extends StatelessWidget {
+  final Color color;
+  final IconData icon;
+  final String text;
+  const _Notice({required this.color, required this.icon, required this.text});
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(color: color.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: color.withValues(alpha: 0.25))),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Icon(icon, size: 18, color: color),
+          const SizedBox(width: 8),
+          Expanded(child: Text(text, style: TextStyle(fontSize: 12, color: color))),
+        ]),
+      );
 }
