@@ -22,6 +22,14 @@ const errorHandler = (err, req, res, _next) => {
     });
   }
 
+  // Row still referenced by another table (MySQL 1451)
+  if (err.code === 'ER_ROW_IS_REFERENCED_2' || err.code === 'ER_ROW_IS_REFERENCED') {
+    return res.status(409).json({
+      success: false,
+      message: 'This record is used by other records and cannot be deleted. Deactivate it instead.'
+    });
+  }
+
   // JWT errors
   if (err.name === 'JsonWebTokenError' || err.name === 'TokenExpiredError') {
     return res.status(401).json({

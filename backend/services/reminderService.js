@@ -276,7 +276,7 @@ async function runVaccinationReminders() {
               t.name AS clinic_name, t.default_language,
               (SELECT s.phone FROM rv_structure s WHERE s.tenant_id = t.id AND s.phone IS NOT NULL LIMIT 1) AS clinic_phone
        FROM rv_vaccination_event v
-       JOIN rv_animal a ON a.id = v.animal_id AND a.is_alive = 1
+       JOIN rv_animal a ON a.id = v.animal_id AND a.is_alive = 1 AND a.archived_at IS NULL
        JOIN rv_party p ON p.id = a.owner_party_id AND p.status = 'active'
        JOIN rv_tenant t ON t.id = v.tenant_id
        WHERE v.next_due_date = CURDATE() + INTERVAL ? DAY

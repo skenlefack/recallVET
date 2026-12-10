@@ -16,6 +16,7 @@ const AnimalList = () => {
     const [loading, setLoading] = useState(true);
     const [search, setSearch] = useState('');
     const [species, setSpecies] = useState('');
+    const [archived, setArchived] = useState(false);
     const [speciesList, setSpeciesList] = useState([]);
     const [currentPage, setCurrentPage] = useState(1);
     const [itemsPerPage, setItemsPerPage] = useState(10);
@@ -28,7 +29,7 @@ const AnimalList = () => {
 
     useEffect(() => {
         fetchAnimals();
-    }, [search, species, currentPage, itemsPerPage]); // eslint-disable-line react-hooks/exhaustive-deps
+    }, [search, species, archived, currentPage, itemsPerPage]); // eslint-disable-line react-hooks/exhaustive-deps
 
     const fetchSpecies = async () => {
         const res = await api.get('/v1/clinic/ref/species', token);
@@ -39,7 +40,8 @@ const AnimalList = () => {
         setLoading(true);
         let endpoint = `/v1/clinic/animals?page=${currentPage}&limit=${itemsPerPage}`;
         if (search) endpoint += `&search=${encodeURIComponent(search)}`;
-        if (species) endpoint += `&species=${species}`;
+        if (species) endpoint += `&species_id=${species}`;
+        if (archived) endpoint += '&archived=true';
         const res = await api.get(endpoint, token);
         if (res.success) {
             setAnimals(res.data || []);
@@ -84,8 +86,15 @@ const AnimalList = () => {
                     <div className="col-md-3">
                         <select className="form-select" value={species} onChange={e => { setSpecies(e.target.value); setCurrentPage(1); }}>
                             <option value="">{t('clinic.animalList.allSpecies')}</option>
-                            {speciesList.map(s => <option key={s.id || s.code} value={s.code || s.id}>{s.name || s.name_fr}</option>)}
+                            {speciesList.map(s => <option key={s.id} value={s.id}>{s.name || s.name_fr}</option>)}
                         </select>
+                    </div>
+                    <div className="col-md-3 d-flex align-items-center">
+                        <div className="form-check form-switch">
+                            <input className="form-check-input" type="checkbox" id="showArchived" checked={archived}
+                                onChange={e => { setArchived(e.target.checked); setCurrentPage(1); }} />
+                            <label className="form-check-label" htmlFor="showArchived">{t('ui.records.showArchived')}</label>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -122,7 +131,7 @@ const AnimalList = () => {
                                     {animals.map(a => (
                                         <tr key={a.id}>
                                             <td><code>{a.animal_code}</code></td>
-                                            <td><strong>{a.name}</strong></td>
+                                            <td><strong>{a.name}</strong>{a.archived_at && <span className="badge bg-secondary ms-2">{t('ui.records.archived')}</span>}</td>
                                             <td>{a.species_name || a.species || '-'}</td>
                                             <td>{a.breed_name || a.breed || '-'}</td>
                                             <td>{a.sex ? t(`enums.animalSex.${a.sex}`, { defaultValue: a.sex }) : '-'}</td>

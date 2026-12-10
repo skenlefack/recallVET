@@ -57,7 +57,7 @@ const { checkPlanLimit } = require('../../../middleware/planLimits');
  */
 router.get('/', asyncHandler(async (req, res) => {
   const tenantId = req.tenant.id;
-  const { search, species_id, owner_id, alive, page = 1, limit: rawLimit = 25 } = req.query;
+  const { search, species_id, owner_id, alive, archived, page = 1, limit: rawLimit = 25 } = req.query;
   const limit = Math.min(parseInt(rawLimit) || 25, 100);
   const offset = (page - 1) * limit;
 
@@ -72,6 +72,8 @@ router.get('/', asyncHandler(async (req, res) => {
   if (species_id) { where += ' AND a.species_id = ?'; params.push(species_id); }
   if (owner_id) { where += ' AND a.owner_party_id = ?'; params.push(owner_id); }
   if (alive !== undefined) { where += ' AND a.is_alive = ?'; params.push(alive === 'true' ? 1 : 0); }
+  // Archived animals only on request (archived=true lists them alone)
+  where += archived === 'true' ? ' AND a.archived_at IS NOT NULL' : ' AND a.archived_at IS NULL';
 
   const [[{ total }]] = await db.query(
     `SELECT COUNT(*) as total FROM rv_animal a LEFT JOIN rv_party p ON a.owner_party_id = p.id ${where}`, params
@@ -324,6 +326,26 @@ router.put('/:id', can('frontDesk'), updateAnimal, validate, asyncHandler(async 
   } finally {
     conn.release();
   }
+}));
+
+// DELETE /api/v1/clinic/animals/:id — archive: the history stays, the animal leaves the lists and the reminders
+router.delete('/:id', can('deleteRecords'), asyncHandler(async (req, res) => {
+  const [result] = await db.query(
+    'UPDATE rv_animal SET archived_at = NOW() WHERE id = ? AND tenant_id = ? AND archived_at IS NULL',
+    [req.params.id, req.tenant.id]);
+  if (!result.affectedRows) return res.status(404).json({ success: false, message: 'Animal not found' });
+  await logAudit(req.tenant.id, req.user.id, 'animal', req.params.id, 'archive', null, null, req.ip);
+  res.json({ success: true, message: 'Animal archived' });
+}));
+
+// POST /api/v1/clinic/animals/:id/restore
+router.post('/:id/restore', can('deleteRecords'), asyncHandler(async (req, res) => {
+  const [result] = await db.query(
+    'UPDATE rv_animal SET archived_at = NULL WHERE id = ? AND tenant_id = ? AND archived_at IS NOT NULL',
+    [req.params.id, req.tenant.id]);
+  if (!result.affectedRows) return res.status(404).json({ success: false, message: 'Animal not found' });
+  await logAudit(req.tenant.id, req.user.id, 'animal', req.params.id, 'restore', null, null, req.ip);
+  res.json({ success: true, message: 'Animal restored' });
 }));
 
 module.exports = router;

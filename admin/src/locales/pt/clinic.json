@@ -234,7 +234,10 @@
     },
     "adverseEvent": "Evento adverso",
     "adverseObserved": "Evento adverso observado",
-    "adverseDescription": "Descrição do evento adverso"
+    "adverseDescription": "Descrição do evento adverso",
+    "doseNumber": "N.º da dose",
+    "doseNumberHelp": "1 = primovacinação, 2 = primeiro reforço…",
+    "expiryDate": "Validade do lote"
   },
   "reminderList": {
     "title": "Lembretes aos clientes",

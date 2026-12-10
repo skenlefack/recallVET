@@ -234,7 +234,10 @@
     },
     "adverseEvent": "Athari mbaya",
     "adverseObserved": "Athari mbaya imeonekana",
-    "adverseDescription": "Maelezo ya athari mbaya"
+    "adverseDescription": "Maelezo ya athari mbaya",
+    "doseNumber": "Namba ya dozi",
+    "doseNumberHelp": "1 = dozi ya kwanza, 2 = nyongeza ya kwanza…",
+    "expiryDate": "Tarehe ya kuisha kwa bechi"
   },
   "reminderList": {
     "title": "Vikumbusho kwa wateja",

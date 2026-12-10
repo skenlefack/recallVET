@@ -95,7 +95,7 @@ const FarmList = () => {
                                     {farms.map(f => (
                                         <tr key={f.id}>
                                             <td><code>{f.farm_code}</code></td>
-                                            <td><strong>{f.name}</strong></td>
+                                            <td><strong>{f.name}</strong>{f.is_active === 0 && <span className="badge bg-secondary ms-2">{t('ui.records.inactive')}</span>}</td>
                                             <td>{f.farm_type ? (FARM_TYPES.includes(f.farm_type) ? t(`enums.farmType.${f.farm_type}`) : f.farm_type) : '-'}</td>
                                             <td>{f.owner_name || '-'}</td>
                                             <td>{f.region || '-'}</td>

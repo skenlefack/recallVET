@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, getToken } from '../../services/api';
 import { useTranslation } from 'react-i18next';
+import { ActiveToggle } from '../../components/RecordAction';
 import LocationPicker from '../../components/map/LocationPicker';
 
 // FARM_TYPE enum (backend/validators/enums.js), labels in enums.farmType
@@ -13,6 +14,7 @@ const FarmForm = () => {
     const navigate = useNavigate();
     const token = getToken();
     const isEdit = !!id;
+    const [active, setActive] = useState(true);
     const searchTimeout = useRef(null);
 
     const [form, setForm] = useState({
@@ -36,6 +38,7 @@ const FarmForm = () => {
         const res = await api.get(`/v1/farm/farms/${id}`, token);
         if (res.success && res.data) {
             const d = res.data;
+            setActive(d.is_active === undefined || !!Number(d.is_active));
             setForm({
                 owner_id: d.owner_party_id || d.owner_id || '', name: d.name || '', farm_type: d.farm_type || '',
                 total_area_ha: d.total_area_ha || '', address: d.address_line || '',
@@ -113,9 +116,13 @@ const FarmForm = () => {
             </div>
             <div className="page-title-bar">
                 <h4><i className="fas fa-tractor me-2" />{isEdit ? t('farm.farmForm.editTitle') : t('farm.farmForm.newTitle')}</h4>
-                <Link to="/farm/farms" className="btn btn-outline-secondary btn-sm">
-                    <i className="fas fa-arrow-left me-1" />{t('common.backToList')}
-                </Link>
+                <div className="d-flex gap-2">
+                    {isEdit && <ActiveToggle endpoint={`/v1/farm/farms/${id}`} perm="farmWork" name={form.name}
+                        active={active} onChange={setActive} />}
+                    <Link to="/farm/farms" className="btn btn-outline-secondary btn-sm">
+                        <i className="fas fa-arrow-left me-1" />{t('common.backToList')}
+                    </Link>
+                </div>
             </div>
 
             <form onSubmit={handleSubmit}>

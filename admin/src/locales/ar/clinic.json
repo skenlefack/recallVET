@@ -234,7 +234,10 @@
     },
     "adverseEvent": "الأثر الجانبي",
     "adverseObserved": "تمت ملاحظة أثر جانبي",
-    "adverseDescription": "وصف الأثر الجانبي"
+    "adverseDescription": "وصف الأثر الجانبي",
+    "doseNumber": "رقم الجرعة",
+    "doseNumberHelp": "1 = الجرعة الأولى، 2 = أول جرعة معززة…",
+    "expiryDate": "تاريخ انتهاء صلاحية الدفعة"
   },
   "reminderList": {
     "title": "تذكيرات العملاء",

@@ -268,5 +268,35 @@
     "inboundHint": "Campos del mensaje recibido en la URL de recepción. Dejar vacío para los nombres habituales (from / text).",
     "sender": "Número del remitente",
     "text": "Texto"
+  },
+  "records": {
+    "archive": "Archivar",
+    "restore": "Restaurar",
+    "delete": "Eliminar",
+    "deactivate": "Desactivar",
+    "reactivate": "Reactivar",
+    "archived": "Archivado",
+    "inactive": "Inactivo",
+    "showArchived": "Animales archivados",
+    "archivedBanner": "Este animal está archivado: ya no aparece en las listas ni recibe recordatorios.",
+    "archiveAnimal": {
+      "title": "¿Archivar este animal?",
+      "message": "{{name}} saldrá de las listas y no recibirá más recordatorios. Su historial médico se conserva y podrá restaurarlo."
+    },
+    "deleteEncounter": {
+      "title": "¿Eliminar esta consulta?",
+      "message": "La consulta se eliminará definitivamente. Solo se puede eliminar una consulta en borrador o en curso."
+    },
+    "deleteVaccination": {
+      "title": "¿Eliminar esta vacunación?",
+      "message": "La vacunación y sus recordatorios se eliminarán definitivamente."
+    },
+    "deactivateTitle": "¿Desactivar {{name}}?",
+    "deactivateMessage": "{{name}} ya no se propondrá en las opciones. El historial se conserva y podrá reactivarlo.",
+    "voidPrescription": {
+      "label": "Anular",
+      "title": "¿Anular esta receta?",
+      "message": "La receta ya no podrá dispensarse. Esta acción es definitiva."
+    }
   }
 }

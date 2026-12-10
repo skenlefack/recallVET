@@ -116,7 +116,7 @@ const HerdList = () => {
                                 <tbody>
                                     {herds.map(h => (
                                         <tr key={h.id}>
-                                            <td><strong>{h.name}</strong></td>
+                                            <td><strong>{h.name}</strong>{h.is_active === 0 && <span className="badge bg-secondary ms-2">{t('ui.records.inactive')}</span>}</td>
                                             <td>{h.farm_name || '-'}</td>
                                             <td>{h.species_name || h.species || '-'}</td>
                                             <td>{h.breed_name || h.breed || '-'}</td>

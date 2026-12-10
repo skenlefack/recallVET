@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { api, getToken } from '../../services/api';
 import { useTranslation } from 'react-i18next';
+import { ActiveToggle } from '../../components/RecordAction';
 
 // HERD_PURPOSE enum (backend/validators/enums.js), labels in enums.herdPurpose
 const PURPOSES = ['dairy', 'fattening', 'breeding', 'layer', 'mixed', 'other'];
@@ -14,6 +15,7 @@ const HerdForm = () => {
     const navigate = useNavigate();
     const token = getToken();
     const isEdit = !!id;
+    const [active, setActive] = useState(true);
 
     const [form, setForm] = useState({
         farm_id: searchParams.get('farm_id') || '', name: '', species_id: '', breed_id: '',
@@ -57,6 +59,7 @@ const HerdForm = () => {
         const res = await api.get(`/v1/farm/herds/${id}`, token);
         if (res.success && res.data) {
             const d = res.data;
+            setActive(d.is_active === undefined || !!Number(d.is_active));
             setForm({
                 farm_id: d.farm_id || '', name: d.name || '', species_id: d.species_id || '',
                 breed_id: d.breed_id || '', purpose: d.purpose || '', head_count: d.head_count ?? '',
@@ -107,9 +110,13 @@ const HerdForm = () => {
             </div>
             <div className="page-title-bar">
                 <h4><i className="fas fa-horse me-2" />{isEdit ? t('farm.herdForm.editTitle') : t('farm.herdForm.newTitle')}</h4>
-                <Link to="/farm/herds" className="btn btn-outline-secondary btn-sm">
-                    <i className="fas fa-arrow-left me-1" />{t('common.backToList')}
-                </Link>
+                <div className="d-flex gap-2">
+                    {isEdit && <ActiveToggle endpoint={`/v1/farm/herds/${id}`} perm="farmWork" name={form.name}
+                        active={active} onChange={setActive} />}
+                    <Link to="/farm/herds" className="btn btn-outline-secondary btn-sm">
+                        <i className="fas fa-arrow-left me-1" />{t('common.backToList')}
+                    </Link>
+                </div>
             </div>
 
             <form onSubmit={handleSubmit}>

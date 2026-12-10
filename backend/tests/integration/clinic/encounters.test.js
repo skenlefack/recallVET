@@ -183,3 +183,37 @@ describe('POST /api/v1/clinic/encounters/:id/sign', () => {
     expect(res.body.message).toBe('Signed');
   });
 });
+
+describe('DELETE /api/v1/clinic/encounters/:id', () => {
+  it('should delete a draft encounter', async () => {
+    mockAuthChain();
+    db.query.mockResolvedValueOnce([[{ status: 'draft' }]]);
+    db.query.mockResolvedValueOnce([{ affectedRows: 1 }]);
+
+    const res = await request(app).delete('/api/v1/clinic/encounters/1').set('Authorization', 'Bearer ' + token);
+
+    expect(res.status).toBe(200);
+    expect(db.query.mock.calls[4][0]).toContain('DELETE FROM rv_encounter');
+  });
+
+  it('should refuse to delete a signed encounter', async () => {
+    mockAuthChain();
+    db.query.mockResolvedValueOnce([[{ status: 'signed' }]]);
+
+    const res = await request(app).delete('/api/v1/clinic/encounters/1').set('Authorization', 'Bearer ' + token);
+
+    expect(res.status).toBe(409);
+    expect(db.query).toHaveBeenCalledTimes(4);
+  });
+
+  it('should explain when linked records prevent the deletion', async () => {
+    mockAuthChain();
+    db.query.mockResolvedValueOnce([[{ status: 'in_progress' }]]);
+    db.query.mockRejectedValueOnce(Object.assign(new Error('fk'), { code: 'ER_ROW_IS_REFERENCED_2' }));
+
+    const res = await request(app).delete('/api/v1/clinic/encounters/1').set('Authorization', 'Bearer ' + token);
+
+    expect(res.status).toBe(409);
+    expect(res.body.message).toMatch(/used by other records/);
+  });
+});

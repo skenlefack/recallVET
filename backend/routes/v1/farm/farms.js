@@ -99,4 +99,12 @@ router.put('/:id', can('farmWork'), updateFarm, validate, asyncHandler(async (re
   res.json({ success: true, message: 'Updated' });
 }));
 
+// DELETE /:id — deactivate (kept for the history; PUT is_active = true reactivates it)
+router.delete('/:id', can('farmWork'), asyncHandler(async (req, res) => {
+  const [result] = await db.query('UPDATE rv_farm SET is_active = 0 WHERE id = ? AND tenant_id = ?', [req.params.id, req.tenant.id]);
+  if (!result.affectedRows) return res.status(404).json({ success: false, message: 'Not found' });
+  await logAudit(req.tenant.id, req.user.id, 'farm', req.params.id, 'deactivate', null, null, req.ip);
+  res.json({ success: true, message: 'Deactivated' });
+}));
+
 module.exports = router;

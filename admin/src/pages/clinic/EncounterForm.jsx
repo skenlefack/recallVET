@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { api, getToken } from '../../services/api';
 import AttachmentPanel from '../../components/AttachmentPanel';
+import RecordAction from '../../components/RecordAction';
 import { useTranslation } from 'react-i18next';
 
 const EncounterForm = () => {
@@ -45,6 +46,8 @@ const EncounterForm = () => {
     }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
 
     const isSigned = form.status === 'signed';
+    // Status as saved: only a draft or ongoing consultation can be deleted
+    const [savedStatus, setSavedStatus] = useState(null);
 
     const loadAppointment = async (aptId) => {
         const res = await api.get(`/v1/clinic/appointments/${aptId}`, token);
@@ -63,6 +66,7 @@ const EncounterForm = () => {
         const res = await api.get(`/v1/clinic/encounters/${id}`, token);
         if (res.success && res.data) {
             const d = res.data;
+            setSavedStatus(d.status);
             setForm({
                 animal_id: d.animal_id || '', party_id: d.party_id || '', appointment_id: d.appointment_id || '',
                 encounter_date: d.encounter_date ? d.encounter_date.substring(0, 10) : '',
@@ -233,9 +237,16 @@ const EncounterForm = () => {
             </div>
             <div className="page-title-bar">
                 <h4><i className="fas fa-notes-medical me-2" />{isEdit ? t('clinic.encounterForm.editTitle') : t('clinic.encounterForm.newTitle')}</h4>
-                <Link to="/clinic/encounters" className="btn btn-outline-secondary btn-sm">
-                    <i className="fas fa-arrow-left me-1" />{t('common.backToList')}
-                </Link>
+                <div className="d-flex gap-2">
+                    {isEdit && ['draft', 'in_progress'].includes(savedStatus) && (
+                        <RecordAction endpoint={`/v1/clinic/encounters/${id}`} label={t('ui.records.delete')}
+                            title={t('ui.records.deleteEncounter.title')} message={t('ui.records.deleteEncounter.message')}
+                            onDone={() => navigate('/clinic/encounters')} />
+                    )}
+                    <Link to="/clinic/encounters" className="btn btn-outline-secondary btn-sm">
+                        <i className="fas fa-arrow-left me-1" />{t('common.backToList')}
+                    </Link>
+                </div>
             </div>
 
             <form onSubmit={handleSubmit}>

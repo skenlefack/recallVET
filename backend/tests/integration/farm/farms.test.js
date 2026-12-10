@@ -140,3 +140,15 @@ describe('Farm - Farms routes', () => {
     });
   });
 });
+
+describe('DELETE /api/v1/farm/farms/:id', () => {
+  it('should deactivate the farm', async () => {
+    mockAuthChain();
+    db.query.mockResolvedValueOnce([{ affectedRows: 1 }]);
+
+    const res = await request(app).delete('/api/v1/farm/farms/1').set('Authorization', 'Bearer ' + token);
+
+    expect(res.status).toBe(200);
+    expect(db.query.mock.calls[3][0]).toContain('UPDATE rv_farm SET is_active = 0');
+  });
+});

@@ -38,7 +38,7 @@ router.get('/points', asyncHandler(async (req, res) => {
   if (layers.includes('parties')) {
     let sql = `SELECT p.id, p.display_name AS name, p.client_code AS code, p.party_type, p.city, p.phone_primary AS phone,
                       p.geo_lat AS lat, p.geo_lng AS lng,
-                      (SELECT COUNT(*) FROM rv_animal a WHERE a.owner_party_id = p.id AND a.is_alive = 1) AS animal_count
+                      (SELECT COUNT(*) FROM rv_animal a WHERE a.owner_party_id = p.id AND a.is_alive = 1 AND a.archived_at IS NULL) AS animal_count
                FROM rv_party p
                WHERE p.tenant_id = ? AND p.status <> 'archived' AND p.geo_lat IS NOT NULL AND p.geo_lng IS NOT NULL`;
     const params = [tenantId];

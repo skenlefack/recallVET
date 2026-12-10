@@ -4,6 +4,14 @@ const db = require('../../config/db');
 const asyncHandler = require('../../utils/asyncHandler');
 const { refName } = require('../../utils/lang');
 const { can } = require('../../middleware/permissions');
+const { body } = require('express-validator');
+const validate = require('../../middleware/validate');
+
+// A reference entry needs a French name, and a code where the table has one
+const nameFr = body('name_fr').trim().notEmpty().withMessage('name_fr is required').isLength({ max: 255 });
+const refNamed = [nameFr];
+const refCoded = [nameFr, body('code').trim().notEmpty().withMessage('code is required').isLength({ max: 20 })];
+const refBreed = [...refCoded, body('species_id').isInt({ min: 1 }).withMessage('species_id is required')];
 
 // ============================================================
 // SPECIES
@@ -19,7 +27,7 @@ router.get('/species', asyncHandler(async (req, res) => {
 }));
 
 // POST /species — create tenant-specific
-router.post('/species', can('editReference'), asyncHandler(async (req, res) => {
+router.post('/species', can('editReference'), refCoded, validate, asyncHandler(async (req, res) => {
   const { code, name_fr, name_en, category } = req.body;
   const [result] = await db.query(
     'INSERT INTO rv_species (tenant_id, code, name_fr, name_en, category) VALUES (?, ?, ?, ?, ?)',
@@ -68,7 +76,7 @@ router.get('/breeds', asyncHandler(async (req, res) => {
 }));
 
 // POST /breeds — create tenant-specific
-router.post('/breeds', can('editReference'), asyncHandler(async (req, res) => {
+router.post('/breeds', can('editReference'), refBreed, validate, asyncHandler(async (req, res) => {
   const { species_id, code, name_fr, name_en } = req.body;
   const [result] = await db.query(
     'INSERT INTO rv_breed (tenant_id, species_id, code, name_fr, name_en) VALUES (?, ?, ?, ?, ?)',
@@ -121,7 +129,7 @@ router.get('/diseases', asyncHandler(async (req, res) => {
 }));
 
 // POST /diseases — create tenant-specific
-router.post('/diseases', can('editReference'), asyncHandler(async (req, res) => {
+router.post('/diseases', can('editReference'), refCoded, validate, asyncHandler(async (req, res) => {
   const { code, name_fr, name_en, category, species_applicable, is_notifiable } = req.body;
   const [result] = await db.query(
     'INSERT INTO rv_disease (tenant_id, code, name_fr, name_en, category, species_applicable, is_notifiable) VALUES (?, ?, ?, ?, ?, ?, ?)',
@@ -170,7 +178,7 @@ router.get('/clinical-signs', asyncHandler(async (req, res) => {
 }));
 
 // POST /clinical-signs — create tenant-specific
-router.post('/clinical-signs', can('editReference'), asyncHandler(async (req, res) => {
+router.post('/clinical-signs', can('editReference'), refNamed, validate, asyncHandler(async (req, res) => {
   const { name_fr, name_en, category } = req.body;
   const [result] = await db.query(
     'INSERT INTO rv_clinical_sign (tenant_id, name_fr, name_en, category) VALUES (?, ?, ?, ?)',
@@ -215,7 +223,7 @@ router.get('/vaccine-types', asyncHandler(async (req, res) => {
 }));
 
 // POST /vaccine-types — create tenant-specific
-router.post('/vaccine-types', can('editReference'), asyncHandler(async (req, res) => {
+router.post('/vaccine-types', can('editReference'), refNamed, validate, asyncHandler(async (req, res) => {
   const { name_fr, name_en, species_applicable, protocol } = req.body;
   const [result] = await db.query(
     'INSERT INTO rv_vaccine_type (tenant_id, name_fr, name_en, species_applicable, protocol) VALUES (?, ?, ?, ?, ?)',
@@ -264,7 +272,7 @@ router.get('/diagnosis-codes', asyncHandler(async (req, res) => {
 }));
 
 // POST /diagnosis-codes — create tenant-specific
-router.post('/diagnosis-codes', can('editReference'), asyncHandler(async (req, res) => {
+router.post('/diagnosis-codes', can('editReference'), refCoded, validate, asyncHandler(async (req, res) => {
   const { code, name_fr, name_en, category } = req.body;
   const [result] = await db.query(
     'INSERT INTO rv_diagnosis_code (tenant_id, code, name_fr, name_en, category) VALUES (?, ?, ?, ?, ?)',
@@ -313,7 +321,7 @@ router.get('/units', asyncHandler(async (req, res) => {
 }));
 
 // POST /units — create tenant-specific
-router.post('/units', can('editReference'), asyncHandler(async (req, res) => {
+router.post('/units', can('editReference'), refCoded, validate, asyncHandler(async (req, res) => {
   const { code, name_fr, name_en, category } = req.body;
   const [result] = await db.query(
     'INSERT INTO rv_unit (tenant_id, code, name_fr, name_en, category) VALUES (?, ?, ?, ?, ?)',

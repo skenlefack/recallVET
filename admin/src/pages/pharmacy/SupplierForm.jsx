@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, getToken } from '../../services/api';
 import { useTranslation } from 'react-i18next';
+import { ActiveToggle } from '../../components/RecordAction';
 
 const SupplierForm = () => {
     const { t } = useTranslation();
@@ -70,9 +71,14 @@ const SupplierForm = () => {
             </div>
             <div className="page-title-bar">
                 <h4><i className="fas fa-truck me-2" />{isEdit ? t('pharmacy.supplierForm.titleEdit') : t('pharmacy.supplierList.newSupplier')}</h4>
-                <Link to="/pharmacy/suppliers" className="btn btn-outline-secondary btn-sm">
-                    <i className="fas fa-arrow-left me-1" />{t('common.backToList')}
-                </Link>
+                <div className="d-flex gap-2">
+                    {isEdit && <ActiveToggle endpoint={`/v1/pharmacy/suppliers/${id}`} perm="manageStock" name={form.name}
+                        active={form.is_active === undefined || !!Number(form.is_active)}
+                        onChange={active => setForm(prev => ({ ...prev, is_active: active ? 1 : 0 }))} />}
+                    <Link to="/pharmacy/suppliers" className="btn btn-outline-secondary btn-sm">
+                        <i className="fas fa-arrow-left me-1" />{t('common.backToList')}
+                    </Link>
+                </div>
             </div>
 
             <form onSubmit={handleSubmit}>

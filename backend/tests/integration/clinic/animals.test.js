@@ -184,3 +184,39 @@ describe('PUT /api/v1/clinic/animals/:id', () => {
     expect(res.body.success).toBe(false);
   });
 });
+
+describe('Archiving animals', () => {
+  it('should hide archived animals from the list by default', async () => {
+    mockAuthChain();
+    db.query.mockResolvedValueOnce([[{ total: 0 }]]);
+    db.query.mockResolvedValueOnce([[]]);
+
+    await request(app).get('/api/v1/clinic/animals').set('Authorization', 'Bearer ' + token);
+
+    expect(db.query.mock.calls[3][0]).toContain('a.archived_at IS NULL');
+  });
+
+  it('should list only archived animals on request', async () => {
+    mockAuthChain();
+    db.query.mockResolvedValueOnce([[{ total: 0 }]]);
+    db.query.mockResolvedValueOnce([[]]);
+
+    await request(app).get('/api/v1/clinic/animals?archived=true').set('Authorization', 'Bearer ' + token);
+
+    expect(db.query.mock.calls[3][0]).toContain('a.archived_at IS NOT NULL');
+  });
+
+  it('should archive then restore an animal', async () => {
+    mockAuthChain();
+    db.query.mockResolvedValueOnce([{ affectedRows: 1 }]);
+    const archived = await request(app).delete('/api/v1/clinic/animals/1').set('Authorization', 'Bearer ' + token);
+    expect(archived.status).toBe(200);
+    expect(db.query.mock.calls[3][0]).toContain('SET archived_at = NOW()');
+
+    mockAuthChain();
+    db.query.mockResolvedValueOnce([{ affectedRows: 1 }]);
+    const restored = await request(app).post('/api/v1/clinic/animals/1/restore').set('Authorization', 'Bearer ' + token);
+    expect(restored.status).toBe(200);
+    expect(db.query.mock.calls[7][0]).toContain('SET archived_at = NULL');
+  });
+});

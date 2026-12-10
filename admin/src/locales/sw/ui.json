@@ -268,5 +268,35 @@
     "inboundHint": "Sehemu za ujumbe uliopokelewa kwenye URL ya kupokea. Acha tupu kwa majina ya kawaida (from / text).",
     "sender": "Namba ya mtumaji",
     "text": "Maandishi"
+  },
+  "records": {
+    "archive": "Hifadhi kwenye kumbukumbu",
+    "restore": "Rejesha",
+    "delete": "Futa",
+    "deactivate": "Zima",
+    "reactivate": "Washa tena",
+    "archived": "Kwenye kumbukumbu",
+    "inactive": "Haitumiki",
+    "showArchived": "Wanyama waliohifadhiwa",
+    "archivedBanner": "Mnyama huyu amehifadhiwa: haonekani tena kwenye orodha na hapokei vikumbusho.",
+    "archiveAnimal": {
+      "title": "Hifadhi mnyama huyu?",
+      "message": "{{name}} ataondoka kwenye orodha na hatapokea vikumbusho tena. Rekodi yake ya matibabu inabaki na unaweza kumrejesha."
+    },
+    "deleteEncounter": {
+      "title": "Futa ziara hii?",
+      "message": "Ziara itafutwa kabisa. Ni ziara ya rasimu au inayoendelea tu inayoweza kufutwa."
+    },
+    "deleteVaccination": {
+      "title": "Futa chanjo hii?",
+      "message": "Chanjo na vikumbusho vyake vitafutwa kabisa."
+    },
+    "deactivateTitle": "Zima {{name}}?",
+    "deactivateMessage": "{{name}} hatapendekezwa tena kwenye machaguo. Historia inabaki na unaweza kuwasha tena.",
+    "voidPrescription": {
+      "label": "Ghairi",
+      "title": "Ghairi agizo hili la dawa?",
+      "message": "Agizo halitaweza kutolewa tena. Kitendo hiki ni cha kudumu."
+    }
   }
 }

@@ -268,5 +268,35 @@
     "inboundHint": "Champs du message reçu sur l'URL de réception. Laisser vide pour les noms usuels (from / text).",
     "sender": "Numéro de l'expéditeur",
     "text": "Texte"
+  },
+  "records": {
+    "archive": "Archiver",
+    "restore": "Restaurer",
+    "delete": "Supprimer",
+    "deactivate": "Désactiver",
+    "reactivate": "Réactiver",
+    "archived": "Archivé",
+    "inactive": "Inactif",
+    "showArchived": "Animaux archivés",
+    "archivedBanner": "Cet animal est archivé : il n'apparaît plus dans les listes et ne reçoit plus de rappels.",
+    "archiveAnimal": {
+      "title": "Archiver cet animal ?",
+      "message": "{{name}} disparaîtra des listes et ne recevra plus de rappels. Son dossier médical est conservé et vous pourrez le restaurer."
+    },
+    "deleteEncounter": {
+      "title": "Supprimer cette consultation ?",
+      "message": "La consultation sera supprimée définitivement. Seule une consultation en brouillon ou en cours peut l'être."
+    },
+    "deleteVaccination": {
+      "title": "Supprimer cette vaccination ?",
+      "message": "La vaccination et ses rappels seront supprimés définitivement."
+    },
+    "deactivateTitle": "Désactiver {{name}} ?",
+    "deactivateMessage": "{{name}} ne sera plus proposé dans les choix. L'historique est conservé et vous pourrez le réactiver.",
+    "voidPrescription": {
+      "label": "Annuler",
+      "title": "Annuler cette ordonnance ?",
+      "message": "L'ordonnance ne pourra plus être délivrée. Cette action est définitive."
+    }
   }
 }

@@ -118,3 +118,25 @@ describe('PUT /api/v1/clinic/vaccinations/:id', () => {
     expect(res.body.message).toBe('Updated');
   });
 });
+
+describe('DELETE /api/v1/clinic/vaccinations/:id', () => {
+  it('should delete a vaccination entered by mistake', async () => {
+    mockAuthChain();
+    db.query.mockResolvedValueOnce([[{ id: 1, product_name: 'Rabigen Mono' }]]);
+    db.query.mockResolvedValueOnce([{ affectedRows: 1 }]);
+
+    const res = await request(app).delete('/api/v1/clinic/vaccinations/1').set('Authorization', 'Bearer ' + token);
+
+    expect(res.status).toBe(200);
+    expect(db.query.mock.calls[4][0]).toContain('DELETE FROM rv_vaccination_event');
+  });
+
+  it('should return 404 for another clinic\'s vaccination', async () => {
+    mockAuthChain();
+    db.query.mockResolvedValueOnce([[]]);
+
+    const res = await request(app).delete('/api/v1/clinic/vaccinations/99').set('Authorization', 'Bearer ' + token);
+
+    expect(res.status).toBe(404);
+  });
+});

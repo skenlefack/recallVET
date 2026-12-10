@@ -82,4 +82,13 @@ router.put('/:id', can('clinicalCare'), updateVaccination, validate, asyncHandle
   res.json({ success: true, message: 'Updated' });
 }));
 
+// DELETE /api/v1/clinic/vaccinations/:id — an entry made by mistake; no more reminder for it
+router.delete('/:id', can('deleteRecords'), asyncHandler(async (req, res) => {
+  const [rows] = await db.query('SELECT * FROM rv_vaccination_event WHERE id = ? AND tenant_id = ?', [req.params.id, req.tenant.id]);
+  if (!rows.length) return res.status(404).json({ success: false, message: 'Not found' });
+  await db.query('DELETE FROM rv_vaccination_event WHERE id = ? AND tenant_id = ?', [req.params.id, req.tenant.id]);
+  await logAudit(req.tenant.id, req.user.id, 'vaccination', req.params.id, 'delete', rows[0], null, req.ip);
+  res.json({ success: true, message: 'Deleted' });
+}));
+
 module.exports = router;

@@ -90,7 +90,7 @@ const SupplierList = () => {
                                 <tbody>
                                     {suppliers.map(s => (
                                         <tr key={s.id}>
-                                            <td><strong>{s.name}</strong></td>
+                                            <td><strong>{s.name}</strong>{s.is_active === 0 && <span className="badge bg-secondary ms-2">{t('ui.records.inactive')}</span>}</td>
                                             <td>{s.contact_person || '-'}</td>
                                             <td>{s.phone || '-'}</td>
                                             <td>{s.email || '-'}</td>

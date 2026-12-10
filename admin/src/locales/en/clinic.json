@@ -234,7 +234,10 @@
     },
     "adverseEvent": "Adverse event",
     "adverseObserved": "Adverse event observed",
-    "adverseDescription": "Description of the adverse event"
+    "adverseDescription": "Description of the adverse event",
+    "doseNumber": "Dose number",
+    "doseNumberHelp": "1 = primary dose, 2 = first booster…",
+    "expiryDate": "Lot expiry date"
   },
   "reminderList": {
     "title": "Client reminders",

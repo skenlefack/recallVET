@@ -70,7 +70,7 @@ router.get('/multi-clinic-summary', asyncHandler(async (req, res) => {
     [tenantId, firstDay]
   );
   const [[{ activeAnimals }]] = await db.query(
-    'SELECT COUNT(*) as activeAnimals FROM rv_animal WHERE tenant_id = ? AND is_alive = 1', [tenantId]);
+    'SELECT COUNT(*) as activeAnimals FROM rv_animal WHERE tenant_id = ? AND is_alive = 1 AND archived_at IS NULL', [tenantId]);
 
   // Products below their reorder level, per structure (stock held at the structure's sites) and overall
   const [stockAlerts] = await db.query(

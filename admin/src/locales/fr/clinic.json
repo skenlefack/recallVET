@@ -234,7 +234,10 @@
     },
     "adverseEvent": "Effet indésirable",
     "adverseObserved": "Effet indésirable observé",
-    "adverseDescription": "Description de l'effet indésirable"
+    "adverseDescription": "Description de l'effet indésirable",
+    "doseNumber": "N° de dose",
+    "doseNumberHelp": "1 = primo-vaccination, 2 = premier rappel…",
+    "expiryDate": "Péremption du lot"
   },
   "reminderList": {
     "title": "Rappels clients",

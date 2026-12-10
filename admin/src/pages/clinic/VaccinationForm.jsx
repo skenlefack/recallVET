@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, getToken } from '../../services/api';
 import DownloadButton from '../../components/DownloadButton';
+import RecordAction from '../../components/RecordAction';
 import { useTranslation } from 'react-i18next';
 
 const VaccinationForm = () => {
@@ -13,7 +14,7 @@ const VaccinationForm = () => {
     const searchTimeout = useRef(null);
 
     const [form, setForm] = useState({
-        animal_id: '', product_name: '', manufacturer: '', lot_number: '',
+        animal_id: '', product_name: '', manufacturer: '', lot_number: '', expiry_date: '', dose_number: 1,
         vaccination_date: new Date().toISOString().substring(0, 10), dose_administered: '',
         route: 'SC', next_due_date: '', adverse_event: false, adverse_event_notes: ''
     });
@@ -37,6 +38,7 @@ const VaccinationForm = () => {
             setForm({
                 animal_id: d.animal_id || '', product_name: d.product_name || '',
                 manufacturer: d.manufacturer || '', lot_number: d.lot_number || '',
+                expiry_date: d.expiry_date ? d.expiry_date.substring(0, 10) : '', dose_number: d.dose_number || 1,
                 vaccination_date: d.vaccination_date ? d.vaccination_date.substring(0, 10) : '',
                 dose_administered: d.dose_administered ?? '', route: d.route || 'SC',
                 next_due_date: d.next_due_date ? d.next_due_date.substring(0, 10) : '',
@@ -111,6 +113,11 @@ const VaccinationForm = () => {
                 <h4><i className="fas fa-syringe me-2" />{isEdit ? t('clinic.vaccinationForm.editTitle') : t('clinic.vaccinationForm.newTitle')}</h4>
                 <div className="d-flex gap-2">
                     {isEdit && (
+                        <RecordAction endpoint={`/v1/clinic/vaccinations/${id}`} label={t('ui.records.delete')}
+                            title={t('ui.records.deleteVaccination.title')} message={t('ui.records.deleteVaccination.message')}
+                            onDone={() => navigate('/clinic/vaccinations')} />
+                    )}
+                    {isEdit && (
                         <DownloadButton endpoint={`/v1/clinic/exports/vaccinations/${id}/certificate`} inline
                            className="btn btn-outline-secondary btn-sm">
                             <i className="fas fa-file-pdf me-1" />{t('clinic.vaccinationForm.certificate')}
@@ -162,6 +169,15 @@ const VaccinationForm = () => {
                             <div className="col-md-4">
                                 <label className="form-label">{t('clinic.vaccinationForm.lotNumber')}</label>
                                 <input type="text" className="form-control" name="lot_number" value={form.lot_number} onChange={handleChange} />
+                            </div>
+                            <div className="col-md-4">
+                                <label className="form-label">{t('clinic.vaccinationForm.expiryDate')}</label>
+                                <input type="date" className="form-control" name="expiry_date" value={form.expiry_date} onChange={handleChange} />
+                            </div>
+                            <div className="col-md-4">
+                                <label className="form-label">{t('clinic.vaccinationForm.doseNumber')}</label>
+                                <input type="number" min="1" step="1" className="form-control" name="dose_number" value={form.dose_number} onChange={handleChange} />
+                                <small className="text-muted">{t('clinic.vaccinationForm.doseNumberHelp')}</small>
                             </div>
                             <div className="col-md-4">
                                 <label className="form-label">{t('clinic.vaccinationForm.vaccinationDate')} *</label>

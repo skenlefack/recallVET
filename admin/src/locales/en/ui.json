@@ -268,5 +268,35 @@
     "inboundHint": "Fields of the message received on the inbound URL. Leave empty for the usual names (from / text).",
     "sender": "Sender number",
     "text": "Text"
+  },
+  "records": {
+    "archive": "Archive",
+    "restore": "Restore",
+    "delete": "Delete",
+    "deactivate": "Deactivate",
+    "reactivate": "Reactivate",
+    "archived": "Archived",
+    "inactive": "Inactive",
+    "showArchived": "Archived animals",
+    "archivedBanner": "This animal is archived: it no longer appears in lists and receives no reminders.",
+    "archiveAnimal": {
+      "title": "Archive this animal?",
+      "message": "{{name}} will leave the lists and receive no more reminders. Its medical record is kept and you can restore it."
+    },
+    "deleteEncounter": {
+      "title": "Delete this consultation?",
+      "message": "The consultation will be permanently deleted. Only a draft or ongoing consultation can be."
+    },
+    "deleteVaccination": {
+      "title": "Delete this vaccination?",
+      "message": "The vaccination and its reminders will be permanently deleted."
+    },
+    "deactivateTitle": "Deactivate {{name}}?",
+    "deactivateMessage": "{{name}} will no longer be offered in choices. The history is kept and you can reactivate it.",
+    "voidPrescription": {
+      "label": "Void",
+      "title": "Void this prescription?",
+      "message": "The prescription can no longer be dispensed. This cannot be undone."
+    }
   }
 }

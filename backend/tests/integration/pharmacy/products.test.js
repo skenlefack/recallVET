@@ -161,3 +161,15 @@ describe('Pharmacy - Products routes', () => {
     });
   });
 });
+
+describe('DELETE /api/v1/pharmacy/products/:id', () => {
+  it('should deactivate the product instead of deleting it', async () => {
+    mockAuthChain();
+    db.query.mockResolvedValueOnce([{ affectedRows: 1 }]);
+
+    const res = await request(app).delete('/api/v1/pharmacy/products/1').set('Authorization', 'Bearer ' + token);
+
+    expect(res.status).toBe(200);
+    expect(db.query.mock.calls[3][0]).toContain('SET is_active = 0');
+  });
+});

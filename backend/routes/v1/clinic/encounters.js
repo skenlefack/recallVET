@@ -119,6 +119,18 @@ router.put('/:id', can('clinicalCare'), updateEncounter, validate, asyncHandler(
   res.json({ success: true, message: 'Updated' });
 }));
 
+// DELETE /api/v1/clinic/encounters/:id — only a draft or ongoing consultation (opened by mistake)
+router.delete('/:id', can('deleteRecords'), asyncHandler(async (req, res) => {
+  const [current] = await db.query('SELECT status FROM rv_encounter WHERE id = ? AND tenant_id = ?', [req.params.id, req.tenant.id]);
+  if (!current.length) return res.status(404).json({ success: false, message: 'Not found' });
+  if (!['draft', 'in_progress'].includes(current[0].status)) {
+    return res.status(409).json({ success: false, message: 'A completed or signed encounter cannot be deleted.' });
+  }
+  await db.query('DELETE FROM rv_encounter WHERE id = ? AND tenant_id = ?', [req.params.id, req.tenant.id]);
+  await logAudit(req.tenant.id, req.user.id, 'encounter', req.params.id, 'delete', current[0], null, req.ip);
+  res.json({ success: true, message: 'Deleted' });
+}));
+
 // POST /api/v1/clinic/encounters/:id/sign
 router.post('/:id/sign', can('signEncounter'), asyncHandler(async (req, res) => {
   const [result] = await db.query(

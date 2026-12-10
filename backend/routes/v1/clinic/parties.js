@@ -95,7 +95,7 @@ router.get('/', asyncHandler(async (req, res) => {
     const [[{ total }]] = await db.query(countSql, [...geoParams, ...params, radius]);
 
     const dataSql = `SELECT p.*,
-            (SELECT COUNT(*) FROM rv_animal a WHERE a.owner_party_id = p.id AND a.is_alive = 1) as animal_count,
+            (SELECT COUNT(*) FROM rv_animal a WHERE a.owner_party_id = p.id AND a.is_alive = 1 AND a.archived_at IS NULL) as animal_count,
             ${distanceExpr} AS distance
      FROM rv_party p ${where}
      HAVING distance < ?
@@ -121,7 +121,7 @@ router.get('/', asyncHandler(async (req, res) => {
 
     const [rows] = await db.query(
       `SELECT p.*,
-              (SELECT COUNT(*) FROM rv_animal a WHERE a.owner_party_id = p.id AND a.is_alive = 1) as animal_count
+              (SELECT COUNT(*) FROM rv_animal a WHERE a.owner_party_id = p.id AND a.is_alive = 1 AND a.archived_at IS NULL) as animal_count
        FROM rv_party p ${where}
        ORDER BY p.updated_at DESC
        LIMIT ? OFFSET ?`,

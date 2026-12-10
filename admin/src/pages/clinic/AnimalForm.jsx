@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, getToken } from '../../services/api';
 import { validateRequired, validateForm } from '../../utils/validation';
 import { useTranslation } from 'react-i18next';
+import RecordAction from '../../components/RecordAction';
 
 const AnimalForm = () => {
     const { t } = useTranslation();
@@ -26,6 +27,7 @@ const AnimalForm = () => {
     const [saving, setSaving] = useState(false);
     const [toast, setToast] = useState(null);
     const [errors, setErrors] = useState({});
+    const [archivedAt, setArchivedAt] = useState(null);
 
     useEffect(() => {
         fetchSpecies();
@@ -52,6 +54,7 @@ const AnimalForm = () => {
         const res = await api.get(`/v1/clinic/animals/${id}`, token);
         if (res.success && res.data) {
             const d = res.data;
+            setArchivedAt(d.archived_at || null);
             setForm({
                 owner_id: d.owner_id || '', name: d.name || '', species_id: d.species_id || '',
                 breed_id: d.breed_id || '', sex: d.sex || '', date_of_birth: d.date_of_birth ? d.date_of_birth.substring(0, 10) : '',
@@ -137,10 +140,22 @@ const AnimalForm = () => {
             </div>
             <div className="page-title-bar">
                 <h4><i className="fas fa-paw me-2" />{isEdit ? t('clinic.animalForm.editTitle') : t('clinic.animalForm.newTitle')}</h4>
-                <Link to="/clinic/animals" className="btn btn-outline-secondary btn-sm">
-                    <i className="fas fa-arrow-left me-1" />{t('common.backToList')}
-                </Link>
+                <div className="d-flex gap-2">
+                    {isEdit && (archivedAt ? (
+                        <RecordAction endpoint={`/v1/clinic/animals/${id}/restore`} method="post" variant="outline-success" icon="fas fa-box-open"
+                            label={t('ui.records.restore')} title={t('ui.records.restore')} message={form.name}
+                            onDone={() => setArchivedAt(null)} />
+                    ) : (
+                        <RecordAction endpoint={`/v1/clinic/animals/${id}`} icon="fas fa-box-archive" label={t('ui.records.archive')}
+                            title={t('ui.records.archiveAnimal.title')} message={t('ui.records.archiveAnimal.message', { name: form.name })}
+                            onDone={() => navigate('/clinic/animals')} />
+                    ))}
+                    <Link to="/clinic/animals" className="btn btn-outline-secondary btn-sm">
+                        <i className="fas fa-arrow-left me-1" />{t('common.backToList')}
+                    </Link>
+                </div>
             </div>
+            {archivedAt && <div className="alert alert-secondary"><i className="fas fa-box-archive me-2" />{t('ui.records.archivedBanner')}</div>}
 
             <form onSubmit={handleSubmit}>
                 <div className="card form-card mb-3">

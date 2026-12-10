@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../providers/auth_provider.dart';
 import 'package:provider/provider.dart';
 import '../../services/api_service.dart';
+import '../../services/refresh_bus.dart';
 import '../../config/theme.dart';
 import '../../widgets/form_widgets.dart';
 import '../../widgets/api_list_screen.dart';
@@ -53,6 +54,30 @@ class _AnimalDetailScreenState extends State<AnimalDetailScreen> {
     if (result != null && result != false) { _changed = true; _load(); }
   }
 
+  /// Archive (or restore) the animal: it leaves the lists and the reminders, its history stays.
+  Future<void> _toggleArchive() async {
+    final archived = _animal?['archived_at'] != null;
+    final name = _animal?['name'] ?? _animal?['animal_code'] ?? 'Cet animal';
+    final ok = await showDialog<bool>(context: context, builder: (d) => AlertDialog(
+      title: Text(archived ? 'Restaurer $name ?' : 'Archiver $name ?'),
+      content: archived ? null : const Text("L'animal disparaîtra des listes et ne recevra plus de rappels. Son dossier médical est conservé."),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('Non')),
+        TextButton(onPressed: () => Navigator.pop(d, true), child: Text(archived ? 'Restaurer' : 'Archiver')),
+      ],
+    ));
+    if (ok != true || !mounted) return;
+    final id = widget.animalId;
+    final res = archived
+        ? await _api.post('/v1/clinic/animals/$id/restore', {})
+        : await _api.delete('/v1/clinic/animals/$id');
+    if (!mounted) return;
+    if (res['success'] != true) { showSnack(context, apiError(res), error: true); return; }
+    RefreshBus.notify();
+    showSnack(context, archived ? 'Animal restauré' : 'Animal archivé');
+    if (archived) { _changed = true; _load(); } else { Navigator.pop(context, true); }
+  }
+
   String? _age(String? birth) {
     final d = birth != null ? DateTime.tryParse(birth) : null;
     if (d == null) return null;
@@ -80,6 +105,12 @@ class _AnimalDetailScreenState extends State<AnimalDetailScreen> {
           showBack: true,
           actions: [
             if (a != null) IconButton(icon: const Icon(Icons.edit_outlined), tooltip: 'Modifier', onPressed: () => _open(AnimalFormScreen(animal: a))),
+            if (a != null && auth.can('deleteRecords'))
+              IconButton(
+                icon: Icon(a['archived_at'] != null ? Icons.unarchive_outlined : Icons.archive_outlined),
+                tooltip: a['archived_at'] != null ? 'Restaurer' : 'Archiver',
+                onPressed: _toggleArchive,
+              ),
           ],
         ),
         body: a == null
@@ -87,6 +118,14 @@ class _AnimalDetailScreenState extends State<AnimalDetailScreen> {
             : RefreshIndicator(
                 onRefresh: _load,
                 child: ListView(padding: const EdgeInsets.all(12), children: [
+                  if (a['archived_at'] != null)
+                    Card(
+                      color: Colors.grey[200],
+                      child: const ListTile(
+                        leading: Icon(Icons.archive_outlined),
+                        title: Text("Animal archivé : il n'apparaît plus dans les listes et ne reçoit plus de rappels."),
+                      ),
+                    ),
                   FormSection(title: 'Identité', children: [
                     Column(children: [
                       InfoRow('Code', a['animal_code']),

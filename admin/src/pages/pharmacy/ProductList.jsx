@@ -114,7 +114,7 @@ const ProductList = () => {
                                     {products.map(p => (
                                         <tr key={p.id}>
                                             <td><code>{p.sku}</code></td>
-                                            <td><strong>{p.name}</strong>{p.generic_name && <><br /><small className="text-muted">{p.generic_name}</small></>}</td>
+                                            <td><strong>{p.name}</strong>{p.is_active === 0 && <span className="badge bg-secondary ms-2">{t('ui.records.inactive')}</span>}{p.generic_name && <><br /><small className="text-muted">{p.generic_name}</small></>}</td>
                                             <td>{p.category_name || '-'}</td>
                                             <td>{PRODUCT_UNITS.includes(p.unit) ? t(`enums.productUnit.${p.unit}`) : (p.unit || '-')}</td>
                                             <td>{formatPrice(p.unit_price)} {p.currency}</td>

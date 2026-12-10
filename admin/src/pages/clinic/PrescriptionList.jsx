@@ -5,6 +5,7 @@ import Pagination from '../../components/Pagination';
 import DetailOffcanvas from '../../components/DetailOffcanvas';
 import { useTranslation } from 'react-i18next';
 import Can from '../../components/Can';
+import RecordAction from '../../components/RecordAction';
 
 const PrescriptionList = () => {
     const { t, i18n } = useTranslation();
@@ -110,6 +111,12 @@ const PrescriptionList = () => {
                                                 <Link to={`/clinic/prescriptions/${p.id}`} className="btn btn-sm btn-outline-primary" title={t('common.edit')}>
                                                     <i className="fas fa-edit"></i>
                                                 </Link>
+                                                {!['cancelled', 'dispensed', 'expired'].includes(p.status) && (
+                                                    <RecordAction endpoint={`/v1/clinic/prescriptions/${p.id}/void`} method="post" perm="prescribe"
+                                                        icon="fas fa-ban" label={t('ui.records.voidPrescription.label')}
+                                                        title={t('ui.records.voidPrescription.title')} message={t('ui.records.voidPrescription.message')}
+                                                        onDone={fetchPrescriptions} />
+                                                )}
                                                 </div>
                                             </td>
                                         </tr>

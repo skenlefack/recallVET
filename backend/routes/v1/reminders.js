@@ -67,7 +67,7 @@ router.get('/upcoming', [
             (SELECT MAX(r.sent_at) FROM rv_reminder_log r WHERE r.reminder_type = 'vaccination' AND r.reference_id = v.id AND r.status IN ('sent','confirmed')) AS last_reminder_at,
             (SELECT COUNT(*) FROM rv_reminder_log r WHERE r.reminder_type = 'vaccination' AND r.reference_id = v.id AND r.status = 'confirmed') AS confirmed
      FROM rv_vaccination_event v
-     JOIN rv_animal a ON a.id = v.animal_id AND a.is_alive = 1
+     JOIN rv_animal a ON a.id = v.animal_id AND a.is_alive = 1 AND a.archived_at IS NULL
      JOIN rv_party p ON p.id = a.owner_party_id
      WHERE v.tenant_id = ?
        AND v.next_due_date BETWEEN CURDATE() - INTERVAL 30 DAY AND CURDATE() + INTERVAL ? DAY

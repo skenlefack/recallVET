@@ -47,4 +47,12 @@ router.put('/:id', can('manageStock'), updateSupplier, validate, asyncHandler(as
   res.json({ success: true, message: 'Updated' });
 }));
 
+// DELETE /:id — deactivate (kept for the history; PUT is_active = true reactivates it)
+router.delete('/:id', can('manageStock'), asyncHandler(async (req, res) => {
+  const [result] = await db.query('UPDATE rv_supplier SET is_active = 0 WHERE id = ? AND tenant_id = ?', [req.params.id, req.tenant.id]);
+  if (!result.affectedRows) return res.status(404).json({ success: false, message: 'Not found' });
+  await logAudit(req.tenant.id, req.user.id, 'supplier', req.params.id, 'deactivate', null, null, req.ip);
+  res.json({ success: true, message: 'Deactivated' });
+}));
+
 module.exports = router;
