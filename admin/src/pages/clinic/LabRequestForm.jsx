@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, getToken } from '../../services/api';
+import DownloadButton from '../../components/DownloadButton';
 import { useTranslation } from 'react-i18next';
 
 // value is what the API stores (French), labelKey the translation in care.common.labTestType
@@ -143,9 +144,16 @@ const LabRequestForm = () => {
             </div>
             <div className="page-title-bar">
                 <h4><i className="fas fa-flask me-2" />{isEdit ? t('care.labRequestForm.editTitle') : t('care.labRequestForm.newTitle')}</h4>
-                <Link to="/clinic/lab" className="btn btn-outline-secondary btn-sm">
-                    <i className="fas fa-arrow-left me-1" />{t('common.backToList')}
-                </Link>
+                <div className="d-flex gap-2">
+                    {isEdit && (
+                        <DownloadButton endpoint={`/v1/clinic/exports/lab/${id}/pdf`} inline className="btn btn-outline-secondary btn-sm">
+                            <i className="fas fa-file-pdf me-1" />PDF
+                        </DownloadButton>
+                    )}
+                    <Link to="/clinic/lab" className="btn btn-outline-secondary btn-sm">
+                        <i className="fas fa-arrow-left me-1" />{t('common.backToList')}
+                    </Link>
+                </div>
             </div>
 
             <form onSubmit={handleSubmit}>

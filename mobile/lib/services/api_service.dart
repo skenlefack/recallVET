@@ -62,6 +62,21 @@ class ApiService {
   Future<Map<String, dynamic>> delete(String endpoint, {Map<String, dynamic>? data}) =>
       _send(() => http.delete(_uri(endpoint), headers: _headers, body: data == null ? null : jsonEncode(data)));
 
+  /// Downloads a file (a PDF export): its bytes, or null with the server's message in [onError].
+  Future<List<int>?> download(String endpoint, {void Function(String message)? onError}) async {
+    try {
+      var res = await http.get(_uri(endpoint), headers: _headers).timeout(ApiConfig.timeout);
+      if (res.statusCode == 401 && await _refreshAccessToken()) {
+        res = await http.get(_uri(endpoint), headers: _headers).timeout(ApiConfig.timeout);
+      }
+      if (res.statusCode == 200) return res.bodyBytes;
+      onError?.call((_parseResponse(res)['message'] ?? 'Erreur ${res.statusCode}').toString());
+    } catch (e) {
+      onError?.call('Connexion impossible');
+    }
+    return null;
+  }
+
   Uri _uri(String endpoint) => Uri.parse('${ApiConfig.baseUrl}$endpoint');
 
   /// Sends a request; on 401 refreshes the access token once and replays it.

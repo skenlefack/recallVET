@@ -3,6 +3,7 @@ import '../../services/api_service.dart';
 import '../../services/refresh_bus.dart';
 import '../../config/theme.dart';
 import '../../widgets/form_widgets.dart';
+import '../../widgets/pdf_share.dart';
 import '../../widgets/app_header.dart';
 
 const encounterTypeLabels = {
@@ -162,7 +163,9 @@ class _EncounterFormScreenState extends State<EncounterFormScreen> {
         );
 
     return Scaffold(
-      appBar: AppHeader(title: _editing ? (ro ? 'Consultation signée' : 'Modifier la consultation') : 'Nouvelle consultation'),
+      appBar: AppHeader(title: _editing ? (ro ? 'Consultation signée' : 'Modifier la consultation') : 'Nouvelle consultation', actions: [
+        if (_editing) PdfButton(endpoint: '/v1/clinic/exports/encounters/${widget.encounter!['id']}/pdf', filename: 'consultation-${widget.encounter!['id']}.pdf'),
+      ]),
       body: Form(
         key: _formKey,
         child: ListView(padding: const EdgeInsets.all(12), children: [

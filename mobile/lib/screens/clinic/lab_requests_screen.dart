@@ -6,6 +6,7 @@ import '../../services/refresh_bus.dart';
 import '../../widgets/api_list_screen.dart';
 import '../../widgets/app_header.dart';
 import '../../widgets/form_widgets.dart';
+import '../../widgets/pdf_share.dart';
 import '../../config/theme.dart';
 
 const labStatusLabels = {'requested': 'Demandée', 'in_progress': 'En cours', 'completed': 'Terminée', 'cancelled': 'Annulée'};
@@ -194,7 +195,9 @@ class _LabRequestDetailScreenState extends State<LabRequestDetailScreen> {
       canPop: false,
       onPopInvokedWithResult: (didPop, _) { if (!didPop) Navigator.pop(context, _changed); },
       child: Scaffold(
-        appBar: AppHeader(title: r?['test_name'] ?? 'Analyse', showBack: true),
+        appBar: AppHeader(title: r?['test_name'] ?? 'Analyse', showBack: true, actions: [
+          if (r != null) PdfButton(endpoint: '/v1/clinic/exports/lab/${widget.requestId}/pdf', filename: 'analyses-${widget.requestId}.pdf'),
+        ]),
         floatingActionButton: canEdit && open
             ? FloatingActionButton.extended(onPressed: _addResult, icon: const Icon(Icons.add), label: const Text('Résultat'))
             : null,

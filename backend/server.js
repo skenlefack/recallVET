@@ -51,6 +51,9 @@ app.use('/api/webhooks/payments', express.raw({ type: () => true, limit: '1mb' }
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
+// French clients read the server's messages in French (utils/messages.js)
+app.use(require('./utils/messages').localizeMessages);
+
 // Static file serving — only public images (avatars, tenant logos).
 // Medical attachments are served exclusively through GET /api/v1/uploads/file/:id (auth + tenant check).
 const staticImageOptions = {

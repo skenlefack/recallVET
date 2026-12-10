@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { api, getToken } from '../../services/api';
 import AttachmentPanel from '../../components/AttachmentPanel';
+import DownloadButton from '../../components/DownloadButton';
 import RecordAction from '../../components/RecordAction';
 import { useTranslation } from 'react-i18next';
 
@@ -238,6 +239,11 @@ const EncounterForm = () => {
             <div className="page-title-bar">
                 <h4><i className="fas fa-notes-medical me-2" />{isEdit ? t('clinic.encounterForm.editTitle') : t('clinic.encounterForm.newTitle')}</h4>
                 <div className="d-flex gap-2">
+                    {isEdit && (
+                        <DownloadButton endpoint={`/v1/clinic/exports/encounters/${id}/pdf`} inline className="btn btn-outline-secondary btn-sm">
+                            <i className="fas fa-file-pdf me-1" />PDF
+                        </DownloadButton>
+                    )}
                     {isEdit && ['draft', 'in_progress'].includes(savedStatus) && (
                         <RecordAction endpoint={`/v1/clinic/encounters/${id}`} label={t('ui.records.delete')}
                             title={t('ui.records.deleteEncounter.title')} message={t('ui.records.deleteEncounter.message')}

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, getToken } from '../../services/api';
+import DownloadButton from '../../components/DownloadButton';
 import useConfirm from '../../hooks/useConfirm';
 import { useTranslation } from 'react-i18next';
 
@@ -137,9 +138,16 @@ const HospitalizationForm = () => {
             </div>
             <div className="page-title-bar">
                 <h4><i className="fas fa-procedures me-2" />{isEdit ? t('care.hospitalizationForm.editTitle') : t('care.hospitalizationForm.newTitle')}</h4>
-                <Link to="/clinic/hospitalizations" className="btn btn-outline-secondary btn-sm">
-                    <i className="fas fa-arrow-left me-1" />{t('common.backToList')}
-                </Link>
+                <div className="d-flex gap-2">
+                    {isEdit && (
+                        <DownloadButton endpoint={`/v1/clinic/exports/hospitalizations/${id}/pdf`} inline className="btn btn-outline-secondary btn-sm">
+                            <i className="fas fa-file-pdf me-1" />PDF
+                        </DownloadButton>
+                    )}
+                    <Link to="/clinic/hospitalizations" className="btn btn-outline-secondary btn-sm">
+                        <i className="fas fa-arrow-left me-1" />{t('common.backToList')}
+                    </Link>
+                </div>
             </div>
 
             <form onSubmit={handleSubmit}>

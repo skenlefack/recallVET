@@ -7,6 +7,7 @@ import '../../services/refresh_bus.dart';
 import '../../widgets/api_list_screen.dart';
 import '../../widgets/app_header.dart';
 import '../../widgets/form_widgets.dart';
+import '../../widgets/pdf_share.dart';
 import '../../config/theme.dart';
 import 'lab_requests_screen.dart' show animalPicker;
 
@@ -214,7 +215,9 @@ class _HospitalizationDetailScreenState extends State<HospitalizationDetailScree
       canPop: false,
       onPopInvokedWithResult: (didPop, _) { if (!didPop) Navigator.pop(context, _changed); },
       child: Scaffold(
-        appBar: AppHeader(title: h?['animal_name'] ?? 'Hospitalisation', showBack: true),
+        appBar: AppHeader(title: h?['animal_name'] ?? 'Hospitalisation', showBack: true, actions: [
+          if (h != null) PdfButton(endpoint: '/v1/clinic/exports/hospitalizations/${widget.hospitalizationId}/pdf', filename: 'hospitalisation-${widget.hospitalizationId}.pdf'),
+        ]),
         floatingActionButton: canEdit && admitted
             ? FloatingActionButton.extended(onPressed: _addNote, icon: const Icon(Icons.edit_note), label: const Text('Note du jour'))
             : null,

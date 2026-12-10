@@ -100,7 +100,7 @@ function addFooter(doc, tenantData) {
   const bottom = 760;
   doc.moveTo(50, bottom).lineTo(560, bottom).strokeColor('#cccccc').lineWidth(0.5).stroke();
   doc.fontSize(7).font('Helvetica').fillColor('#999999')
-    .text(`${tenantData.name || ''} - Generated on ${new Date().toLocaleDateString()}`, 50, bottom + 5, { align: 'center', width: 510 });
+    .text(`${tenantData.name || ''} - Édité le ${new Date().toLocaleDateString('fr-FR')}`, 50, bottom + 5, { align: 'center', width: 510 });
 }
 
 function fmt(v) {
@@ -497,8 +497,63 @@ async function generateSaasInvoicePDF(invoiceData, tenantData) {
   return pdfToBuffer(doc);
 }
 
+/**
+ * Generic report: title, then sections in order. A section has a `heading` and any of
+ * `fields` ([label, value] pairs, empty values skipped), `text` (a paragraph) and
+ * `table` ({ columns, rows } as for drawTable). Sections without content are left out.
+ * `signature` adds the veterinarian's signature line at the end.
+ */
+async function generateReportPDF({ title, sections, signature = false }, tenantData) {
+  const doc = new PDFDocument({ size: 'A4', margin: 50 });
+  let y = addHeader(doc, tenantData, title);
+  const room = (needed) => { if (y + needed > 730) { doc.addPage(); y = 50; } };
+
+  for (const section of sections) {
+    const fields = (section.fields || []).filter(([, v]) => v !== null && v !== undefined && String(v).trim() !== '');
+    const hasTable = section.table && section.table.rows.length > 0;
+    if (!fields.length && !section.text && !hasTable && !section.empty) continue;
+
+    room(50);
+    doc.fontSize(11).font('Helvetica-Bold').fillColor('#2d6a4f').text(section.heading, 50, y);
+    y += 17;
+    doc.fontSize(9).fillColor('#000000');
+    for (const [label, value] of fields) {
+      room(16);
+      doc.font('Helvetica-Bold').text(`${label} : `, 50, y, { continued: true, width: 500 });
+      doc.font('Helvetica').text(String(value), { width: 500 });
+      y = doc.y + 3;
+    }
+    if (section.text) {
+      room(30);
+      doc.font('Helvetica').text(String(section.text), 50, y, { width: 500 });
+      y = doc.y + 6;
+    }
+    if (hasTable) {
+      room(50);
+      y = drawTable(doc, 50, y, section.table.columns, section.table.rows);
+    } else if (section.empty && !fields.length && !section.text) {
+      doc.font('Helvetica-Oblique').fillColor('#666666').text(section.empty, 50, y);
+      doc.fillColor('#000000');
+      y = doc.y + 6;
+    }
+    y += 10;
+  }
+
+  if (signature) {
+    room(70);
+    y = Math.max(y + 40, 620);
+    if (y > 730) { doc.addPage(); y = 100; }
+    doc.moveTo(350, y).lineTo(540, y).strokeColor('#000000').lineWidth(0.5).stroke();
+    doc.fontSize(8).font('Helvetica').text('Signature du vétérinaire', 350, y + 5, { width: 190, align: 'center' });
+  }
+
+  addFooter(doc, tenantData);
+  return pdfToBuffer(doc);
+}
+
 module.exports = {
   generateInvoicePDF,
+  generateReportPDF,
   generatePrescriptionPDF,
   generateVaccinationCertificatePDF,
   generateFarmVisitReportPDF,

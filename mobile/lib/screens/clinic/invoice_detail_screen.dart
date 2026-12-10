@@ -5,6 +5,7 @@ import '../../services/api_service.dart';
 import '../../services/refresh_bus.dart';
 import '../../config/theme.dart';
 import '../../widgets/form_widgets.dart';
+import '../../widgets/pdf_share.dart';
 import '../../widgets/api_list_screen.dart';
 import '../../widgets/app_header.dart';
 
@@ -93,7 +94,9 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
       canPop: false,
       onPopInvokedWithResult: (didPop, _) { if (!didPop) Navigator.pop(context, _changed); },
       child: Scaffold(
-        appBar: AppHeader(title: inv?['invoice_number'] ?? 'Facture'),
+        appBar: AppHeader(title: inv?['invoice_number'] ?? 'Facture', actions: [
+          if (inv != null) PdfButton(endpoint: '/v1/clinic/exports/invoices/${widget.invoiceId}/pdf', filename: 'facture-${inv['invoice_number'] ?? widget.invoiceId}.pdf'),
+        ]),
         body: inv == null
             ? Center(child: _error != null ? Text(_error!, style: const TextStyle(color: AppTheme.danger)) : const CircularProgressIndicator())
             : RefreshIndicator(

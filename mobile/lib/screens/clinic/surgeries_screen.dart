@@ -6,6 +6,7 @@ import '../../services/refresh_bus.dart';
 import '../../widgets/api_list_screen.dart';
 import '../../widgets/app_header.dart';
 import '../../widgets/form_widgets.dart';
+import '../../widgets/pdf_share.dart';
 import '../../config/theme.dart';
 import 'lab_requests_screen.dart' show animalPicker;
 
@@ -223,6 +224,7 @@ class _SurgeryDetailScreenState extends State<SurgeryDetailScreen> {
           title: s?['procedure_name'] ?? 'Chirurgie',
           showBack: true,
           actions: [
+            if (s != null) PdfButton(endpoint: '/v1/clinic/exports/surgeries/${widget.surgeryId}/pdf', filename: 'chirurgie-${widget.surgeryId}.pdf'),
             if (s != null && canEdit && s['status'] != 'cancelled')
               IconButton(icon: const Icon(Icons.edit_note), tooltip: 'Compte rendu', onPressed: _report),
           ],

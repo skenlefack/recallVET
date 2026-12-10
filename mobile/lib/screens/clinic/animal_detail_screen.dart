@@ -5,6 +5,7 @@ import '../../services/api_service.dart';
 import '../../services/refresh_bus.dart';
 import '../../config/theme.dart';
 import '../../widgets/form_widgets.dart';
+import '../../widgets/pdf_share.dart';
 import '../../widgets/api_list_screen.dart';
 import 'animal_form_screen.dart';
 import 'appointment_form_screen.dart';
@@ -189,6 +190,8 @@ class _AnimalDetailScreenState extends State<AnimalDetailScreen> {
                       title: v['product_name'] ?? 'Vaccin',
                       subtitle: 'Le ${frDate(v['vaccination_date'])}${due != null ? ' — rappel ${frDate(v['next_due_date'])}' : ''}',
                       trailingWidget: due != null ? StatusBadge(label: overdue ? 'Rappel dépassé' : 'À jour', color: overdue ? AppTheme.danger : AppTheme.success) : null,
+                      // Tap: the vaccination certificate, to print or send to the owner
+                      onTap: () => sharePdf(context, '/v1/clinic/exports/vaccinations/${v['id']}/certificate', 'certificat-vaccination-${v['id']}.pdf'),
                     );
                   }),
                   _title('Rendez-vous (${_appointments.length})'),

@@ -11,5 +11,7 @@ class ApiConfig {
   static const Map<String, String> defaultHeaders = {
     'Content-Type': 'application/json',
     'Accept': 'application/json',
+    // Server messages in French (backend/utils/messages.js)
+    'Accept-Language': 'fr',
   };
 }
