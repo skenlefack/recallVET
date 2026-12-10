@@ -288,5 +288,88 @@
     "emailFooterPlaceholder": "Custom text at the bottom of your emails...",
     "saveWhiteLabel": "Save branding",
     "whiteLabelSaved": "Branding saved."
+  },
+  "roles": {
+    "title": "Roles and permissions",
+    "subtitle": "Choose what each role can do in your clinic. The boxes ticked by default follow common practice; a changed box is outlined. Everyone keeps read access.",
+    "permission": "Action",
+    "reset": "Back to the defaults",
+    "saved": "Roles and permissions saved",
+    "locked": "Not editable",
+    "changedFromDefault": "Differs from the default",
+    "legend": "The owner always has every permission. Managing the settings stays with the owner and the administrators, so nobody can remove their own access by mistake.",
+    "groups": {
+      "clinic": "Clinic",
+      "billing": "Billing",
+      "farm": "Farm",
+      "pharmacy": "Pharmacy",
+      "admin": "Administration"
+    },
+    "perm": {
+      "frontDesk": {
+        "label": "Front desk",
+        "help": "Create and edit clients, animals and appointments"
+      },
+      "clinicalCare": {
+        "label": "Care",
+        "help": "Consultations, vaccinations, hospitalisations, surgeries, lab tests"
+      },
+      "prescribe": {
+        "label": "Prescribe",
+        "help": "Write and cancel prescriptions"
+      },
+      "signEncounter": {
+        "label": "Sign a consultation",
+        "help": "A signed consultation can no longer be edited"
+      },
+      "billing": {
+        "label": "Invoice",
+        "help": "Create invoices and record payments"
+      },
+      "cancelInvoice": {
+        "label": "Cancel an invoice",
+        "help": "Cancel or refund an invoice"
+      },
+      "manageCatalog": {
+        "label": "Service catalogue",
+        "help": "Create and edit services and their prices"
+      },
+      "farmWork": {
+        "label": "Farms",
+        "help": "Farms, herds, visits and health events"
+      },
+      "manageStock": {
+        "label": "Stock",
+        "help": "Products, suppliers, orders, receipts and movements"
+      },
+      "dispense": {
+        "label": "Dispense",
+        "help": "Dispense prescribed medicines"
+      },
+      "sell": {
+        "label": "Sell",
+        "help": "Pharmacy counter sales"
+      },
+      "voidSale": {
+        "label": "Void a sale",
+        "help": "Void a pharmacy sale"
+      },
+      "manageTenant": {
+        "label": "Clinic settings",
+        "help": "Settings, team, roles and permissions"
+      },
+      "deleteRecords": {
+        "label": "Delete",
+        "help": "Delete or archive records"
+      },
+      "bulkImport": {
+        "label": "Bulk import",
+        "help": "Import clients and animals from a file"
+      },
+      "editReference": {
+        "label": "Reference data",
+        "help": "Species, breeds, diseases, vaccines"
+      }
+    }
   }
 }

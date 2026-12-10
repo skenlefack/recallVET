@@ -59,7 +59,8 @@
     "pharmacyShort": "Dawa",
     "adminGuide": "Mwongozo wa msimamizi",
     "serviceCatalog": "Orodha ya huduma",
-    "countries": "Nchi"
+    "countries": "Nchi",
+    "rolePermissions": "Majukumu na ruhusa"
   },
   "auth": {
     "login": "Kuingia",
@@ -267,7 +268,8 @@
       "assistant": "Msaidizi",
       "receptionist": "Mapokezi",
       "pharmacist": "Mfamasia",
-      "user": "Mtumiaji"
+      "user": "Mtumiaji",
+      "farm_tech": "Fundi wa mifugo"
     }
   },
   "calendar": {

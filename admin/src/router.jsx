@@ -80,6 +80,7 @@ const RetailSaleForm = lazy(() => import('./pages/pharmacy/RetailSaleForm'))
 const Profile = lazy(() => import('./pages/settings/Profile'))
 const SubscriptionPage = lazy(() => import('./pages/settings/Subscription'))
 const TeamManagement = lazy(() => import('./pages/settings/TeamManagement'))
+const RolePermissions = lazy(() => import('./pages/settings/RolePermissions'))
 const TenantSettings = lazy(() => import('./pages/settings/TenantSettings'))
 const ReferenceData = lazy(() => import('./pages/settings/ReferenceData'))
 const BillingPage = lazy(() => import('./pages/settings/Billing'))
@@ -204,6 +205,7 @@ export default function AppRouter() {
         <Route path="/settings/profile" element={<L><Profile /></L>} />
         <Route path="/settings/subscription" element={<L><SubscriptionPage /></L>} />
         <Route path="/settings/team" element={<L><TeamManagement /></L>} />
+        <Route path="/settings/roles" element={<L><Can perm="manageTenant" fallback={<Forbidden />}><RolePermissions /></Can></L>} />
         <Route path="/settings/tenant" element={<L><TenantSettings /></L>} />
         <Route path="/settings/reference" element={<L><ReferenceData /></L>} />
         <Route path="/settings/billing" element={<L><BillingPage /></L>} />

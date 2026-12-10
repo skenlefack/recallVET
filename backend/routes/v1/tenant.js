@@ -11,7 +11,9 @@ const db = require('../../config/db');
 // Interface languages (admin/src/locales)
 const LANGUAGES = ['fr', 'en', 'pt', 'ar', 'es', 'sw'];
 const { checkPlanLimit } = require('../../middleware/planLimits');
-const { can, PERMISSIONS } = require('../../middleware/permissions');
+const { can, PERMISSIONS, ROLES, FIXED, roleAllows, grantedTo } = require('../../middleware/permissions');
+const { getOverrides, saveOverrides } = require('../../services/rolePermissionService');
+const { logAudit } = require('../../services/auditService');
 
 // Multer config for logo uploads
 const storage = multer.diskStorage({
@@ -40,9 +42,45 @@ const upload = multer({
 
 // GET /api/v1/tenant/permissions — the member's role and, for each permission, whether it is granted
 router.get('/permissions', asyncHandler(async (req, res) => {
-  const superadmin = req.user.role === 'superadmin';
-  const granted = Object.fromEntries(Object.entries(PERMISSIONS).map(([name, roles]) => [name, superadmin || roles.includes(req.rvRole)]));
-  res.json({ success: true, data: { role: req.rvRole, permissions: granted } });
+  res.json({ success: true, data: { role: req.rvRole, permissions: await grantedTo(req) } });
+}));
+
+// The clinic's role matrix: for each role and permission, granted or not, and the default
+async function roleMatrix(tenantId) {
+  const overrides = await getOverrides(tenantId);
+  return {
+    roles: ROLES,
+    permissions: Object.keys(PERMISSIONS).map(name => ({ name, editable: !FIXED.includes(name), defaults: PERMISSIONS[name] })),
+    grid: Object.fromEntries(ROLES.map(role => [role, Object.fromEntries(Object.keys(PERMISSIONS).map(p => [p, roleAllows(role, p, overrides)]))]))
+  };
+}
+
+// GET /api/v1/tenant/role-permissions — the matrix the clinic applies (settings "Rôles et droits")
+router.get('/role-permissions', can('manageTenant'), asyncHandler(async (req, res) => {
+  res.json({ success: true, data: await roleMatrix(req.tenant.id) });
+}));
+
+// PUT /api/v1/tenant/role-permissions — { grid: { role: { permission: true|false } } }
+// Only what differs from the default matrix is stored; the owner and the FIXED permissions are not editable.
+router.put('/role-permissions', can('manageTenant'), [
+  body('grid').isObject().withMessage('grid is required'),
+  validate
+], asyncHandler(async (req, res) => {
+  const rows = [];
+  for (const [role, perms] of Object.entries(req.body.grid)) {
+    if (!ROLES.includes(role) || role === 'owner' || typeof perms !== 'object' || perms === null) {
+      return res.status(422).json({ success: false, message: `Role not editable: ${role}` });
+    }
+    for (const [permission, allowed] of Object.entries(perms)) {
+      if (!PERMISSIONS[permission] || FIXED.includes(permission) || typeof allowed !== 'boolean') {
+        return res.status(422).json({ success: false, message: `Permission not editable: ${permission}` });
+      }
+      if (allowed !== PERMISSIONS[permission].includes(role)) rows.push({ role, permission, allowed });
+    }
+  }
+  await saveOverrides(req.tenant.id, rows);
+  await logAudit(req.tenant.id, req.user.id, 'role_permissions', req.tenant.id, 'update', null, { exceptions: rows }, req.ip);
+  res.json({ success: true, message: 'Role permissions updated.', data: await roleMatrix(req.tenant.id) });
 }));
 
 // GET /api/v1/tenant/countries — countries a clinic can choose, with what they bring (currency, VAT, time zone)

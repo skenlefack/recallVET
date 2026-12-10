@@ -36,8 +36,12 @@ export function TenantProvider({ children }) {
   useEffect(() => {
     if (!tenant?.id) return
     loadStructures()
-    api.get('/v1/tenant/permissions').then(res => { if (res.success) setPermissions(res.data?.permissions || null) })
+    refreshPermissions()
   }, [tenant?.id])
+
+  function refreshPermissions() {
+    return api.get('/v1/tenant/permissions').then(res => { if (res.success) setPermissions(res.data?.permissions || null) })
+  }
 
   // Unknown permissions are allowed: the server still refuses what the role cannot do
   const can = (permission) => !permissions || permissions[permission] !== false
@@ -92,7 +96,7 @@ export function TenantProvider({ children }) {
 
   return (
     <TenantContext.Provider value={{
-      tenant, switchTenant, can,
+      tenant, switchTenant, can, refreshPermissions,
       structures, sites,
       activeStructure, activeSite,
       switchStructure, switchSite,

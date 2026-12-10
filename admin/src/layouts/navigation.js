@@ -89,6 +89,7 @@ export const NAV_GROUPS = [
       { title: 'nav.profile', icon: 'fas fa-user-gear', to: '/settings/profile' },
       { title: 'nav.tenant', icon: 'fas fa-hospital', to: '/settings/tenant' },
       { title: 'nav.users', icon: 'fas fa-user-group', to: '/settings/team' },
+      { title: 'nav.rolePermissions', icon: 'fas fa-user-shield', to: '/settings/roles' },
       { title: 'nav.subscription', icon: 'fas fa-crown', to: '/settings/subscription' },
       { title: 'nav.billing', icon: 'fas fa-receipt', to: '/settings/billing' },
       { title: 'nav.integrations', icon: 'fas fa-plug', to: '/settings/integrations' },

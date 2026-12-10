@@ -59,7 +59,8 @@
     "pharmacyShort": "Farmacia",
     "adminGuide": "Guía del administrador",
     "serviceCatalog": "Catálogo de servicios",
-    "countries": "Países"
+    "countries": "Países",
+    "rolePermissions": "Roles y permisos"
   },
   "auth": {
     "login": "Iniciar sesión",
@@ -267,7 +268,8 @@
       "assistant": "Asistente",
       "receptionist": "Recepcionista",
       "pharmacist": "Farmaceutico",
-      "user": "Usuario"
+      "user": "Usuario",
+      "farm_tech": "Técnico(a) ganadero(a)"
     }
   },
   "calendar": {

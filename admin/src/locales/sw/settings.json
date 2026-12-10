@@ -288,5 +288,88 @@
     "emailFooterPlaceholder": "Maandishi maalum chini ya barua pepe zako...",
     "saveWhiteLabel": "Hifadhi ubinafsishaji",
     "whiteLabelSaved": "Ubinafsishaji umehifadhiwa."
+  },
+  "roles": {
+    "title": "Majukumu na ruhusa",
+    "subtitle": "Chagua kile kila jukumu linaweza kufanya katika kliniki yako. Visanduku vilivyowekwa alama kwa chaguo-msingi vinafuata desturi ya kawaida; kisanduku kilichobadilishwa kina mstari. Kila mtu anabaki na ruhusa ya kusoma.",
+    "permission": "Kitendo",
+    "reset": "Rudi kwenye chaguo-msingi",
+    "saved": "Majukumu na ruhusa zimehifadhiwa",
+    "locked": "Haiwezi kubadilishwa",
+    "changedFromDefault": "Tofauti na chaguo-msingi",
+    "legend": "Mmiliki ana ruhusa zote kila wakati. Usimamizi wa mipangilio unabaki kwa mmiliki na wasimamizi, ili mtu asijiondolee ruhusa kwa makosa.",
+    "groups": {
+      "clinic": "Kliniki",
+      "billing": "Ankara",
+      "farm": "Mifugo",
+      "pharmacy": "Famasia",
+      "admin": "Utawala"
+    },
+    "perm": {
+      "frontDesk": {
+        "label": "Mapokezi",
+        "help": "Kuunda na kuhariri wateja, wanyama na miadi"
+      },
+      "clinicalCare": {
+        "label": "Matibabu",
+        "help": "Ushauri, chanjo, kulazwa, upasuaji, vipimo"
+      },
+      "prescribe": {
+        "label": "Kuandika dawa",
+        "help": "Kuandika na kufuta maagizo ya dawa"
+      },
+      "signEncounter": {
+        "label": "Kusaini ushauri",
+        "help": "Ushauri uliosainiwa hauwezi kuhaririwa tena"
+      },
+      "billing": {
+        "label": "Kutoa ankara",
+        "help": "Kuunda ankara na kurekodi malipo"
+      },
+      "cancelInvoice": {
+        "label": "Kufuta ankara",
+        "help": "Kufuta au kurejesha pesa za ankara"
+      },
+      "manageCatalog": {
+        "label": "Orodha ya huduma",
+        "help": "Kuunda na kuhariri huduma na bei zake"
+      },
+      "farmWork": {
+        "label": "Mashamba",
+        "help": "Mashamba, makundi, ziara na matukio ya kiafya"
+      },
+      "manageStock": {
+        "label": "Akiba",
+        "help": "Bidhaa, wasambazaji, oda, mapokezi na mienendo"
+      },
+      "dispense": {
+        "label": "Kutoa dawa",
+        "help": "Kutoa dawa zilizoandikwa"
+      },
+      "sell": {
+        "label": "Kuuza",
+        "help": "Mauzo ya kaunta ya famasia"
+      },
+      "voidSale": {
+        "label": "Kufuta mauzo",
+        "help": "Kufuta mauzo ya famasia"
+      },
+      "manageTenant": {
+        "label": "Mipangilio ya kliniki",
+        "help": "Mipangilio, timu, majukumu na ruhusa"
+      },
+      "deleteRecords": {
+        "label": "Kufuta",
+        "help": "Kufuta au kuhifadhi kumbukumbu"
+      },
+      "bulkImport": {
+        "label": "Kuingiza kwa wingi",
+        "help": "Kuingiza wateja na wanyama kutoka faili"
+      },
+      "editReference": {
+        "label": "Data za marejeleo",
+        "help": "Spishi, mbegu, magonjwa, chanjo"
+      }
+    }
   }
 }

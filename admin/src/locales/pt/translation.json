@@ -59,7 +59,8 @@
     "pharmacyShort": "Farmácia",
     "adminGuide": "Guia do administrador",
     "serviceCatalog": "Catálogo de serviços",
-    "countries": "Países"
+    "countries": "Países",
+    "rolePermissions": "Papéis e permissões"
   },
   "auth": {
     "login": "Entrar",
@@ -267,7 +268,8 @@
       "assistant": "Assistente",
       "receptionist": "Rececionista",
       "pharmacist": "Farmaceutico",
-      "user": "Utilizador"
+      "user": "Utilizador",
+      "farm_tech": "Técnico(a) pecuário(a)"
     }
   },
   "calendar": {

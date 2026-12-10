@@ -59,7 +59,8 @@
     "pharmacyShort": "Pharmacy",
     "adminGuide": "Admin guide",
     "serviceCatalog": "Service catalogue",
-    "countries": "Countries"
+    "countries": "Countries",
+    "rolePermissions": "Roles and permissions"
   },
   "auth": {
     "login": "Sign in",
@@ -237,7 +238,8 @@
       "assistant": "Assistant",
       "receptionist": "Receptionist",
       "pharmacist": "Pharmacist",
-      "user": "User"
+      "user": "User",
+      "farm_tech": "Farm technician"
     }
   },
   "analytics": {

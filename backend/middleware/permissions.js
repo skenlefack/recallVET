@@ -1,8 +1,10 @@
-const { requireRvRole } = require('./tenantAuth');
+const { getOverrides } = require('../services/rolePermissionService');
 
 /**
- * Role matrix for sensitive actions (tenant roles from rv_user_tenant.role).
- * Superadmin always passes (see requireRvRole). Routes not listed here stay open to every tenant member.
+ * Default role matrix for sensitive actions (tenant roles from rv_user_tenant.role).
+ * Each clinic can change it (rv_role_permission, settings "Rôles et droits"), except the FIXED permissions;
+ * the owner keeps every permission and the superadmin always passes.
+ * Routes not listed here stay open to every tenant member.
  */
 const PERMISSIONS = {
   manageTenant: ['owner', 'admin'],
@@ -30,10 +32,42 @@ const PERMISSIONS = {
   voidSale: ['owner', 'admin', 'pharmacist']
 };
 
+// Roles of rv_user_tenant.role (003_tenant_foundation.sql)
+const ROLES = ['owner', 'admin', 'vet', 'assistant', 'receptionist', 'pharmacist', 'farm_tech'];
+
+// Not editable by the clinic: whoever manages the settings could otherwise lock everyone out of them
+const FIXED = ['manageTenant'];
+
+/** Whether [role] has [permission], given the clinic's exceptions to the default matrix. */
+function roleAllows(role, permission, overrides = {}) {
+  if (role === 'owner') return true;
+  const own = overrides[role]?.[permission];
+  if (own !== undefined && !FIXED.includes(permission)) return own;
+  return PERMISSIONS[permission].includes(role);
+}
+
+/** Every permission → granted or not, for the signed-in member of the current clinic. */
+async function grantedTo(req) {
+  const superadmin = req.user.role === 'superadmin';
+  const overrides = superadmin ? {} : await getOverrides(req.tenant.id);
+  return Object.fromEntries(Object.keys(PERMISSIONS).map(p => [p, superadmin || roleAllows(req.rvRole, p, overrides)]));
+}
+
+async function isAllowed(req, permission) {
+  if (req.user.role === 'superadmin') return true;
+  return roleAllows(req.rvRole, permission, await getOverrides(req.tenant.id));
+}
+
 const can = (permission) => {
-  const roles = PERMISSIONS[permission];
-  if (!roles) throw new Error(`Unknown permission: ${permission}`);
-  return requireRvRole(...roles);
+  if (!PERMISSIONS[permission]) throw new Error(`Unknown permission: ${permission}`);
+  return async (req, res, next) => {
+    try {
+      if (await isAllowed(req, permission)) return next();
+    } catch (error) {
+      return next(error);
+    }
+    return res.status(403).json({ success: false, message: 'You do not have the required RecallVET role.' });
+  };
 };
 
-module.exports = { PERMISSIONS, can };
+module.exports = { PERMISSIONS, ROLES, FIXED, roleAllows, grantedTo, isAllowed, can };

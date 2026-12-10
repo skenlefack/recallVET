@@ -59,7 +59,8 @@
     "pharmacyShort": "Pharma",
     "adminGuide": "Guide administrateur",
     "serviceCatalog": "Catalogue des prestations",
-    "countries": "Pays"
+    "countries": "Pays",
+    "rolePermissions": "Rôles et droits"
   },
   "auth": {
     "login": "Connexion",
@@ -267,7 +268,8 @@
       "assistant": "Assistant(e)",
       "receptionist": "Réceptionniste",
       "pharmacist": "Pharmacien(ne)",
-      "user": "Utilisateur"
+      "user": "Utilisateur",
+      "farm_tech": "Technicien(ne) d'élevage"
     }
   },
   "calendar": {

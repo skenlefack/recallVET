@@ -4,7 +4,7 @@ const db = require('../../../config/db');
 const { logAudit } = require('../../../services/auditService');
 const validate = require('../../../middleware/validate');
 const asyncHandler = require('../../../utils/asyncHandler');
-const { can, PERMISSIONS } = require('../../../middleware/permissions');
+const { can, isAllowed } = require('../../../middleware/permissions');
 const { createInvoice, updateInvoice, recordPayment } = require('../../../validators/clinic');
 const { computeInvoiceLines, roundMoney } = require('../../../utils/money');
 
@@ -99,7 +99,7 @@ router.put('/:id', can('billing'), updateInvoice, validate, asyncHandler(async (
     const [inv] = await conn.query('SELECT * FROM rv_invoice WHERE id = ? AND tenant_id = ? FOR UPDATE', [req.params.id, req.tenant.id]);
     if (!inv.length) { await conn.rollback(); return res.status(404).json({ success: false, message: 'Not found' }); }
     const isDraft = inv[0].status === 'draft';
-    if (['cancelled', 'refunded'].includes(b.status) && !PERMISSIONS.cancelInvoice.includes(req.rvRole) && req.user.role !== 'superadmin') {
+    if (['cancelled', 'refunded'].includes(b.status) && !(await isAllowed(req, 'cancelInvoice'))) {
       await conn.rollback();
       return res.status(403).json({ success: false, message: 'Only the owner or an administrator can cancel or refund an invoice.' });
     }

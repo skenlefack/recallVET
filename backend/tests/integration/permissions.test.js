@@ -24,6 +24,7 @@ const request = require('supertest');
 const app = require('../../server');
 const db = require('../../config/db');
 const { generateTestToken, testUser } = require('../helpers');
+const { getOverrides, saveOverrides } = require('../../services/rolePermissionService');
 
 const token = generateTestToken();
 
@@ -97,5 +98,43 @@ describe('GET /api/v1/tenant/permissions', () => {
     expect(res.status).toBe(200);
     expect(res.body.data.role).toBe('receptionist');
     expect(res.body.data.permissions).toMatchObject({ frontDesk: true, billing: true, clinicalCare: false, cancelInvoice: false, prescribe: false });
+  });
+});
+
+describe("a clinic's own role matrix", () => {
+  afterEach(() => getOverrides.mockResolvedValue({}));
+
+  it('lets a receptionist record a consultation when the clinic allows it', async () => {
+    getOverrides.mockResolvedValue({ receptionist: { clinicalCare: true } });
+    const res = await as('receptionist', 'post', '/api/v1/clinic/encounters', {});
+    expect(res.status).toBe(422);
+  });
+
+  it('stops an assistant from billing when the clinic withdraws it', async () => {
+    getOverrides.mockResolvedValue({ assistant: { billing: false } });
+    const res = await as('assistant', 'post', '/api/v1/clinic/invoices', {});
+    expect(res.status).toBe(403);
+  });
+
+  it('shows the matrix to the managers only', async () => {
+    const res = await as('admin', 'get', '/api/v1/tenant/role-permissions');
+    expect(res.status).toBe(200);
+    expect(res.body.data.grid.receptionist.clinicalCare).toBe(false);
+    expect(res.body.data.permissions.find(p => p.name === 'manageTenant').editable).toBe(false);
+    expect((await as('vet', 'get', '/api/v1/tenant/role-permissions')).status).toBe(403);
+  });
+
+  it('stores only what differs from the defaults', async () => {
+    const res = await as('owner', 'put', '/api/v1/tenant/role-permissions', {
+      grid: { receptionist: { clinicalCare: true, billing: true }, vet: { prescribe: true } }
+    });
+    expect(res.status).toBe(200);
+    expect(saveOverrides).toHaveBeenCalledWith(1, [{ role: 'receptionist', permission: 'clinicalCare', allowed: true }]);
+  });
+
+  it("refuses to change the owner or who manages the settings", async () => {
+    expect((await as('owner', 'put', '/api/v1/tenant/role-permissions', { grid: { owner: { billing: false } } })).status).toBe(422);
+    expect((await as('owner', 'put', '/api/v1/tenant/role-permissions', { grid: { vet: { manageTenant: true } } })).status).toBe(422);
+    expect(saveOverrides).not.toHaveBeenCalled();
   });
 });

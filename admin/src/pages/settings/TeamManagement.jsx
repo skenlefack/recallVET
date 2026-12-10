@@ -5,10 +5,11 @@ import { useTranslation } from 'react-i18next'
 import { useAuth } from '../../context/AuthContext'
 import api from '../../services/api'
 
-const ROLES = ['user', 'admin', 'vet', 'assistant', 'receptionist', 'pharmacist']
+// Roles a member can be given (rv_user_tenant.role; the owner is the founder)
+const ROLES = ['vet', 'assistant', 'receptionist', 'pharmacist', 'farm_tech', 'admin']
 
 const roleBadgeVariant = (role) => {
-  const map = { owner: 'danger', admin: 'warning', vet: 'primary', assistant: 'info', receptionist: 'secondary', pharmacist: 'success', user: 'light' }
+  const map = { owner: 'danger', admin: 'warning', vet: 'primary', assistant: 'info', receptionist: 'secondary', pharmacist: 'success', farm_tech: 'success', user: 'light' }
   return map[role] || 'light'
 }
 
@@ -24,7 +25,7 @@ export default function TeamManagement() {
   // Invite modal
   const [showInvite, setShowInvite] = useState(false)
   const [inviteEmail, setInviteEmail] = useState('')
-  const [inviteRole, setInviteRole] = useState('user')
+  const [inviteRole, setInviteRole] = useState('vet')
   const [inviting, setInviting] = useState(false)
 
   // Confirm remove modal
@@ -54,7 +55,7 @@ export default function TeamManagement() {
       setSuccess(t('team.inviteSent'))
       setShowInvite(false)
       setInviteEmail('')
-      setInviteRole('user')
+      setInviteRole('vet')
       fetchData()
     } else {
       setError(res.message)
@@ -113,9 +114,14 @@ export default function TeamManagement() {
       </div>
       <div className="page-title-bar">
         <h4><i className="fas fa-users-cog me-2" />{t('team.title')}</h4>
-        <Button variant="success" onClick={() => setShowInvite(true)}>
-          <i className="fas fa-user-plus me-2"></i>{t('team.invite')}
-        </Button>
+        <div className="d-flex gap-2">
+          <Link to="/settings/roles" className="btn btn-outline-secondary">
+            <i className="fas fa-user-shield me-2"></i>{t('settings.roles.title')}
+          </Link>
+          <Button variant="success" onClick={() => setShowInvite(true)}>
+            <i className="fas fa-user-plus me-2"></i>{t('team.invite')}
+          </Button>
+        </div>
       </div>
 
       {error && <Alert variant="danger" dismissible onClose={() => setError('')}>{error}</Alert>}

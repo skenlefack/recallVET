@@ -288,5 +288,88 @@
     "emailFooterPlaceholder": "Texto personalizado al final de sus emails...",
     "saveWhiteLabel": "Guardar la personalización",
     "whiteLabelSaved": "Personalización guardada."
+  },
+  "roles": {
+    "title": "Roles y permisos",
+    "subtitle": "Elija lo que cada rol puede hacer en su clínica. Las casillas marcadas por defecto siguen la práctica habitual; una casilla modificada aparece resaltada. Todos conservan el acceso de lectura.",
+    "permission": "Acción",
+    "reset": "Volver a los valores por defecto",
+    "saved": "Roles y permisos guardados",
+    "locked": "No editable",
+    "changedFromDefault": "Distinto del valor por defecto",
+    "legend": "El propietario siempre tiene todos los permisos. La gestión de la configuración queda en manos del propietario y los administradores, para que nadie se quite el acceso por error.",
+    "groups": {
+      "clinic": "Clínica",
+      "billing": "Facturación",
+      "farm": "Ganadería",
+      "pharmacy": "Farmacia",
+      "admin": "Administración"
+    },
+    "perm": {
+      "frontDesk": {
+        "label": "Recepción",
+        "help": "Crear y editar clientes, animales y citas"
+      },
+      "clinicalCare": {
+        "label": "Cuidados",
+        "help": "Consultas, vacunaciones, hospitalizaciones, cirugías, análisis"
+      },
+      "prescribe": {
+        "label": "Recetar",
+        "help": "Redactar y anular recetas"
+      },
+      "signEncounter": {
+        "label": "Firmar una consulta",
+        "help": "Una consulta firmada ya no se puede modificar"
+      },
+      "billing": {
+        "label": "Facturar",
+        "help": "Crear facturas y registrar pagos"
+      },
+      "cancelInvoice": {
+        "label": "Anular una factura",
+        "help": "Anular o reembolsar una factura"
+      },
+      "manageCatalog": {
+        "label": "Catálogo de servicios",
+        "help": "Crear y editar servicios y precios"
+      },
+      "farmWork": {
+        "label": "Explotaciones",
+        "help": "Explotaciones, rebaños, visitas y eventos sanitarios"
+      },
+      "manageStock": {
+        "label": "Stock",
+        "help": "Productos, proveedores, pedidos, recepciones y movimientos"
+      },
+      "dispense": {
+        "label": "Dispensar",
+        "help": "Dispensar los medicamentos recetados"
+      },
+      "sell": {
+        "label": "Vender",
+        "help": "Ventas en el mostrador de la farmacia"
+      },
+      "voidSale": {
+        "label": "Anular una venta",
+        "help": "Anular una venta de la farmacia"
+      },
+      "manageTenant": {
+        "label": "Configuración de la clínica",
+        "help": "Configuración, equipo, roles y permisos"
+      },
+      "deleteRecords": {
+        "label": "Eliminar",
+        "help": "Eliminar o archivar fichas"
+      },
+      "bulkImport": {
+        "label": "Importación masiva",
+        "help": "Importar clientes y animales desde un archivo"
+      },
+      "editReference": {
+        "label": "Datos de referencia",
+        "help": "Especies, razas, enfermedades, vacunas"
+      }
+    }
   }
 }

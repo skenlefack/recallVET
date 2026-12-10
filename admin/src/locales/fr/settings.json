@@ -288,5 +288,88 @@
     "emailFooterPlaceholder": "Texte personnalisé en bas de vos emails...",
     "saveWhiteLabel": "Sauvegarder la personnalisation",
     "whiteLabelSaved": "Personnalisation sauvegardée."
+  },
+  "roles": {
+    "title": "Rôles et droits",
+    "subtitle": "Choisissez ce que chaque rôle peut faire dans votre clinique. Les cases cochées par défaut correspondent à la pratique courante ; une case modifiée est entourée. Tout le monde garde l'accès en lecture.",
+    "permission": "Action",
+    "reset": "Revenir aux valeurs par défaut",
+    "saved": "Rôles et droits enregistrés",
+    "locked": "Non modifiable",
+    "changedFromDefault": "Différent de la valeur par défaut",
+    "legend": "Le propriétaire a toujours tous les droits. La gestion des paramètres reste au propriétaire et aux administrateurs, pour que personne ne puisse s'en retirer l'accès par erreur.",
+    "groups": {
+      "clinic": "Clinique",
+      "billing": "Facturation",
+      "farm": "Élevage",
+      "pharmacy": "Pharmacie",
+      "admin": "Administration"
+    },
+    "perm": {
+      "frontDesk": {
+        "label": "Accueil",
+        "help": "Créer et modifier clients, animaux et rendez-vous"
+      },
+      "clinicalCare": {
+        "label": "Soins",
+        "help": "Consultations, vaccinations, hospitalisations, chirurgies, analyses"
+      },
+      "prescribe": {
+        "label": "Prescrire",
+        "help": "Rédiger et annuler des ordonnances"
+      },
+      "signEncounter": {
+        "label": "Signer une consultation",
+        "help": "La consultation signée n'est plus modifiable"
+      },
+      "billing": {
+        "label": "Facturer",
+        "help": "Créer des factures et enregistrer les paiements"
+      },
+      "cancelInvoice": {
+        "label": "Annuler une facture",
+        "help": "Annuler ou rembourser une facture"
+      },
+      "manageCatalog": {
+        "label": "Catalogue des prestations",
+        "help": "Créer et modifier les prestations et leurs prix"
+      },
+      "farmWork": {
+        "label": "Élevages",
+        "help": "Élevages, troupeaux, visites et événements sanitaires"
+      },
+      "manageStock": {
+        "label": "Stock",
+        "help": "Produits, fournisseurs, commandes, réceptions et mouvements"
+      },
+      "dispense": {
+        "label": "Délivrer",
+        "help": "Délivrer les médicaments prescrits"
+      },
+      "sell": {
+        "label": "Vendre",
+        "help": "Ventes au comptoir de la pharmacie"
+      },
+      "voidSale": {
+        "label": "Annuler une vente",
+        "help": "Annuler une vente de la pharmacie"
+      },
+      "manageTenant": {
+        "label": "Paramètres de la clinique",
+        "help": "Paramètres, équipe, rôles et droits"
+      },
+      "deleteRecords": {
+        "label": "Supprimer",
+        "help": "Supprimer ou archiver des fiches"
+      },
+      "bulkImport": {
+        "label": "Import en masse",
+        "help": "Importer des clients et animaux depuis un fichier"
+      },
+      "editReference": {
+        "label": "Données de référence",
+        "help": "Espèces, races, maladies, vaccins"
+      }
+    }
   }
 }

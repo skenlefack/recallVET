@@ -8,6 +8,12 @@ process.env.DB_PASSWORD = process.env.DB_PASSWORD || '';
 process.env.DB_NAME = process.env.DB_NAME || 'recallvet_test';
 process.env.DB_PORT = process.env.DB_PORT || '3306';
 
+// Clinics keep the default role matrix unless a test says otherwise (no database query per permission check)
+jest.mock('../services/rolePermissionService', () => ({
+  getOverrides: jest.fn().mockResolvedValue({}),
+  saveOverrides: jest.fn().mockResolvedValue()
+}));
+
 // Suppress winston output in tests
 jest.mock('../services/logger', () => ({
   info: jest.fn(),

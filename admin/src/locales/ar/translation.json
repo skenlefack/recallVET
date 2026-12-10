@@ -59,7 +59,8 @@
     "pharmacyShort": "الصيدلية",
     "adminGuide": "دليل المسؤول",
     "serviceCatalog": "دليل الخدمات",
-    "countries": "البلدان"
+    "countries": "البلدان",
+    "rolePermissions": "الأدوار والصلاحيات"
   },
   "auth": {
     "login": "تسجيل الدخول",
@@ -267,7 +268,8 @@
       "assistant": "مساعد",
       "receptionist": "موظف استقبال",
       "pharmacist": "صيدلي",
-      "user": "مستخدم"
+      "user": "مستخدم",
+      "farm_tech": "فني(ة) مزارع"
     }
   },
   "calendar": {

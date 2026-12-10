@@ -288,5 +288,88 @@
     "emailFooterPlaceholder": "Texto personalizado no fundo dos seus emails...",
     "saveWhiteLabel": "Guardar a personalização",
     "whiteLabelSaved": "Personalização guardada."
+  },
+  "roles": {
+    "title": "Papéis e permissões",
+    "subtitle": "Escolha o que cada papel pode fazer na sua clínica. As caixas marcadas por defeito seguem a prática comum; uma caixa alterada fica contornada. Todos mantêm o acesso de leitura.",
+    "permission": "Ação",
+    "reset": "Voltar aos valores predefinidos",
+    "saved": "Papéis e permissões guardados",
+    "locked": "Não editável",
+    "changedFromDefault": "Diferente do valor predefinido",
+    "legend": "O proprietário tem sempre todas as permissões. A gestão das definições fica com o proprietário e os administradores, para que ninguém retire o próprio acesso por engano.",
+    "groups": {
+      "clinic": "Clínica",
+      "billing": "Faturação",
+      "farm": "Pecuária",
+      "pharmacy": "Farmácia",
+      "admin": "Administração"
+    },
+    "perm": {
+      "frontDesk": {
+        "label": "Receção",
+        "help": "Criar e editar clientes, animais e marcações"
+      },
+      "clinicalCare": {
+        "label": "Cuidados",
+        "help": "Consultas, vacinações, internamentos, cirurgias, análises"
+      },
+      "prescribe": {
+        "label": "Prescrever",
+        "help": "Redigir e anular receitas"
+      },
+      "signEncounter": {
+        "label": "Assinar uma consulta",
+        "help": "Uma consulta assinada deixa de ser editável"
+      },
+      "billing": {
+        "label": "Faturar",
+        "help": "Criar faturas e registar pagamentos"
+      },
+      "cancelInvoice": {
+        "label": "Anular uma fatura",
+        "help": "Anular ou reembolsar uma fatura"
+      },
+      "manageCatalog": {
+        "label": "Catálogo de serviços",
+        "help": "Criar e editar serviços e preços"
+      },
+      "farmWork": {
+        "label": "Explorações",
+        "help": "Explorações, rebanhos, visitas e eventos sanitários"
+      },
+      "manageStock": {
+        "label": "Stock",
+        "help": "Produtos, fornecedores, encomendas, receções e movimentos"
+      },
+      "dispense": {
+        "label": "Dispensar",
+        "help": "Dispensar os medicamentos receitados"
+      },
+      "sell": {
+        "label": "Vender",
+        "help": "Vendas ao balcão da farmácia"
+      },
+      "voidSale": {
+        "label": "Anular uma venda",
+        "help": "Anular uma venda da farmácia"
+      },
+      "manageTenant": {
+        "label": "Definições da clínica",
+        "help": "Definições, equipa, papéis e permissões"
+      },
+      "deleteRecords": {
+        "label": "Eliminar",
+        "help": "Eliminar ou arquivar fichas"
+      },
+      "bulkImport": {
+        "label": "Importação em massa",
+        "help": "Importar clientes e animais de um ficheiro"
+      },
+      "editReference": {
+        "label": "Dados de referência",
+        "help": "Espécies, raças, doenças, vacinas"
+      }
+    }
   }
 }
