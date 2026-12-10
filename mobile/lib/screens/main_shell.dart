@@ -14,6 +14,9 @@ import 'clinic/party_detail_screen.dart';
 import 'clinic/animal_form_screen.dart';
 import 'clinic/appointment_form_screen.dart';
 import 'clinic/vaccination_form_screen.dart';
+import 'clinic/lab_requests_screen.dart';
+import 'clinic/hospitalizations_screen.dart';
+import 'clinic/surgeries_screen.dart';
 import 'pharmacy/stock_screen.dart';
 
 /// Bottom navigation (Accueil, Agenda, Rappels, Stock, Patients); every other page is an app icon on the home tab
@@ -86,7 +89,8 @@ class _MainShellState extends State<MainShell> {
     showModalBottomSheet(
       context: context,
       useSafeArea: true,
-      builder: (sheet) => Column(mainAxisSize: MainAxisSize.min, children: [
+      isScrollControlled: true,
+      builder: (sheet) => SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
         const Padding(
           padding: EdgeInsets.all(16),
           child: Align(alignment: Alignment.centerLeft, child: Text('Nouveau', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700))),
@@ -104,12 +108,18 @@ class _MainShellState extends State<MainShell> {
               onTap: () => open(sheet, const VaccinationFormScreen())),
           ListTile(leading: const Icon(Icons.medical_services_outlined, color: AppTheme.primary), title: const Text('Consultation'),
               onTap: () => open(sheet, const EncounterFormScreen())),
+          ListTile(leading: const Icon(Icons.science_outlined, color: AppTheme.accent), title: const Text('Analyse de laboratoire'),
+              onTap: () => open(sheet, const LabRequestFormScreen())),
+          ListTile(leading: const Icon(Icons.local_hospital_outlined, color: AppTheme.danger), title: const Text('Hospitalisation'),
+              onTap: () => open(sheet, const HospitalizationFormScreen())),
+          ListTile(leading: const Icon(Icons.content_cut, color: AppTheme.primaryDark), title: const Text('Chirurgie'),
+              onTap: () => open(sheet, const SurgeryFormScreen())),
         ],
         if (auth.can('billing'))
           ListTile(leading: const Icon(Icons.receipt_long_outlined, color: AppTheme.warning), title: const Text('Facture'),
               onTap: () => open(sheet, const InvoiceFormScreen())),
         const SizedBox(height: 8),
-      ]),
+      ])),
     );
   }
 }

@@ -4,7 +4,8 @@ import '../config/theme.dart';
 import 'app_header.dart';
 
 /// Generic list screen that fetches data from an API endpoint.
-/// Supports pull-to-refresh, search, empty state, and custom item builder.
+/// Supports pull-to-refresh, search, empty state, custom item builder, and loads the next page
+/// when the user scrolls to the end of the list.
 class ApiListScreen extends StatefulWidget {
   final String endpoint;
   final String title;
@@ -17,6 +18,8 @@ class ApiListScreen extends StatefulWidget {
   final String? fabLabel;
   /// Opens an item; the list reloads when it returns true (item changed).
   final Future<bool?> Function(Map<String, dynamic> item)? onItemTap;
+  /// Extra app bar buttons, given a callback that reloads the list.
+  final List<Widget> Function(VoidCallback reload)? actions;
 
   const ApiListScreen({
     super.key,
@@ -29,6 +32,7 @@ class ApiListScreen extends StatefulWidget {
     this.onFabPressed,
     this.fabLabel,
     this.onItemTap,
+    this.actions,
   });
 
   @override
@@ -36,34 +40,66 @@ class ApiListScreen extends StatefulWidget {
 }
 
 class _ApiListScreenState extends State<ApiListScreen> {
+  static const pageSize = 30;
   final ApiService _api = ApiService();
   final TextEditingController _searchCtrl = TextEditingController();
+  final ScrollController _scroll = ScrollController();
   List<dynamic> _items = [];
   bool _loading = true;
+  bool _loadingMore = false;
   int _total = 0;
+  int _page = 1;
+
+  bool get _hasMore => _items.length < _total;
 
   @override
-  void initState() { super.initState(); _load(); }
+  void initState() {
+    super.initState();
+    _scroll.addListener(() {
+      if (_scroll.position.extentAfter < 300) _loadMore();
+    });
+    _load();
+  }
 
   @override
-  void dispose() { _searchCtrl.dispose(); super.dispose(); }
+  void dispose() { _searchCtrl.dispose(); _scroll.dispose(); super.dispose(); }
 
-  Future<void> _load([String? search]) async {
-    setState(() => _loading = true);
+  String _url(int page) {
     final sep = widget.endpoint.contains('?') ? '&' : '?';
-    String url = '${widget.endpoint}${sep}limit=50';
-    if (search != null && search.isNotEmpty) url += '&search=${Uri.encodeQueryComponent(search)}';
-    final res = await _api.get(url);
+    String url = '${widget.endpoint}${sep}limit=$pageSize&page=$page';
+    final search = _searchCtrl.text.trim();
+    if (widget.searchable && search.isNotEmpty) url += '&search=${Uri.encodeQueryComponent(search)}';
+    return url;
+  }
+
+  Future<void> _load() async {
+    setState(() => _loading = true);
+    final res = await _api.get(_url(1));
     if (!mounted) return;
     if (res['success'] == true) {
       setState(() {
-        _items = res['data'] ?? [];
+        _items = List.of(res['data'] ?? []);
         _total = res['pagination']?['total'] ?? _items.length;
+        _page = 1;
         _loading = false;
       });
     } else {
       setState(() => _loading = false);
     }
+  }
+
+  Future<void> _loadMore() async {
+    if (_loading || _loadingMore || !_hasMore) return;
+    setState(() => _loadingMore = true);
+    final res = await _api.get(_url(_page + 1));
+    if (!mounted) return;
+    setState(() {
+      _loadingMore = false;
+      final more = res['success'] == true ? (res['data'] as List? ?? []) : [];
+      if (more.isEmpty) { _total = _items.length; return; } // nothing more (or an endpoint without pages)
+      _items.addAll(more);
+      _page++;
+    });
   }
 
   @override
@@ -72,6 +108,7 @@ class _ApiListScreenState extends State<ApiListScreen> {
       appBar: AppHeader(
         title: widget.title,
         actions: [
+          ...?widget.actions?.call(() => _load()),
           if (_total > 0)
             Padding(
               padding: const EdgeInsets.only(right: 12),
@@ -99,7 +136,7 @@ class _ApiListScreenState extends State<ApiListScreen> {
                     ? IconButton(icon: const Icon(Icons.clear, size: 20), onPressed: () { _searchCtrl.clear(); _load(); })
                     : null,
               ),
-              onSubmitted: _load,
+              onSubmitted: (_) => _load(),
               onChanged: (v) => setState(() {}),
             ),
           ),
@@ -113,18 +150,29 @@ class _ApiListScreenState extends State<ApiListScreen> {
                       Text(widget.emptyText, style: TextStyle(color: Colors.grey[500], fontSize: 16)),
                     ]))
                   : RefreshIndicator(
-                      onRefresh: () => _load(_searchCtrl.text), color: AppTheme.primary,
+                      onRefresh: () => _load(), color: AppTheme.primary,
                       child: ListView.builder(
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        itemCount: _items.length,
+                        controller: _scroll,
+                        padding: const EdgeInsets.fromLTRB(12, 0, 12, 80),
+                        itemCount: _items.length + (_hasMore ? 1 : 0),
                         physics: const AlwaysScrollableScrollPhysics(),
                         itemBuilder: (ctx, i) {
+                          if (i == _items.length) {
+                            return Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              child: Center(
+                                child: _loadingMore
+                                    ? const CircularProgressIndicator()
+                                    : TextButton(onPressed: _loadMore, child: Text('Charger plus (${_total - _items.length} restants)')),
+                              ),
+                            );
+                          }
                           final item = _items[i] as Map<String, dynamic>;
                           final card = widget.itemBuilder(item);
                           if (widget.onItemTap == null) return card;
                           return GestureDetector(
                             behavior: HitTestBehavior.opaque,
-                            onTap: () async { if (await widget.onItemTap!(item) == true) _load(_searchCtrl.text); },
+                            onTap: () async { if (await widget.onItemTap!(item) == true) _load(); },
                             child: card,
                           );
                         },
@@ -134,7 +182,7 @@ class _ApiListScreenState extends State<ApiListScreen> {
       ]),
       floatingActionButton: widget.onFabPressed != null
           ? FloatingActionButton.extended(
-              onPressed: () async { if (await widget.onFabPressed!() == true) _load(_searchCtrl.text); },
+              onPressed: () async { if (await widget.onFabPressed!() == true) _load(); },
               icon: const Icon(Icons.add),
               label: Text(widget.fabLabel ?? 'Ajouter'),
             )

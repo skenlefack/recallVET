@@ -1,6 +1,24 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../../providers/auth_provider.dart';
+import '../../services/api_service.dart';
+import '../../services/refresh_bus.dart';
 import '../../widgets/api_list_screen.dart';
+import '../../widgets/app_header.dart';
+import '../../widgets/form_widgets.dart';
 import '../../config/theme.dart';
+
+const labStatusLabels = {'requested': 'Demandée', 'in_progress': 'En cours', 'completed': 'Terminée', 'cancelled': 'Annulée'};
+const labPriorityLabels = {'routine': 'Normale', 'urgent': 'Urgente'};
+// Kinds of analysis, stored as on the web form (LabRequestForm.jsx)
+const labTestTypes = ['Hématologie', 'Biochimie', 'Parasitologie', 'Microbiologie', 'Imagerie', 'Autre'];
+
+Color labStatusColor(String? s) => switch (s) {
+      'completed' => AppTheme.success,
+      'in_progress' => AppTheme.primary,
+      'cancelled' => AppTheme.danger,
+      _ => AppTheme.warning,
+    };
 
 class LabRequestsScreen extends StatelessWidget {
   const LabRequestsScreen({super.key});
@@ -8,22 +26,315 @@ class LabRequestsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ApiListScreen(
-      endpoint: '/v1/clinic/lab',
+      endpoint: '/v1/clinic/lab/requests',
       title: 'Laboratoire',
       emptyIcon: Icons.science_outlined,
-      emptyText: 'Aucune demande labo',
+      emptyText: 'Aucune demande d\'analyse',
+      fabLabel: 'Demander',
+      onFabPressed: !context.read<AuthProvider>().can('clinicalCare')
+          ? null
+          : () => Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => const LabRequestFormScreen())),
+      onItemTap: (item) => Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => LabRequestDetailScreen(requestId: item['id']))),
       itemBuilder: (item) {
-        final status = item['status'] ?? 'pending';
-        final statusMap = {'pending': 'En attente', 'in_progress': 'En cours', 'completed': 'Terminé', 'cancelled': 'Annulé'};
-        final colorMap = {'pending': AppTheme.warning, 'in_progress': AppTheme.primary, 'completed': AppTheme.success, 'cancelled': AppTheme.danger};
+        final status = item['status'] ?? 'requested';
         return ItemCard(
           icon: Icons.science_outlined,
           color: AppTheme.accent,
-          title: item['animal_name'] ?? 'Labo #${item['id']}',
-          subtitle: '${item['test_type'] ?? item['request_date'] ?? ''} — ${item['party_name'] ?? ''}',
-          trailingWidget: StatusBadge(label: statusMap[status] ?? status, color: colorMap[status] ?? AppTheme.primary),
+          title: '${item['animal_name'] ?? item['animal_code'] ?? 'Animal'} — ${item['test_name'] ?? ''}',
+          subtitle: '${item['test_type'] ?? ''} · ${frDate(item['requested_at'])}'
+              '${item['priority'] == 'urgent' ? ' · Urgente' : ''}',
+          trailingWidget: StatusBadge(label: labStatusLabels[status] ?? status, color: labStatusColor(status)),
         );
       },
     );
   }
 }
+
+/// New lab request for an animal. Pops with true once saved.
+class LabRequestFormScreen extends StatefulWidget {
+  final Map<String, dynamic>? animal;
+  const LabRequestFormScreen({super.key, this.animal});
+
+  @override
+  State<LabRequestFormScreen> createState() => _LabRequestFormScreenState();
+}
+
+class _LabRequestFormScreenState extends State<LabRequestFormScreen> {
+  final _api = ApiService();
+  final _formKey = GlobalKey<FormState>();
+  final _testName = TextEditingController();
+  final _notes = TextEditingController();
+  Map<String, dynamic>? _animal;
+  String _testType = labTestTypes.first;
+  String _priority = 'routine';
+  bool _busy = false;
+
+  @override
+  void initState() { super.initState(); _animal = widget.animal; }
+
+  @override
+  void dispose() { _testName.dispose(); _notes.dispose(); super.dispose(); }
+
+  Future<void> _save() async {
+    if (!_formKey.currentState!.validate()) return;
+    setState(() => _busy = true);
+    final res = await _api.post('/v1/clinic/lab/requests', {
+      'animal_id': _animal!['id'],
+      'test_type': _testType,
+      'test_name': _testName.text.trim(),
+      'priority': _priority,
+      'notes': _notes.text.trim(),
+    });
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (res['success'] == true) {
+      RefreshBus.notify();
+      showSnack(context, 'Demande d\'analyse enregistrée');
+      Navigator.pop(context, true);
+    } else {
+      showSnack(context, apiError(res), error: true);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: const AppHeader(title: 'Demande d\'analyse'),
+      body: Form(
+        key: _formKey,
+        child: ListView(padding: const EdgeInsets.all(12), children: [
+          FormSection(title: 'Patient', children: [animalPicker(_animal, enabled: widget.animal == null, onChanged: (a) => setState(() => _animal = a))]),
+          FormSection(title: 'Analyse', children: [
+            DropdownButtonFormField<String>(
+              value: _testType,
+              decoration: fieldDecoration('Type', required: true),
+              items: labTestTypes.map((t) => DropdownMenuItem(value: t, child: Text(t))).toList(),
+              onChanged: (v) => setState(() => _testType = v ?? labTestTypes.last),
+            ),
+            TextFormField(
+              controller: _testName,
+              decoration: fieldDecoration('Analyse demandée', required: true),
+              validator: (v) => v == null || v.trim().isEmpty ? 'Obligatoire' : null,
+            ),
+            SegmentedButton<String>(
+              segments: labPriorityLabels.entries.map((e) => ButtonSegment(value: e.key, label: Text(e.value))).toList(),
+              selected: {_priority},
+              onSelectionChanged: (s) => setState(() => _priority = s.first),
+            ),
+            TextFormField(controller: _notes, decoration: fieldDecoration('Notes'), maxLines: 3),
+          ]),
+          SubmitButton(label: 'Enregistrer', busy: _busy, onPressed: _save),
+          const SizedBox(height: 24),
+        ]),
+      ),
+    );
+  }
+}
+
+/// A lab request: its results, recording new ones and moving it through its statuses.
+class LabRequestDetailScreen extends StatefulWidget {
+  final int requestId;
+  const LabRequestDetailScreen({super.key, required this.requestId});
+
+  @override
+  State<LabRequestDetailScreen> createState() => _LabRequestDetailScreenState();
+}
+
+class _LabRequestDetailScreenState extends State<LabRequestDetailScreen> {
+  final _api = ApiService();
+  Map<String, dynamic>? _request;
+  String? _error;
+  bool _changed = false;
+
+  @override
+  void initState() { super.initState(); _load(); }
+
+  Future<void> _load() async {
+    final res = await _api.get('/v1/clinic/lab/requests/${widget.requestId}');
+    if (!mounted) return;
+    setState(() {
+      if (res['success'] == true) { _request = res['data']; _error = null; } else { _error = apiError(res); }
+    });
+  }
+
+  Future<void> _setStatus(String status, String done) async {
+    final res = await _api.put('/v1/clinic/lab/requests/${widget.requestId}', {'status': status});
+    if (!mounted) return;
+    if (res['success'] != true) { showSnack(context, apiError(res), error: true); return; }
+    _changed = true;
+    RefreshBus.notify();
+    showSnack(context, done);
+    _load();
+  }
+
+  Future<void> _addResult() async {
+    final saved = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => _LabResultSheet(requestId: widget.requestId),
+    );
+    if (saved == true) {
+      _changed = true;
+      // The first result moves a new request to "in progress"
+      if (_request?['status'] == 'requested') {
+        await _api.put('/v1/clinic/lab/requests/${widget.requestId}', {'status': 'in_progress'});
+      }
+      _load();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final r = _request;
+    final canEdit = context.watch<AuthProvider>().can('clinicalCare');
+    final open = r != null && !['completed', 'cancelled'].contains(r['status']);
+    final results = (r?['results'] as List?) ?? [];
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) { if (!didPop) Navigator.pop(context, _changed); },
+      child: Scaffold(
+        appBar: AppHeader(title: r?['test_name'] ?? 'Analyse', showBack: true),
+        floatingActionButton: canEdit && open
+            ? FloatingActionButton.extended(onPressed: _addResult, icon: const Icon(Icons.add), label: const Text('Résultat'))
+            : null,
+        body: r == null
+            ? Center(child: _error != null ? Text(_error!, style: const TextStyle(color: AppTheme.danger)) : const CircularProgressIndicator())
+            : RefreshIndicator(
+                onRefresh: _load,
+                child: ListView(padding: const EdgeInsets.fromLTRB(12, 12, 12, 90), children: [
+                  FormSection(title: 'Demande', children: [
+                    Column(children: [
+                      InfoRow('Animal', r['animal_name'] ?? r['animal_code']),
+                      InfoRow('Type', r['test_type']),
+                      InfoRow('Priorité', labPriorityLabels[r['priority']] ?? r['priority']),
+                      InfoRow('Demandée le', frDate(r['requested_at'])),
+                      InfoRow('Statut', labStatusLabels[r['status']] ?? r['status']),
+                      InfoRow('Notes', r['notes']),
+                    ]),
+                  ]),
+                  FormSection(title: 'Résultats', children: [
+                    if (results.isEmpty) Text('Aucun résultat saisi', style: TextStyle(color: Colors.grey[500])),
+                    ...results.map((x) {
+                      final abnormal = x['is_abnormal'] == 1 || x['is_abnormal'] == true;
+                      return ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: Icon(abnormal ? Icons.warning_amber : Icons.check_circle_outline,
+                            color: abnormal ? AppTheme.danger : AppTheme.success),
+                        title: Text('${x['parameter_name']} : ${x['result_value'] ?? '-'} ${x['unit'] ?? ''}'),
+                        subtitle: Text([
+                          if (x['reference_range'] != null && '${x['reference_range']}'.isNotEmpty) 'Normes : ${x['reference_range']}',
+                          if (x['notes'] != null && '${x['notes']}'.isNotEmpty) '${x['notes']}',
+                        ].join(' · ')),
+                      );
+                    }),
+                  ]),
+                  if (canEdit && open)
+                    Row(children: [
+                      Expanded(child: OutlinedButton.icon(
+                        onPressed: () => _setStatus('cancelled', 'Demande annulée'),
+                        icon: const Icon(Icons.cancel_outlined, color: AppTheme.danger),
+                        label: const Text('Annuler'),
+                      )),
+                      const SizedBox(width: 8),
+                      Expanded(child: ElevatedButton.icon(
+                        onPressed: results.isEmpty ? null : () => _setStatus('completed', 'Analyse terminée'),
+                        icon: const Icon(Icons.done_all),
+                        label: const Text('Terminer'),
+                      )),
+                    ]),
+                ]),
+              ),
+      ),
+    );
+  }
+}
+
+class _LabResultSheet extends StatefulWidget {
+  final int requestId;
+  const _LabResultSheet({required this.requestId});
+
+  @override
+  State<_LabResultSheet> createState() => _LabResultSheetState();
+}
+
+class _LabResultSheetState extends State<_LabResultSheet> {
+  final _formKey = GlobalKey<FormState>();
+  final _parameter = TextEditingController();
+  final _value = TextEditingController();
+  final _unit = TextEditingController();
+  final _range = TextEditingController();
+  bool _abnormal = false;
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    for (final c in [_parameter, _value, _unit, _range]) { c.dispose(); }
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    if (!_formKey.currentState!.validate()) return;
+    setState(() => _busy = true);
+    final res = await ApiService().post('/v1/clinic/lab/requests/${widget.requestId}/results', {
+      'results': [{
+        'parameter_name': _parameter.text.trim(),
+        'result_value': _value.text.trim(),
+        'unit': _unit.text.trim(),
+        'reference_range': _range.text.trim(),
+        'is_abnormal': _abnormal,
+      }],
+    });
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (res['success'] == true) { Navigator.pop(context, true); } else { showSnack(context, apiError(res), error: true); }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + MediaQuery.of(context).viewInsets.bottom),
+      child: Form(
+        key: _formKey,
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const Text('Nouveau résultat', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+          const SizedBox(height: 12),
+          TextFormField(
+            controller: _parameter,
+            decoration: fieldDecoration('Paramètre', required: true),
+            validator: (v) => v == null || v.trim().isEmpty ? 'Obligatoire' : null,
+          ),
+          const SizedBox(height: 10),
+          Row(children: [
+            Expanded(flex: 2, child: TextFormField(controller: _value, decoration: fieldDecoration('Valeur'))),
+            const SizedBox(width: 8),
+            Expanded(child: TextFormField(controller: _unit, decoration: fieldDecoration('Unité'))),
+          ]),
+          const SizedBox(height: 10),
+          TextFormField(controller: _range, decoration: fieldDecoration('Valeurs normales')),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Valeur anormale'),
+            value: _abnormal,
+            onChanged: (v) => setState(() => _abnormal = v),
+          ),
+          SubmitButton(label: 'Enregistrer', busy: _busy, onPressed: _save),
+        ]),
+      ),
+    );
+  }
+}
+
+/// Animal picker shared by the clinical forms (lab, hospitalisation, surgery).
+Widget animalPicker(Map<String, dynamic>? value, {required ValueChanged<Map<String, dynamic>?> onChanged, bool enabled = true}) =>
+    ApiPickerField(
+      label: 'Animal',
+      endpoint: '/v1/clinic/animals',
+      value: value,
+      required: true,
+      enabled: enabled,
+      icon: Icons.pets,
+      labelOf: (a) => a['name'] ?? a['animal_code'] ?? 'Animal #${a['id']}',
+      subtitleOf: (a) => [a['species_name'], a['owner_name']].where((s) => s != null && '$s'.isNotEmpty).join(' — '),
+      onChanged: onChanged,
+    );

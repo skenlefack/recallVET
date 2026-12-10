@@ -10,6 +10,9 @@ import 'animal_form_screen.dart';
 import 'appointment_form_screen.dart';
 import 'vaccination_form_screen.dart';
 import 'encounter_form_screen.dart';
+import 'lab_requests_screen.dart';
+import 'hospitalizations_screen.dart';
+import 'surgeries_screen.dart';
 import 'appointments_screen.dart' show appointmentStatusLabel, appointmentStatusColor;
 import '../../widgets/app_header.dart';
 
@@ -163,6 +166,18 @@ class _AnimalDetailScreenState extends State<AnimalDetailScreen> {
                         onPressed: () => _open(AppointmentFormScreen(animal: a, party: owner)),
                       )),
                   ]),
+                  if (auth.can('clinicalCare'))
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Wrap(spacing: 8, runSpacing: 4, children: [
+                        OutlinedButton.icon(icon: const Icon(Icons.science_outlined, size: 18), label: const Text('Analyse'),
+                            onPressed: () => _open(LabRequestFormScreen(animal: a))),
+                        OutlinedButton.icon(icon: const Icon(Icons.local_hospital_outlined, size: 18), label: const Text('Hospitaliser'),
+                            onPressed: () => _open(HospitalizationFormScreen(animal: a))),
+                        OutlinedButton.icon(icon: const Icon(Icons.content_cut, size: 18), label: const Text('Chirurgie'),
+                            onPressed: () => _open(SurgeryFormScreen(animal: a))),
+                      ]),
+                    ),
                   _title('Vaccinations (${_vaccinations.length})'),
                   if (_vaccinations.isEmpty) Text('Aucune vaccination enregistrée', style: TextStyle(color: Colors.grey[500])),
                   ..._vaccinations.map((v) {

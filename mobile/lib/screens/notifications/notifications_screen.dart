@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 import '../../widgets/api_list_screen.dart';
 import '../../config/theme.dart';
+import '../../services/api_service.dart';
+import '../../widgets/form_widgets.dart';
 
 class NotificationsScreen extends StatelessWidget {
   const NotificationsScreen({super.key});
+
+  static bool _isRead(Map<String, dynamic> item) => item['is_read'] == 1 || item['is_read'] == true;
 
   @override
   Widget build(BuildContext context) {
@@ -12,11 +16,28 @@ class NotificationsScreen extends StatelessWidget {
       title: 'Notifications',
       emptyIcon: Icons.notifications_none,
       emptyText: 'Aucune notification',
+      actions: (reload) => [
+        IconButton(
+          icon: const Icon(Icons.done_all),
+          tooltip: 'Tout marquer comme lu',
+          onPressed: () async {
+            final res = await ApiService().put('/v1/notifications/read-all', {});
+            if (!context.mounted) return;
+            if (res['success'] == true) { reload(); } else { showSnack(context, apiError(res), error: true); }
+          },
+        ),
+      ],
+      // Opening a notification marks it as read
+      onItemTap: (item) async {
+        if (_isRead(item)) return false;
+        final res = await ApiService().put('/v1/notifications/${item['id']}/read', {});
+        return res['success'] == true;
+      },
       itemBuilder: (item) {
         final type = item['type'] ?? 'info';
         final colorMap = {'success': AppTheme.success, 'warning': AppTheme.warning, 'error': AppTheme.danger, 'info': AppTheme.primary};
         final iconMap = {'success': Icons.check_circle, 'warning': Icons.warning_amber, 'error': Icons.error, 'info': Icons.info_outline};
-        final isRead = item['is_read'] == 1;
+        final isRead = _isRead(item);
         return Container(
           margin: const EdgeInsets.only(bottom: 8),
           padding: const EdgeInsets.all(14),
