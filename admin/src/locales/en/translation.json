@@ -188,7 +188,8 @@
     "reset": "Reset",
     "create": "Create",
     "update": "Update",
-    "archived": "Archived"
+    "archived": "Archived",
+    "forbidden": "Your role in this clinic does not allow this action. Ask an administrator if you need it."
   },
   "notifications": {
     "title": "Notifications",

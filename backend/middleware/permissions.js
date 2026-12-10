@@ -6,6 +6,15 @@ const { requireRvRole } = require('./tenantAuth');
  */
 const PERMISSIONS = {
   manageTenant: ['owner', 'admin'],
+  // Clients, animals and appointments: the front desk included
+  frontDesk: ['owner', 'admin', 'vet', 'assistant', 'receptionist'],
+  // Medical records: consultations, vaccinations, hospitalisations, surgeries, lab requests and results
+  clinicalCare: ['owner', 'admin', 'vet', 'assistant'],
+  // Invoices and payments; cancelling or refunding an invoice is kept to the managers
+  billing: ['owner', 'admin', 'vet', 'assistant', 'receptionist'],
+  cancelInvoice: ['owner', 'admin'],
+  // Farms, herds, visits and health events
+  farmWork: ['owner', 'admin', 'vet', 'assistant', 'farm_tech'],
   bulkImport: ['owner', 'admin'],
   deleteRecords: ['owner', 'admin'],
   // Medical acts that legally require a veterinarian

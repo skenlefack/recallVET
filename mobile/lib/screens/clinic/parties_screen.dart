@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../providers/auth_provider.dart';
+import 'package:provider/provider.dart';
 import '../../widgets/api_list_screen.dart';
 import '../../config/theme.dart';
 import 'party_form_screen.dart';
@@ -16,7 +18,7 @@ class PartiesScreen extends StatelessWidget {
       emptyText: 'Aucun client',
       searchable: true,
       fabLabel: 'Nouveau client',
-      onFabPressed: () async {
+      onFabPressed: !context.read<AuthProvider>().can('frontDesk') ? null : () async {
         final saved = await Navigator.push<Map<String, dynamic>>(context, MaterialPageRoute(builder: (_) => const PartyFormScreen()));
         if (saved != null && saved['id'] != null && context.mounted) {
           await Navigator.push(context, MaterialPageRoute(builder: (_) => PartyDetailScreen(partyId: saved['id'])));

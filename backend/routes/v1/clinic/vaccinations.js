@@ -4,6 +4,7 @@ const db = require('../../../config/db');
 const { logAudit } = require('../../../services/auditService');
 const validate = require('../../../middleware/validate');
 const asyncHandler = require('../../../utils/asyncHandler');
+const { can } = require('../../../middleware/permissions');
 const { refName } = require('../../../utils/lang');
 const { createVaccination, updateVaccination } = require('../../../validators/clinic');
 
@@ -45,7 +46,7 @@ router.get('/:id', asyncHandler(async (req, res) => {
 }));
 
 // POST /api/v1/clinic/vaccinations
-router.post('/', createVaccination, validate, asyncHandler(async (req, res) => {
+router.post('/', can('clinicalCare'), createVaccination, validate, asyncHandler(async (req, res) => {
   const b = req.body;
   const [result] = await db.query(
     `INSERT INTO rv_vaccination_event (tenant_id, encounter_id, animal_id, product_name, manufacturer,
@@ -68,7 +69,7 @@ router.post('/', createVaccination, validate, asyncHandler(async (req, res) => {
 }));
 
 // PUT /api/v1/clinic/vaccinations/:id
-router.put('/:id', updateVaccination, validate, asyncHandler(async (req, res) => {
+router.put('/:id', can('clinicalCare'), updateVaccination, validate, asyncHandler(async (req, res) => {
   const fields = ['product_name', 'manufacturer', 'lot_number', 'batch_number', 'expiry_date',
     'vaccination_date', 'dose_administered', 'route', 'injection_site', 'dose_number',
     'next_due_date', 'adverse_event', 'adverse_event_notes', 'certificate_number', 'certificate_needed', 'notes'];

@@ -4,6 +4,7 @@ const db = require('../../../config/db');
 const { logAudit } = require('../../../services/auditService');
 const validate = require('../../../middleware/validate');
 const asyncHandler = require('../../../utils/asyncHandler');
+const { can, PERMISSIONS } = require('../../../middleware/permissions');
 const { createInvoice, updateInvoice, recordPayment } = require('../../../validators/clinic');
 const { computeInvoiceLines, roundMoney } = require('../../../utils/money');
 
@@ -44,7 +45,7 @@ router.get('/:id', asyncHandler(async (req, res) => {
 }));
 
 // POST /api/v1/clinic/invoices
-router.post('/', createInvoice, validate, asyncHandler(async (req, res) => {
+router.post('/', can('billing'), createInvoice, validate, asyncHandler(async (req, res) => {
   const conn = await db.getConnection();
   try {
     await conn.beginTransaction();
@@ -90,7 +91,7 @@ router.post('/', createInvoice, validate, asyncHandler(async (req, res) => {
 }));
 
 // PUT /api/v1/clinic/invoices/:id — header fields; lines and totals can only change while the invoice is a draft
-router.put('/:id', updateInvoice, validate, asyncHandler(async (req, res) => {
+router.put('/:id', can('billing'), updateInvoice, validate, asyncHandler(async (req, res) => {
   const conn = await db.getConnection();
   try {
     await conn.beginTransaction();
@@ -98,6 +99,10 @@ router.put('/:id', updateInvoice, validate, asyncHandler(async (req, res) => {
     const [inv] = await conn.query('SELECT * FROM rv_invoice WHERE id = ? AND tenant_id = ? FOR UPDATE', [req.params.id, req.tenant.id]);
     if (!inv.length) { await conn.rollback(); return res.status(404).json({ success: false, message: 'Not found' }); }
     const isDraft = inv[0].status === 'draft';
+    if (['cancelled', 'refunded'].includes(b.status) && !PERMISSIONS.cancelInvoice.includes(req.rvRole) && req.user.role !== 'superadmin') {
+      await conn.rollback();
+      return res.status(403).json({ success: false, message: 'Only the owner or an administrator can cancel or refund an invoice.' });
+    }
 
     const fields = ['status', 'due_date', 'discount_amount', 'notes'];
     if (isDraft) fields.push('invoice_date');
@@ -136,7 +141,7 @@ router.put('/:id', updateInvoice, validate, asyncHandler(async (req, res) => {
 }));
 
 // POST /api/v1/clinic/invoices/:id/pay — record a payment
-router.post('/:id/pay', recordPayment, validate, asyncHandler(async (req, res) => {
+router.post('/:id/pay', can('billing'), recordPayment, validate, asyncHandler(async (req, res) => {
   const conn = await db.getConnection();
   try {
     await conn.beginTransaction();

@@ -7,6 +7,7 @@ import DetailOffcanvas from '../../components/DetailOffcanvas';
 import DownloadButton from '../../components/DownloadButton';
 import ConfirmModal, { apiErrorMessage } from '../../components/ConfirmModal';
 import Toast from '../../components/Toast';
+import Can from '../../components/Can';
 
 // VISIT_TYPE / VISIT_STATUS enums (backend/validators/enums.js), labels in enums.visitType / enums.visitStatus
 const VISIT_TYPES = ['routine', 'emergency', 'vaccination_campaign', 'inspection', 'follow_up', 'advisory'];
@@ -73,9 +74,11 @@ const VisitList = () => {
             </div>
             <div className="page-title-bar">
                 <h4><i className="fas fa-clipboard-list" />{t('nav.visits')} <span className="badge bg-light text-dark ms-2" style={{fontSize:'0.75rem'}}>{totalItems}</span></h4>
-                <Link to="/farm/visits/new" className="btn btn-rv-primary">
-                    <i className="fas fa-plus me-1"></i>{t('farm.visitList.newVisit')}
-                </Link>
+                <Can to="/farm/visits/new">
+                    <Link to="/farm/visits/new" className="btn btn-rv-primary">
+                        <i className="fas fa-plus me-1"></i>{t('farm.visitList.newVisit')}
+                    </Link>
+                </Can>
             </div>
 
             <div className="filter-bar">
@@ -105,9 +108,11 @@ const VisitList = () => {
                         <div className="empty-state">
                             <i className="fas fa-clipboard-list empty-icon" />
                             <p>{t('farm.visitList.empty')}</p>
-                            <Link to="/farm/visits/new" className="btn btn-rv-primary btn-sm">
-                                <i className="fas fa-plus me-1" />{t('farm.visitList.createFirst')}
-                            </Link>
+                            <Can to="/farm/visits/new">
+                                <Link to="/farm/visits/new" className="btn btn-rv-primary btn-sm">
+                                    <i className="fas fa-plus me-1" />{t('farm.visitList.createFirst')}
+                                </Link>
+                            </Can>
                         </div>
                     ) : (
                         <div className="table-responsive">

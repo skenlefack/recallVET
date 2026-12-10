@@ -5,6 +5,7 @@ import DownloadButton from '../../components/DownloadButton';
 import Pagination from '../../components/Pagination';
 import DetailOffcanvas from '../../components/DetailOffcanvas';
 import { useTranslation } from 'react-i18next';
+import Can from '../../components/Can';
 
 const InvoiceList = () => {
     const { t, i18n } = useTranslation();
@@ -58,9 +59,11 @@ const InvoiceList = () => {
                        className="btn btn-outline-secondary btn-sm">
                         <i className="fas fa-download me-1" />{t('common.export')}
                     </DownloadButton>
-                    <Link to="/clinic/invoices/new" className="btn btn-rv-primary">
-                        <i className="fas fa-plus me-1"></i>{t('care.invoiceList.new')}
-                    </Link>
+                    <Can to="/clinic/invoices/new">
+                        <Link to="/clinic/invoices/new" className="btn btn-rv-primary">
+                            <i className="fas fa-plus me-1"></i>{t('care.invoiceList.new')}
+                        </Link>
+                    </Can>
                 </div>
             </div>
 
@@ -83,9 +86,11 @@ const InvoiceList = () => {
                         <div className="empty-state">
                             <i className="fas fa-file-invoice empty-icon" />
                             <p>{t('care.invoiceList.empty')}</p>
-                            <Link to="/clinic/invoices/new" className="btn btn-rv-primary btn-sm">
-                                <i className="fas fa-plus me-1" />{t('care.common.createFirstMasculine')}
-                            </Link>
+                            <Can to="/clinic/invoices/new">
+                                <Link to="/clinic/invoices/new" className="btn btn-rv-primary btn-sm">
+                                    <i className="fas fa-plus me-1" />{t('care.common.createFirstMasculine')}
+                                </Link>
+                            </Can>
                         </div>
                     ) : (
                         <div className="table-responsive">

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../providers/auth_provider.dart';
+import 'package:provider/provider.dart';
 import '../../widgets/api_list_screen.dart';
 import '../../widgets/form_widgets.dart';
 import '../../config/theme.dart';
@@ -16,7 +18,7 @@ class InvoicesScreen extends StatelessWidget {
       emptyIcon: Icons.receipt_long_outlined,
       emptyText: 'Aucune facture',
       fabLabel: 'Nouvelle facture',
-      onFabPressed: () => Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => const InvoiceFormScreen())),
+      onFabPressed: !context.read<AuthProvider>().can('billing') ? null : () => Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => const InvoiceFormScreen())),
       onItemTap: (item) => Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => InvoiceDetailScreen(invoiceId: item['id']))),
       itemBuilder: (item) {
         final status = item['status'] ?? 'draft';

@@ -3,6 +3,7 @@ const router = express.Router();
 const db = require('../../../config/db');
 const { logAudit } = require('../../../services/auditService');
 const asyncHandler = require('../../../utils/asyncHandler');
+const { can } = require('../../../middleware/permissions');
 const validate = require('../../../middleware/validate');
 const { assertOwned, assertMember } = require('../../../utils/tenantGuard');
 const { createLabRequest, updateLabRequest, createLabResults } = require('../../../validators/clinic');
@@ -52,7 +53,7 @@ router.get('/requests/:id', asyncHandler(async (req, res) => {
 }));
 
 // POST /api/v1/clinic/lab/requests
-router.post('/requests', createLabRequest, validate, asyncHandler(async (req, res) => {
+router.post('/requests', can('clinicalCare'), createLabRequest, validate, asyncHandler(async (req, res) => {
   const b = req.body;
   if (!b.animal_id || !b.test_type || !b.test_name) {
     return res.status(400).json({ success: false, message: 'animal_id, test_type et test_name sont requis' });
@@ -70,7 +71,7 @@ router.post('/requests', createLabRequest, validate, asyncHandler(async (req, re
 }));
 
 // PUT /api/v1/clinic/lab/requests/:id
-router.put('/requests/:id', updateLabRequest, validate, asyncHandler(async (req, res) => {
+router.put('/requests/:id', can('clinicalCare'), updateLabRequest, validate, asyncHandler(async (req, res) => {
   const fields = ['test_type', 'test_name', 'priority', 'notes', 'status'];
   const updates = []; const values = [];
   for (const f of fields) { if (req.body[f] !== undefined) { updates.push(`${f} = ?`); values.push(req.body[f] === '' ? null : req.body[f]); } }
@@ -83,7 +84,7 @@ router.put('/requests/:id', updateLabRequest, validate, asyncHandler(async (req,
 }));
 
 // POST /api/v1/clinic/lab/requests/:id/results
-router.post('/requests/:id/results', createLabResults, validate, asyncHandler(async (req, res) => {
+router.post('/requests/:id/results', can('clinicalCare'), createLabResults, validate, asyncHandler(async (req, res) => {
   const { results } = req.body;
   if (!Array.isArray(results) || results.length === 0) {
     return res.status(400).json({ success: false, message: 'results array is required' });

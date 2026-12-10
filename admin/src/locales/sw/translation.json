@@ -188,7 +188,8 @@
     "reset": "Weka upya",
     "create": "Unda",
     "update": "Sasisha",
-    "archived": "Imehifadhiwa kumbukumbu"
+    "archived": "Imehifadhiwa kumbukumbu",
+    "forbidden": "Jukumu lako katika kliniki hii haliruhusu kitendo hiki. Muombe msimamizi ikiwa unakihitaji."
   },
   "notifications": {
     "title": "Arifa",

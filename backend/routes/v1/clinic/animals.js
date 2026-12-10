@@ -4,6 +4,7 @@ const db = require('../../../config/db');
 const { logAudit } = require('../../../services/auditService');
 const validate = require('../../../middleware/validate');
 const asyncHandler = require('../../../utils/asyncHandler');
+const { can } = require('../../../middleware/permissions');
 const { refName } = require('../../../utils/lang');
 const { createAnimal, updateAnimal } = require('../../../validators/clinic');
 const { checkPlanLimit } = require('../../../middleware/planLimits');
@@ -179,7 +180,7 @@ router.get('/:id', asyncHandler(async (req, res) => {
  *             schema:
  *               $ref: '#/components/schemas/SuccessResponse'
  */
-router.post('/', checkPlanLimit('animals'), createAnimal, validate, asyncHandler(async (req, res) => {
+router.post('/', can('frontDesk'), checkPlanLimit('animals'), createAnimal, validate, asyncHandler(async (req, res) => {
   const conn = await db.getConnection();
   try {
     await conn.beginTransaction();
@@ -273,7 +274,7 @@ router.post('/', checkPlanLimit('animals'), createAnimal, validate, asyncHandler
  *       404:
  *         description: Animal not found
  */
-router.put('/:id', updateAnimal, validate, asyncHandler(async (req, res) => {
+router.put('/:id', can('frontDesk'), updateAnimal, validate, asyncHandler(async (req, res) => {
   const conn = await db.getConnection();
   try {
     await conn.beginTransaction();

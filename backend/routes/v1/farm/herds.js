@@ -4,6 +4,7 @@ const db = require('../../../config/db');
 const { logAudit } = require('../../../services/auditService');
 const validate = require('../../../middleware/validate');
 const asyncHandler = require('../../../utils/asyncHandler');
+const { can } = require('../../../middleware/permissions');
 const { refName } = require('../../../utils/lang');
 const { createHerd, updateHerd, adjustHeadcount } = require('../../../validators/farm');
 
@@ -36,7 +37,7 @@ router.get('/:id', asyncHandler(async (req, res) => {
   res.json({ success: true, data: rows[0] });
 }));
 
-router.post('/', createHerd, validate, asyncHandler(async (req, res) => {
+router.post('/', can('farmWork'), createHerd, validate, asyncHandler(async (req, res) => {
   const b = req.body;
   const [result] = await db.query(
     `INSERT INTO rv_herd_lot (tenant_id, farm_id, name, species_id, breed_id, purpose, head_count, avg_age_months, housing_type, identification_method, notes)
@@ -48,7 +49,7 @@ router.post('/', createHerd, validate, asyncHandler(async (req, res) => {
   res.status(201).json({ success: true, data: { id: result.insertId } });
 }));
 
-router.put('/:id', updateHerd, validate, asyncHandler(async (req, res) => {
+router.put('/:id', can('farmWork'), updateHerd, validate, asyncHandler(async (req, res) => {
   const fields = ['name', 'species_id', 'breed_id', 'purpose', 'head_count', 'avg_age_months', 'housing_type', 'identification_method', 'notes', 'is_active'];
   const updates = []; const values = [];
   for (const f of fields) { if (req.body[f] !== undefined) { updates.push(`${f} = ?`); values.push(req.body[f] === '' ? null : req.body[f]); } }
@@ -58,7 +59,7 @@ router.put('/:id', updateHerd, validate, asyncHandler(async (req, res) => {
   res.json({ success: true, message: 'Updated' });
 }));
 
-router.post('/:id/adjust-headcount', adjustHeadcount, validate, asyncHandler(async (req, res) => {
+router.post('/:id/adjust-headcount', can('farmWork'), adjustHeadcount, validate, asyncHandler(async (req, res) => {
   const { head_count, reason } = req.body;
   const [rows] = await db.query('SELECT head_count FROM rv_herd_lot WHERE id = ? AND tenant_id = ?', [req.params.id, req.tenant.id]);
   if (!rows.length) return res.status(404).json({ success: false, message: 'Herd not found' });

@@ -4,6 +4,7 @@ import { api, getToken } from '../../services/api';
 import Pagination from '../../components/Pagination';
 import DetailOffcanvas from '../../components/DetailOffcanvas';
 import { useTranslation } from 'react-i18next';
+import Can from '../../components/Can';
 
 const HospitalizationList = () => {
     const { t, i18n } = useTranslation();
@@ -48,9 +49,11 @@ const HospitalizationList = () => {
             </div>
             <div className="page-title-bar">
                 <h4><i className="fas fa-procedures" />{t('nav.hospitalizations')} <span className="badge bg-light text-dark ms-2" style={{fontSize:'0.75rem'}}>{totalItems}</span></h4>
-                <Link to="/clinic/hospitalizations/new" className="btn btn-rv-primary">
-                    <i className="fas fa-plus me-1"></i>{t('care.hospitalizationList.new')}
-                </Link>
+                <Can to="/clinic/hospitalizations/new">
+                    <Link to="/clinic/hospitalizations/new" className="btn btn-rv-primary">
+                        <i className="fas fa-plus me-1"></i>{t('care.hospitalizationList.new')}
+                    </Link>
+                </Can>
             </div>
 
             <div className="filter-bar">
@@ -72,9 +75,11 @@ const HospitalizationList = () => {
                         <div className="empty-state">
                             <i className="fas fa-procedures empty-icon" />
                             <p>{t('care.hospitalizationList.empty')}</p>
-                            <Link to="/clinic/hospitalizations/new" className="btn btn-rv-primary btn-sm">
-                                <i className="fas fa-plus me-1" />{t('care.common.createFirstFeminine')}
-                            </Link>
+                            <Can to="/clinic/hospitalizations/new">
+                                <Link to="/clinic/hospitalizations/new" className="btn btn-rv-primary btn-sm">
+                                    <i className="fas fa-plus me-1" />{t('care.common.createFirstFeminine')}
+                                </Link>
+                            </Can>
                         </div>
                     ) : (
                         <div className="table-responsive">

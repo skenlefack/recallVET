@@ -4,6 +4,7 @@ import { api, getToken } from '../../services/api';
 import DownloadButton from '../../components/DownloadButton';
 import MobileMoneyPayment from '../../components/MobileMoneyPayment';
 import { useTranslation } from 'react-i18next';
+import Can from '../../components/Can';
 
 // PAYMENT_METHOD enum (backend/validators/enums.js), labels in enums.paymentMethod
 const PAYMENT_METHODS = ['cash', 'mobile_money', 'card', 'bank_transfer', 'cheque', 'credit'];
@@ -389,9 +390,11 @@ const InvoiceForm = () => {
                                                         {line.reference_type === 'product' ? t('care.invoiceForm.fromProduct') : t('care.invoiceForm.fromCatalog')}
                                                     </small>
                                                 ) : line.description.trim().length > 1 && (
-                                                    <button type="button" className="btn btn-link btn-sm p-0 small" onClick={() => addToCatalog(idx)}>
-                                                        <i className="fas fa-plus me-1" />{t('care.invoiceForm.addToCatalog')}
-                                                    </button>
+                                                    <Can perm="manageCatalog">
+                                                        <button type="button" className="btn btn-link btn-sm p-0 small" onClick={() => addToCatalog(idx)}>
+                                                            <i className="fas fa-plus me-1" />{t('care.invoiceForm.addToCatalog')}
+                                                        </button>
+                                                    </Can>
                                                 )}
                                             </td>
                                             <td><input type="number" className="form-control form-control-sm" value={line.quantity} onChange={e => handleLineChange(idx, 'quantity', e.target.value)} min="0" step="any" inputMode="decimal" /></td>

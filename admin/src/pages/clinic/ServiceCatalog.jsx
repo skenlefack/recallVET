@@ -4,6 +4,7 @@ import { api, getToken } from '../../services/api';
 import Pagination from '../../components/Pagination';
 import ConfirmModal, { apiErrorMessage } from '../../components/ConfirmModal';
 import { useTranslation } from 'react-i18next';
+import Can from '../../components/Can';
 
 // SERVICE_CATEGORY enum (backend/validators/enums.js), labels in enums.serviceCategory
 export const SERVICE_CATEGORIES = ['consultation', 'vaccination', 'surgery', 'hospitalization', 'lab', 'imaging', 'care', 'other'];
@@ -135,9 +136,11 @@ const ServiceCatalog = () => {
             </div>
             <div className="page-title-bar">
                 <h4><i className="fas fa-tags" />{t('care.serviceCatalog.title')} <span className="badge bg-light text-dark ms-2" style={{ fontSize: '0.75rem' }}>{totalItems}</span></h4>
-                <button className="btn btn-rv-primary" onClick={() => openModal()}>
-                    <i className="fas fa-plus me-1"></i>{t('care.serviceCatalog.new')}
-                </button>
+                <Can perm="manageCatalog">
+                    <button className="btn btn-rv-primary" onClick={() => openModal()}>
+                        <i className="fas fa-plus me-1"></i>{t('care.serviceCatalog.new')}
+                    </button>
+                </Can>
             </div>
             <p className="text-muted small">{t('care.serviceCatalog.subtitle')}</p>
 
@@ -202,6 +205,7 @@ const ServiceCatalog = () => {
                                             <td className="text-end">{Number(s.tax_rate).toLocaleString(i18n.language)}</td>
                                             <td className="text-end fw-bold">{money(Math.round(inclTax(s.unit_price, s.tax_rate)))}</td>
                                             <td>
+                                                <Can perm="manageCatalog">
                                                 <div className="btn-group-actions">
                                                     <button className="btn btn-sm btn-outline-primary" title={t('common.edit')} onClick={() => openModal(s)}>
                                                         <i className="fas fa-edit"></i>
@@ -217,6 +221,7 @@ const ServiceCatalog = () => {
                                                         </button>
                                                     )}
                                                 </div>
+                                                </Can>
                                             </td>
                                         </tr>
                                     ))}

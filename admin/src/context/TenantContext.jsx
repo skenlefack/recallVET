@@ -9,6 +9,8 @@ export function TenantProvider({ children }) {
   const [sites, setSites] = useState([])
   const [activeStructure, setActiveStructure] = useState(null) // null = all structures
   const [activeSite, setActiveSite] = useState(null) // null = all sites
+  // What the member's role allows here (GET /v1/tenant/permissions); null while unknown
+  const [permissions, setPermissions] = useState(null)
 
   useEffect(() => {
     const stored = localStorage.getItem('rv_tenant')
@@ -34,7 +36,11 @@ export function TenantProvider({ children }) {
   useEffect(() => {
     if (!tenant?.id) return
     loadStructures()
+    api.get('/v1/tenant/permissions').then(res => { if (res.success) setPermissions(res.data?.permissions || null) })
   }, [tenant?.id])
+
+  // Unknown permissions are allowed: the server still refuses what the role cannot do
+  const can = (permission) => !permissions || permissions[permission] !== false
 
   async function loadStructures() {
     const [structRes, siteRes] = await Promise.all([
@@ -86,7 +92,7 @@ export function TenantProvider({ children }) {
 
   return (
     <TenantContext.Provider value={{
-      tenant, switchTenant,
+      tenant, switchTenant, can,
       structures, sites,
       activeStructure, activeSite,
       switchStructure, switchSite,

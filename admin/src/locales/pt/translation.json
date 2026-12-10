@@ -188,7 +188,8 @@
     "reset": "Redefinir",
     "create": "Criar",
     "update": "Atualizar",
-    "archived": "Arquivado"
+    "archived": "Arquivado",
+    "forbidden": "O seu papel nesta clínica não permite esta ação. Peça a um administrador se precisar."
   },
   "notifications": {
     "title": "Notificacoes",

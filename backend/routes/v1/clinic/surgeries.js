@@ -3,6 +3,7 @@ const router = express.Router();
 const db = require('../../../config/db');
 const { logAudit } = require('../../../services/auditService');
 const asyncHandler = require('../../../utils/asyncHandler');
+const { can } = require('../../../middleware/permissions');
 const { refName } = require('../../../utils/lang');
 const validate = require('../../../middleware/validate');
 const { assertOwned, assertMember } = require('../../../utils/tenantGuard');
@@ -58,7 +59,7 @@ router.get('/:id', asyncHandler(async (req, res) => {
 }));
 
 // POST /api/v1/clinic/surgeries
-router.post('/', createSurgery, validate, asyncHandler(async (req, res) => {
+router.post('/', can('clinicalCare'), createSurgery, validate, asyncHandler(async (req, res) => {
   const tenantId = req.tenant.id;
   const b = req.body;
   if (!b.animal_id) return res.status(400).json({ success: false, message: 'animal_id est requis' });
@@ -84,7 +85,7 @@ router.post('/', createSurgery, validate, asyncHandler(async (req, res) => {
 }));
 
 // PUT /api/v1/clinic/surgeries/:id
-router.put('/:id', updateSurgery, validate, asyncHandler(async (req, res) => {
+router.put('/:id', can('clinicalCare'), updateSurgery, validate, asyncHandler(async (req, res) => {
   await assertOwned(db, 'rv_encounter', req.body.encounter_id, req.tenant.id);
   await assertMember(db, req.body.surgeon_id, req.tenant.id);
   await assertMember(db, req.body.assistant_id, req.tenant.id);
@@ -104,7 +105,7 @@ router.put('/:id', updateSurgery, validate, asyncHandler(async (req, res) => {
 }));
 
 // POST /api/v1/clinic/surgeries/:id/complete
-router.post('/:id/complete', asyncHandler(async (req, res) => {
+router.post('/:id/complete', can('clinicalCare'), asyncHandler(async (req, res) => {
   const [result] = await db.query(
     "UPDATE rv_surgery SET status = 'completed', end_time = NOW() WHERE id = ? AND tenant_id = ? AND status IN ('planned','in_progress')",
     [req.params.id, req.tenant.id]);
@@ -114,7 +115,7 @@ router.post('/:id/complete', asyncHandler(async (req, res) => {
 }));
 
 // POST /api/v1/clinic/surgeries/:id/cancel
-router.post('/:id/cancel', asyncHandler(async (req, res) => {
+router.post('/:id/cancel', can('clinicalCare'), asyncHandler(async (req, res) => {
   const [result] = await db.query(
     "UPDATE rv_surgery SET status = 'cancelled' WHERE id = ? AND tenant_id = ? AND status IN ('planned','in_progress')",
     [req.params.id, req.tenant.id]);

@@ -3,6 +3,7 @@ const router = express.Router();
 const db = require('../../../config/db');
 const { logAudit } = require('../../../services/auditService');
 const asyncHandler = require('../../../utils/asyncHandler');
+const { can } = require('../../../middleware/permissions');
 const { refName } = require('../../../utils/lang');
 const validate = require('../../../middleware/validate');
 const { assertOwned, assertMember } = require('../../../utils/tenantGuard');
@@ -49,7 +50,7 @@ router.get('/:id', asyncHandler(async (req, res) => {
 }));
 
 // POST /api/v1/clinic/hospitalizations
-router.post('/', createHospitalization, validate, asyncHandler(async (req, res) => {
+router.post('/', can('clinicalCare'), createHospitalization, validate, asyncHandler(async (req, res) => {
   const tenantId = req.tenant.id;
   const b = req.body;
   if (!b.animal_id) return res.status(400).json({ success: false, message: 'animal_id est requis' });
@@ -72,7 +73,7 @@ router.post('/', createHospitalization, validate, asyncHandler(async (req, res) 
 }));
 
 // PUT /api/v1/clinic/hospitalizations/:id
-router.put('/:id', updateHospitalization, validate, asyncHandler(async (req, res) => {
+router.put('/:id', can('clinicalCare'), updateHospitalization, validate, asyncHandler(async (req, res) => {
   await assertOwned(db, 'rv_encounter', req.body.encounter_id, req.tenant.id);
   const fields = ['encounter_id', 'cage_number', 'reason', 'diet_instructions', 'medications', 'status'];
   const jsonFields = ['daily_notes'];
@@ -90,7 +91,7 @@ router.put('/:id', updateHospitalization, validate, asyncHandler(async (req, res
 }));
 
 // POST /api/v1/clinic/hospitalizations/:id/discharge
-router.post('/:id/discharge', asyncHandler(async (req, res) => {
+router.post('/:id/discharge', can('clinicalCare'), asyncHandler(async (req, res) => {
   const [result] = await db.query(
     "UPDATE rv_hospitalization SET status = 'discharged', discharge_date = NOW() WHERE id = ? AND tenant_id = ? AND status = 'admitted'",
     [req.params.id, req.tenant.id]);

@@ -4,6 +4,7 @@ import { api, getToken } from '../../services/api';
 import Pagination from '../../components/Pagination';
 import DetailOffcanvas from '../../components/DetailOffcanvas';
 import { useTranslation } from 'react-i18next';
+import Can from '../../components/Can';
 
 const SupplierList = () => {
     const { t } = useTranslation();
@@ -43,9 +44,11 @@ const SupplierList = () => {
             </div>
             <div className="page-title-bar">
                 <h4><i className="fas fa-truck" />{t('nav.suppliers')} <span className="badge bg-light text-dark ms-2" style={{fontSize:'0.75rem'}}>{totalItems}</span></h4>
-                <Link to="/pharmacy/suppliers/new" className="btn btn-rv-primary">
-                    <i className="fas fa-plus me-1"></i>{t('pharmacy.supplierList.newSupplier')}
-                </Link>
+                <Can to="/pharmacy/suppliers/new">
+                    <Link to="/pharmacy/suppliers/new" className="btn btn-rv-primary">
+                        <i className="fas fa-plus me-1"></i>{t('pharmacy.supplierList.newSupplier')}
+                    </Link>
+                </Can>
             </div>
 
             <div className="filter-bar">
@@ -65,9 +68,11 @@ const SupplierList = () => {
                         <div className="empty-state">
                             <i className="fas fa-truck empty-icon" />
                             <p>{t('pharmacy.supplierList.empty')}</p>
-                            <Link to="/pharmacy/suppliers/new" className="btn btn-rv-primary btn-sm">
-                                <i className="fas fa-plus me-1" />{t('pharmacy.common.createFirst')}
-                            </Link>
+                            <Can to="/pharmacy/suppliers/new">
+                                <Link to="/pharmacy/suppliers/new" className="btn btn-rv-primary btn-sm">
+                                    <i className="fas fa-plus me-1" />{t('pharmacy.common.createFirst')}
+                                </Link>
+                            </Can>
                         </div>
                     ) : (
                         <div className="table-responsive">

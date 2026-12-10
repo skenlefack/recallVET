@@ -1,5 +1,7 @@
 import { NavLink } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { useTenant } from '../context/TenantContext'
+import { permissionFor } from '../utils/permissions'
 
 const tabs = [
   { to: '/home', icon: 'fas fa-grip', label: 'nav.home' },
@@ -11,9 +13,10 @@ const tabs = [
 
 export default function MobileBottomNav() {
   const { t } = useTranslation()
+  const { can } = useTenant()
   return (
     <nav className="rv-mobile-nav">
-      {tabs.map(tab => (
+      {tabs.filter(tab => !tab.to.endsWith('/new') || can(permissionFor(tab.to))).map(tab => (
         <NavLink
           key={tab.to}
           to={tab.to}

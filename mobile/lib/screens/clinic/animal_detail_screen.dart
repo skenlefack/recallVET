@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../providers/auth_provider.dart';
+import 'package:provider/provider.dart';
 import '../../services/api_service.dart';
 import '../../config/theme.dart';
 import '../../widgets/form_widgets.dart';
@@ -66,6 +68,7 @@ class _AnimalDetailScreenState extends State<AnimalDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final a = _animal;
+    final auth = context.watch<AuthProvider>();
     final owner = a == null ? null : {'id': a['owner_party_id'], 'display_name': a['owner_name'], 'phone_primary': a['owner_phone']};
     return PopScope(
       canPop: false,
@@ -98,24 +101,28 @@ class _AnimalDetailScreenState extends State<AnimalDetailScreen> {
                       InfoRow('Propriétaire', [a['owner_name'], a['owner_phone']].where((s) => s != null && '$s'.isNotEmpty).join(' — ')),
                     ]),
                   ]),
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton.icon(
-                      icon: const Icon(Icons.medical_services_outlined), label: const Text('Nouvelle consultation'),
-                      onPressed: () => _open(EncounterFormScreen(animal: a)),
+                  if (auth.can('clinicalCare')) ...[
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton.icon(
+                        icon: const Icon(Icons.medical_services_outlined), label: const Text('Nouvelle consultation'),
+                        onPressed: () => _open(EncounterFormScreen(animal: a)),
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 8),
+                    const SizedBox(height: 8),
+                  ],
                   Row(children: [
-                    Expanded(child: OutlinedButton.icon(
-                      icon: const Icon(Icons.vaccines), label: const Text('Vaccination'),
-                      onPressed: () => _open(VaccinationFormScreen(animal: a)),
-                    )),
-                    const SizedBox(width: 8),
-                    Expanded(child: OutlinedButton.icon(
-                      icon: const Icon(Icons.event), label: const Text('Rendez-vous'),
-                      onPressed: () => _open(AppointmentFormScreen(animal: a, party: owner)),
-                    )),
+                    if (auth.can('clinicalCare'))
+                      Expanded(child: OutlinedButton.icon(
+                        icon: const Icon(Icons.vaccines), label: const Text('Vaccination'),
+                        onPressed: () => _open(VaccinationFormScreen(animal: a)),
+                      )),
+                    if (auth.can('clinicalCare') && auth.can('frontDesk')) const SizedBox(width: 8),
+                    if (auth.can('frontDesk'))
+                      Expanded(child: OutlinedButton.icon(
+                        icon: const Icon(Icons.event), label: const Text('Rendez-vous'),
+                        onPressed: () => _open(AppointmentFormScreen(animal: a, party: owner)),
+                      )),
                   ]),
                   _title('Vaccinations (${_vaccinations.length})'),
                   if (_vaccinations.isEmpty) Text('Aucune vaccination enregistrée', style: TextStyle(color: Colors.grey[500])),

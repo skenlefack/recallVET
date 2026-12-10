@@ -6,6 +6,7 @@ import Pagination from '../../components/Pagination';
 import DetailOffcanvas from '../../components/DetailOffcanvas';
 import BulkImportModal from '../../components/BulkImportModal';
 import { useTranslation } from 'react-i18next';
+import Can from '../../components/Can';
 
 const AnimalList = () => {
     const { t } = useTranslation();
@@ -66,9 +67,11 @@ const AnimalList = () => {
                        className="btn btn-outline-secondary btn-sm">
                         <i className="fas fa-download me-1" />{t('common.export')}
                     </DownloadButton>
-                    <Link to="/clinic/animals/new" className="btn btn-rv-primary">
-                        <i className="fas fa-plus me-1"></i>{t('common.new')}
-                    </Link>
+                    <Can to="/clinic/animals/new">
+                        <Link to="/clinic/animals/new" className="btn btn-rv-primary">
+                            <i className="fas fa-plus me-1"></i>{t('common.new')}
+                        </Link>
+                    </Can>
                 </div>
             </div>
 
@@ -95,9 +98,11 @@ const AnimalList = () => {
                         <div className="empty-state">
                             <i className="fas fa-paw empty-icon" />
                             <p>{t('clinic.animalList.empty')}</p>
-                            <Link to="/clinic/animals/new" className="btn btn-rv-primary btn-sm">
-                                <i className="fas fa-plus me-1" />{t('clinic.common.createFirst')}
-                            </Link>
+                            <Can to="/clinic/animals/new">
+                                <Link to="/clinic/animals/new" className="btn btn-rv-primary btn-sm">
+                                    <i className="fas fa-plus me-1" />{t('clinic.common.createFirst')}
+                                </Link>
+                            </Can>
                         </div>
                     ) : (
                         <div className="table-responsive">

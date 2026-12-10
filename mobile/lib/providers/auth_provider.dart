@@ -11,12 +11,29 @@ class AuthProvider extends ChangeNotifier {
   List<dynamic> _tenants = [];
   bool _loading = true;
   String? _error;
+  // What the member's role allows in the clinic (GET /v1/tenant/permissions); empty while unknown
+  Map<String, dynamic> _permissions = {};
 
   Map<String, dynamic>? get user => _user;
   List<dynamic> get tenants => _tenants;
   bool get loading => _loading;
   bool get isAuthenticated => _apiService.isAuthenticated && _user != null;
   String? get error => _error;
+
+  /// Whether the role allows [permission] (names of backend/middleware/permissions.js).
+  /// Unknown permissions are allowed: the server still refuses what the role cannot do.
+  bool can(String permission) => _permissions[permission] != false;
+
+  @visibleForTesting
+  set permissions(Map<String, dynamic> value) { _permissions = value; notifyListeners(); }
+
+  Future<void> _loadPermissions() async {
+    final res = await _apiService.get('/v1/tenant/permissions');
+    if (res['success'] == true && res['data'] is Map && res['data']['permissions'] is Map) {
+      _permissions = Map<String, dynamic>.from(res['data']['permissions']);
+      notifyListeners();
+    }
+  }
 
   Future<void> init() async {
     await _apiService.loadTokens();
@@ -39,6 +56,7 @@ class AuthProvider extends ChangeNotifier {
       _tenants = res['tenants'] ?? [];
       notifyListeners();
       PushService().registerDevice();
+      _loadPermissions();
       return true;
     }
 
@@ -51,6 +69,7 @@ class AuthProvider extends ChangeNotifier {
     await _authService.logout();
     _user = null;
     _tenants = [];
+    _permissions = {};
     notifyListeners();
   }
 
@@ -61,6 +80,7 @@ class AuthProvider extends ChangeNotifier {
       // The profile has no clinics: the clinic name shown on the home screen comes from /auth/me
       final me = await _apiService.get('/auth/me');
       if (me['success'] == true && me['data'] is Map) _tenants = me['data']['tenants'] ?? [];
+      await _loadPermissions();
     } else {
       await _authService.logout();
     }

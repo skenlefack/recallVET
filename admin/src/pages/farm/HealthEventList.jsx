@@ -4,6 +4,7 @@ import { api, getToken } from '../../services/api';
 import { useTranslation } from 'react-i18next';
 import Pagination from '../../components/Pagination';
 import DetailOffcanvas from '../../components/DetailOffcanvas';
+import Can from '../../components/Can';
 
 // HEALTH_EVENT_TYPE (backend/validators/enums.js), labels in enums.healthEventType
 const ENUM_EVENT_TYPES = ['disease_outbreak', 'mortality', 'abortion', 'treatment', 'vaccination_mass', 'quarantine', 'test_result', 'observation'];
@@ -59,9 +60,11 @@ const HealthEventList = () => {
             </div>
             <div className="page-title-bar">
                 <h4><i className="fas fa-exclamation-triangle" />{t('nav.healthEvents')} <span className="badge bg-light text-dark ms-2" style={{fontSize:'0.75rem'}}>{totalItems}</span></h4>
-                <Link to="/farm/health-events/new" className="btn btn-rv-primary">
-                    <i className="fas fa-plus me-1"></i>{t('common.new')}
-                </Link>
+                <Can to="/farm/health-events/new">
+                    <Link to="/farm/health-events/new" className="btn btn-rv-primary">
+                        <i className="fas fa-plus me-1"></i>{t('common.new')}
+                    </Link>
+                </Can>
             </div>
 
             <div className="filter-bar">
@@ -89,9 +92,11 @@ const HealthEventList = () => {
                         <div className="empty-state">
                             <i className="fas fa-exclamation-triangle empty-icon" />
                             <p>{t('farm.healthEventList.empty')}</p>
-                            <Link to="/farm/health-events/new" className="btn btn-rv-primary btn-sm">
-                                <i className="fas fa-plus me-1" />{t('farm.common.createFirst')}
-                            </Link>
+                            <Can to="/farm/health-events/new">
+                                <Link to="/farm/health-events/new" className="btn btn-rv-primary btn-sm">
+                                    <i className="fas fa-plus me-1" />{t('farm.common.createFirst')}
+                                </Link>
+                            </Can>
                         </div>
                     ) : (
                         <div className="table-responsive">

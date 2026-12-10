@@ -5,6 +5,7 @@ const { logAudit } = require('../../../services/auditService');
 const notificationService = require('../../../services/notificationService');
 const validate = require('../../../middleware/validate');
 const asyncHandler = require('../../../utils/asyncHandler');
+const { can } = require('../../../middleware/permissions');
 const { refName } = require('../../../utils/lang');
 const { createAppointment, updateAppointment } = require('../../../validators/clinic');
 
@@ -152,7 +153,7 @@ router.get('/:id', asyncHandler(async (req, res) => {
  *             schema:
  *               $ref: '#/components/schemas/SuccessResponse'
  */
-router.post('/', createAppointment, validate, asyncHandler(async (req, res) => {
+router.post('/', can('frontDesk'), createAppointment, validate, asyncHandler(async (req, res) => {
   const tenantId = req.tenant.id;
   const { animal_id, party_id, vet_user_id, site_id, appointment_type, scheduled_date, start_time, end_time, urgency_level, booking_channel, reason, special_instructions, send_reminder, reminder_channel, notes } = req.body;
 
@@ -180,7 +181,7 @@ router.post('/', createAppointment, validate, asyncHandler(async (req, res) => {
 }));
 
 // PUT /api/v1/clinic/appointments/:id
-router.put('/:id', updateAppointment, validate, asyncHandler(async (req, res) => {
+router.put('/:id', can('frontDesk'), updateAppointment, validate, asyncHandler(async (req, res) => {
   const fields = ['site_id', 'animal_id', 'party_id', 'vet_user_id', 'appointment_type', 'scheduled_date', 'start_time', 'end_time', 'urgency_level', 'booking_channel', 'reason', 'special_instructions', 'send_reminder', 'reminder_channel', 'status', 'notes'];
   const updates = []; const values = [];
   for (const f of fields) { if (req.body[f] !== undefined) { updates.push(`${f} = ?`); values.push(req.body[f] === '' ? null : req.body[f]); } }
@@ -193,7 +194,7 @@ router.put('/:id', updateAppointment, validate, asyncHandler(async (req, res) =>
 }));
 
 // POST /api/v1/clinic/appointments/:id/check-in
-router.post('/:id/check-in', asyncHandler(async (req, res) => {
+router.post('/:id/check-in', can('frontDesk'), asyncHandler(async (req, res) => {
   const [result] = await db.query("UPDATE rv_appointment SET status = 'checked_in' WHERE id = ? AND tenant_id = ? AND status IN ('scheduled','confirmed')", [req.params.id, req.tenant.id]);
   if (!result.affectedRows) return res.status(400).json({ success: false, message: 'Cannot check in' });
   await logAudit(req.tenant.id, req.user.id, 'appointment', req.params.id, 'status_change', null, { status: 'checked_in' }, req.ip);
@@ -201,7 +202,7 @@ router.post('/:id/check-in', asyncHandler(async (req, res) => {
 }));
 
 // POST /api/v1/clinic/appointments/:id/cancel
-router.post('/:id/cancel', asyncHandler(async (req, res) => {
+router.post('/:id/cancel', can('frontDesk'), asyncHandler(async (req, res) => {
   const [result] = await db.query("UPDATE rv_appointment SET status = 'cancelled' WHERE id = ? AND tenant_id = ? AND status NOT IN ('completed','cancelled')", [req.params.id, req.tenant.id]);
   if (!result.affectedRows) return res.status(400).json({ success: false, message: 'Cannot cancel' });
   await logAudit(req.tenant.id, req.user.id, 'appointment', req.params.id, 'status_change', null, { status: 'cancelled' }, req.ip);
@@ -225,14 +226,14 @@ router.post('/:id/cancel', asyncHandler(async (req, res) => {
 }));
 
 // POST /api/v1/clinic/appointments/:id/no-show
-router.post('/:id/no-show', asyncHandler(async (req, res) => {
+router.post('/:id/no-show', can('frontDesk'), asyncHandler(async (req, res) => {
   const [result] = await db.query("UPDATE rv_appointment SET status = 'no_show' WHERE id = ? AND tenant_id = ?", [req.params.id, req.tenant.id]);
   if (!result.affectedRows) return res.status(404).json({ success: false, message: 'Not found' });
   res.json({ success: true, message: 'Marked as no-show' });
 }));
 
 // POST /api/v1/clinic/appointments/:id/convert — create encounter from appointment
-router.post('/:id/convert', asyncHandler(async (req, res) => {
+router.post('/:id/convert', can('frontDesk'), asyncHandler(async (req, res) => {
   const conn = await db.getConnection();
   try {
     await conn.beginTransaction();

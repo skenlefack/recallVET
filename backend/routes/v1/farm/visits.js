@@ -4,6 +4,7 @@ const db = require('../../../config/db');
 const { logAudit } = require('../../../services/auditService');
 const validate = require('../../../middleware/validate');
 const asyncHandler = require('../../../utils/asyncHandler');
+const { can } = require('../../../middleware/permissions');
 const { createVisit, updateVisit, closeVisit } = require('../../../validators/farm');
 
 router.get('/', asyncHandler(async (req, res) => {
@@ -36,7 +37,7 @@ router.get('/:id', asyncHandler(async (req, res) => {
   res.json({ success: true, data: rows[0] });
 }));
 
-router.post('/', createVisit, validate, asyncHandler(async (req, res) => {
+router.post('/', can('farmWork'), createVisit, validate, asyncHandler(async (req, res) => {
   const b = req.body;
   const [result] = await db.query(
     `INSERT INTO rv_farm_visit (tenant_id, farm_id, vet_user_id, visit_date, visit_type, herds_inspected, general_findings, recommendations, follow_up_date, follow_up_notes, status, created_by)
@@ -49,7 +50,7 @@ router.post('/', createVisit, validate, asyncHandler(async (req, res) => {
   res.status(201).json({ success: true, data: { id: result.insertId } });
 }));
 
-router.put('/:id', updateVisit, validate, asyncHandler(async (req, res) => {
+router.put('/:id', can('farmWork'), updateVisit, validate, asyncHandler(async (req, res) => {
   const fields = ['visit_date', 'visit_type', 'general_findings', 'recommendations', 'follow_up_date', 'follow_up_notes', 'status'];
   const updates = []; const values = [];
   for (const f of fields) { if (req.body[f] !== undefined) { updates.push(`${f} = ?`); values.push(req.body[f] === '' ? null : req.body[f]); } }
@@ -61,7 +62,7 @@ router.put('/:id', updateVisit, validate, asyncHandler(async (req, res) => {
 }));
 
 // POST /:id/close — mark the visit completed, optionally saving the final findings in the same call
-router.post('/:id/close', closeVisit, validate, asyncHandler(async (req, res) => {
+router.post('/:id/close', can('farmWork'), closeVisit, validate, asyncHandler(async (req, res) => {
   const [rows] = await db.query('SELECT status FROM rv_farm_visit WHERE id = ? AND tenant_id = ?', [req.params.id, req.tenant.id]);
   if (!rows.length) return res.status(404).json({ success: false, message: 'Visit not found' });
   if (['completed', 'report_sent'].includes(rows[0].status)) {

@@ -209,7 +209,7 @@ router.get('/:id', asyncHandler(async (req, res) => {
  *             schema:
  *               $ref: '#/components/schemas/SuccessResponse'
  */
-router.post('/', createParty, validate, asyncHandler(async (req, res) => {
+router.post('/', can('frontDesk'), createParty, validate, asyncHandler(async (req, res) => {
   const conn = await db.getConnection();
   try {
     await conn.beginTransaction();
@@ -280,7 +280,7 @@ router.post('/', createParty, validate, asyncHandler(async (req, res) => {
 }));
 
 // PUT /api/v1/clinic/parties/:id
-router.put('/:id', updateParty, validate, asyncHandler(async (req, res) => {
+router.put('/:id', can('frontDesk'), updateParty, validate, asyncHandler(async (req, res) => {
   const conn = await db.getConnection();
   try {
     await conn.beginTransaction();

@@ -7,6 +7,7 @@ import DetailOffcanvas from '../../components/DetailOffcanvas';
 import ConfirmModal, { apiErrorMessage } from '../../components/ConfirmModal';
 import Toast from '../../components/Toast';
 import { useTranslation } from 'react-i18next';
+import Can from '../../components/Can';
 
 // Payment methods shown in the list -> key in enums.paymentMethod
 const PAYMENT_LABEL_KEYS = { cash: 'cash', mobile_money: 'mobile_money', card: 'card', transfer: 'bank_transfer', credit: 'credit', cheque: 'cheque' };
@@ -80,12 +81,16 @@ const SalesList = () => {
                        className="btn btn-outline-secondary btn-sm">
                         <i className="fas fa-download me-1" />{t('common.export')}
                     </DownloadButton>
-                    <Link to="/pharmacy/dispensing/new" className="btn btn-outline-primary">
-                        <i className="fas fa-prescription-bottle-alt me-1"></i>{t('pharmacy.salesList.dispense')}
-                    </Link>
-                    <Link to="/pharmacy/sales/new" className="btn btn-rv-primary">
-                        <i className="fas fa-cash-register me-1"></i>{t('pharmacy.salesList.counterSale')}
-                    </Link>
+                    <Can to="/pharmacy/dispensing/new">
+                        <Link to="/pharmacy/dispensing/new" className="btn btn-outline-primary">
+                            <i className="fas fa-prescription-bottle-alt me-1"></i>{t('pharmacy.salesList.dispense')}
+                        </Link>
+                    </Can>
+                    <Can to="/pharmacy/sales/new">
+                        <Link to="/pharmacy/sales/new" className="btn btn-rv-primary">
+                            <i className="fas fa-cash-register me-1"></i>{t('pharmacy.salesList.counterSale')}
+                        </Link>
+                    </Can>
                 </div>
             </div>
 
@@ -110,9 +115,11 @@ const SalesList = () => {
                         <div className="empty-state">
                             <i className="fas fa-receipt empty-icon" />
                             <p>{t('pharmacy.salesList.empty')}</p>
-                            <Link to="/pharmacy/sales/new" className="btn btn-rv-primary btn-sm">
-                                <i className="fas fa-plus me-1" />{t('pharmacy.common.createFirst')}
-                            </Link>
+                            <Can to="/pharmacy/sales/new">
+                                <Link to="/pharmacy/sales/new" className="btn btn-rv-primary btn-sm">
+                                    <i className="fas fa-plus me-1" />{t('pharmacy.common.createFirst')}
+                                </Link>
+                            </Can>
                         </div>
                     ) : (
                         <div className="table-responsive">

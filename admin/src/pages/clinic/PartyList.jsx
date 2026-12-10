@@ -8,6 +8,7 @@ import ConfirmModal, { apiErrorMessage } from '../../components/ConfirmModal';
 import BulkImportModal from '../../components/BulkImportModal';
 import Toast from '../../components/Toast';
 import { useTranslation } from 'react-i18next';
+import Can from '../../components/Can';
 
 // PARTY_TYPE enum (backend/validators/enums.js), labels in enums.partyType
 const PARTY_TYPES = ['individual', 'organization', 'institution', 'association'];
@@ -84,9 +85,11 @@ const PartyList = () => {
                        className="btn btn-outline-secondary btn-sm">
                         <i className="fas fa-download me-1" />{t('common.export')}
                     </DownloadButton>
-                    <Link to="/clinic/parties/new" className="btn btn-rv-primary">
-                        <i className="fas fa-plus me-1"></i>{t('common.new')}
-                    </Link>
+                    <Can to="/clinic/parties/new">
+                        <Link to="/clinic/parties/new" className="btn btn-rv-primary">
+                            <i className="fas fa-plus me-1"></i>{t('common.new')}
+                        </Link>
+                    </Can>
                 </div>
             </div>
 
@@ -120,9 +123,11 @@ const PartyList = () => {
                         <div className="empty-state">
                             <i className="fas fa-users empty-icon" />
                             <p>{t('clinic.partyList.empty')}</p>
-                            <Link to="/clinic/parties/new" className="btn btn-rv-primary btn-sm">
-                                <i className="fas fa-plus me-1" />{t('clinic.partyList.createFirst')}
-                            </Link>
+                            <Can to="/clinic/parties/new">
+                                <Link to="/clinic/parties/new" className="btn btn-rv-primary btn-sm">
+                                    <i className="fas fa-plus me-1" />{t('clinic.partyList.createFirst')}
+                                </Link>
+                            </Can>
                         </div>
                     ) : (
                         <div className="table-responsive">

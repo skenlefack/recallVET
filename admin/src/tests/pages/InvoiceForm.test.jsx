@@ -21,6 +21,8 @@ vi.mock('../../services/api', () => ({
   }
 }));
 
+vi.mock('../../context/TenantContext', () => ({ useTenant: () => ({ can: () => true }) }));
+
 describe('InvoiceForm', () => {
   it('proposes the clinic VAT rate (19.25 %), accepts it and rounds the totals to the franc', async () => {
     const { container } = render(<MemoryRouter><InvoiceForm /></MemoryRouter>);

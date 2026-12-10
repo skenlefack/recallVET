@@ -9,7 +9,8 @@ const { createInvitation, cancelInvitation } = require('../../services/invitatio
 const { checkPlanLimit } = require('../../middleware/planLimits');
 const { sendInvitationEmail } = require('../../services/emailService');
 
-const VALID_ROLES = ['user', 'admin', 'vet', 'assistant', 'receptionist', 'pharmacist'];
+// rv_user_tenant.role values, the owner aside (003_tenant_foundation.sql)
+const VALID_ROLES = ['admin', 'vet', 'assistant', 'receptionist', 'pharmacist', 'farm_tech'];
 
 /**
  * GET /v1/team - List team members for current tenant

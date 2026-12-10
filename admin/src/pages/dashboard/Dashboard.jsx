@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { api, getToken } from '../../services/api'
 import { useAuth } from '../../context/AuthContext'
+import { useTenant } from '../../context/TenantContext'
+import { permissionFor } from '../../utils/permissions'
 import { useTranslation } from 'react-i18next'
 
 function timeAgo(dateStr, t) {
@@ -30,6 +32,7 @@ function typeIcon(type) {
 
 export default function Dashboard() {
   const { user } = useAuth()
+  const { can } = useTenant()
   const { t, i18n } = useTranslation()
   const [stats, setStats] = useState({ parties: 0, animals: 0, appointments: 0, encounters: 0 })
   const [loading, setLoading] = useState(true)
@@ -156,7 +159,7 @@ export default function Dashboard() {
                 <span className="fw-bold">{section.section}</span>
               </div>
               <div className="card-body p-0">
-                {section.links.map((link) => (
+                {section.links.filter(link => !permissionFor(link.to) || !link.to.endsWith('/new') || can(permissionFor(link.to))).map((link) => (
                   <Link key={link.to} to={link.to} className="quick-action-link">
                     <i className={link.icon} style={{ color: section.color }} />
                     <span>{link.label}</span>

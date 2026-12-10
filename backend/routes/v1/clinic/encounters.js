@@ -56,7 +56,7 @@ router.get('/:id', asyncHandler(async (req, res) => {
 }));
 
 // POST /api/v1/clinic/encounters
-router.post('/', createEncounter, validate, asyncHandler(async (req, res) => {
+router.post('/', can('clinicalCare'), createEncounter, validate, asyncHandler(async (req, res) => {
   const tenantId = req.tenant.id;
   const b = { ...req.body, vet_user_id: req.body.vet_user_id || req.user.id };
 
@@ -90,7 +90,7 @@ router.post('/', createEncounter, validate, asyncHandler(async (req, res) => {
 }));
 
 // PUT /api/v1/clinic/encounters/:id
-router.put('/:id', updateEncounter, validate, asyncHandler(async (req, res) => {
+router.put('/:id', can('clinicalCare'), updateEncounter, validate, asyncHandler(async (req, res) => {
   // Signing is a dedicated, role-restricted action (POST /:id/sign) and a signed record is immutable
   if (req.body.status === 'signed') {
     return res.status(400).json({ success: false, message: 'Use POST /encounters/:id/sign to sign an encounter.' });

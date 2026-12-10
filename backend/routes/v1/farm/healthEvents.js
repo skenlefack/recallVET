@@ -4,6 +4,7 @@ const db = require('../../../config/db');
 const { logAudit } = require('../../../services/auditService');
 const validate = require('../../../middleware/validate');
 const asyncHandler = require('../../../utils/asyncHandler');
+const { can } = require('../../../middleware/permissions');
 const { createHealthEvent, updateHealthEvent } = require('../../../validators/farm');
 
 router.get('/', asyncHandler(async (req, res) => {
@@ -36,7 +37,7 @@ router.get('/:id', asyncHandler(async (req, res) => {
   res.json({ success: true, data: rows[0] });
 }));
 
-router.post('/', createHealthEvent, validate, asyncHandler(async (req, res) => {
+router.post('/', can('farmWork'), createHealthEvent, validate, asyncHandler(async (req, res) => {
   const b = req.body;
   const [result] = await db.query(
     `INSERT INTO rv_health_event (tenant_id, farm_id, herd_lot_id, event_date, event_type, disease_suspected, animals_affected, animals_dead, symptoms, actions_taken, reported_to_authorities, report_date, notifiable_disease, lab_results, status, created_by)
@@ -50,7 +51,7 @@ router.post('/', createHealthEvent, validate, asyncHandler(async (req, res) => {
   res.status(201).json({ success: true, data: { id: result.insertId } });
 }));
 
-router.put('/:id', updateHealthEvent, validate, asyncHandler(async (req, res) => {
+router.put('/:id', can('farmWork'), updateHealthEvent, validate, asyncHandler(async (req, res) => {
   const fields = ['herd_lot_id', 'event_date', 'event_type', 'disease_suspected', 'animals_affected', 'animals_dead', 'symptoms', 'actions_taken', 'reported_to_authorities', 'report_date', 'notifiable_disease', 'lab_results', 'status'];
   const updates = []; const values = [];
   for (const f of fields) { if (req.body[f] !== undefined) { updates.push(`${f} = ?`); values.push(req.body[f] === '' ? null : req.body[f]); } }
@@ -60,13 +61,13 @@ router.put('/:id', updateHealthEvent, validate, asyncHandler(async (req, res) =>
   res.json({ success: true, message: 'Updated' });
 }));
 
-router.post('/:id/escalate', asyncHandler(async (req, res) => {
+router.post('/:id/escalate', can('farmWork'), asyncHandler(async (req, res) => {
   await db.query("UPDATE rv_health_event SET status = 'escalated' WHERE id = ? AND tenant_id = ?", [req.params.id, req.tenant.id]);
   await logAudit(req.tenant.id, req.user.id, 'health_event', req.params.id, 'status_change', null, { status: 'escalated' }, req.ip);
   res.json({ success: true, message: 'Escalated' });
 }));
 
-router.post('/:id/resolve', asyncHandler(async (req, res) => {
+router.post('/:id/resolve', can('farmWork'), asyncHandler(async (req, res) => {
   await db.query("UPDATE rv_health_event SET status = 'resolved' WHERE id = ? AND tenant_id = ?", [req.params.id, req.tenant.id]);
   res.json({ success: true, message: 'Resolved' });
 }));

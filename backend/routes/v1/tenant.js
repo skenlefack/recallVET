@@ -11,7 +11,7 @@ const db = require('../../config/db');
 // Interface languages (admin/src/locales)
 const LANGUAGES = ['fr', 'en', 'pt', 'ar', 'es', 'sw'];
 const { checkPlanLimit } = require('../../middleware/planLimits');
-const { can } = require('../../middleware/permissions');
+const { can, PERMISSIONS } = require('../../middleware/permissions');
 
 // Multer config for logo uploads
 const storage = multer.diskStorage({
@@ -37,6 +37,13 @@ const upload = multer({
     }
   }
 });
+
+// GET /api/v1/tenant/permissions — the member's role and, for each permission, whether it is granted
+router.get('/permissions', asyncHandler(async (req, res) => {
+  const superadmin = req.user.role === 'superadmin';
+  const granted = Object.fromEntries(Object.entries(PERMISSIONS).map(([name, roles]) => [name, superadmin || roles.includes(req.rvRole)]));
+  res.json({ success: true, data: { role: req.rvRole, permissions: granted } });
+}));
 
 // GET /api/v1/tenant/countries — countries a clinic can choose, with what they bring (currency, VAT, time zone)
 router.get('/countries', asyncHandler(async (req, res) => {

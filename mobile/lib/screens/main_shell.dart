@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../providers/auth_provider.dart';
+import 'package:provider/provider.dart';
 import '../config/theme.dart';
 import '../widgets/app_header.dart';
 import 'dashboard/home_screen.dart';
@@ -71,6 +73,7 @@ class _MainShellState extends State<MainShell> {
   }
 
   void _quickActions(BuildContext context) {
+    final auth = context.read<AuthProvider>();
     Future<void> open(BuildContext sheet, Widget screen) async {
       Navigator.pop(sheet);
       final saved = await Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
@@ -88,18 +91,23 @@ class _MainShellState extends State<MainShell> {
           padding: EdgeInsets.all(16),
           child: Align(alignment: Alignment.centerLeft, child: Text('Nouveau', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700))),
         ),
-        ListTile(leading: const Icon(Icons.event, color: AppTheme.primary), title: const Text('Rendez-vous'),
-            onTap: () => open(sheet, const AppointmentFormScreen())),
-        ListTile(leading: const Icon(Icons.person_add_alt_1_outlined, color: AppTheme.primary), title: const Text('Client'),
-            onTap: () => open(sheet, const PartyFormScreen())),
-        ListTile(leading: const Icon(Icons.pets, color: AppTheme.primary), title: const Text('Animal'),
-            onTap: () => open(sheet, const AnimalFormScreen())),
-        ListTile(leading: const Icon(Icons.vaccines, color: AppTheme.success), title: const Text('Vaccination'),
-            onTap: () => open(sheet, const VaccinationFormScreen())),
-        ListTile(leading: const Icon(Icons.medical_services_outlined, color: AppTheme.primary), title: const Text('Consultation'),
-            onTap: () => open(sheet, const EncounterFormScreen())),
-        ListTile(leading: const Icon(Icons.receipt_long_outlined, color: AppTheme.warning), title: const Text('Facture'),
-            onTap: () => open(sheet, const InvoiceFormScreen())),
+        if (auth.can('frontDesk')) ...[
+          ListTile(leading: const Icon(Icons.event, color: AppTheme.primary), title: const Text('Rendez-vous'),
+              onTap: () => open(sheet, const AppointmentFormScreen())),
+          ListTile(leading: const Icon(Icons.person_add_alt_1_outlined, color: AppTheme.primary), title: const Text('Client'),
+              onTap: () => open(sheet, const PartyFormScreen())),
+          ListTile(leading: const Icon(Icons.pets, color: AppTheme.primary), title: const Text('Animal'),
+              onTap: () => open(sheet, const AnimalFormScreen())),
+        ],
+        if (auth.can('clinicalCare')) ...[
+          ListTile(leading: const Icon(Icons.vaccines, color: AppTheme.success), title: const Text('Vaccination'),
+              onTap: () => open(sheet, const VaccinationFormScreen())),
+          ListTile(leading: const Icon(Icons.medical_services_outlined, color: AppTheme.primary), title: const Text('Consultation'),
+              onTap: () => open(sheet, const EncounterFormScreen())),
+        ],
+        if (auth.can('billing'))
+          ListTile(leading: const Icon(Icons.receipt_long_outlined, color: AppTheme.warning), title: const Text('Facture'),
+              onTap: () => open(sheet, const InvoiceFormScreen())),
         const SizedBox(height: 8),
       ]),
     );

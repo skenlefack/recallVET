@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../providers/auth_provider.dart';
+import 'package:provider/provider.dart';
 import '../../widgets/api_list_screen.dart';
 import '../../widgets/form_widgets.dart';
 import '../../config/theme.dart';
@@ -16,7 +18,7 @@ class VaccinationsScreen extends StatelessWidget {
       emptyIcon: Icons.vaccines,
       emptyText: 'Aucune vaccination',
       fabLabel: 'Vacciner',
-      onFabPressed: () => Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => const VaccinationFormScreen())),
+      onFabPressed: !context.read<AuthProvider>().can('clinicalCare') ? null : () => Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => const VaccinationFormScreen())),
       onItemTap: (item) => Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => AnimalDetailScreen(animalId: item['animal_id']))),
       itemBuilder: (item) => ItemCard(
         icon: Icons.vaccines,

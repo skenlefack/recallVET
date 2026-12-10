@@ -188,7 +188,8 @@
     "reset": "Restablecer",
     "create": "Crear",
     "update": "Actualizar",
-    "archived": "Archivado"
+    "archived": "Archivado",
+    "forbidden": "Su rol en esta clínica no permite esta acción. Pídalo a un administrador si lo necesita."
   },
   "notifications": {
     "title": "Notificaciones",

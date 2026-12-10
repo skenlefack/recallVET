@@ -4,6 +4,7 @@ import MainLayout from './layouts/MainLayout'
 import AuthLayout from './layouts/AuthLayout'
 
 // Lazy loading spinner
+import Can, { Forbidden } from './components/Can'
 const Loading = () => <div className="d-flex justify-content-center align-items-center py-5"><div className="spinner-border text-success" /></div>
 const L = ({ children }) => <Suspense fallback={<Loading />}>{children}</Suspense>
 
@@ -128,76 +129,76 @@ export default function AppRouter() {
         {/* Clinic */}
         <Route path="/clinic/parties" element={<L><PartyList /></L>} />
         <Route path="/clinic/parties/map" element={<L><PartyMap /></L>} />
-        <Route path="/clinic/parties/new" element={<L><PartyForm /></L>} />
+        <Route path="/clinic/parties/new" element={<L><Can to="/clinic/parties/new" fallback={<Forbidden />}><PartyForm /></Can></L>} />
         <Route path="/clinic/parties/:id" element={<L><PartyForm /></L>} />
         <Route path="/clinic/animals" element={<L><AnimalList /></L>} />
-        <Route path="/clinic/animals/new" element={<L><AnimalForm /></L>} />
+        <Route path="/clinic/animals/new" element={<L><Can to="/clinic/animals/new" fallback={<Forbidden />}><AnimalForm /></Can></L>} />
         <Route path="/clinic/animals/:id" element={<L><AnimalForm /></L>} />
         <Route path="/clinic/appointments" element={<L><AppointmentList /></L>} />
-        <Route path="/clinic/appointments/new" element={<L><AppointmentForm /></L>} />
+        <Route path="/clinic/appointments/new" element={<L><Can to="/clinic/appointments/new" fallback={<Forbidden />}><AppointmentForm /></Can></L>} />
         <Route path="/clinic/appointments/:id" element={<L><AppointmentForm /></L>} />
         <Route path="/clinic/encounters" element={<L><EncounterList /></L>} />
-        <Route path="/clinic/encounters/new" element={<L><EncounterForm /></L>} />
+        <Route path="/clinic/encounters/new" element={<L><Can to="/clinic/encounters/new" fallback={<Forbidden />}><EncounterForm /></Can></L>} />
         <Route path="/clinic/encounters/:id" element={<L><EncounterForm /></L>} />
         <Route path="/clinic/vaccinations" element={<L><VaccinationList /></L>} />
         <Route path="/clinic/reminders" element={<L><ReminderList /></L>} />
-        <Route path="/clinic/vaccinations/new" element={<L><VaccinationForm /></L>} />
+        <Route path="/clinic/vaccinations/new" element={<L><Can to="/clinic/vaccinations/new" fallback={<Forbidden />}><VaccinationForm /></Can></L>} />
         <Route path="/clinic/vaccinations/:id" element={<L><VaccinationForm /></L>} />
         <Route path="/clinic/lab" element={<L><LabRequestList /></L>} />
-        <Route path="/clinic/lab/new" element={<L><LabRequestForm /></L>} />
+        <Route path="/clinic/lab/new" element={<L><Can to="/clinic/lab/new" fallback={<Forbidden />}><LabRequestForm /></Can></L>} />
         <Route path="/clinic/lab/:id" element={<L><LabRequestForm /></L>} />
         <Route path="/clinic/protocols" element={<L><ProtocolList /></L>} />
         <Route path="/clinic/prescriptions" element={<L><PrescriptionList /></L>} />
-        <Route path="/clinic/prescriptions/new" element={<L><PrescriptionForm /></L>} />
+        <Route path="/clinic/prescriptions/new" element={<L><Can to="/clinic/prescriptions/new" fallback={<Forbidden />}><PrescriptionForm /></Can></L>} />
         <Route path="/clinic/prescriptions/:id" element={<L><PrescriptionForm /></L>} />
         <Route path="/clinic/invoices" element={<L><InvoiceList /></L>} />
         <Route path="/clinic/catalog" element={<L><ServiceCatalog /></L>} />
-        <Route path="/clinic/invoices/new" element={<L><InvoiceForm /></L>} />
+        <Route path="/clinic/invoices/new" element={<L><Can to="/clinic/invoices/new" fallback={<Forbidden />}><InvoiceForm /></Can></L>} />
         <Route path="/clinic/payments" element={<L><PaymentTransactionList /></L>} />
         <Route path="/clinic/invoices/:id" element={<L><InvoiceForm /></L>} />
         <Route path="/clinic/calendar" element={<L><AppointmentCalendar /></L>} />
         <Route path="/clinic/hospitalizations" element={<L><HospitalizationList /></L>} />
-        <Route path="/clinic/hospitalizations/new" element={<L><HospitalizationForm /></L>} />
+        <Route path="/clinic/hospitalizations/new" element={<L><Can to="/clinic/hospitalizations/new" fallback={<Forbidden />}><HospitalizationForm /></Can></L>} />
         <Route path="/clinic/hospitalizations/:id" element={<L><HospitalizationForm /></L>} />
         <Route path="/clinic/surgeries" element={<L><SurgeryList /></L>} />
-        <Route path="/clinic/surgeries/new" element={<L><SurgeryForm /></L>} />
+        <Route path="/clinic/surgeries/new" element={<L><Can to="/clinic/surgeries/new" fallback={<Forbidden />}><SurgeryForm /></Can></L>} />
         <Route path="/clinic/surgeries/:id" element={<L><SurgeryForm /></L>} />
 
         {/* Farm */}
         <Route path="/farm/farms" element={<L><FarmList /></L>} />
-        <Route path="/farm/farms/new" element={<L><FarmForm /></L>} />
+        <Route path="/farm/farms/new" element={<L><Can to="/farm/farms/new" fallback={<Forbidden />}><FarmForm /></Can></L>} />
         <Route path="/farm/farms/:id" element={<L><FarmView /></L>} />
         <Route path="/farm/farms/:id/edit" element={<L><FarmForm /></L>} />
         <Route path="/farm/herds" element={<L><HerdList /></L>} />
-        <Route path="/farm/herds/new" element={<L><HerdForm /></L>} />
+        <Route path="/farm/herds/new" element={<L><Can to="/farm/herds/new" fallback={<Forbidden />}><HerdForm /></Can></L>} />
         <Route path="/farm/herds/:id" element={<L><HerdForm /></L>} />
         <Route path="/farm/visits" element={<L><VisitList /></L>} />
-        <Route path="/farm/visits/new" element={<L><VisitForm /></L>} />
+        <Route path="/farm/visits/new" element={<L><Can to="/farm/visits/new" fallback={<Forbidden />}><VisitForm /></Can></L>} />
         <Route path="/farm/visits/:id" element={<L><VisitForm /></L>} />
         <Route path="/farm/health-events" element={<L><HealthEventList /></L>} />
-        <Route path="/farm/health-events/new" element={<L><HealthEventForm /></L>} />
+        <Route path="/farm/health-events/new" element={<L><Can to="/farm/health-events/new" fallback={<Forbidden />}><HealthEventForm /></Can></L>} />
         <Route path="/farm/health-events/:id" element={<L><HealthEventForm /></L>} />
 
         {/* Pharmacy */}
         <Route path="/pharmacy/products" element={<L><ProductList /></L>} />
-        <Route path="/pharmacy/products/new" element={<L><ProductForm /></L>} />
+        <Route path="/pharmacy/products/new" element={<L><Can to="/pharmacy/products/new" fallback={<Forbidden />}><ProductForm /></Can></L>} />
         <Route path="/pharmacy/products/:id" element={<L><ProductForm /></L>} />
         <Route path="/pharmacy/suppliers" element={<L><SupplierList /></L>} />
-        <Route path="/pharmacy/suppliers/new" element={<L><SupplierForm /></L>} />
+        <Route path="/pharmacy/suppliers/new" element={<L><Can to="/pharmacy/suppliers/new" fallback={<Forbidden />}><SupplierForm /></Can></L>} />
         <Route path="/pharmacy/suppliers/:id" element={<L><SupplierForm /></L>} />
         <Route path="/pharmacy/purchase-orders" element={<L><PurchaseOrderList /></L>} />
-        <Route path="/pharmacy/purchase-orders/new" element={<L><PurchaseOrderForm /></L>} />
+        <Route path="/pharmacy/purchase-orders/new" element={<L><Can to="/pharmacy/purchase-orders/new" fallback={<Forbidden />}><PurchaseOrderForm /></Can></L>} />
         <Route path="/pharmacy/purchase-orders/:id" element={<L><PurchaseOrderForm /></L>} />
         <Route path="/pharmacy/goods-receipts" element={<L><GoodsReceiptList /></L>} />
-        <Route path="/pharmacy/goods-receipts/new" element={<L><GoodsReceiptForm /></L>} />
+        <Route path="/pharmacy/goods-receipts/new" element={<L><Can to="/pharmacy/goods-receipts/new" fallback={<Forbidden />}><GoodsReceiptForm /></Can></L>} />
         <Route path="/pharmacy/goods-receipts/:id" element={<L><GoodsReceiptForm /></L>} />
         <Route path="/pharmacy/stock" element={<L><StockOverview /></L>} />
         <Route path="/pharmacy/stock/movements" element={<L><StockMovementList /></L>} />
         <Route path="/pharmacy/stock/movement" element={<L><StockMovementForm /></L>} />
         <Route path="/pharmacy/dispensing" element={<L><DispenseList /></L>} />
-        <Route path="/pharmacy/dispensing/new" element={<L><DispenseForm /></L>} />
+        <Route path="/pharmacy/dispensing/new" element={<L><Can to="/pharmacy/dispensing/new" fallback={<Forbidden />}><DispenseForm /></Can></L>} />
         <Route path="/pharmacy/sales" element={<L><SalesList /></L>} />
-        <Route path="/pharmacy/sales/new" element={<L><RetailSaleForm /></L>} />
+        <Route path="/pharmacy/sales/new" element={<L><Can to="/pharmacy/sales/new" fallback={<Forbidden />}><RetailSaleForm /></Can></L>} />
 
         {/* Settings */}
         <Route path="/settings/profile" element={<L><Profile /></L>} />

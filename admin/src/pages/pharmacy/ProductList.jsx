@@ -4,6 +4,7 @@ import { api, getToken } from '../../services/api';
 import Pagination from '../../components/Pagination';
 import DetailOffcanvas from '../../components/DetailOffcanvas';
 import { useTranslation } from 'react-i18next';
+import Can from '../../components/Can';
 
 // PRODUCT_UNIT enum (backend/validators/enums.js), labels in enums.productUnit
 const PRODUCT_UNITS = ['unit', 'box', 'bottle', 'vial', 'kg', 'g', 'ml', 'l', 'dose', 'tablet', 'sachet'];
@@ -58,9 +59,11 @@ const ProductList = () => {
             </div>
             <div className="page-title-bar">
                 <h4><i className="fas fa-pills" />{t('nav.products')} <span className="badge bg-light text-dark ms-2" style={{fontSize:'0.75rem'}}>{totalItems}</span></h4>
-                <Link to="/pharmacy/products/new" className="btn btn-rv-primary">
-                    <i className="fas fa-plus me-1"></i>{t('pharmacy.productList.newProduct')}
-                </Link>
+                <Can to="/pharmacy/products/new">
+                    <Link to="/pharmacy/products/new" className="btn btn-rv-primary">
+                        <i className="fas fa-plus me-1"></i>{t('pharmacy.productList.newProduct')}
+                    </Link>
+                </Can>
             </div>
 
             <div className="filter-bar">
@@ -86,9 +89,11 @@ const ProductList = () => {
                         <div className="empty-state">
                             <i className="fas fa-pills empty-icon" />
                             <p>{t('pharmacy.productList.empty')}</p>
-                            <Link to="/pharmacy/products/new" className="btn btn-rv-primary btn-sm">
-                                <i className="fas fa-plus me-1" />{t('pharmacy.common.createFirst')}
-                            </Link>
+                            <Can to="/pharmacy/products/new">
+                                <Link to="/pharmacy/products/new" className="btn btn-rv-primary btn-sm">
+                                    <i className="fas fa-plus me-1" />{t('pharmacy.common.createFirst')}
+                                </Link>
+                            </Can>
                         </div>
                     ) : (
                         <div className="table-responsive">

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { api, getToken } from '../../services/api';
 import DownloadButton from '../../components/DownloadButton';
 import { useTranslation } from 'react-i18next';
+import Can from '../../components/Can';
 
 // LOCATION_TYPE enum (backend/validators/enums.js), labels in pharmacy.common.locationType
 const LOCATION_TYPES = ['main_store', 'dispensary', 'fridge', 'quarantine', 'mobile'];
@@ -111,9 +112,11 @@ const StockOverview = () => {
                     <Link to="/pharmacy/goods-receipts" className="btn btn-outline-primary">
                         <i className="fas fa-truck-loading me-1"></i>{t('nav.goodsReceipts')}
                     </Link>
-                    <Link to="/pharmacy/goods-receipts/new" className="btn btn-rv-primary">
-                        <i className="fas fa-box-open me-1"></i>{t('pharmacy.stockOverview.receipt')}
-                    </Link>
+                    <Can to="/pharmacy/goods-receipts/new">
+                        <Link to="/pharmacy/goods-receipts/new" className="btn btn-rv-primary">
+                            <i className="fas fa-box-open me-1"></i>{t('pharmacy.stockOverview.receipt')}
+                        </Link>
+                    </Can>
                     <Link to="/pharmacy/stock/movement" className="btn btn-outline-primary">
                         <i className="fas fa-exchange-alt me-1"></i>{t('pharmacy.common.movement')}
                     </Link>

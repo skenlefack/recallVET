@@ -188,7 +188,8 @@
     "reset": "Réinitialiser",
     "create": "Créer",
     "update": "Mettre à jour",
-    "archived": "Archivé"
+    "archived": "Archivé",
+    "forbidden": "Votre rôle dans cette clinique ne permet pas cette action. Demandez à un administrateur si vous en avez besoin."
   },
   "notifications": {
     "title": "Notifications",

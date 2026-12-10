@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../providers/auth_provider.dart';
+import 'package:provider/provider.dart';
 import '../../widgets/api_list_screen.dart';
 import '../../widgets/form_widgets.dart';
 import 'encounter_form_screen.dart';
@@ -15,7 +17,7 @@ class EncountersScreen extends StatelessWidget {
       emptyText: 'Aucune consultation',
       searchable: true,
       fabLabel: 'Nouvelle consultation',
-      onFabPressed: () => Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => const EncounterFormScreen())),
+      onFabPressed: !context.read<AuthProvider>().can('clinicalCare') ? null : () => Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => const EncounterFormScreen())),
       onItemTap: (item) => Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => EncounterFormScreen(encounter: item))),
       itemBuilder: (item) => ItemCard(
         icon: Icons.medical_services_outlined,

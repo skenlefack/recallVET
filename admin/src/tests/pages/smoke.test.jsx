@@ -16,7 +16,7 @@ vi.mock('../../context/AuthContext', () => ({
   useAuth: () => ({ user: { id: 1, first_name: 'Test', last_name: 'User', email: 't@t.cm', role: 'superadmin' }, tenants: [], isAuthenticated: true, logout: vi.fn(), login: vi.fn() })
 }));
 vi.mock('../../context/TenantContext', () => ({
-  useTenant: () => ({ tenant: { id: 1, name: 'Clinique', currency: 'XAF', role: 'owner' }, switchTenant: vi.fn(), refreshTenant: vi.fn() })
+  useTenant: () => ({ tenant: { id: 1, name: 'Clinique', currency: 'XAF', role: 'owner' }, can: () => true, switchTenant: vi.fn(), refreshTenant: vi.fn() })
 }));
 vi.mock('react-leaflet', () => {
   const Stub = ({ children }) => <div>{children}</div>;

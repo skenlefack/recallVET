@@ -6,6 +6,7 @@ import Pagination from '../../components/Pagination';
 import DetailOffcanvas from '../../components/DetailOffcanvas';
 import Toast from '../../components/Toast';
 import HeadcountModal from './HeadcountModal';
+import Can from '../../components/Can';
 
 // HERD_PURPOSE enum (backend/validators/enums.js), labels in enums.herdPurpose
 const PURPOSES = ['breeding', 'fattening', 'dairy', 'layer', 'mixed', 'other'];
@@ -62,9 +63,11 @@ const HerdList = () => {
             </div>
             <div className="page-title-bar">
                 <h4><i className="fas fa-horse" />{t('nav.herds')} <span className="badge bg-light text-dark ms-2" style={{fontSize:'0.75rem'}}>{totalItems}</span></h4>
-                <Link to="/farm/herds/new" className="btn btn-rv-primary">
-                    <i className="fas fa-plus me-1"></i>{t('common.new')}
-                </Link>
+                <Can to="/farm/herds/new">
+                    <Link to="/farm/herds/new" className="btn btn-rv-primary">
+                        <i className="fas fa-plus me-1"></i>{t('common.new')}
+                    </Link>
+                </Can>
             </div>
 
             <div className="filter-bar">
@@ -90,9 +93,11 @@ const HerdList = () => {
                         <div className="empty-state">
                             <i className="fas fa-horse empty-icon" />
                             <p>{t('farm.herdList.empty')}</p>
-                            <Link to="/farm/herds/new" className="btn btn-rv-primary btn-sm">
-                                <i className="fas fa-plus me-1" />{t('farm.common.createFirst')}
-                            </Link>
+                            <Can to="/farm/herds/new">
+                                <Link to="/farm/herds/new" className="btn btn-rv-primary btn-sm">
+                                    <i className="fas fa-plus me-1" />{t('farm.common.createFirst')}
+                                </Link>
+                            </Can>
                         </div>
                     ) : (
                         <div className="table-responsive">

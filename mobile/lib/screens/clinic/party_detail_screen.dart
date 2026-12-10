@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../providers/auth_provider.dart';
+import 'package:provider/provider.dart';
 import '../../services/api_service.dart';
 import '../../config/theme.dart';
 import '../../widgets/form_widgets.dart';
@@ -71,7 +73,7 @@ class _PartyDetailScreenState extends State<PartyDetailScreen> {
                       InfoRow('Notes', p['notes']),
                     ]),
                   ]),
-                  Row(children: [
+                  if (context.watch<AuthProvider>().can('frontDesk')) Row(children: [
                     Expanded(child: OutlinedButton.icon(
                       icon: const Icon(Icons.pets), label: const Text('Ajouter un animal'),
                       onPressed: () => _open(AnimalFormScreen(owner: p)),

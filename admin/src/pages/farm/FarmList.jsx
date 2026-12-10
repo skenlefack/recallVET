@@ -4,6 +4,7 @@ import { api, getToken } from '../../services/api';
 import { useTranslation } from 'react-i18next';
 import Pagination from '../../components/Pagination';
 import DetailOffcanvas from '../../components/DetailOffcanvas';
+import Can from '../../components/Can';
 
 // FARM_TYPE enum (backend/validators/enums.js), labels in enums.farmType
 const FARM_TYPES = ['livestock', 'mixed', 'poultry', 'dairy', 'aquaculture', 'apiculture'];
@@ -46,9 +47,11 @@ const FarmList = () => {
             </div>
             <div className="page-title-bar">
                 <h4><i className="fas fa-tractor" />{t('nav.farms')} <span className="badge bg-light text-dark ms-2" style={{fontSize:'0.75rem'}}>{totalItems}</span></h4>
-                <Link to="/farm/farms/new" className="btn btn-rv-primary">
-                    <i className="fas fa-plus me-1"></i>{t('farm.farmList.newFarm')}
-                </Link>
+                <Can to="/farm/farms/new">
+                    <Link to="/farm/farms/new" className="btn btn-rv-primary">
+                        <i className="fas fa-plus me-1"></i>{t('farm.farmList.newFarm')}
+                    </Link>
+                </Can>
             </div>
 
             <div className="filter-bar">
@@ -68,9 +71,11 @@ const FarmList = () => {
                         <div className="empty-state">
                             <i className="fas fa-tractor empty-icon" />
                             <p>{t('farm.farmList.empty')}</p>
-                            <Link to="/farm/farms/new" className="btn btn-rv-primary btn-sm">
-                                <i className="fas fa-plus me-1" />{t('farm.common.createFirst')}
-                            </Link>
+                            <Can to="/farm/farms/new">
+                                <Link to="/farm/farms/new" className="btn btn-rv-primary btn-sm">
+                                    <i className="fas fa-plus me-1" />{t('farm.common.createFirst')}
+                                </Link>
+                            </Can>
                         </div>
                     ) : (
                         <div className="table-responsive">

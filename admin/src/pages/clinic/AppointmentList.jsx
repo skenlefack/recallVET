@@ -6,6 +6,7 @@ import DetailOffcanvas from '../../components/DetailOffcanvas';
 import useConfirm from '../../hooks/useConfirm';
 import { apiErrorMessage } from '../../components/ConfirmModal';
 import { useTranslation } from 'react-i18next';
+import Can from '../../components/Can';
 
 const AppointmentList = () => {
     const { t, i18n } = useTranslation();
@@ -73,9 +74,11 @@ const AppointmentList = () => {
             </div>
             <div className="page-title-bar">
                 <h4><i className="fas fa-calendar-alt" />{t('nav.appointments')} <span className="badge bg-light text-dark ms-2" style={{fontSize:'0.75rem'}}>{totalItems}</span></h4>
-                <Link to="/clinic/appointments/new" className="btn btn-rv-primary">
-                    <i className="fas fa-plus me-1"></i>{t('clinic.appointmentList.newButton')}
-                </Link>
+                <Can to="/clinic/appointments/new">
+                    <Link to="/clinic/appointments/new" className="btn btn-rv-primary">
+                        <i className="fas fa-plus me-1"></i>{t('clinic.appointmentList.newButton')}
+                    </Link>
+                </Can>
             </div>
 
             <div className="filter-bar">
@@ -101,9 +104,11 @@ const AppointmentList = () => {
                         <div className="empty-state">
                             <i className="fas fa-calendar empty-icon" />
                             <p>{t('clinic.appointmentList.empty')}</p>
-                            <Link to="/clinic/appointments/new" className="btn btn-rv-primary btn-sm">
-                                <i className="fas fa-plus me-1" />{t('clinic.common.createFirst')}
-                            </Link>
+                            <Can to="/clinic/appointments/new">
+                                <Link to="/clinic/appointments/new" className="btn btn-rv-primary btn-sm">
+                                    <i className="fas fa-plus me-1" />{t('clinic.common.createFirst')}
+                                </Link>
+                            </Can>
                         </div>
                     ) : (
                         <div className="table-responsive">

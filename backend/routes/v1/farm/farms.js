@@ -4,6 +4,7 @@ const db = require('../../../config/db');
 const { logAudit } = require('../../../services/auditService');
 const validate = require('../../../middleware/validate');
 const asyncHandler = require('../../../utils/asyncHandler');
+const { can } = require('../../../middleware/permissions');
 const { refName } = require('../../../utils/lang');
 const { createFarm, updateFarm } = require('../../../validators/farm');
 
@@ -72,7 +73,7 @@ router.get('/:id', asyncHandler(async (req, res) => {
   res.json({ success: true, data: { ...rows[0], herds } });
 }));
 
-router.post('/', createFarm, validate, asyncHandler(async (req, res) => {
+router.post('/', can('farmWork'), createFarm, validate, asyncHandler(async (req, res) => {
   const b = req.body;
   const [[{ cnt }]] = await db.query('SELECT COUNT(*) as cnt FROM rv_farm WHERE tenant_id = ?', [req.tenant.id]);
   const farm_code = `FRM-${String(cnt + 1).padStart(5, '0')}`;
@@ -87,7 +88,7 @@ router.post('/', createFarm, validate, asyncHandler(async (req, res) => {
   res.status(201).json({ success: true, data: { id: result.insertId, farm_code } });
 }));
 
-router.put('/:id', updateFarm, validate, asyncHandler(async (req, res) => {
+router.put('/:id', can('farmWork'), updateFarm, validate, asyncHandler(async (req, res) => {
   const fields = ['owner_party_id', 'name', 'farm_type', 'total_area_ha', 'gps_lat', 'gps_lng', 'address_line', 'city', 'region', 'country_code', 'registration_number', 'notes', 'is_active'];
   const updates = []; const values = [];
   for (const f of fields) { if (req.body[f] !== undefined) { updates.push(`${f} = ?`); values.push(req.body[f] === '' ? null : req.body[f]); } }
