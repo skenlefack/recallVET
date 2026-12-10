@@ -7,6 +7,9 @@ const fs = require('fs');
 const validate = require('../../middleware/validate');
 const asyncHandler = require('../../utils/asyncHandler');
 const db = require('../../config/db');
+
+// Interface languages (admin/src/locales)
+const LANGUAGES = ['fr', 'en', 'pt', 'ar', 'es', 'sw'];
 const { checkPlanLimit } = require('../../middleware/planLimits');
 const { can } = require('../../middleware/permissions');
 
@@ -35,13 +38,26 @@ const upload = multer({
   }
 });
 
-// GET /api/v1/tenant — Get current tenant details
+// GET /api/v1/tenant/countries — countries a clinic can choose, with what they bring (currency, VAT, time zone)
+router.get('/countries', asyncHandler(async (req, res) => {
+  const [rows] = await db.query(
+    `SELECT code, name_fr, name_en, currency, tax_label, default_tax_rate, phone_prefix, timezone,
+            default_language, tax_id_label, business_register_label
+     FROM rv_country WHERE is_active = 1 ORDER BY name_fr`);
+  res.json({ success: true, data: rows });
+}));
+
+// GET /api/v1/tenant — Get current tenant details, with its country's settings and the VAT rate it applies
 router.get('/', asyncHandler(async (req, res) => {
   const [rows] = await db.query(
-    `SELECT id, name, slug, logo_url, address_line, city, region, country_code,
-            phone, default_currency, default_language, timezone,
-            primary_color, secondary_color, custom_domain, email_footer, login_banner_url
-     FROM rv_tenant WHERE id = ?`,
+    `SELECT t.id, t.name, t.slug, t.logo_url, t.address_line, t.city, t.region, t.country_code,
+            t.phone, t.default_currency, t.default_tax_rate, t.tax_id, t.business_register, t.default_language, t.timezone,
+            t.primary_color, t.secondary_color, t.custom_domain, t.email_footer, t.login_banner_url,
+            c.name_fr AS country_name_fr, c.name_en AS country_name_en, c.currency AS country_currency,
+            c.tax_label, c.default_tax_rate AS country_tax_rate, c.phone_prefix, c.tax_id_label,
+            c.business_register_label, c.mobile_money_operators
+     FROM rv_tenant t LEFT JOIN rv_country c ON c.code = t.country_code
+     WHERE t.id = ?`,
     [req.tenant.id]
   );
 
@@ -49,7 +65,10 @@ router.get('/', asyncHandler(async (req, res) => {
     return res.status(404).json({ success: false, message: 'Tenant not found.' });
   }
 
-  res.json({ success: true, data: rows[0] });
+  const t = rows[0];
+  // The clinic's own rate wins over its country's; 0 when neither is known
+  const rate = t.default_tax_rate ?? t.country_tax_rate;
+  res.json({ success: true, data: { ...t, tax_label: t.tax_label || 'TVA', effective_tax_rate: rate === null || rate === undefined ? 0 : Number(rate) } });
 }));
 
 // PUT /api/v1/tenant — Update tenant settings (owner/admin only)
@@ -59,9 +78,12 @@ router.put('/', can('manageTenant'), [
   body('address_line').optional({ nullable: true }).trim().isLength({ max: 255 }).withMessage('Address must be at most 255 characters'),
   body('city').optional({ nullable: true }).trim().isLength({ max: 100 }).withMessage('City must be at most 100 characters'),
   body('region').optional({ nullable: true }).trim().isLength({ max: 100 }).withMessage('Region must be at most 100 characters'),
-  body('country_code').optional({ nullable: true }).trim().isLength({ min: 2, max: 3 }).withMessage('Country code must be 2-3 characters'),
-  body('default_currency').optional().isIn(['XAF', 'XOF', 'USD', 'EUR', 'GBP']).withMessage('Invalid currency'),
-  body('default_language').optional().isIn(['fr', 'en']).withMessage('Language must be fr or en'),
+  body('country_code').optional({ nullable: true }).trim().toUpperCase().isLength({ min: 2, max: 2 }).withMessage('Country code must be 2 letters'),
+  body('default_currency').optional().trim().toUpperCase().matches(/^[A-Z]{3}$/).withMessage('Invalid currency'),
+  body('default_tax_rate').optional({ values: 'null' }).isFloat({ min: 0, max: 100 }).withMessage('VAT rate must be between 0 and 100'),
+  body('tax_id').optional({ nullable: true }).trim().isLength({ max: 50 }),
+  body('business_register').optional({ nullable: true }).trim().isLength({ max: 50 }),
+  body('default_language').optional().isIn(LANGUAGES).withMessage('Unsupported language'),
   body('timezone').optional().trim().isLength({ max: 50 }).withMessage('Timezone must be at most 50 characters'),
   body('primary_color').optional({ nullable: true }).trim().matches(/^#[0-9a-fA-F]{6}$/).withMessage('Primary color must be a valid hex color (e.g. #2563eb)'),
   body('secondary_color').optional({ nullable: true }).trim().matches(/^#[0-9a-fA-F]{6}$/).withMessage('Secondary color must be a valid hex color (e.g. #1e40af)'),
@@ -75,12 +97,19 @@ router.put('/', can('manageTenant'), [
     return res.status(403).json({ success: false, message: 'Only owner or admin can update tenant settings.' });
   }
 
-  const allowedFields = ['name', 'phone', 'address_line', 'city', 'region', 'country_code', 'default_currency', 'default_language', 'timezone', 'primary_color', 'secondary_color', 'custom_domain', 'email_footer', 'login_banner_url'];
+  const allowedFields = ['name', 'phone', 'address_line', 'city', 'region', 'country_code', 'default_currency', 'default_tax_rate', 'tax_id', 'business_register', 'default_language', 'timezone', 'primary_color', 'secondary_color', 'custom_domain', 'email_footer', 'login_banner_url'];
   const updates = {};
   for (const field of allowedFields) {
     if (req.body[field] !== undefined) {
-      updates[field] = req.body[field];
+      updates[field] = req.body[field] === '' && ['default_tax_rate', 'tax_id', 'business_register'].includes(field) ? null : req.body[field];
     }
+  }
+
+  if (updates.country_code) {
+    const [[country]] = await db.query('SELECT code, currency FROM rv_country WHERE code = ?', [updates.country_code]);
+    if (!country) return res.status(422).json({ success: false, message: 'Unknown country.' });
+    // A new country brings its currency unless one is given
+    if (updates.default_currency === undefined) updates.default_currency = country.currency;
   }
 
   if (Object.keys(updates).length === 0) {

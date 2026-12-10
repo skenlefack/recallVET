@@ -58,7 +58,8 @@
     "encounterShort": "Consult.",
     "pharmacyShort": "Pharma",
     "adminGuide": "Guide administrateur",
-    "serviceCatalog": "Catalogue des prestations"
+    "serviceCatalog": "Catalogue des prestations",
+    "countries": "Pays"
   },
   "auth": {
     "login": "Connexion",
@@ -316,7 +317,14 @@
     "saveError": "Erreur lors de l'enregistrement.",
     "loadError": "Erreur lors du chargement des parametres.",
     "logoUploaded": "Logo mis à jour avec succès.",
-    "logoError": "Erreur lors du téléchargement du logo."
+    "logoError": "Erreur lors du téléchargement du logo.",
+    "taxSection": "Facturation et fiscalité",
+    "legalHint": "Le taux de TVA est proposé sur chaque nouvelle ligne de facture ; les numéros légaux sont imprimés en en-tête des factures.",
+    "taxRate": "Taux de {{label}} (%)",
+    "taxRateHint": "Laisser vide pour appliquer le taux standard du pays : {{rate}} %",
+    "taxRateUnknown": "Taux du pays non renseigné : saisissez celui de votre clinique.",
+    "taxId": "N° d'identification fiscale",
+    "businessRegister": "N° du registre de commerce"
   },
   "navSection": {
     "main": "PRINCIPAL",

@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next';
 // SERVICE_CATEGORY enum (backend/validators/enums.js), labels in enums.serviceCategory
 export const SERVICE_CATEGORIES = ['consultation', 'vaccination', 'surgery', 'hospitalization', 'lab', 'imaging', 'care', 'other'];
 
-const emptyForm = () => ({ code: '', name: '', category: 'consultation', unit_price: '', tax_rate: 19.25 });
+const emptyForm = (taxRate = 0) => ({ code: '', name: '', category: 'consultation', unit_price: '', tax_rate: taxRate });
 const num = (v) => parseFloat(String(v ?? '').replace(',', '.')) || 0;
 
 const ServiceCatalog = () => {
@@ -33,6 +33,12 @@ const ServiceCatalog = () => {
     const [deactivateId, setDeactivateId] = useState(null);
     const [deactivating, setDeactivating] = useState(false);
     const [deactivateError, setDeactivateError] = useState(null);
+    // The clinic's VAT rate (its own, or its country's): proposed for a new service
+    const [taxRate, setTaxRate] = useState(0);
+
+    useEffect(() => {
+        api.get('/v1/tenant', token).then(res => { if (res.success) setTaxRate(Number(res.data?.effective_tax_rate) || 0); });
+    }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
     useEffect(() => {
         fetchServices();
@@ -62,7 +68,7 @@ const ServiceCatalog = () => {
         setEditId(service?.id || null);
         setForm(service
             ? { code: service.code || '', name: service.name, category: service.category, unit_price: Number(service.unit_price), tax_rate: Number(service.tax_rate) }
-            : emptyForm());
+            : emptyForm(taxRate));
         setShowModal(true);
     };
 

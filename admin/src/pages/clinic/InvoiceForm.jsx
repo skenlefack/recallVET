@@ -8,7 +8,8 @@ import { useTranslation } from 'react-i18next';
 // PAYMENT_METHOD enum (backend/validators/enums.js), labels in enums.paymentMethod
 const PAYMENT_METHODS = ['cash', 'mobile_money', 'card', 'bank_transfer', 'cheque', 'credit'];
 
-const emptyLine = () => ({ description: '', quantity: 1, unit_price: 0, discount_percent: 0, tax_rate: 19.25 });
+// taxRate: the clinic's VAT rate (its own, or its country's), from GET /v1/tenant
+const emptyLine = (taxRate = 0) => ({ description: '', quantity: 1, unit_price: 0, discount_percent: 0, tax_rate: taxRate });
 
 // Line fields keep what is typed ("19." while typing 19.25); amounts are computed from numbers
 const num = (v) => parseFloat(String(v ?? '').replace(',', '.')) || 0;
@@ -102,10 +103,26 @@ const InvoiceForm = () => {
     const [invoiceMeta, setInvoiceMeta] = useState({ total_amount: 0, status: '', payments: [] });
     const [payment, setPayment] = useState(null); // { amount, payment_method, payment_reference } while the payment panel is open
     const [mobileMoney, setMobileMoney] = useState(false);
+    const [taxRate, setTaxRate] = useState(0);
 
     useEffect(() => {
         if (isEdit) loadInvoice();
     }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+    // New invoice: the clinic's currency and VAT rate (lines whose rate was not set yet take it)
+    useEffect(() => {
+        if (isEdit) return;
+        api.get('/v1/tenant', token).then(res => {
+            if (!res.success || !res.data) return;
+            const rate = Number(res.data.effective_tax_rate) || 0;
+            setTaxRate(rate);
+            setForm(prev => ({
+                ...prev,
+                currency: res.data.default_currency || prev.currency,
+                lines: prev.lines.map(l => (!l.reference_id && num(l.tax_rate) === 0 ? { ...l, tax_rate: rate } : l))
+            }));
+        });
+    }, [isEdit]); // eslint-disable-line react-hooks/exhaustive-deps
 
     const loadInvoice = async () => {
         setLoading(true);
@@ -117,7 +134,7 @@ const InvoiceForm = () => {
                 invoice_date: d.invoice_date ? d.invoice_date.substring(0, 10) : '',
                 due_date: d.due_date ? d.due_date.substring(0, 10) : '',
                 currency: d.currency || 'XAF', notes: d.notes || '',
-                lines: d.lines && d.lines.length > 0 ? d.lines : [emptyLine()]
+                lines: d.lines && d.lines.length > 0 ? d.lines : [emptyLine(taxRate)]
             });
             setInvoiceMeta({ total_amount: Number(d.total_amount) || 0, status: d.status, payments: d.payments || [], phone: d.phone_primary || '' });
             if (d.party_name) {
@@ -183,7 +200,7 @@ const InvoiceForm = () => {
         }
     };
 
-    const addLine = () => setForm(prev => ({ ...prev, lines: [...prev.lines, emptyLine()] }));
+    const addLine = () => setForm(prev => ({ ...prev, lines: [...prev.lines, emptyLine(taxRate)] }));
 
     const removeLine = (index) => {
         if (form.lines.length <= 1) return;
@@ -326,9 +343,7 @@ const InvoiceForm = () => {
                             <div className="col-md-1">
                                 <label className="form-label">{t('care.invoiceForm.currency')}</label>
                                 <select className="form-select" name="currency" value={form.currency} onChange={handleChange}>
-                                    <option value="XAF">XAF</option>
-                                    <option value="EUR">EUR</option>
-                                    <option value="USD">USD</option>
+                                    {[...new Set([form.currency, 'XAF', 'XOF', 'EUR', 'USD'])].map(c => <option key={c} value={c}>{c}</option>)}
                                 </select>
                             </div>
                         </div>

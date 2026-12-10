@@ -124,5 +124,33 @@
       "receptionist": "Réceptionniste"
     },
     "itemName": "utilisateurs"
+  },
+  "countries": {
+    "title": "Pays et paramètres",
+    "subtitle": "Chaque clinique reprend de son pays la devise, le fuseau horaire et le taux de TVA proposé sur ses factures ; les libellés des numéros légaux sont ceux imprimés sur ses factures. Les taux signalés « à renseigner » doivent être vérifiés avant usage.",
+    "searchPlaceholder": "Rechercher un pays, un code ou une devise…",
+    "onlyMissingRate": "Seulement les pays sans taux de TVA",
+    "country": "Pays",
+    "currency": "Devise",
+    "vat": "TVA (%)",
+    "phonePrefix": "Indicatif",
+    "legalNumbers": "Numéros légaux",
+    "clinics": "Cliniques",
+    "inactive": "Inactif",
+    "rateMissing": "À renseigner",
+    "editTitle": "{{name}} ({{code}})",
+    "nameFr": "Nom (français)",
+    "nameEn": "Nom (anglais)",
+    "taxLabel": "Libellé de la taxe",
+    "rateHint": "Vide si inconnu : aucune TVA ne sera proposée.",
+    "timezone": "Fuseau horaire",
+    "language": "Langue par défaut",
+    "taxIdLabel": "Libellé de l'identifiant fiscal",
+    "taxIdHint": "Ex. NIU, NINEA, IFU",
+    "businessRegisterLabel": "Libellé du registre de commerce",
+    "businessRegisterHint": "Ex. RCCM",
+    "mobileMoney": "Opérateurs Mobile Money",
+    "active": "Pays proposé aux cliniques",
+    "saved": "Pays mis à jour"
   }
 }

@@ -87,10 +87,12 @@ router.post('/register', register, validate, asyncHandler(async (req, res) => {
     // 2. Create tenant
     const tenantName = practice_name || `${first_name} ${last_name}`;
     const slug = tenantName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '-' + Date.now().toString(36);
+    const countryCode = (country_code || 'CM').toUpperCase();
+    const [[country]] = await conn.query('SELECT currency, timezone FROM rv_country WHERE code = ?', [countryCode]);
     const [tenantResult] = await conn.query(
-      `INSERT INTO rv_tenant (name, slug, default_currency, default_language, country_code)
-       VALUES (?, ?, 'XAF', ?, ?)`,
-      [tenantName, slug, preferred_language || 'fr', country_code || 'CM']
+      `INSERT INTO rv_tenant (name, slug, default_currency, default_language, country_code, timezone)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+      [tenantName, slug, country?.currency || 'XAF', preferred_language || 'fr', countryCode, country?.timezone || 'Africa/Douala']
     );
     const tenantId = tenantResult.insertId;
 

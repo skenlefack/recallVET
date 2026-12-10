@@ -12,19 +12,23 @@ const catalogItems = [
 vi.mock('../../services/api', () => ({
   getToken: () => 't',
   api: {
-    get: vi.fn(async (url) => ({ success: true, data: url.includes('/catalog/items') ? catalogItems : [] })),
+    get: vi.fn(async (url) => {
+      if (url === '/v1/tenant') return { success: true, data: { default_currency: 'XAF', effective_tax_rate: 19.25 } };
+      return { success: true, data: url.includes('/catalog/items') ? catalogItems : [] };
+    }),
     post: (...args) => mockPost(...args),
     put: vi.fn()
   }
 }));
 
 describe('InvoiceForm', () => {
-  it('accepts a decimal VAT rate (19.25 %) and rounds the totals to the franc', async () => {
+  it('proposes the clinic VAT rate (19.25 %), accepts it and rounds the totals to the franc', async () => {
     const { container } = render(<MemoryRouter><InvoiceForm /></MemoryRouter>);
     const [qty, price, , vat] = container.querySelectorAll('tbody input[type="number"]');
     fireEvent.change(container.querySelector('tbody input[type="text"]'), { target: { value: 'Consultation' } });
     fireEvent.change(price, { target: { value: '5000' } });
-    fireEvent.change(vat, { target: { value: '19.25' } });
+    // The clinic's VAT rate (here Cameroon's) is proposed on the line
+    await waitFor(() => expect(vat.value).toBe('19.25'));
 
     // The browser would block the form if a field refused 19.25
     expect(vat.checkValidity()).toBe(true);

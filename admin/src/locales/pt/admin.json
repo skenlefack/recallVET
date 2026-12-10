@@ -124,5 +124,33 @@
       "receptionist": "Rececionista"
     },
     "itemName": "utilizadores"
+  },
+  "countries": {
+    "title": "Países e parâmetros",
+    "subtitle": "Cada clínica herda do seu país a moeda, o fuso horário e a taxa de IVA proposta nas suas faturas; os rótulos dos números legais são os impressos nas faturas. As taxas marcadas «a preencher» devem ser verificadas antes do uso.",
+    "searchPlaceholder": "Pesquisar um país, um código ou uma moeda…",
+    "onlyMissingRate": "Apenas países sem taxa de IVA",
+    "country": "País",
+    "currency": "Moeda",
+    "vat": "IVA (%)",
+    "phonePrefix": "Indicativo",
+    "legalNumbers": "Números legais",
+    "clinics": "Clínicas",
+    "inactive": "Inativo",
+    "rateMissing": "A preencher",
+    "editTitle": "{{name}} ({{code}})",
+    "nameFr": "Nome (francês)",
+    "nameEn": "Nome (inglês)",
+    "taxLabel": "Rótulo do imposto",
+    "rateHint": "Vazio se desconhecido: nenhum IVA será proposto.",
+    "timezone": "Fuso horário",
+    "language": "Língua predefinida",
+    "taxIdLabel": "Rótulo do número fiscal",
+    "taxIdHint": "Ex. NIF, NUIT",
+    "businessRegisterLabel": "Rótulo do registo comercial",
+    "businessRegisterHint": "Ex. RCCM",
+    "mobileMoney": "Operadores Mobile Money",
+    "active": "País proposto às clínicas",
+    "saved": "País atualizado"
   }
 }

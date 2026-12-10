@@ -58,7 +58,8 @@
     "encounterShort": "Consulta",
     "pharmacyShort": "Farmacia",
     "adminGuide": "Guía del administrador",
-    "serviceCatalog": "Catálogo de servicios"
+    "serviceCatalog": "Catálogo de servicios",
+    "countries": "Países"
   },
   "auth": {
     "login": "Iniciar sesión",
@@ -316,7 +317,14 @@
     "saveError": "Error al guardar la configuracion.",
     "loadError": "Error al cargar la configuracion.",
     "logoUploaded": "Logotipo actualizado con exito.",
-    "logoError": "Error al subir el logotipo."
+    "logoError": "Error al subir el logotipo.",
+    "taxSection": "Facturación e impuestos",
+    "legalHint": "El tipo de IVA se propone en cada nueva línea de factura; los números legales se imprimen en el encabezado de las facturas.",
+    "taxRate": "Tipo de {{label}} (%)",
+    "taxRateHint": "Deje vacío para aplicar el tipo general del país: {{rate}} %",
+    "taxRateUnknown": "Tipo del país desconocido: indique el de su clínica.",
+    "taxId": "Número de identificación fiscal",
+    "businessRegister": "Número del registro mercantil"
   },
   "navSection": {
     "main": "PRINCIPAL",

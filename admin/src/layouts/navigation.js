@@ -109,6 +109,7 @@ export const NAV_GROUPS = [
       { title: 'nav.messages', icon: 'fas fa-inbox', to: '/superadmin/contacts' },
       { title: 'nav.auditLog', icon: 'fas fa-clock-rotate-left', to: '/superadmin/audit-log' },
       { title: 'nav.integrations', icon: 'fas fa-plug', to: '/superadmin/integrations' },
+      { title: 'nav.countries', icon: 'fas fa-earth-africa', to: '/superadmin/countries' },
       { title: 'nav.adminGuide', icon: 'fas fa-book', to: '/superadmin/guide' }
     ]
   }

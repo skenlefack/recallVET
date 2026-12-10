@@ -6,8 +6,6 @@ import '../../widgets/form_widgets.dart';
 import '../../widgets/app_header.dart';
 import 'invoice_detail_screen.dart';
 
-/// VAT rate of a free-text line (Cameroon) until the clinic's country settings provide it.
-const defaultTaxRate = 19.25;
 
 // Currencies without cents (ISO 4217): amounts are rounded to the unit, as the server does
 const _zeroDecimalCurrencies = {'XAF', 'XOF', 'XPF', 'KMF', 'GNF', 'RWF', 'BIF', 'DJF', 'UGX', 'JPY', 'KRW', 'VND', 'CLP', 'PYG', 'ISK'};
@@ -31,7 +29,7 @@ class _Line {
   String referenceType;
   int? referenceId;
 
-  _Line({String description = '', num quantity = 1, num price = 0, num taxRate = defaultTaxRate, this.referenceType = 'service', this.referenceId})
+  _Line({String description = '', num quantity = 1, num price = 0, num taxRate = 0, this.referenceType = 'service', this.referenceId})
       : description = TextEditingController(text: description),
         quantity = TextEditingController(text: _rate(quantity)),
         price = TextEditingController(text: price == 0 ? '' : _rate(price)),
@@ -82,13 +80,28 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
   final List<_Line> _lines = [];
   Map<String, dynamic>? _party;
   Map<String, dynamic>? _animal;
-  static const _currency = 'XAF';
+  // The clinic's currency and VAT rate (its own, or its country's), from GET /v1/tenant
+  String _currency = 'XAF';
+  double _taxRate = 0;
+  String _taxLabel = 'TVA';
   bool _busy = false;
 
   @override
   void initState() {
     super.initState();
     _party = widget.party;
+    _loadTenant();
+  }
+
+  Future<void> _loadTenant() async {
+    final res = await _api.get('/v1/tenant');
+    if (!mounted || res['success'] != true || res['data'] is! Map) return;
+    final t = res['data'] as Map;
+    setState(() {
+      _currency = t['default_currency'] ?? _currency;
+      _taxRate = double.tryParse('${t['effective_tax_rate']}') ?? 0;
+      _taxLabel = t['tax_label'] ?? 'TVA';
+    });
   }
 
   @override
@@ -107,14 +120,14 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
       subtitleOf: (i) => [
         i['item_type'] == 'product' ? 'Article' : 'Prestation',
         money(i['unit_price'], _currency),
-        'TVA ${_rate(num.tryParse('${i['tax_rate']}') ?? 0)} %',
+        '$_taxLabel ${_rate(num.tryParse('${i['tax_rate']}') ?? 0)} %',
         if (i['item_type'] == 'product') 'stock ${num.tryParse('${i['total_stock']}')?.toInt() ?? 0}',
       ].join(' · '),
     );
     if (item != null && mounted) setState(() => _lines.add(_Line.fromCatalog(item)));
   }
 
-  void _addFreeLine() => setState(() => _lines.add(_Line()));
+  void _addFreeLine() => setState(() => _lines.add(_Line(taxRate: _taxRate)));
 
   void _removeLine(_Line line) => setState(() { _lines.remove(line); line.dispose(); });
 
@@ -184,7 +197,7 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
               const SizedBox(width: 8),
               Expanded(flex: 3, child: _number(line.price, 'Prix unit. HT')),
               const SizedBox(width: 8),
-              Expanded(flex: 2, child: _number(line.taxRate, 'TVA %', max: 100)),
+              Expanded(flex: 2, child: _number(line.taxRate, '$_taxLabel %', max: 100)),
             ]),
           ),
           const SizedBox(height: 6),
@@ -283,7 +296,7 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
           const SizedBox(height: 12),
           FormSection(title: 'Total', children: [
             InfoRow('Total HT', money(subtotal, _currency)),
-            InfoRow('TVA', money(tax, _currency)),
+            InfoRow(_taxLabel, money(tax, _currency)),
             Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
               const Text('Total TTC', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
               Text(money(subtotal + tax, _currency), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18, color: AppTheme.primary)),

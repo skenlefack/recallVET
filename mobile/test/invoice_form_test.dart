@@ -26,7 +26,7 @@ void main() {
     expect(find.byType(InvoiceFormScreen), findsOneWidget);
   });
 
-  testWidgets('a free line with 19.25 % VAT is totalled to the franc, and the client is required', (tester) async {
+  testWidgets('a free line with 19,25 % VAT is totalled to the franc, and the client is required', (tester) async {
     tester.view.physicalSize = const Size(1080, 4000);
     tester.view.devicePixelRatio = 2.75;
     addTearDown(tester.view.reset);
@@ -35,11 +35,12 @@ void main() {
 
     await tester.tap(find.text('Ligne libre'));
     await tester.pumpAndSettle();
-    // Line fields: description, quantity, unit price, VAT
+    // Line fields: description, quantity, unit price, VAT (the clinic's rate is not loaded in tests: typed here)
     await tester.enterText(find.byType(TextFormField).at(0), 'Consultation');
     await tester.enterText(find.byType(TextFormField).at(2), '5000');
+    await tester.enterText(find.byType(TextFormField).at(3), '19,25');
     await tester.pumpAndSettle();
-    // Default VAT 19.25 %: 5 000 + 962.5, rounded to 963
+    // 5 000 + 962.5 of VAT, rounded to 963
     expect(find.text('5 963 XAF'), findsNWidgets(2));
     expect(find.text('963 XAF'), findsOneWidget);
 

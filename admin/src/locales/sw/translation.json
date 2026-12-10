@@ -58,7 +58,8 @@
     "encounterShort": "Shauri",
     "pharmacyShort": "Dawa",
     "adminGuide": "Mwongozo wa msimamizi",
-    "serviceCatalog": "Orodha ya huduma"
+    "serviceCatalog": "Orodha ya huduma",
+    "countries": "Nchi"
   },
   "auth": {
     "login": "Kuingia",
@@ -316,7 +317,14 @@
     "saveError": "Hitilafu wakati wa kuhifadhi mipangilio.",
     "loadError": "Hitilafu wakati wa kupakia mipangilio.",
     "logoUploaded": "Nembo imesasishwa kwa mafanikio.",
-    "logoError": "Hitilafu wakati wa kupakia nembo."
+    "logoError": "Hitilafu wakati wa kupakia nembo.",
+    "taxSection": "Ankara na kodi",
+    "legalHint": "Kiwango cha VAT kinapendekezwa kwenye kila mstari mpya wa ankara; namba za kisheria zinachapishwa juu ya ankara.",
+    "taxRate": "Kiwango cha {{label}} (%)",
+    "taxRateHint": "Acha wazi ili kutumia kiwango cha kawaida cha nchi: {{rate}} %",
+    "taxRateUnknown": "Kiwango cha nchi hakijulikani: weka cha kliniki yako.",
+    "taxId": "Namba ya utambulisho wa kodi",
+    "businessRegister": "Namba ya usajili wa biashara"
   },
   "navSection": {
     "main": "KUU",

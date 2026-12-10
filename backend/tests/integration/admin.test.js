@@ -188,4 +188,36 @@ describe('Admin Routes', () => {
       expect(res.body.message).toMatch(/activated/i);
     });
   });
+
+  describe('Countries', () => {
+    it('lists the countries for the superadmin', async () => {
+      db.query.mockResolvedValueOnce([[superadminUser]]);
+      db.query.mockResolvedValueOnce([[{ code: 'CM', name_fr: 'Cameroun', currency: 'XAF', default_tax_rate: '19.25', tenant_count: 3 }]]);
+      const res = await request(app).get('/api/admin/countries').set('Authorization', 'Bearer ' + adminToken);
+      expect(res.status).toBe(200);
+      expect(res.body.data[0].code).toBe('CM');
+    });
+
+    it('updates the VAT rate and the currency of a country', async () => {
+      db.query.mockResolvedValueOnce([[superadminUser]]);
+      db.query.mockResolvedValueOnce([{ affectedRows: 1 }]);
+      const res = await request(app).put('/api/admin/countries/GA').set('Authorization', 'Bearer ' + adminToken)
+        .send({ default_tax_rate: 18, currency: 'xaf', tax_id_label: '' });
+      expect(res.status).toBe(200);
+      expect(db.query.mock.calls[1][1]).toEqual(['XAF', 18, null, 'GA']);
+    });
+
+    it('refuses a bad phone prefix or VAT rate', async () => {
+      db.query.mockResolvedValueOnce([[superadminUser]]);
+      const res = await request(app).put('/api/admin/countries/GA').set('Authorization', 'Bearer ' + adminToken)
+        .send({ default_tax_rate: 150, phone_prefix: '237' });
+      expect(res.status).toBe(422);
+    });
+
+    it('is closed to clinic users', async () => {
+      db.query.mockResolvedValueOnce([[testUser]]);
+      const res = await request(app).put('/api/admin/countries/GA').set('Authorization', 'Bearer ' + userToken).send({ default_tax_rate: 0 });
+      expect(res.status).toBe(403);
+    });
+  });
 });

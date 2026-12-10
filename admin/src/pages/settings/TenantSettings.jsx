@@ -9,10 +9,15 @@ import CountrySelect from '../../components/CountrySelect'
 // Labels in settings.tenantSettings.structureTypes
 const STRUCTURE_TYPES = ['clinic', 'pharmacy', 'farm_practice', 'mixed']
 
-const CURRENCIES = ['XAF', 'XOF', 'USD', 'EUR', 'GBP']
+// Currencies offered besides those of the countries (rv_country)
+const EXTRA_CURRENCIES = ['EUR', 'USD', 'GBP']
 const LANGUAGES = [
   { value: 'fr', label: 'Fran\u00e7ais' },
-  { value: 'en', label: 'English' }
+  { value: 'en', label: 'English' },
+  { value: 'pt', label: 'Portugu\u00eas' },
+  { value: 'es', label: 'Espa\u00f1ol' },
+  { value: 'ar', label: '\u0627\u0644\u0639\u0631\u0628\u064a\u0629' },
+  { value: 'sw', label: 'Kiswahili' }
 ]
 const TIMEZONES = [
   'Africa/Douala',
@@ -32,7 +37,7 @@ const TIMEZONES = [
 ]
 
 export default function TenantSettings() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const fileInputRef = useRef()
   const { updateColors } = useTheme()
 
@@ -45,8 +50,13 @@ export default function TenantSettings() {
     country_code: '',
     default_currency: 'XAF',
     default_language: 'fr',
-    timezone: 'Africa/Douala'
+    timezone: 'Africa/Douala',
+    default_tax_rate: '',
+    tax_id: '',
+    business_register: ''
   })
+  // Countries with their currency, VAT and time zone (rv_country)
+  const [countries, setCountries] = useState([])
 
   const [whiteLabel, setWhiteLabel] = useState({
     primary_color: '#2563eb',
@@ -76,6 +86,7 @@ export default function TenantSettings() {
   useEffect(() => {
     loadSettings()
     loadStructuresAndSites()
+    api.get('/v1/tenant/countries', getToken()).then(res => { if (res.success) setCountries(res.data || []) })
   }, [])
 
   const loadSettings = async () => {
@@ -93,7 +104,10 @@ export default function TenantSettings() {
         country_code: d.country_code || '',
         default_currency: d.default_currency || 'XAF',
         default_language: d.default_language || 'fr',
-        timezone: d.timezone || 'Africa/Douala'
+        timezone: d.timezone || 'Africa/Douala',
+        default_tax_rate: d.default_tax_rate ?? '',
+        tax_id: d.tax_id || '',
+        business_register: d.business_register || ''
       })
       setWhiteLabel({
         primary_color: d.primary_color || '#2563eb',
@@ -133,21 +147,33 @@ export default function TenantSettings() {
     }
   }
 
+  // A new country brings its currency and time zone (both can still be changed)
   const handleCountryChange = (code) => {
-    setForm(prev => ({ ...prev, country_code: code }))
+    const country = countries.find(c => c.code === code)
+    setForm(prev => ({
+      ...prev, country_code: code,
+      ...(country ? { default_currency: country.currency, timezone: country.timezone } : {})
+    }))
   }
 
   const handleSave = async (e) => {
     e.preventDefault()
     setSaving(true)
     const token = getToken()
-    const res = await api.put('/v1/tenant', form, token)
+    const rate = String(form.default_tax_rate).trim().replace(',', '.')
+    const res = await api.put('/v1/tenant', { ...form, default_tax_rate: rate === '' ? null : parseFloat(rate) }, token)
     setSaving(false)
     setToast({
       type: res.success ? 'success' : 'danger',
       message: res.success ? t('tenantSettings.saved') : (res.message || t('tenantSettings.saveError'))
     })
   }
+
+  const selectedCountry = countries.find(c => c.code === form.country_code)
+  const countryRate = selectedCountry?.default_tax_rate != null ? Number(selectedCountry.default_tax_rate) : null
+  const taxLabel = selectedCountry?.tax_label || 'TVA'
+  const currencies = [...new Set([...countries.map(c => c.currency), ...EXTRA_CURRENCIES, form.default_currency])].filter(Boolean).sort()
+  const timezones = [...new Set([...TIMEZONES, ...countries.map(c => c.timezone), form.timezone])].filter(Boolean).sort()
 
   const handleLogoSelect = (e) => {
     const file = e.target.files[0]
@@ -406,7 +432,7 @@ export default function TenantSettings() {
                     <Form.Group className="mb-3">
                       <Form.Label>{t('tenantSettings.currency')}</Form.Label>
                       <Form.Select name="default_currency" value={form.default_currency} onChange={handleChange}>
-                        {CURRENCIES.map(c => (
+                        {currencies.map(c => (
                           <option key={c} value={c}>{c}</option>
                         ))}
                       </Form.Select>
@@ -426,10 +452,40 @@ export default function TenantSettings() {
                     <Form.Group className="mb-3">
                       <Form.Label>{t('tenantSettings.timezone')}</Form.Label>
                       <Form.Select name="timezone" value={form.timezone} onChange={handleChange}>
-                        {TIMEZONES.map(tz => (
+                        {timezones.map(tz => (
                           <option key={tz} value={tz}>{tz}</option>
                         ))}
                       </Form.Select>
+                    </Form.Group>
+                  </Col>
+                </Row>
+
+                <h6 className="mt-2 mb-1"><i className="fas fa-receipt me-2 text-success" />{t('tenantSettings.taxSection')}</h6>
+                <p className="text-muted small mb-3">{t('tenantSettings.legalHint')}</p>
+                <Row>
+                  <Col md={4}>
+                    <Form.Group className="mb-3">
+                      <Form.Label>{t('tenantSettings.taxRate', { label: taxLabel })}</Form.Label>
+                      <Form.Control name="default_tax_rate" type="number" min="0" max="100" step="any" inputMode="decimal"
+                        value={form.default_tax_rate} onChange={handleChange}
+                        placeholder={countryRate !== null ? String(countryRate) : ''} />
+                      <Form.Text muted>
+                        {countryRate !== null
+                          ? t('tenantSettings.taxRateHint', { rate: countryRate.toLocaleString(i18n.language) })
+                          : t('tenantSettings.taxRateUnknown')}
+                      </Form.Text>
+                    </Form.Group>
+                  </Col>
+                  <Col md={4}>
+                    <Form.Group className="mb-3">
+                      <Form.Label>{selectedCountry?.tax_id_label || t('tenantSettings.taxId')}</Form.Label>
+                      <Form.Control name="tax_id" value={form.tax_id} onChange={handleChange} maxLength={50} />
+                    </Form.Group>
+                  </Col>
+                  <Col md={4}>
+                    <Form.Group className="mb-3">
+                      <Form.Label>{selectedCountry?.business_register_label || t('tenantSettings.businessRegister')}</Form.Label>
+                      <Form.Control name="business_register" value={form.business_register} onChange={handleChange} maxLength={50} />
                     </Form.Group>
                   </Col>
                 </Row>

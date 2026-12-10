@@ -124,5 +124,33 @@
       "receptionist": "Receptionist"
     },
     "itemName": "users"
+  },
+  "countries": {
+    "title": "Countries and settings",
+    "subtitle": "Each clinic takes from its country the currency, the time zone and the VAT rate proposed on its invoices; the legal number labels are those printed on its invoices. Rates marked “to fill in” must be checked before use.",
+    "searchPlaceholder": "Search a country, a code or a currency…",
+    "onlyMissingRate": "Only countries without a VAT rate",
+    "country": "Country",
+    "currency": "Currency",
+    "vat": "VAT (%)",
+    "phonePrefix": "Dialling code",
+    "legalNumbers": "Legal numbers",
+    "clinics": "Clinics",
+    "inactive": "Inactive",
+    "rateMissing": "To fill in",
+    "editTitle": "{{name}} ({{code}})",
+    "nameFr": "Name (French)",
+    "nameEn": "Name (English)",
+    "taxLabel": "Tax label",
+    "rateHint": "Empty if unknown: no VAT will be proposed.",
+    "timezone": "Time zone",
+    "language": "Default language",
+    "taxIdLabel": "Tax ID label",
+    "taxIdHint": "E.g. NIU, NINEA, IFU",
+    "businessRegisterLabel": "Trade register label",
+    "businessRegisterHint": "E.g. RCCM",
+    "mobileMoney": "Mobile Money operators",
+    "active": "Country offered to clinics",
+    "saved": "Country updated"
   }
 }

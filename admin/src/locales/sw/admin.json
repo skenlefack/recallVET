@@ -124,5 +124,33 @@
       "receptionist": "Mpokezi"
     },
     "itemName": "watumiaji"
+  },
+  "countries": {
+    "title": "Nchi na mipangilio",
+    "subtitle": "Kila kliniki inachukua kutoka nchi yake sarafu, saa za eneo na kiwango cha VAT kinachopendekezwa kwenye ankara zake; majina ya namba za kisheria ndiyo yanayochapishwa kwenye ankara. Viwango vilivyowekwa alama «ya kujaza» lazima vithibitishwe kabla ya kutumika.",
+    "searchPlaceholder": "Tafuta nchi, msimbo au sarafu…",
+    "onlyMissingRate": "Nchi zisizo na kiwango cha VAT pekee",
+    "country": "Nchi",
+    "currency": "Sarafu",
+    "vat": "VAT (%)",
+    "phonePrefix": "Msimbo wa simu",
+    "legalNumbers": "Namba za kisheria",
+    "clinics": "Kliniki",
+    "inactive": "Haitumiki",
+    "rateMissing": "Ya kujaza",
+    "editTitle": "{{name}} ({{code}})",
+    "nameFr": "Jina (Kifaransa)",
+    "nameEn": "Jina (Kiingereza)",
+    "taxLabel": "Jina la kodi",
+    "rateHint": "Acha wazi kama haijulikani: hakuna VAT itakayopendekezwa.",
+    "timezone": "Saa za eneo",
+    "language": "Lugha ya msingi",
+    "taxIdLabel": "Jina la namba ya kodi",
+    "taxIdHint": "Mf. TIN",
+    "businessRegisterLabel": "Jina la usajili wa biashara",
+    "businessRegisterHint": "Mf. RCCM",
+    "mobileMoney": "Watoa huduma wa Mobile Money",
+    "active": "Nchi inayopendekezwa kwa kliniki",
+    "saved": "Nchi imesasishwa"
   }
 }

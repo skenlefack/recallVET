@@ -58,7 +58,8 @@
     "encounterShort": "Atend.",
     "pharmacyShort": "Farmácia",
     "adminGuide": "Guia do administrador",
-    "serviceCatalog": "Catálogo de serviços"
+    "serviceCatalog": "Catálogo de serviços",
+    "countries": "Países"
   },
   "auth": {
     "login": "Entrar",
@@ -316,7 +317,14 @@
     "saveError": "Erro ao guardar as configuracoes.",
     "loadError": "Erro ao carregar as configuracoes.",
     "logoUploaded": "Logotipo atualizado com sucesso.",
-    "logoError": "Erro ao carregar o logotipo."
+    "logoError": "Erro ao carregar o logotipo.",
+    "taxSection": "Faturação e impostos",
+    "legalHint": "A taxa de IVA é proposta em cada nova linha de fatura; os números legais são impressos no cabeçalho das faturas.",
+    "taxRate": "Taxa de {{label}} (%)",
+    "taxRateHint": "Deixe vazio para aplicar a taxa normal do país: {{rate}} %",
+    "taxRateUnknown": "Taxa do país desconhecida: indique a da sua clínica.",
+    "taxId": "Número de identificação fiscal",
+    "businessRegister": "Número do registo comercial"
   },
   "navSection": {
     "main": "PRINCIPAL",

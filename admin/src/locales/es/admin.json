@@ -124,5 +124,33 @@
       "receptionist": "Recepcionista"
     },
     "itemName": "usuarios"
+  },
+  "countries": {
+    "title": "Países y parámetros",
+    "subtitle": "Cada clínica toma de su país la moneda, la zona horaria y el tipo de IVA propuesto en sus facturas; las etiquetas de los números legales son las impresas en sus facturas. Los tipos marcados «por completar» deben verificarse antes de usarse.",
+    "searchPlaceholder": "Buscar un país, un código o una moneda…",
+    "onlyMissingRate": "Solo países sin tipo de IVA",
+    "country": "País",
+    "currency": "Moneda",
+    "vat": "IVA (%)",
+    "phonePrefix": "Prefijo",
+    "legalNumbers": "Números legales",
+    "clinics": "Clínicas",
+    "inactive": "Inactivo",
+    "rateMissing": "Por completar",
+    "editTitle": "{{name}} ({{code}})",
+    "nameFr": "Nombre (francés)",
+    "nameEn": "Nombre (inglés)",
+    "taxLabel": "Etiqueta del impuesto",
+    "rateHint": "Vacío si se desconoce: no se propondrá IVA.",
+    "timezone": "Zona horaria",
+    "language": "Idioma predeterminado",
+    "taxIdLabel": "Etiqueta del número fiscal",
+    "taxIdHint": "P. ej. NIF",
+    "businessRegisterLabel": "Etiqueta del registro mercantil",
+    "businessRegisterHint": "P. ej. RCCM",
+    "mobileMoney": "Operadores Mobile Money",
+    "active": "País ofrecido a las clínicas",
+    "saved": "País actualizado"
   }
 }

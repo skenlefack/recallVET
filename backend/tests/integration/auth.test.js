@@ -88,7 +88,8 @@ describe('Auth Routes', () => {
       conn.query.mockResolvedValueOnce([[]]);
       // 2. Insert user
       conn.query.mockResolvedValueOnce([{ insertId: 1 }]);
-      // 3. Insert tenant
+      // 3. Country settings, then insert tenant with the country's currency and time zone
+      conn.query.mockResolvedValueOnce([[{ currency: 'XAF', timezone: 'Africa/Douala' }]]);
       conn.query.mockResolvedValueOnce([{ insertId: 1 }]);
       // 4. Insert structure
       conn.query.mockResolvedValueOnce([{ insertId: 1 }]);
@@ -118,6 +119,8 @@ describe('Auth Routes', () => {
       expect(res.body.data.tenant).toHaveProperty('id');
       expect(conn.beginTransaction).toHaveBeenCalled();
       expect(conn.commit).toHaveBeenCalled();
+      const tenantInsert = conn.query.mock.calls.find(c => /INSERT INTO rv_tenant/.test(c[0]));
+      expect(tenantInsert[1].slice(2)).toEqual(['XAF', expect.any(String), 'CM', 'Africa/Douala']);
     });
 
     it('should return 422 with missing email', async () => {

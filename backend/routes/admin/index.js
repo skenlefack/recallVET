@@ -3,7 +3,7 @@ const router = express.Router();
 const db = require('../../config/db');
 const { auth, authorize } = require('../../middleware/auth');
 const validate = require('../../middleware/validate');
-const { updateDemoRequest } = require('../../validators/admin');
+const { updateDemoRequest, updateCountry } = require('../../validators/admin');
 const asyncHandler = require('../../utils/asyncHandler');
 
 router.use(auth);
@@ -107,6 +107,30 @@ router.put('/tenants/:id/toggle', asyncHandler(async (req, res) => {
   const newStatus = tenant[0].is_active ? 0 : 1;
   await db.query('UPDATE rv_tenant SET is_active = ? WHERE id = ?', [newStatus, req.params.id]);
   res.json({ success: true, message: `Tenant ${newStatus ? 'activated' : 'deactivated'}.` });
+}));
+
+// GET /admin/countries — every country with its settings and the number of clinics using it
+router.get('/countries', asyncHandler(async (req, res) => {
+  const [rows] = await db.query(
+    `SELECT c.*, (SELECT COUNT(*) FROM rv_tenant t WHERE t.country_code = c.code) AS tenant_count
+     FROM rv_country c ORDER BY c.name_fr`);
+  res.json({ success: true, data: rows });
+}));
+
+// PUT /admin/countries/:code
+router.put('/countries/:code', updateCountry, validate, asyncHandler(async (req, res) => {
+  const fields = ['name_fr', 'name_en', 'currency', 'tax_label', 'default_tax_rate', 'phone_prefix', 'timezone',
+    'default_language', 'tax_id_label', 'business_register_label', 'mobile_money_operators', 'is_active'];
+  const updates = []; const values = [];
+  for (const f of fields) {
+    if (req.body[f] === undefined) continue;
+    updates.push(`${f} = ?`);
+    values.push(f === 'is_active' ? (req.body[f] ? 1 : 0) : (req.body[f] === '' ? null : req.body[f]));
+  }
+  if (!updates.length) return res.status(400).json({ success: false, message: 'No fields' });
+  const [result] = await db.query(`UPDATE rv_country SET ${updates.join(', ')} WHERE code = ?`, [...values, req.params.code]);
+  if (!result.affectedRows) return res.status(404).json({ success: false, message: 'Country not found.' });
+  res.json({ success: true, message: 'Country updated.' });
 }));
 
 // GET /admin/subscriptions

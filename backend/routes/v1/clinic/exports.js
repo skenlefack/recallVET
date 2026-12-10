@@ -8,8 +8,11 @@ const { generateInvoicePDF, generatePrescriptionPDF, generateVaccinationCertific
 /**
  * Fetch tenant data for PDF headers.
  */
+// The clinic, with the labels of its legal numbers in its country (printed in the PDF header)
 async function getTenantData(tenantId) {
-  const [rows] = await db.query('SELECT * FROM rv_tenant WHERE id = ?', [tenantId]);
+  const [rows] = await db.query(
+    `SELECT t.*, c.tax_id_label, c.business_register_label
+     FROM rv_tenant t LEFT JOIN rv_country c ON c.code = t.country_code WHERE t.id = ?`, [tenantId]);
   return rows[0] || { name: 'Clinic' };
 }
 

@@ -58,7 +58,8 @@
     "encounterShort": "Consult",
     "pharmacyShort": "Pharmacy",
     "adminGuide": "Admin guide",
-    "serviceCatalog": "Service catalogue"
+    "serviceCatalog": "Service catalogue",
+    "countries": "Countries"
   },
   "auth": {
     "login": "Sign in",
@@ -316,7 +317,14 @@
     "saveError": "Error saving settings.",
     "loadError": "Error loading settings.",
     "logoUploaded": "Logo updated successfully.",
-    "logoError": "Error uploading logo."
+    "logoError": "Error uploading logo.",
+    "taxSection": "Invoicing and tax",
+    "legalHint": "The VAT rate is proposed on each new invoice line; the legal numbers are printed in the invoice header.",
+    "taxRate": "{{label}} rate (%)",
+    "taxRateHint": "Leave empty to apply the country's standard rate: {{rate}} %",
+    "taxRateUnknown": "No rate known for the country: enter your clinic's.",
+    "taxId": "Tax identification number",
+    "businessRegister": "Trade register number"
   },
   "navSection": {
     "main": "MAIN",

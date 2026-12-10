@@ -51,6 +51,14 @@ const asyncHandler = require('../../utils/asyncHandler');
  *                       trial_days:
  *                         type: integer
  */
+// GET /public/countries — active countries with their currency and phone prefix (sign-up form)
+router.get('/countries', asyncHandler(async (req, res) => {
+  const [rows] = await db.query(
+    `SELECT code, name_fr, name_en, currency, phone_prefix, default_language
+     FROM rv_country WHERE is_active = 1 ORDER BY name_fr`);
+  res.json({ success: true, data: rows });
+}));
+
 router.get('/plans', asyncHandler(async (req, res) => {
   const [plans] = await db.query(
     'SELECT id, code, name_fr, name_en, description_fr, description_en, price_monthly, price_yearly, currency, max_users, max_animals, max_structures, features, trial_days, sort_order FROM rv_plan WHERE is_active = 1 ORDER BY sort_order'

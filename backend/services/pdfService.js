@@ -70,17 +70,26 @@ function drawTable(doc, startX, startY, columns, rows) {
   return y + 10;
 }
 
+// Legal numbers of the clinic, labelled as in its country (e.g. "NIU : M0123 | RCCM : RC/DLA/2024/B/1")
+function legalLine(tenantData) {
+  return [
+    tenantData.tax_id && `${tenantData.tax_id_label || 'Tax ID'} : ${tenantData.tax_id}`,
+    tenantData.business_register && `${tenantData.business_register_label || 'Reg.'} : ${tenantData.business_register}`
+  ].filter(Boolean).join(' | ');
+}
+
 function addHeader(doc, tenantData, title) {
   doc.fontSize(18).font('Helvetica-Bold').fillColor('#2d6a4f')
     .text(tenantData.name || 'Clinic', 50, 40);
-  if (tenantData.address) {
-    doc.fontSize(8).font('Helvetica').fillColor('#666666')
-      .text(tenantData.address, 50, 62);
-  }
+  const address = tenantData.address || [tenantData.address_line, tenantData.city].filter(Boolean).join(', ');
+  doc.fontSize(8).font('Helvetica').fillColor('#666666');
+  if (address) doc.text(address, 50, 60);
   if (tenantData.phone || tenantData.email) {
-    doc.text([tenantData.phone, tenantData.email].filter(Boolean).join(' | '), 50, 74);
+    doc.text([tenantData.phone, tenantData.email].filter(Boolean).join(' | '), 50, 70);
   }
-  doc.moveTo(50, 90).lineTo(560, 90).strokeColor('#2d6a4f').lineWidth(1).stroke();
+  const legal = legalLine(tenantData);
+  if (legal) doc.text(legal, 50, 80);
+  doc.moveTo(50, 92).lineTo(560, 92).strokeColor('#2d6a4f').lineWidth(1).stroke();
 
   doc.fontSize(14).font('Helvetica-Bold').fillColor('#000000')
     .text(title, 50, 100, { align: 'center' });
