@@ -82,11 +82,19 @@ function collectAdminCalls() {
       if (!p.startsWith('/')) continue;
       calls.push({ method: method.toUpperCase(), path: '/api' + p.replace(/\/+$/, ''), raw, file: path.relative(ADMIN_SRC, file), line });
     }
-    // DownloadButton endpoint={`...`}
+    // endpoint={`...`} props: DownloadButton (GET), RecordAction (method="post|put", DELETE by default),
+    // ActiveToggle (DELETE to deactivate, PUT to reactivate)
     const DL_RE = /endpoint=\{`([^`]+)`\}/g;
     while ((m = DL_RE.exec(src))) {
       const line = src.slice(0, m.index).split('\n').length;
-      calls.push({ method: 'GET', path: '/api' + m[1].replace(/\$\{[^}]+\}/g, 'X').split('?')[0], raw: m[1], file: path.relative(ADMIN_SRC, file), line });
+      const tagStart = src.lastIndexOf('<', m.index);
+      const tag = (src.slice(tagStart + 1).match(/^\w+/) || [''])[0];
+      const element = src.slice(tagStart, src.indexOf('>', m.index) + 1);
+      const methods = tag === 'RecordAction' ? [((element.match(/method="(\w+)"/) || [])[1] || 'delete').toUpperCase()]
+        : tag === 'ActiveToggle' ? ['DELETE', 'PUT'] : ['GET'];
+      for (const method of methods) {
+        calls.push({ method, path: '/api' + m[1].replace(/\$\{[^}]+\}/g, 'X').split('?')[0], raw: m[1], file: path.relative(ADMIN_SRC, file), line });
+      }
     }
   }
   return calls;
