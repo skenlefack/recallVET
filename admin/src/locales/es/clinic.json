@@ -82,7 +82,31 @@
     "created": "Cliente creado correctamente",
     "emailHint": "Canal principal de los recordatorios de vacunas y citas.",
     "noEmailWarning": "Sin correo electrónico, este cliente no recibirá los recordatorios por correo, el canal principal: solo por WhatsApp o SMS, si esos canales están activos.",
-    "emailBounced": "Los correos enviados a esta dirección no se entregan (desde el {{date}}: {{reason}}). Corrija la dirección: mientras tanto, los recordatorios no la usan."
+    "emailBounced": "Los correos enviados a esta dirección no se entregan (desde el {{date}}: {{reason}}). Corrija la dirección: mientras tanto, los recordatorios no la usan.",
+    "otherContacts": "Otros contactos",
+    "addContact": "Añadir un contacto",
+    "contactValue": "Número o dirección",
+    "contactLabel": "Etiqueta (p. ej.: oficina, cónyuge)",
+    "contactTypes": {
+      "phone": "Teléfono",
+      "email": "Correo",
+      "whatsapp": "WhatsApp",
+      "fax": "Fax",
+      "other": "Otro"
+    },
+    "otherAddresses": "Otras direcciones",
+    "addAddress": "Añadir una dirección",
+    "line1": "Dirección",
+    "line2": "Complemento",
+    "addressTypes": {
+      "home": "Domicilio",
+      "work": "Trabajo",
+      "farm": "Granja",
+      "billing": "Facturación",
+      "other": "Otra"
+    },
+    "remove": "Quitar",
+    "noExtras": "Ninguno por ahora."
   },
   "partyMap": {
     "map": "Mapa",
@@ -201,7 +225,12 @@
     "followUpDate": "Fecha de seguimiento",
     "followUpNotes": "Notas de seguimiento",
     "signedLocked": "Consulta firmada: ya no se puede modificar.",
-    "saveAndSign": "Guardar y firmar"
+    "saveAndSign": "Guardar y firmar",
+    "actsTitle": "Actos y análisis",
+    "procedures": "Actos realizados",
+    "proceduresPlaceholder": "p. ej.: examen clínico, vacunación, limpieza dental… (Intro para añadir)",
+    "labTests": "Análisis solicitados",
+    "labTestsPlaceholder": "p. ej.: hemograma, bioquímica, coprología… (Intro para añadir)"
   },
   "vaccinationList": {
     "newButton": "Nueva vacunación",

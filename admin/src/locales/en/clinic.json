@@ -82,7 +82,31 @@
     "created": "Client created successfully",
     "emailHint": "Main channel for vaccine and appointment reminders.",
     "noEmailWarning": "Without an e-mail, this client will not get reminders by e-mail, the main channel: only by WhatsApp or SMS, when those channels are active.",
-    "emailBounced": "E-mails sent to this address are not delivered (since {{date}}: {{reason}}). Correct the address: reminders do not use it until then."
+    "emailBounced": "E-mails sent to this address are not delivered (since {{date}}: {{reason}}). Correct the address: reminders do not use it until then.",
+    "otherContacts": "Other contacts",
+    "addContact": "Add a contact",
+    "contactValue": "Number or address",
+    "contactLabel": "Label (e.g. office, spouse)",
+    "contactTypes": {
+      "phone": "Phone",
+      "email": "Email",
+      "whatsapp": "WhatsApp",
+      "fax": "Fax",
+      "other": "Other"
+    },
+    "otherAddresses": "Other addresses",
+    "addAddress": "Add an address",
+    "line1": "Address",
+    "line2": "Address line 2",
+    "addressTypes": {
+      "home": "Home",
+      "work": "Work",
+      "farm": "Farm",
+      "billing": "Billing",
+      "other": "Other"
+    },
+    "remove": "Remove",
+    "noExtras": "None yet."
   },
   "partyMap": {
     "map": "Map",
@@ -201,7 +225,12 @@
     "followUpDate": "Follow-up date",
     "followUpNotes": "Follow-up notes",
     "signedLocked": "Consultation signed: it can no longer be modified.",
-    "saveAndSign": "Save and sign"
+    "saveAndSign": "Save and sign",
+    "actsTitle": "Procedures and tests",
+    "procedures": "Procedures performed",
+    "proceduresPlaceholder": "e.g. clinical exam, vaccination, scaling… (Enter to add)",
+    "labTests": "Tests requested",
+    "labTestsPlaceholder": "e.g. CBC, biochemistry, faecal exam… (Enter to add)"
   },
   "vaccinationList": {
     "newButton": "New vaccination",

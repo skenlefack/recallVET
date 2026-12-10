@@ -82,7 +82,31 @@
     "created": "Mteja ameundwa kwa mafanikio",
     "emailHint": "Njia kuu ya vikumbusho vya chanjo na miadi.",
     "noEmailWarning": "Bila barua pepe, mteja huyu hatapokea vikumbusho kwa barua pepe, njia kuu: atavipokea tu kwa WhatsApp au SMS, ikiwa njia hizo zimewashwa.",
-    "emailBounced": "Barua pepe zinazotumwa kwa anwani hii hazifiki (tangu {{date}}: {{reason}}). Sahihisha anwani: hadi wakati huo vikumbusho haviitumii."
+    "emailBounced": "Barua pepe zinazotumwa kwa anwani hii hazifiki (tangu {{date}}: {{reason}}). Sahihisha anwani: hadi wakati huo vikumbusho haviitumii.",
+    "otherContacts": "Mawasiliano mengine",
+    "addContact": "Ongeza mawasiliano",
+    "contactValue": "Namba au anwani",
+    "contactLabel": "Lebo (mf. ofisi, mwenzi)",
+    "contactTypes": {
+      "phone": "Simu",
+      "email": "Barua pepe",
+      "whatsapp": "WhatsApp",
+      "fax": "Faksi",
+      "other": "Nyingine"
+    },
+    "otherAddresses": "Anwani nyingine",
+    "addAddress": "Ongeza anwani",
+    "line1": "Anwani",
+    "line2": "Nyongeza ya anwani",
+    "addressTypes": {
+      "home": "Nyumbani",
+      "work": "Kazini",
+      "farm": "Shamba",
+      "billing": "Malipo",
+      "other": "Nyingine"
+    },
+    "remove": "Ondoa",
+    "noExtras": "Hakuna kwa sasa."
   },
   "partyMap": {
     "map": "Ramani",
@@ -201,7 +225,12 @@
     "followUpDate": "Tarehe ya ufuatiliaji",
     "followUpNotes": "Maelezo ya ufuatiliaji",
     "signedLocked": "Shauriano limesainiwa: haliwezi kubadilishwa tena.",
-    "saveAndSign": "Hifadhi na usaini"
+    "saveAndSign": "Hifadhi na usaini",
+    "actsTitle": "Huduma na vipimo",
+    "procedures": "Huduma zilizofanywa",
+    "proceduresPlaceholder": "mf. uchunguzi, chanjo, kusafisha meno… (Enter kuongeza)",
+    "labTests": "Vipimo vilivyoombwa",
+    "labTestsPlaceholder": "mf. CBC, kemia ya damu, kinyesi… (Enter kuongeza)"
   },
   "vaccinationList": {
     "newButton": "Chanjo mpya",

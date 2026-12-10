@@ -4,6 +4,14 @@ import { api, getToken } from '../../services/api';
 import AttachmentPanel from '../../components/AttachmentPanel';
 import DownloadButton from '../../components/DownloadButton';
 import RecordAction from '../../components/RecordAction';
+import TagInput from '../../components/TagInput';
+
+// procedures_performed / lab_tests_requested: JSON lists of names (older records may hold objects)
+const asList = (v) => {
+    let list = v;
+    if (typeof v === 'string') { try { list = JSON.parse(v); } catch { list = []; } }
+    return Array.isArray(list) ? list.map(x => (x && typeof x === 'object' ? (x.name || x.label || x.code || '') : String(x))).filter(Boolean) : [];
+};
 import { useTranslation } from 'react-i18next';
 
 const EncounterForm = () => {
@@ -21,7 +29,8 @@ const EncounterForm = () => {
         temperature: '', heart_rate: '', respiratory_rate: '', weight_kg: '',
         clinical_findings: '', diagnosis: '', plan: '',
         prescription_needed: false, hospitalization_needed: false, surgery_needed: false,
-        case_status: 'open', follow_up_date: '', follow_up_notes: '', status: 'draft', vet_user_id: ''
+        case_status: 'open', follow_up_date: '', follow_up_notes: '', status: 'draft', vet_user_id: '',
+        procedures_performed: [], lab_tests_requested: []
     });
     const [vets, setVets] = useState([]);
     const [animalSearch, setAnimalSearch] = useState('');
@@ -83,7 +92,9 @@ const EncounterForm = () => {
                 case_status: d.case_status || 'open',
                 follow_up_date: d.follow_up_date ? d.follow_up_date.substring(0, 10) : '',
                 follow_up_notes: d.owner_instructions || '', status: d.status || 'draft',
-                vet_user_id: d.vet_user_id || ''
+                vet_user_id: d.vet_user_id || '',
+                procedures_performed: asList(d.procedures_performed),
+                lab_tests_requested: asList(d.lab_tests_requested)
             });
             if (d.animal_name) {
                 setSelectedAnimal({ id: d.animal_id, name: d.animal_name, owner_name: d.owner_name });
@@ -478,6 +489,27 @@ const EncounterForm = () => {
                             )}
                         </div>
                     )}
+                </div>
+
+                {/* Actes et analyses */}
+                <div className="card form-card mb-3">
+                    <div className="card-header"><h6 className="mb-0"><i className="fas fa-list-check me-2"></i>{t('clinic.encounterForm.actsTitle')}</h6></div>
+                    <div className="card-body">
+                        <div className="row g-3">
+                            <div className="col-md-6">
+                                <label className="form-label" htmlFor="procedures">{t('clinic.encounterForm.procedures')}</label>
+                                <TagInput id="procedures" value={form.procedures_performed || []} disabled={isSigned}
+                                    placeholder={t('clinic.encounterForm.proceduresPlaceholder')}
+                                    onChange={v => setForm(prev => ({ ...prev, procedures_performed: v }))} />
+                            </div>
+                            <div className="col-md-6">
+                                <label className="form-label" htmlFor="labTests">{t('clinic.encounterForm.labTests')}</label>
+                                <TagInput id="labTests" value={form.lab_tests_requested || []} disabled={isSigned}
+                                    placeholder={t('clinic.encounterForm.labTestsPlaceholder')}
+                                    onChange={v => setForm(prev => ({ ...prev, lab_tests_requested: v }))} />
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 {/* Suivi */}

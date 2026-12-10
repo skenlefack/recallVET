@@ -82,7 +82,31 @@
     "created": "Cliente criado com sucesso",
     "emailHint": "Canal principal dos lembretes de vacinas e consultas.",
     "noEmailWarning": "Sem e-mail, este cliente não receberá os lembretes por e-mail, o canal principal: apenas por WhatsApp ou SMS, se esses canais estiverem ativos.",
-    "emailBounced": "Os e-mails enviados para este endereço não são entregues (desde {{date}}: {{reason}}). Corrija o endereço: até lá, os lembretes não o utilizam."
+    "emailBounced": "Os e-mails enviados para este endereço não são entregues (desde {{date}}: {{reason}}). Corrija o endereço: até lá, os lembretes não o utilizam.",
+    "otherContacts": "Outros contactos",
+    "addContact": "Adicionar um contacto",
+    "contactValue": "Número ou endereço",
+    "contactLabel": "Etiqueta (ex.: escritório, cônjuge)",
+    "contactTypes": {
+      "phone": "Telefone",
+      "email": "E-mail",
+      "whatsapp": "WhatsApp",
+      "fax": "Fax",
+      "other": "Outro"
+    },
+    "otherAddresses": "Outros endereços",
+    "addAddress": "Adicionar um endereço",
+    "line1": "Endereço",
+    "line2": "Complemento",
+    "addressTypes": {
+      "home": "Residência",
+      "work": "Trabalho",
+      "farm": "Exploração",
+      "billing": "Faturação",
+      "other": "Outro"
+    },
+    "remove": "Remover",
+    "noExtras": "Nenhum por agora."
   },
   "partyMap": {
     "map": "Mapa",
@@ -201,7 +225,12 @@
     "followUpDate": "Data de acompanhamento",
     "followUpNotes": "Notas de acompanhamento",
     "signedLocked": "Atendimento assinado: não pode mais ser modificado.",
-    "saveAndSign": "Salvar e assinar"
+    "saveAndSign": "Salvar e assinar",
+    "actsTitle": "Atos e análises",
+    "procedures": "Atos realizados",
+    "proceduresPlaceholder": "ex.: exame clínico, vacinação, destartarização… (Enter para adicionar)",
+    "labTests": "Análises pedidas",
+    "labTestsPlaceholder": "ex.: hemograma, bioquímica, coprologia… (Enter para adicionar)"
   },
   "vaccinationList": {
     "newButton": "Nova vacinação",

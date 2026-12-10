@@ -5,6 +5,9 @@ import { validateRequired, validateEmail, validatePhone, validateForm } from '..
 import LocationPicker from '../../components/map/LocationPicker';
 import { useTranslation } from 'react-i18next';
 
+const CONTACT_TYPES = ['phone', 'whatsapp', 'email', 'fax', 'other'];
+const ADDRESS_TYPES = ['home', 'work', 'farm', 'billing', 'other'];
+
 const PartyForm = () => {
     const { t, i18n } = useTranslation();
     const { id } = useParams();
@@ -17,7 +20,7 @@ const PartyForm = () => {
         phone_primary: '', phone_secondary: '', whatsapp_number: '', email: '',
         country_code: 'CM', region: '', city: '', geo_lat: '', geo_lng: '',
         customer_segment: 'private', preferred_currency: 'XAF', credit_limit: 0,
-        data_processing_consent: false
+        data_processing_consent: false, contacts: [], addresses: []
     });
     const [loading, setLoading] = useState(false);
     const [saving, setSaving] = useState(false);
@@ -39,6 +42,11 @@ const PartyForm = () => {
         }
         setLoading(false);
     };
+
+    // Extra contacts / addresses: sent with the form, replacing the saved ones
+    const setItem = (list, i, patch) => setForm(prev => ({ ...prev, [list]: prev[list].map((x, j) => (j === i ? { ...x, ...patch } : x)) }));
+    const addItem = (list, item) => setForm(prev => ({ ...prev, [list]: [...(prev[list] || []), item] }));
+    const removeItem = (list, i) => setForm(prev => ({ ...prev, [list]: prev[list].filter((_, j) => j !== i) }));
 
     const bounced = !!form.email_bounced_at && (form.email || null) === savedEmail;
 
@@ -207,6 +215,75 @@ const PartyForm = () => {
                                     onChange={(geo_lat, geo_lng) => setForm(prev => ({ ...prev, geo_lat: geo_lat ?? '', geo_lng: geo_lng ?? '' }))} />
                             </div>
                         </div>
+                    </div>
+                </div>
+
+                {/* Other contacts and addresses (rv_party_contact, rv_address) */}
+                <div className="card form-card mb-3">
+                    <div className="card-header"><h6 className="mb-0"><i className="fas fa-address-book me-2"></i>{t('clinic.partyForm.otherContacts')}</h6></div>
+                    <div className="card-body">
+                        {(form.contacts || []).length === 0 && <p className="text-muted small mb-2">{t('clinic.partyForm.noExtras')}</p>}
+                        {(form.contacts || []).map((c, i) => (
+                            <div className="row g-2 mb-2 align-items-center" key={i}>
+                                <div className="col-md-3">
+                                    <select className="form-select form-select-sm" value={c.contact_type} onChange={e => setItem('contacts', i, { contact_type: e.target.value })}>
+                                        {CONTACT_TYPES.map(k => <option key={k} value={k}>{t(`clinic.partyForm.contactTypes.${k}`)}</option>)}
+                                    </select>
+                                </div>
+                                <div className="col-md-4">
+                                    <input className="form-control form-control-sm" placeholder={t('clinic.partyForm.contactValue')} required
+                                        value={c.contact_value || ''} onChange={e => setItem('contacts', i, { contact_value: e.target.value })} />
+                                </div>
+                                <div className="col-md-4">
+                                    <input className="form-control form-control-sm" placeholder={t('clinic.partyForm.contactLabel')} maxLength={50}
+                                        value={c.label || ''} onChange={e => setItem('contacts', i, { label: e.target.value })} />
+                                </div>
+                                <div className="col-md-1 text-end">
+                                    <button type="button" className="btn btn-sm btn-outline-danger" title={t('clinic.partyForm.remove')} onClick={() => removeItem('contacts', i)}>
+                                        <i className="fas fa-times" />
+                                    </button>
+                                </div>
+                            </div>
+                        ))}
+                        <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => addItem('contacts', { contact_type: 'phone', contact_value: '', label: '' })}>
+                            <i className="fas fa-plus me-1" />{t('clinic.partyForm.addContact')}
+                        </button>
+                    </div>
+                </div>
+
+                <div className="card form-card mb-3">
+                    <div className="card-header"><h6 className="mb-0"><i className="fas fa-map-signs me-2"></i>{t('clinic.partyForm.otherAddresses')}</h6></div>
+                    <div className="card-body">
+                        {(form.addresses || []).length === 0 && <p className="text-muted small mb-2">{t('clinic.partyForm.noExtras')}</p>}
+                        {(form.addresses || []).map((a, i) => (
+                            <div className="row g-2 mb-3 pb-2 border-bottom" key={i}>
+                                <div className="col-md-3">
+                                    <select className="form-select form-select-sm" value={a.address_type} onChange={e => setItem('addresses', i, { address_type: e.target.value })}>
+                                        {ADDRESS_TYPES.map(k => <option key={k} value={k}>{t(`clinic.partyForm.addressTypes.${k}`)}</option>)}
+                                    </select>
+                                </div>
+                                <div className="col-md-8">
+                                    <input className="form-control form-control-sm" placeholder={t('clinic.partyForm.line1')}
+                                        value={a.line1 || ''} onChange={e => setItem('addresses', i, { line1: e.target.value })} />
+                                </div>
+                                <div className="col-md-1 text-end">
+                                    <button type="button" className="btn btn-sm btn-outline-danger" title={t('clinic.partyForm.remove')} onClick={() => removeItem('addresses', i)}>
+                                        <i className="fas fa-times" />
+                                    </button>
+                                </div>
+                                <div className="col-md-5 offset-md-3">
+                                    <input className="form-control form-control-sm" placeholder={t('clinic.partyForm.line2')}
+                                        value={a.line2 || ''} onChange={e => setItem('addresses', i, { line2: e.target.value })} />
+                                </div>
+                                <div className="col-md-3">
+                                    <input className="form-control form-control-sm" placeholder={t('clinic.partyForm.city')}
+                                        value={a.city || ''} onChange={e => setItem('addresses', i, { city: e.target.value })} />
+                                </div>
+                            </div>
+                        ))}
+                        <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => addItem('addresses', { address_type: 'home', line1: '', line2: '', city: '', country_code: form.country_code || 'CM' })}>
+                            <i className="fas fa-plus me-1" />{t('clinic.partyForm.addAddress')}
+                        </button>
                     </div>
                 </div>
 
