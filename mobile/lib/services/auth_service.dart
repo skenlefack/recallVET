@@ -55,6 +55,7 @@ class AuthService {
 
   Future<void> logout() async {
     await _api.clearTokens();
+    await _api.clearOfflineData();
   }
 
   Future<Map<String, dynamic>> getProfile() async {

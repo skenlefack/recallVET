@@ -1,7 +1,11 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../config/api_config.dart';
+import 'offline_store.dart';
 
 class ApiService {
   static final ApiService _instance = ApiService._internal();
@@ -11,6 +15,84 @@ class ApiService {
   String? _token;
   String? _refreshToken;
   String? _tenantId;
+
+  // ── Offline mode ──
+  // Every GET answer is kept on the phone and shown again when there is no network; the
+  // creations made in the field (consultation, vaccination...) are queued and sent once the
+  // network is back (syncPending, run on reconnection and at start-up).
+
+  /// Where answers and queued writes are kept (in memory in tests).
+  static OfflineStore offline = OfflineStore.sqlite();
+  /// Writes waiting for the network.
+  static final ValueNotifier<int> pendingCount = ValueNotifier<int>(0);
+  /// The last request could not reach the server.
+  static final ValueNotifier<bool> isOffline = ValueNotifier<bool>(false);
+  /// Told when a write is queued (a snackbar of the app).
+  static void Function(String message)? onQueued;
+  /// Told when queued writes were sent.
+  static void Function(int sent)? onSynced;
+
+  // Writes that can wait for the network: records made at the bedside or on a farm.
+  // Not invoices or payments (numbers and amounts are given by the server).
+  static final _queueable = [
+    RegExp(r'^POST /v1/clinic/(vaccinations|encounters|appointments|lab/requests|hospitalizations|surgeries)$'),
+    RegExp(r'^POST /v1/clinic/lab/requests/\d+/results$'),
+    RegExp(r'^PUT /v1/clinic/(encounters|animals|parties|hospitalizations|lab/requests|surgeries)/\d+$'),
+  ];
+
+  static bool canQueue(String method, String endpoint) => _queueable.any((re) => re.hasMatch('$method $endpoint'));
+
+  String _cacheKey(String endpoint) => '${_tenantId ?? '-'}|$endpoint';
+
+  /// Swallows storage failures: the offline mode must never break the online one.
+  Future<T?> _safe<T>(Future<T> Function() f) async {
+    try { return await f(); } catch (_) { return null; }
+  }
+
+  Future<void> refreshPending() async {
+    final list = await _safe(() => offline.pending());
+    if (list != null) pendingCount.value = list.length;
+  }
+
+  bool _syncing = false;
+
+  /// Sends the queued writes, oldest first. Stops at the first network failure; a write the
+  /// server refuses is kept with its error (shown in "En attente d'envoi") and retried
+  /// automatically up to 3 times. Returns how many were sent.
+  Future<int> syncPending({bool includeFailed = false}) async {
+    if (_syncing || _token == null) return 0;
+    _syncing = true;
+    var sent = 0;
+    try {
+      for (final w in await offline.pending()) {
+        if (!includeFailed && w.attempts >= 3) continue;
+        final body = jsonEncode(w.body);
+        final res = await _send(() => w.method == 'PUT'
+            ? http.put(_uri(w.endpoint), headers: _headers, body: body)
+            : http.post(_uri(w.endpoint), headers: _headers, body: body));
+        if (res['_offline'] == true) break;
+        if (res['success'] == true) {
+          await offline.remove(w.id);
+          sent++;
+        } else {
+          await offline.markFailed(w.id, (res['message'] ?? 'Refusé par le serveur').toString());
+        }
+      }
+    } catch (_) {
+      // storage unavailable: nothing to send
+    } finally {
+      _syncing = false;
+      await refreshPending();
+    }
+    if (sent > 0) onSynced?.call(sent);
+    return sent;
+  }
+
+  /// On sign-out: what was kept for this account leaves the phone.
+  Future<void> clearOfflineData() async {
+    await _safe(() => offline.clearAll());
+    pendingCount.value = 0;
+  }
 
   Future<void> loadTokens() async {
     final prefs = await SharedPreferences.getInstance();
@@ -50,14 +132,46 @@ class ApiService {
     if (_tenantId != null) 'X-Tenant-Id': _tenantId!,
   };
 
-  Future<Map<String, dynamic>> get(String endpoint) =>
-      _send(() => http.get(_uri(endpoint), headers: _headers));
+  Future<Map<String, dynamic>> get(String endpoint) async {
+    final res = await _send(() => http.get(_uri(endpoint), headers: _headers));
+    if (res.remove('_offline') == true) {
+      isOffline.value = true;
+      final cached = await _safe(() => offline.response(_cacheKey(endpoint)));
+      if (cached != null) {
+        final data = jsonDecode(cached.body) as Map<String, dynamic>;
+        return {...data, 'offline': true, 'cachedAt': cached.savedAt.toIso8601String()};
+      }
+      return res;
+    }
+    if (isOffline.value) {
+      isOffline.value = false;
+      if (pendingCount.value > 0) unawaited(syncPending());
+    }
+    if (res['success'] == true && endpoint.startsWith('/v1/')) {
+      unawaited(_safe(() => offline.saveResponse(_cacheKey(endpoint), jsonEncode(res))));
+    }
+    return res;
+  }
 
   Future<Map<String, dynamic>> post(String endpoint, Map<String, dynamic> data) =>
-      _send(() => http.post(_uri(endpoint), headers: _headers, body: jsonEncode(data)));
+      _write('POST', endpoint, data, () => http.post(_uri(endpoint), headers: _headers, body: jsonEncode(data)));
 
   Future<Map<String, dynamic>> put(String endpoint, Map<String, dynamic> data) =>
-      _send(() => http.put(_uri(endpoint), headers: _headers, body: jsonEncode(data)));
+      _write('PUT', endpoint, data, () => http.put(_uri(endpoint), headers: _headers, body: jsonEncode(data)));
+
+  Future<Map<String, dynamic>> _write(String method, String endpoint, Map<String, dynamic> data,
+      Future<http.Response> Function() request) async {
+    final res = await _send(request);
+    if (res.remove('_offline') != true) return res;
+    isOffline.value = true;
+    if (!canQueue(method, endpoint)) return res;
+    final queued = await _safe(() => offline.enqueue(method, endpoint, data).then((_) => true));
+    if (queued != true) return res;
+    await refreshPending();
+    const message = 'Pas de réseau : enregistré sur le téléphone, envoi automatique au retour de la connexion.';
+    onQueued?.call(message);
+    return {'success': true, 'queued': true, 'data': <String, dynamic>{}, 'message': message};
+  }
 
   Future<Map<String, dynamic>> delete(String endpoint, {Map<String, dynamic>? data}) =>
       _send(() => http.delete(_uri(endpoint), headers: _headers, body: data == null ? null : jsonEncode(data)));
@@ -88,6 +202,13 @@ class ApiService {
         res = await request().timeout(ApiConfig.timeout);
       }
       return _parseResponse(res);
+    } on SocketException {
+      return {'success': false, 'message': 'Pas de connexion internet', '_offline': true};
+    } on http.ClientException {
+      return {'success': false, 'message': 'Pas de connexion internet', '_offline': true};
+    } on TimeoutException {
+      // The server may have received it: a write is not queued (it could be recorded twice)
+      return {'success': false, 'message': 'Le serveur ne répond pas. Réessayez.'};
     } catch (e) {
       return {'success': false, 'message': e.toString()};
     }

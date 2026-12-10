@@ -49,6 +49,8 @@ class _ApiListScreenState extends State<ApiListScreen> {
   bool _loadingMore = false;
   int _total = 0;
   int _page = 1;
+  /// Saved copy shown without network (date of the copy)
+  DateTime? _offlineSince;
 
   bool get _hasMore => _items.length < _total;
 
@@ -81,6 +83,7 @@ class _ApiListScreenState extends State<ApiListScreen> {
         _items = List.of(res['data'] ?? []);
         _total = res['pagination']?['total'] ?? _items.length;
         _page = 1;
+        _offlineSince = res['offline'] == true ? DateTime.tryParse('${res['cachedAt']}') : null;
         _loading = false;
       });
     } else {
@@ -96,10 +99,16 @@ class _ApiListScreenState extends State<ApiListScreen> {
     setState(() {
       _loadingMore = false;
       final more = res['success'] == true ? (res['data'] as List? ?? []) : [];
-      if (more.isEmpty) { _total = _items.length; return; } // nothing more (or an endpoint without pages)
+      if (more.isEmpty || res['offline'] == true && _offlineSince == null) { _total = _items.length; return; } // nothing more (or an endpoint without pages)
       _items.addAll(more);
       _page++;
     });
+  }
+
+  String _stamp(DateTime d) {
+    final l = d.toLocal();
+    String two(int n) => n.toString().padLeft(2, '0');
+    return '${two(l.day)}/${two(l.month)} à ${two(l.hour)}:${two(l.minute)}';
   }
 
   @override
@@ -121,6 +130,17 @@ class _ApiListScreenState extends State<ApiListScreen> {
         ],
       ),
       body: Column(children: [
+        if (_offlineSince != null)
+          Container(
+            width: double.infinity,
+            color: Colors.orange.shade50,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: Row(children: [
+              const Icon(Icons.cloud_off, size: 18, color: AppTheme.warning),
+              const SizedBox(width: 8),
+              Expanded(child: Text('Hors ligne : données du ${_stamp(_offlineSince!)}', style: const TextStyle(fontSize: 12))),
+            ]),
+          ),
         if (widget.searchable)
           Container(
             margin: const EdgeInsets.all(12),

@@ -18,6 +18,7 @@ import 'clinic/lab_requests_screen.dart';
 import 'clinic/hospitalizations_screen.dart';
 import 'clinic/surgeries_screen.dart';
 import 'pharmacy/stock_screen.dart';
+import '../services/offline_sync.dart';
 
 /// Bottom navigation (Accueil, Agenda, Rappels, Stock, Patients); every other page is an app icon on the home tab
 /// or in the Applications page (header), as on the web app.
@@ -30,6 +31,13 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell> {
   int _currentIndex = 0;
+  final _offlineSync = OfflineSync();
+
+  @override
+  void initState() { super.initState(); _offlineSync.start(); }
+
+  @override
+  void dispose() { _offlineSync.stop(); super.dispose(); }
 
   // Title line of each tab's header (the stock screen has its own Scaffold)
   static const _titles = [null, 'Agenda', 'Rappels', null, 'Patients'];

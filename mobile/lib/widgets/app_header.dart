@@ -6,6 +6,8 @@ import '../config/app_groups.dart';
 import '../providers/auth_provider.dart';
 import '../screens/settings/profile_screen.dart';
 import '../screens/notifications/notifications_screen.dart';
+import '../screens/settings/pending_screen.dart';
+import '../services/api_service.dart';
 import 'app_logo.dart';
 
 const double _topHeight = 60;
@@ -47,6 +49,7 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
                     const Expanded(
                       child: Align(alignment: Alignment.centerLeft, child: FittedBox(fit: BoxFit.scaleDown, child: AppLogo(size: 32))),
                     ),
+                    const _OfflineIndicator(),
                     const SizedBox(width: 8),
                     _RoundIcon(
                       icon: Icons.apps_rounded, tooltip: 'Applications',
@@ -89,6 +92,34 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
       ),
     );
   }
+}
+
+/// Shown when the server cannot be reached or records wait to be sent: opens "En attente d'envoi".
+class _OfflineIndicator extends StatelessWidget {
+  const _OfflineIndicator();
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<int>(
+        valueListenable: ApiService.pendingCount,
+        builder: (_, pending, _) => ValueListenableBuilder<bool>(
+          valueListenable: ApiService.isOffline,
+          builder: (_, offline, _) {
+            if (!offline && pending == 0) return const SizedBox.shrink();
+            return Padding(
+              padding: const EdgeInsets.only(left: 6),
+              child: Badge(
+                isLabelVisible: pending > 0,
+                label: Text('$pending'),
+                child: _RoundIcon(
+                  icon: offline ? Icons.cloud_off_rounded : Icons.cloud_upload_outlined,
+                  tooltip: offline ? 'Hors ligne' : "En attente d'envoi",
+                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PendingScreen())),
+                ),
+              ),
+            );
+          },
+        ),
+      );
 }
 
 class _RoundIcon extends StatelessWidget {
