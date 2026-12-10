@@ -6,6 +6,7 @@ import 'clinic/appointments_screen.dart';
 import 'clinic/animals_screen.dart';
 import 'clinic/reminders_screen.dart';
 import 'clinic/encounter_form_screen.dart';
+import 'clinic/invoice_form_screen.dart';
 import 'clinic/party_form_screen.dart';
 import 'clinic/party_detail_screen.dart';
 import 'clinic/animal_form_screen.dart';
@@ -97,6 +98,8 @@ class _MainShellState extends State<MainShell> {
             onTap: () => open(sheet, const VaccinationFormScreen())),
         ListTile(leading: const Icon(Icons.medical_services_outlined, color: AppTheme.primary), title: const Text('Consultation'),
             onTap: () => open(sheet, const EncounterFormScreen())),
+        ListTile(leading: const Icon(Icons.receipt_long_outlined, color: AppTheme.warning), title: const Text('Facture'),
+            onTap: () => open(sheet, const InvoiceFormScreen())),
         const SizedBox(height: 8),
       ]),
     );

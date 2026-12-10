@@ -134,12 +134,7 @@ class ApiPickerField extends StatelessWidget {
       validator: (_) => required && value == null ? 'Obligatoire' : null,
       builder: (state) => InkWell(
         onTap: !enabled ? null : () async {
-          final picked = await showModalBottomSheet<Map<String, dynamic>>(
-            context: context,
-            isScrollControlled: true,
-            useSafeArea: true,
-            builder: (_) => _PickerSheet(title: label, endpoint: endpoint, labelOf: labelOf, subtitleOf: subtitleOf, searchable: searchable),
-          );
+          final picked = await pickFromApi(context, title: label, endpoint: endpoint, labelOf: labelOf, subtitleOf: subtitleOf, searchable: searchable);
           if (picked != null) { onChanged(picked); state.didChange(picked); }
         },
         child: InputDecorator(
@@ -154,6 +149,16 @@ class ApiPickerField extends StatelessWidget {
     );
   }
 }
+
+/// Opens the searchable bottom sheet of [ApiPickerField] on its own; returns the picked record.
+Future<Map<String, dynamic>?> pickFromApi(BuildContext context, {required String title, required String endpoint,
+        required String Function(Map<String, dynamic>) labelOf, String Function(Map<String, dynamic>)? subtitleOf, bool searchable = true}) =>
+    showModalBottomSheet<Map<String, dynamic>>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => _PickerSheet(title: title, endpoint: endpoint, labelOf: labelOf, subtitleOf: subtitleOf, searchable: searchable),
+    );
 
 class _PickerSheet extends StatefulWidget {
   final String title;

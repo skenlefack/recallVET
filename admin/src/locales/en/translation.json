@@ -57,7 +57,8 @@
     "appointmentsShort": "Appts",
     "encounterShort": "Consult",
     "pharmacyShort": "Pharmacy",
-    "adminGuide": "Admin guide"
+    "adminGuide": "Admin guide",
+    "serviceCatalog": "Service catalogue"
   },
   "auth": {
     "login": "Sign in",

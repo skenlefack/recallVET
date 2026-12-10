@@ -3,6 +3,7 @@ import '../../widgets/api_list_screen.dart';
 import '../../widgets/form_widgets.dart';
 import '../../config/theme.dart';
 import 'invoice_detail_screen.dart';
+import 'invoice_form_screen.dart';
 
 class InvoicesScreen extends StatelessWidget {
   const InvoicesScreen({super.key});
@@ -14,6 +15,8 @@ class InvoicesScreen extends StatelessWidget {
       title: 'Factures',
       emptyIcon: Icons.receipt_long_outlined,
       emptyText: 'Aucune facture',
+      fabLabel: 'Nouvelle facture',
+      onFabPressed: () => Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => const InvoiceFormScreen())),
       onItemTap: (item) => Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => InvoiceDetailScreen(invoiceId: item['id']))),
       itemBuilder: (item) {
         final status = item['status'] ?? 'draft';

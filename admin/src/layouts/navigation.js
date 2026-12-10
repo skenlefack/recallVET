@@ -51,6 +51,7 @@ export const NAV_GROUPS = [
     colors: ['#fbbf24', '#d97706'],
     items: [
       { title: 'nav.invoices', icon: 'fas fa-file-invoice-dollar', to: '/clinic/invoices' },
+      { title: 'nav.serviceCatalog', icon: 'fas fa-tags', to: '/clinic/catalog' },
       { title: 'nav.mobilePayments', icon: 'fas fa-mobile-screen-button', to: '/clinic/payments' }
     ]
   },

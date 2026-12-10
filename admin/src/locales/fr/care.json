@@ -230,7 +230,15 @@
     "validate": "Valider",
     "paymentsReceived": "Paiements reçus ({{amount}} {{currency}})",
     "mode": "Mode",
-    "amount": "Montant"
+    "amount": "Montant",
+    "searchCatalog": "Rechercher une prestation ou un article, ou saisir librement…",
+    "addToCatalog": "Ajouter au catalogue",
+    "addedToCatalog": "« {{name}} » ajouté au catalogue",
+    "noCatalogMatch": "Aucune prestation trouvée : saisie libre",
+    "stock": "Stock : {{n}}",
+    "fromCatalog": "Prestation du catalogue",
+    "fromProduct": "Article de la pharmacie",
+    "manageCatalog": "Gérer le catalogue"
   },
   "paymentTransactionList": {
     "aggregators": "Agrégateurs",
@@ -255,5 +263,35 @@
       "cancelled": "Annulé",
       "expired": "Expiré"
     }
+  },
+  "serviceCatalog": {
+    "title": "Catalogue des prestations",
+    "subtitle": "Enregistrez une fois vos prestations avec leur prix et leur TVA : il suffit ensuite de les choisir sur la facture. Les articles viennent du catalogue de la pharmacie.",
+    "new": "Nouvelle prestation",
+    "editTitle": "Modifier la prestation",
+    "empty": "Aucune prestation dans le catalogue",
+    "name": "Désignation",
+    "nameRequired": "Désignation *",
+    "code": "Code",
+    "category": "Catégorie",
+    "allCategories": "Toutes les catégories",
+    "unitPrice": "Prix unitaire HT",
+    "vatPercent": "TVA %",
+    "priceInclTax": "Prix TTC",
+    "status": "Statut",
+    "active": "Active",
+    "inactive": "Désactivée",
+    "showInactive": "Afficher les prestations désactivées",
+    "searchPlaceholder": "Rechercher par désignation ou code…",
+    "created": "Prestation ajoutée",
+    "updated": "Prestation mise à jour",
+    "deactivated": "Prestation désactivée",
+    "reactivated": "Prestation réactivée",
+    "deactivate": "Désactiver",
+    "reactivate": "Réactiver",
+    "deactivateTitle": "Désactiver la prestation",
+    "deactivateMessage": "Elle ne sera plus proposée sur les nouvelles factures. Les factures déjà émises ne changent pas.",
+    "deactivateFailed": "Impossible de désactiver la prestation",
+    "itemName": "prestations"
   }
 }

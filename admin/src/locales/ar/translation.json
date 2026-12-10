@@ -57,7 +57,8 @@
     "appointmentsShort": "المواعيد",
     "encounterShort": "فحص",
     "pharmacyShort": "الصيدلية",
-    "adminGuide": "دليل المسؤول"
+    "adminGuide": "دليل المسؤول",
+    "serviceCatalog": "دليل الخدمات"
   },
   "auth": {
     "login": "تسجيل الدخول",

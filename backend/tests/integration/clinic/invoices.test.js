@@ -98,8 +98,9 @@ describe('POST /api/v1/clinic/invoices', () => {
   it('should create invoice with line items', async () => {
     mockAuthChain();
     const conn = db._conn;
-    // COUNT for number
-    conn.query.mockResolvedValueOnce([[{ cnt: 5 }]]);
+    // Clinic row lock, then the highest invoice number
+    conn.query.mockResolvedValueOnce([[{ id: 1 }]]);
+    conn.query.mockResolvedValueOnce([[{ last: 5 }]]);
     // INSERT invoice
     conn.query.mockResolvedValueOnce([{ insertId: 6 }]);
     // INSERT line 1
@@ -125,6 +126,10 @@ describe('POST /api/v1/clinic/invoices', () => {
     expect(res.body.data.invoice_number).toBe('INV-00006');
     expect(conn.beginTransaction).toHaveBeenCalled();
     expect(conn.commit).toHaveBeenCalled();
+    // 19.25 % VAT on 5 000 XAF, rounded to whole francs: subtotal, tax, total
+    const invoiceValues = conn.query.mock.calls[2][1];
+    expect(invoiceValues.slice(8, 12)).toEqual([15000, 0, 963, 15963]);
+    expect(conn.query.mock.calls[4][1][6]).toBe(5963);
   });
 
   it('should return 422 without party_id', async () => {

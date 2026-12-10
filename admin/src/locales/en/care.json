@@ -230,7 +230,15 @@
     "validate": "Confirm",
     "paymentsReceived": "Payments received ({{amount}} {{currency}})",
     "mode": "Method",
-    "amount": "Amount"
+    "amount": "Amount",
+    "searchCatalog": "Search a service or an item, or type freely…",
+    "addToCatalog": "Add to catalogue",
+    "addedToCatalog": "“{{name}}” added to the catalogue",
+    "noCatalogMatch": "No service found: free text",
+    "stock": "Stock: {{n}}",
+    "fromCatalog": "Service from the catalogue",
+    "fromProduct": "Pharmacy item",
+    "manageCatalog": "Manage the catalogue"
   },
   "paymentTransactionList": {
     "aggregators": "Aggregators",
@@ -255,5 +263,35 @@
       "cancelled": "Cancelled",
       "expired": "Expired"
     }
+  },
+  "serviceCatalog": {
+    "title": "Service catalogue",
+    "subtitle": "Record your services once with their price and VAT, then just pick them on the invoice. Items come from the pharmacy catalogue.",
+    "new": "New service",
+    "editTitle": "Edit service",
+    "empty": "No service in the catalogue",
+    "name": "Description",
+    "nameRequired": "Description *",
+    "code": "Code",
+    "category": "Category",
+    "allCategories": "All categories",
+    "unitPrice": "Unit price excl. VAT",
+    "vatPercent": "VAT %",
+    "priceInclTax": "Price incl. VAT",
+    "status": "Status",
+    "active": "Active",
+    "inactive": "Deactivated",
+    "showInactive": "Show deactivated services",
+    "searchPlaceholder": "Search by description or code…",
+    "created": "Service added",
+    "updated": "Service updated",
+    "deactivated": "Service deactivated",
+    "reactivated": "Service reactivated",
+    "deactivate": "Deactivate",
+    "reactivate": "Reactivate",
+    "deactivateTitle": "Deactivate service",
+    "deactivateMessage": "It will no longer be offered on new invoices. Invoices already issued do not change.",
+    "deactivateFailed": "Could not deactivate the service",
+    "itemName": "services"
   }
 }

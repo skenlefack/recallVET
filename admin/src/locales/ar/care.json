@@ -230,7 +230,15 @@
     "validate": "تأكيد",
     "paymentsReceived": "الدفعات المستلمة ({{amount}} {{currency}})",
     "mode": "الطريقة",
-    "amount": "المبلغ"
+    "amount": "المبلغ",
+    "searchCatalog": "ابحث عن خدمة أو منتج، أو اكتب بحرية…",
+    "addToCatalog": "إضافة إلى الدليل",
+    "addedToCatalog": "تمت إضافة «{{name}}» إلى الدليل",
+    "noCatalogMatch": "لا توجد خدمة مطابقة: إدخال حر",
+    "stock": "المخزون: {{n}}",
+    "fromCatalog": "خدمة من الدليل",
+    "fromProduct": "منتج من الصيدلية",
+    "manageCatalog": "إدارة الدليل"
   },
   "paymentTransactionList": {
     "aggregators": "المجمّعات",
@@ -255,5 +263,35 @@
       "cancelled": "ملغى",
       "expired": "منتهي الصلاحية"
     }
+  },
+  "serviceCatalog": {
+    "title": "دليل الخدمات",
+    "subtitle": "سجّل خدماتك مرة واحدة مع سعرها وضريبتها، ثم اخترها مباشرة في الفاتورة. المنتجات تأتي من دليل الصيدلية.",
+    "new": "خدمة جديدة",
+    "editTitle": "تعديل الخدمة",
+    "empty": "لا توجد خدمات في الدليل",
+    "name": "التسمية",
+    "nameRequired": "التسمية *",
+    "code": "الرمز",
+    "category": "الفئة",
+    "allCategories": "كل الفئات",
+    "unitPrice": "سعر الوحدة دون ضريبة",
+    "vatPercent": "الضريبة %",
+    "priceInclTax": "السعر شامل الضريبة",
+    "status": "الحالة",
+    "active": "نشطة",
+    "inactive": "معطّلة",
+    "showInactive": "عرض الخدمات المعطّلة",
+    "searchPlaceholder": "ابحث بالتسمية أو الرمز…",
+    "created": "تمت إضافة الخدمة",
+    "updated": "تم تحديث الخدمة",
+    "deactivated": "تم تعطيل الخدمة",
+    "reactivated": "تمت إعادة تفعيل الخدمة",
+    "deactivate": "تعطيل",
+    "reactivate": "إعادة التفعيل",
+    "deactivateTitle": "تعطيل الخدمة",
+    "deactivateMessage": "لن تُقترح بعد الآن في الفواتير الجديدة. الفواتير الصادرة لا تتغير.",
+    "deactivateFailed": "تعذّر تعطيل الخدمة",
+    "itemName": "خدمات"
   }
 }

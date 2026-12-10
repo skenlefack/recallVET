@@ -57,7 +57,8 @@
     "appointmentsShort": "Miadi",
     "encounterShort": "Shauri",
     "pharmacyShort": "Dawa",
-    "adminGuide": "Mwongozo wa msimamizi"
+    "adminGuide": "Mwongozo wa msimamizi",
+    "serviceCatalog": "Orodha ya huduma"
   },
   "auth": {
     "login": "Kuingia",

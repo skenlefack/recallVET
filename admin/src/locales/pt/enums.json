@@ -157,5 +157,15 @@
     "monitoring": "Monitoramento",
     "resolved": "Resolvido",
     "escalated": "Escalonado"
+  },
+  "serviceCategory": {
+    "consultation": "Consulta",
+    "vaccination": "Vacinação",
+    "surgery": "Cirurgia",
+    "hospitalization": "Internamento",
+    "lab": "Análises",
+    "imaging": "Imagiologia",
+    "care": "Cuidados",
+    "other": "Outro"
   }
 }

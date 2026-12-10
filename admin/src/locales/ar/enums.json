@@ -157,5 +157,15 @@
     "monitoring": "مراقبة",
     "resolved": "تم الحل",
     "escalated": "تم التصعيد"
+  },
+  "serviceCategory": {
+    "consultation": "استشارة",
+    "vaccination": "تطعيم",
+    "surgery": "جراحة",
+    "hospitalization": "استشفاء",
+    "lab": "تحاليل",
+    "imaging": "تصوير",
+    "care": "رعاية",
+    "other": "أخرى"
   }
 }

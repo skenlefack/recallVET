@@ -230,7 +230,15 @@
     "validate": "Validar",
     "paymentsReceived": "Pagos recibidos ({{amount}} {{currency}})",
     "mode": "Método",
-    "amount": "Importe"
+    "amount": "Importe",
+    "searchCatalog": "Buscar un servicio o artículo, o escribir libremente…",
+    "addToCatalog": "Añadir al catálogo",
+    "addedToCatalog": "«{{name}}» añadido al catálogo",
+    "noCatalogMatch": "Ningún servicio encontrado: texto libre",
+    "stock": "Stock: {{n}}",
+    "fromCatalog": "Servicio del catálogo",
+    "fromProduct": "Artículo de farmacia",
+    "manageCatalog": "Gestionar el catálogo"
   },
   "paymentTransactionList": {
     "aggregators": "Agregadores",
@@ -255,5 +263,35 @@
       "cancelled": "Cancelado",
       "expired": "Caducado"
     }
+  },
+  "serviceCatalog": {
+    "title": "Catálogo de servicios",
+    "subtitle": "Registre sus servicios una vez con su precio y su IVA y luego solo tiene que elegirlos en la factura. Los artículos vienen del catálogo de farmacia.",
+    "new": "Nuevo servicio",
+    "editTitle": "Editar servicio",
+    "empty": "Ningún servicio en el catálogo",
+    "name": "Designación",
+    "nameRequired": "Designación *",
+    "code": "Código",
+    "category": "Categoría",
+    "allCategories": "Todas las categorías",
+    "unitPrice": "Precio unitario sin IVA",
+    "vatPercent": "IVA %",
+    "priceInclTax": "Precio con IVA",
+    "status": "Estado",
+    "active": "Activo",
+    "inactive": "Desactivado",
+    "showInactive": "Mostrar servicios desactivados",
+    "searchPlaceholder": "Buscar por designación o código…",
+    "created": "Servicio añadido",
+    "updated": "Servicio actualizado",
+    "deactivated": "Servicio desactivado",
+    "reactivated": "Servicio reactivado",
+    "deactivate": "Desactivar",
+    "reactivate": "Reactivar",
+    "deactivateTitle": "Desactivar servicio",
+    "deactivateMessage": "Ya no se propondrá en las nuevas facturas. Las facturas ya emitidas no cambian.",
+    "deactivateFailed": "No se pudo desactivar el servicio",
+    "itemName": "servicios"
   }
 }

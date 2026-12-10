@@ -12,6 +12,7 @@ router.use('/hospitalizations', require('./hospitalizations'));
 router.use('/surgeries', require('./surgeries'));
 router.use('/lab', require('./lab'));
 router.use('/protocols', require('./protocols'));
+router.use('/catalog', require('./catalog'));
 
 router.use('/exports', require('./exports'));
 router.use('/bulk', require('./bulk'));

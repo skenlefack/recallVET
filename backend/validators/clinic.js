@@ -143,22 +143,50 @@ const updatePrescription = [
 ];
 
 // ── Invoices ──
+const invoiceLines = [
+  body('lines').optional().isArray(),
+  body('lines.*.description').trim().notEmpty().withMessage('Each line needs a description.').isLength({ max: 500 }),
+  body('lines.*.quantity').optional().isFloat({ min: 0.01 }),
+  body('lines.*.unit_price').optional().isFloat({ min: 0 }),
+  body('lines.*.discount_percent').optional().isFloat({ min: 0, max: 100 }),
+  body('lines.*.tax_rate').optional().isFloat({ min: 0, max: 100 }),
+  body('lines.*.reference_type').optional({ values: 'falsy' }).isIn(E.INVOICE_LINE_TYPE),
+  body('lines.*.reference_id').optional({ values: 'falsy' }).isInt({ min: 1 })
+];
+
 const createInvoice = [
   body('party_id').isInt({ min: 1 }).withMessage('party_id is required.'),
   body('invoice_date').optional().isISO8601().toDate(),
   body('due_date').optional({ values: 'falsy' }).isISO8601().toDate(),
   body('discount_amount').optional({ values: 'falsy' }).isFloat({ min: 0 }),
-  body('lines').optional().isArray(),
-  body('lines.*.quantity').optional().isFloat({ min: 0.01 }),
-  body('lines.*.unit_price').optional().isFloat({ min: 0 }),
-  body('lines.*.discount_percent').optional().isFloat({ min: 0, max: 100 }),
-  body('lines.*.tax_rate').optional().isFloat({ min: 0, max: 100 })
+  ...invoiceLines
 ];
 
 const updateInvoice = [
   idParam,
   body('status').optional().isIn(E.INVOICE_STATUS),
-  body('discount_amount').optional({ values: 'falsy' }).isFloat({ min: 0 })
+  body('discount_amount').optional({ values: 'falsy' }).isFloat({ min: 0 }),
+  ...invoiceLines
+];
+
+// ── Service catalogue ──
+const serviceFields = [
+  body('code').optional({ values: 'null' }).trim().isLength({ max: 30 }),
+  body('category').optional().isIn(E.SERVICE_CATEGORY),
+  body('unit_price').optional().isFloat({ min: 0 }).withMessage('unit_price must be a positive number.'),
+  body('tax_rate').optional().isFloat({ min: 0, max: 100 }).withMessage('tax_rate must be between 0 and 100.'),
+  body('is_active').optional().isBoolean()
+];
+
+const createService = [
+  body('name').trim().notEmpty().withMessage('name is required.').isLength({ max: 255 }),
+  ...serviceFields
+];
+
+const updateService = [
+  idParam,
+  body('name').optional().trim().notEmpty().isLength({ max: 255 }),
+  ...serviceFields
 ];
 
 const recordPayment = [
@@ -276,5 +304,6 @@ module.exports = {
   createHospitalization, updateHospitalization,
   createSurgery, updateSurgery,
   createLabRequest, updateLabRequest, createLabResults,
-  createProtocol, updateProtocol
+  createProtocol, updateProtocol,
+  createService, updateService
 };

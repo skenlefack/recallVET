@@ -39,6 +39,7 @@ const PrescriptionList = lazy(() => import('./pages/clinic/PrescriptionList'))
 const PrescriptionForm = lazy(() => import('./pages/clinic/PrescriptionForm'))
 const InvoiceList = lazy(() => import('./pages/clinic/InvoiceList'))
 const InvoiceForm = lazy(() => import('./pages/clinic/InvoiceForm'))
+const ServiceCatalog = lazy(() => import('./pages/clinic/ServiceCatalog'))
 const AppointmentCalendar = lazy(() => import('./pages/clinic/AppointmentCalendar'))
 const HospitalizationList = lazy(() => import('./pages/clinic/HospitalizationList'))
 const HospitalizationForm = lazy(() => import('./pages/clinic/HospitalizationForm'))
@@ -149,6 +150,7 @@ export default function AppRouter() {
         <Route path="/clinic/prescriptions/new" element={<L><PrescriptionForm /></L>} />
         <Route path="/clinic/prescriptions/:id" element={<L><PrescriptionForm /></L>} />
         <Route path="/clinic/invoices" element={<L><InvoiceList /></L>} />
+        <Route path="/clinic/catalog" element={<L><ServiceCatalog /></L>} />
         <Route path="/clinic/invoices/new" element={<L><InvoiceForm /></L>} />
         <Route path="/clinic/payments" element={<L><PaymentTransactionList /></L>} />
         <Route path="/clinic/invoices/:id" element={<L><InvoiceForm /></L>} />

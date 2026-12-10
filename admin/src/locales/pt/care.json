@@ -230,7 +230,15 @@
     "validate": "Validar",
     "paymentsReceived": "Pagamentos recebidos ({{amount}} {{currency}})",
     "mode": "Método",
-    "amount": "Montante"
+    "amount": "Montante",
+    "searchCatalog": "Pesquisar um serviço ou artigo, ou escrever livremente…",
+    "addToCatalog": "Adicionar ao catálogo",
+    "addedToCatalog": "«{{name}}» adicionado ao catálogo",
+    "noCatalogMatch": "Nenhum serviço encontrado: texto livre",
+    "stock": "Stock: {{n}}",
+    "fromCatalog": "Serviço do catálogo",
+    "fromProduct": "Artigo da farmácia",
+    "manageCatalog": "Gerir o catálogo"
   },
   "paymentTransactionList": {
     "aggregators": "Agregadores",
@@ -255,5 +263,35 @@
       "cancelled": "Cancelado",
       "expired": "Expirado"
     }
+  },
+  "serviceCatalog": {
+    "title": "Catálogo de serviços",
+    "subtitle": "Registe os seus serviços uma vez com o preço e o IVA e depois basta escolhê-los na fatura. Os artigos vêm do catálogo da farmácia.",
+    "new": "Novo serviço",
+    "editTitle": "Editar serviço",
+    "empty": "Nenhum serviço no catálogo",
+    "name": "Designação",
+    "nameRequired": "Designação *",
+    "code": "Código",
+    "category": "Categoria",
+    "allCategories": "Todas as categorias",
+    "unitPrice": "Preço unitário s/ IVA",
+    "vatPercent": "IVA %",
+    "priceInclTax": "Preço c/ IVA",
+    "status": "Estado",
+    "active": "Ativo",
+    "inactive": "Desativado",
+    "showInactive": "Mostrar serviços desativados",
+    "searchPlaceholder": "Pesquisar por designação ou código…",
+    "created": "Serviço adicionado",
+    "updated": "Serviço atualizado",
+    "deactivated": "Serviço desativado",
+    "reactivated": "Serviço reativado",
+    "deactivate": "Desativar",
+    "reactivate": "Reativar",
+    "deactivateTitle": "Desativar serviço",
+    "deactivateMessage": "Deixará de ser proposto nas novas faturas. As faturas já emitidas não mudam.",
+    "deactivateFailed": "Não foi possível desativar o serviço",
+    "itemName": "serviços"
   }
 }

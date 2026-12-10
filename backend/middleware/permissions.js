@@ -12,6 +12,8 @@ const PERMISSIONS = {
   prescribe: ['owner', 'admin', 'vet'],
   signEncounter: ['owner', 'admin', 'vet'],
   editReference: ['owner', 'admin', 'vet'],
+  // Prices of the services billed by the clinic
+  manageCatalog: ['owner', 'admin', 'vet'],
   // Pharmacy
   manageStock: ['owner', 'admin', 'pharmacist'],
   dispense: ['owner', 'admin', 'pharmacist', 'vet'],

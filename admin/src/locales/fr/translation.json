@@ -57,7 +57,8 @@
     "appointmentsShort": "RDV",
     "encounterShort": "Consult.",
     "pharmacyShort": "Pharma",
-    "adminGuide": "Guide administrateur"
+    "adminGuide": "Guide administrateur",
+    "serviceCatalog": "Catalogue des prestations"
   },
   "auth": {
     "login": "Connexion",

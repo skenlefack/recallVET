@@ -10,6 +10,75 @@ const PAYMENT_METHODS = ['cash', 'mobile_money', 'card', 'bank_transfer', 'chequ
 
 const emptyLine = () => ({ description: '', quantity: 1, unit_price: 0, discount_percent: 0, tax_rate: 19.25 });
 
+// Line fields keep what is typed ("19." while typing 19.25); amounts are computed from numbers
+const num = (v) => parseFloat(String(v ?? '').replace(',', '.')) || 0;
+
+// Decimal places of a currency (XAF: 0, EUR: 2), rounded like the server does
+const currencyDecimals = (currency) => {
+    try { return new Intl.NumberFormat('en', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits; } catch { return 2; }
+};
+const roundTo = (amount, decimals) => Math.round((amount + Number.EPSILON) * 10 ** decimals) / 10 ** decimals;
+
+// Invoice line type (INVOICE_LINE_TYPE) for a catalogue service category; products are 'product'
+const LINE_TYPES = ['consultation', 'vaccination', 'surgery', 'hospitalization', 'lab'];
+const lineTypeOf = (item) => item.item_type === 'product' ? 'product' : (LINE_TYPES.includes(item.category) ? item.category : 'service');
+
+// Description field of a line: free text, or a service / pharmacy item picked from the catalogue
+const CatalogLineInput = ({ value, onChange, onPick, token }) => {
+    const { t, i18n } = useTranslation();
+    const [items, setItems] = useState([]);
+    const [open, setOpen] = useState(false);
+    const [searched, setSearched] = useState(false);
+    const timer = useRef(null);
+
+    const search = (text) => {
+        onChange(text);
+        if (timer.current) clearTimeout(timer.current);
+        if (text.trim().length < 2) { setItems([]); setOpen(false); return; }
+        timer.current = setTimeout(async () => {
+            const res = await api.get(`/v1/clinic/catalog/items?search=${encodeURIComponent(text.trim())}`, token);
+            setItems(res.success ? res.data || [] : []);
+            setSearched(true);
+            setOpen(true);
+        }, 250);
+    };
+
+    const pick = (item) => { onPick(item); setOpen(false); };
+
+    return (
+        <div className="position-relative">
+            <input type="text" className="form-control form-control-sm" value={value} required
+                placeholder={t('care.invoiceForm.searchCatalog')}
+                onChange={e => search(e.target.value)}
+                onFocus={() => items.length > 0 && setOpen(true)}
+                onBlur={() => setTimeout(() => setOpen(false), 150)} />
+            {open && searched && (
+                <ul className="list-group position-absolute w-100 shadow-sm" style={{ zIndex: 1000, maxHeight: 260, overflowY: 'auto', minWidth: 320 }}>
+                    {items.length === 0 && <li className="list-group-item small text-muted">{t('care.invoiceForm.noCatalogMatch')}</li>}
+                    {items.map(item => (
+                        <li key={`${item.item_type}-${item.id}`} className="list-group-item list-group-item-action small" style={{ cursor: 'pointer' }}
+                            onMouseDown={e => { e.preventDefault(); pick(item); }}>
+                            <div className="d-flex justify-content-between gap-2">
+                                <span>
+                                    <i className={`fas ${item.item_type === 'product' ? 'fa-pills text-info' : 'fa-tags text-success'} me-2`} />
+                                    <strong>{item.name}</strong>{item.code && <span className="text-muted ms-1">({item.code})</span>}
+                                </span>
+                                <span className="text-nowrap">
+                                    {new Intl.NumberFormat(i18n.language).format(Number(item.unit_price) || 0)}
+                                    <span className="text-muted ms-1">· {Number(item.tax_rate).toLocaleString(i18n.language)} %</span>
+                                </span>
+                            </div>
+                            {item.item_type === 'product' && (
+                                <div className={Number(item.total_stock) > 0 ? 'text-muted' : 'text-danger'}>{t('care.invoiceForm.stock', { n: Number(item.total_stock) })}</div>
+                            )}
+                        </li>
+                    ))}
+                </ul>
+            )}
+        </div>
+    );
+};
+
 const InvoiceForm = () => {
     const { t, i18n } = useTranslation();
     const { id } = useParams();
@@ -85,9 +154,33 @@ const InvoiceForm = () => {
     const handleLineChange = (index, field, value) => {
         setForm(prev => {
             const lines = [...prev.lines];
-            lines[index] = { ...lines[index], [field]: field === 'description' ? value : parseFloat(value) || 0 };
+            lines[index] = { ...lines[index], [field]: value };
             return { ...prev, lines };
         });
+    };
+
+    const pickCatalogItem = (index, item) => {
+        setForm(prev => {
+            const lines = [...prev.lines];
+            lines[index] = {
+                ...lines[index], description: item.name, unit_price: Number(item.unit_price) || 0, tax_rate: Number(item.tax_rate) || 0,
+                reference_type: lineTypeOf(item), reference_id: item.id
+            };
+            return { ...prev, lines };
+        });
+    };
+
+    // Saves a free-text line as a new catalogue service, so it can be picked next time
+    const addToCatalog = async (index) => {
+        const line = form.lines[index];
+        const name = line.description.trim();
+        const res = await api.post('/v1/clinic/catalog', { name, category: 'other', unit_price: num(line.unit_price), tax_rate: num(line.tax_rate) }, token);
+        if (res.success) {
+            pickCatalogItem(index, { item_type: 'service', id: res.data.id, category: 'other', name, unit_price: num(line.unit_price), tax_rate: num(line.tax_rate) });
+            setToast({ type: 'success', message: t('care.invoiceForm.addedToCatalog', { name }) });
+        } else {
+            setToast({ type: 'danger', message: res.message || t('common.saveError') });
+        }
     };
 
     const addLine = () => setForm(prev => ({ ...prev, lines: [...prev.lines, emptyLine()] }));
@@ -97,21 +190,22 @@ const InvoiceForm = () => {
         setForm(prev => ({ ...prev, lines: prev.lines.filter((_, i) => i !== index) }));
     };
 
-    const calcLineTotal = (line) => {
-        const subtotal = line.quantity * line.unit_price;
-        const discounted = subtotal * (1 - (line.discount_percent || 0) / 100);
-        return discounted * (1 + (line.tax_rate || 0) / 100);
+    const decimals = currencyDecimals(form.currency);
+    // Discount (%) applied before tax (%), each amount rounded to the currency
+    const lineAmounts = (line) => {
+        const gross = num(line.quantity) * num(line.unit_price);
+        const net = roundTo(gross * (1 - num(line.discount_percent) / 100), decimals);
+        const tax = roundTo(net * num(line.tax_rate) / 100, decimals);
+        return { gross, net, tax, total: net + tax };
     };
+    const amounts = form.lines.map(lineAmounts);
+    const subtotal = amounts.reduce((sum, a) => sum + a.gross, 0);
+    const netTotal = amounts.reduce((sum, a) => sum + a.net, 0);
+    const totalDiscount = subtotal - netTotal;
+    const totalTax = amounts.reduce((sum, a) => sum + a.tax, 0);
+    const grandTotal = netTotal + totalTax;
 
-    const subtotal = form.lines.reduce((sum, l) => sum + l.quantity * l.unit_price, 0);
-    const totalDiscount = form.lines.reduce((sum, l) => sum + l.quantity * l.unit_price * (l.discount_percent || 0) / 100, 0);
-    const totalTax = form.lines.reduce((sum, l) => {
-        const after = l.quantity * l.unit_price * (1 - (l.discount_percent || 0) / 100);
-        return sum + after * (l.tax_rate || 0) / 100;
-    }, 0);
-    const grandTotal = subtotal - totalDiscount + totalTax;
-
-    const formatAmount = (amount) => new Intl.NumberFormat(i18n.language).format(Math.round(amount));
+    const formatAmount = (amount) => new Intl.NumberFormat(i18n.language, { minimumFractionDigits: decimals, maximumFractionDigits: decimals }).format(amount);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -119,7 +213,13 @@ const InvoiceForm = () => {
         // Lines are frozen once the invoice has left the draft state
         const payload = isEdit && invoiceMeta.status && invoiceMeta.status !== 'draft'
             ? { due_date: form.due_date, notes: form.notes }
-            : form;
+            : {
+                ...form,
+                lines: form.lines.map(l => ({
+                    ...l, quantity: num(l.quantity), unit_price: num(l.unit_price),
+                    discount_percent: num(l.discount_percent), tax_rate: num(l.tax_rate)
+                }))
+            };
         const res = isEdit
             ? await api.put(`/v1/clinic/invoices/${id}`, payload, token)
             : await api.post('/v1/clinic/invoices', payload, token);
@@ -238,9 +338,14 @@ const InvoiceForm = () => {
                 <div className="card form-card mb-3">
                     <div className="card-header d-flex justify-content-between align-items-center">
                         <h6 className="mb-0"><i className="fas fa-list me-2"></i>{t('care.invoiceForm.lines')}</h6>
-                        <button type="button" className="btn btn-sm btn-outline-primary" onClick={addLine}>
-                            <i className="fas fa-plus me-1"></i>{t('common.add')}
-                        </button>
+                        <div className="d-flex gap-2">
+                            <Link to="/clinic/catalog" className="btn btn-sm btn-outline-secondary">
+                                <i className="fas fa-tags me-1"></i>{t('care.invoiceForm.manageCatalog')}
+                            </Link>
+                            <button type="button" className="btn btn-sm btn-outline-primary" onClick={addLine}>
+                                <i className="fas fa-plus me-1"></i>{t('common.add')}
+                            </button>
+                        </div>
                     </div>
                     <div className="card-body p-0">
                         <div className="table-responsive">
@@ -259,12 +364,26 @@ const InvoiceForm = () => {
                                 <tbody>
                                     {form.lines.map((line, idx) => (
                                         <tr key={idx}>
-                                            <td><input type="text" className="form-control form-control-sm" value={line.description} onChange={e => handleLineChange(idx, 'description', e.target.value)} required /></td>
-                                            <td><input type="number" className="form-control form-control-sm" value={line.quantity} onChange={e => handleLineChange(idx, 'quantity', e.target.value)} min="1" /></td>
-                                            <td><input type="number" className="form-control form-control-sm" value={line.unit_price} onChange={e => handleLineChange(idx, 'unit_price', e.target.value)} min="0" /></td>
-                                            <td><input type="number" className="form-control form-control-sm" value={line.discount_percent} onChange={e => handleLineChange(idx, 'discount_percent', e.target.value)} min="0" max="100" /></td>
-                                            <td><input type="number" className="form-control form-control-sm" value={line.tax_rate} onChange={e => handleLineChange(idx, 'tax_rate', e.target.value)} min="0" /></td>
-                                            <td className="fw-bold text-end">{formatAmount(calcLineTotal(line))}</td>
+                                            <td>
+                                                <CatalogLineInput value={line.description} token={token}
+                                                    onChange={v => handleLineChange(idx, 'description', v)}
+                                                    onPick={item => pickCatalogItem(idx, item)} />
+                                                {line.reference_id ? (
+                                                    <small className="text-success">
+                                                        <i className={`fas ${line.reference_type === 'product' ? 'fa-pills' : 'fa-tags'} me-1`} />
+                                                        {line.reference_type === 'product' ? t('care.invoiceForm.fromProduct') : t('care.invoiceForm.fromCatalog')}
+                                                    </small>
+                                                ) : line.description.trim().length > 1 && (
+                                                    <button type="button" className="btn btn-link btn-sm p-0 small" onClick={() => addToCatalog(idx)}>
+                                                        <i className="fas fa-plus me-1" />{t('care.invoiceForm.addToCatalog')}
+                                                    </button>
+                                                )}
+                                            </td>
+                                            <td><input type="number" className="form-control form-control-sm" value={line.quantity} onChange={e => handleLineChange(idx, 'quantity', e.target.value)} min="0" step="any" inputMode="decimal" /></td>
+                                            <td><input type="number" className="form-control form-control-sm" value={line.unit_price} onChange={e => handleLineChange(idx, 'unit_price', e.target.value)} min="0" step="any" inputMode="decimal" /></td>
+                                            <td><input type="number" className="form-control form-control-sm" value={line.discount_percent} onChange={e => handleLineChange(idx, 'discount_percent', e.target.value)} min="0" max="100" step="any" inputMode="decimal" /></td>
+                                            <td><input type="number" className="form-control form-control-sm" value={line.tax_rate} onChange={e => handleLineChange(idx, 'tax_rate', e.target.value)} min="0" max="100" step="any" inputMode="decimal" /></td>
+                                            <td className="fw-bold text-end">{formatAmount(amounts[idx].total)}</td>
                                             <td>
                                                 {form.lines.length > 1 && (
                                                     <button type="button" className="btn btn-sm btn-outline-danger" onClick={() => removeLine(idx)}>

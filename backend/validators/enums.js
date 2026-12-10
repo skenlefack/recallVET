@@ -40,5 +40,9 @@ module.exports = {
 
   // 009_invoicing.sql
   INVOICE_STATUS: ['draft', 'sent', 'paid', 'partially_paid', 'overdue', 'cancelled', 'refunded'],
-  INVOICE_PAYMENT_METHOD: ['cash', 'card', 'mobile_money', 'cheque', 'bank_transfer', 'credit']
+  INVOICE_PAYMENT_METHOD: ['cash', 'card', 'mobile_money', 'cheque', 'bank_transfer', 'credit'],
+  INVOICE_LINE_TYPE: ['consultation', 'vaccination', 'product', 'service', 'hospitalization', 'surgery', 'lab', 'other'],
+
+  // 034_service_catalog.sql
+  SERVICE_CATEGORY: ['consultation', 'vaccination', 'surgery', 'hospitalization', 'lab', 'imaging', 'care', 'other']
 };

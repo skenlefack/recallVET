@@ -230,7 +230,15 @@
     "validate": "Thibitisha",
     "paymentsReceived": "Malipo yaliyopokelewa ({{amount}} {{currency}})",
     "mode": "Njia",
-    "amount": "Kiasi"
+    "amount": "Kiasi",
+    "searchCatalog": "Tafuta huduma au bidhaa, au andika moja kwa moja…",
+    "addToCatalog": "Ongeza kwenye orodha",
+    "addedToCatalog": "“{{name}}” imeongezwa kwenye orodha",
+    "noCatalogMatch": "Hakuna huduma iliyopatikana: andika moja kwa moja",
+    "stock": "Akiba: {{n}}",
+    "fromCatalog": "Huduma kutoka orodha",
+    "fromProduct": "Bidhaa ya famasia",
+    "manageCatalog": "Simamia orodha"
   },
   "paymentTransactionList": {
     "aggregators": "Wakusanyaji",
@@ -255,5 +263,35 @@
       "cancelled": "Imeghairiwa",
       "expired": "Imeisha muda"
     }
+  },
+  "serviceCatalog": {
+    "title": "Orodha ya huduma",
+    "subtitle": "Sajili huduma zako mara moja pamoja na bei na VAT, kisha zichague tu kwenye ankara. Bidhaa zinatoka kwenye orodha ya famasia.",
+    "new": "Huduma mpya",
+    "editTitle": "Hariri huduma",
+    "empty": "Hakuna huduma kwenye orodha",
+    "name": "Maelezo",
+    "nameRequired": "Maelezo *",
+    "code": "Msimbo",
+    "category": "Kundi",
+    "allCategories": "Makundi yote",
+    "unitPrice": "Bei ya kipimo bila VAT",
+    "vatPercent": "VAT %",
+    "priceInclTax": "Bei pamoja na VAT",
+    "status": "Hali",
+    "active": "Inatumika",
+    "inactive": "Imezimwa",
+    "showInactive": "Onyesha huduma zilizozimwa",
+    "searchPlaceholder": "Tafuta kwa maelezo au msimbo…",
+    "created": "Huduma imeongezwa",
+    "updated": "Huduma imesasishwa",
+    "deactivated": "Huduma imezimwa",
+    "reactivated": "Huduma imewashwa tena",
+    "deactivate": "Zima",
+    "reactivate": "Washa tena",
+    "deactivateTitle": "Zima huduma",
+    "deactivateMessage": "Haitapendekezwa tena kwenye ankara mpya. Ankara zilizotolewa hazibadiliki.",
+    "deactivateFailed": "Imeshindikana kuzima huduma",
+    "itemName": "huduma"
   }
 }

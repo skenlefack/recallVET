@@ -157,5 +157,15 @@
     "monitoring": "Ufuatiliaji",
     "resolved": "Imetatuliwa",
     "escalated": "Imepandishwa"
+  },
+  "serviceCategory": {
+    "consultation": "Ushauri",
+    "vaccination": "Chanjo",
+    "surgery": "Upasuaji",
+    "hospitalization": "Kulazwa",
+    "lab": "Vipimo",
+    "imaging": "Picha za ndani",
+    "care": "Matunzo",
+    "other": "Nyingine"
   }
 }

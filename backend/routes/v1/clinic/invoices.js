@@ -5,6 +5,7 @@ const { logAudit } = require('../../../services/auditService');
 const validate = require('../../../middleware/validate');
 const asyncHandler = require('../../../utils/asyncHandler');
 const { createInvoice, updateInvoice, recordPayment } = require('../../../validators/clinic');
+const { computeInvoiceLines, roundMoney } = require('../../../utils/money');
 
 const toMysqlDatetime = (v) => v ? new Date(v).toISOString().slice(0, 19).replace('T', ' ') : null;
 
@@ -49,48 +50,34 @@ router.post('/', createInvoice, validate, asyncHandler(async (req, res) => {
     await conn.beginTransaction();
     const b = req.body;
 
-    const [[{ cnt }]] = await conn.query('SELECT COUNT(*) as cnt FROM rv_invoice WHERE tenant_id = ?', [req.tenant.id]);
-    const invoice_number = `INV-${String(cnt + 1).padStart(5, '0')}`;
+    // Lock the clinic row so two invoices created at the same time cannot get the same number
+    await conn.query('SELECT id FROM rv_tenant WHERE id = ? FOR UPDATE', [req.tenant.id]);
+    const [[{ last }]] = await conn.query(
+      `SELECT COALESCE(MAX(CAST(SUBSTRING(invoice_number, 5) AS UNSIGNED)), 0) as last
+       FROM rv_invoice WHERE tenant_id = ? AND invoice_number LIKE 'INV-%'`, [req.tenant.id]);
+    const invoice_number = `INV-${String(Number(last) + 1).padStart(5, '0')}`;
 
-    // Calculate totals from lines
-    let subtotal = 0, tax_amount = 0;
-    if (b.lines) {
-      for (const l of b.lines) {
-        const qty = parseFloat(l.quantity) || 1;
-        const price = parseFloat(l.unit_price) || 0;
-        const disc = parseFloat(l.discount_percent) || 0;
-        const tax = parseFloat(l.tax_rate) || 0;
-        const lineSubtotal = qty * price * (1 - disc / 100);
-        subtotal += lineSubtotal;
-        tax_amount += lineSubtotal * tax / 100;
-      }
-    }
-    const discount_amount = parseFloat(b.discount_amount) || 0;
-    const total_amount = subtotal - discount_amount + tax_amount;
+    const currency = b.currency || req.tenant.currency;
+    const { lines, subtotal, tax_amount, decimals } = computeInvoiceLines(b.lines, currency);
+    const discount_amount = roundMoney(parseFloat(b.discount_amount) || 0, decimals);
+    const total_amount = roundMoney(subtotal - discount_amount + tax_amount, decimals);
 
     const [result] = await conn.query(
       `INSERT INTO rv_invoice (tenant_id, site_id, party_id, animal_id, encounter_id, invoice_number, invoice_date, due_date, subtotal, discount_amount, tax_amount, total_amount, currency, status, notes, created_by)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'draft', ?, ?)`,
       [req.tenant.id, b.site_id || null, b.party_id, b.animal_id || null, b.encounter_id || null,
         invoice_number, b.invoice_date || new Date().toISOString().split('T')[0], b.due_date || null,
-        subtotal, discount_amount, tax_amount, total_amount, b.currency || req.tenant.currency,
+        subtotal, discount_amount, tax_amount, total_amount, currency,
         b.notes || null, req.user.id]
     );
     const invId = result.insertId;
 
-    if (b.lines) {
-      for (const l of b.lines) {
-        const qty = parseFloat(l.quantity) || 1;
-        const price = parseFloat(l.unit_price) || 0;
-        const disc = parseFloat(l.discount_percent) || 0;
-        const tax = parseFloat(l.tax_rate) || 0;
-        const line_total = qty * price * (1 - disc / 100) * (1 + tax / 100);
-        await conn.query(
-          `INSERT INTO rv_invoice_line (invoice_id, description, quantity, unit_price, discount_percent, tax_rate, line_total, reference_type, reference_id)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-          [invId, l.description, qty, price, disc, tax, line_total, l.reference_type || 'service', l.reference_id || null]
-        );
-      }
+    for (const l of lines) {
+      await conn.query(
+        `INSERT INTO rv_invoice_line (invoice_id, description, quantity, unit_price, discount_percent, tax_rate, line_total, reference_type, reference_id)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [invId, l.description, l.qty, l.price, l.disc, l.tax, l.line_total, l.reference_type || 'service', l.reference_id || null]
+      );
     }
 
     await conn.commit();
@@ -101,16 +88,6 @@ router.post('/', createInvoice, validate, asyncHandler(async (req, res) => {
     throw error;
   } finally { conn.release(); }
 }));
-
-// Line amounts: discount (%) applied before tax (%)
-function computeLine(l) {
-  const qty = parseFloat(l.quantity) || 1;
-  const price = parseFloat(l.unit_price) || 0;
-  const disc = parseFloat(l.discount_percent) || 0;
-  const tax = parseFloat(l.tax_rate) || 0;
-  const net = qty * price * (1 - disc / 100);
-  return { qty, price, disc, tax, net, taxAmount: net * tax / 100, line_total: net * (1 + tax / 100) };
-}
 
 // PUT /api/v1/clinic/invoices/:id — header fields; lines and totals can only change while the invoice is a draft
 router.put('/:id', updateInvoice, validate, asyncHandler(async (req, res) => {
@@ -133,19 +110,16 @@ router.put('/:id', updateInvoice, validate, asyncHandler(async (req, res) => {
         return res.status(409).json({ success: false, message: 'Only draft invoices can have their lines modified.' });
       }
       await conn.query('DELETE FROM rv_invoice_line WHERE invoice_id = ?', [req.params.id]);
-      let subtotal = 0, tax_amount = 0;
-      for (const l of b.lines) {
-        const c = computeLine(l);
-        subtotal += c.net;
-        tax_amount += c.taxAmount;
+      const { lines, subtotal, tax_amount, decimals } = computeInvoiceLines(b.lines, inv[0].currency);
+      for (const l of lines) {
         await conn.query(
           `INSERT INTO rv_invoice_line (invoice_id, description, quantity, unit_price, discount_percent, tax_rate, line_total, reference_type, reference_id)
            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-          [req.params.id, l.description, c.qty, c.price, c.disc, c.tax, c.line_total, l.reference_type || 'service', l.reference_id || null]);
+          [req.params.id, l.description, l.qty, l.price, l.disc, l.tax, l.line_total, l.reference_type || 'service', l.reference_id || null]);
       }
       const discount_amount = b.discount_amount !== undefined ? (parseFloat(b.discount_amount) || 0) : (parseFloat(inv[0].discount_amount) || 0);
       updates.push('subtotal = ?', 'tax_amount = ?', 'total_amount = ?');
-      values.push(subtotal, tax_amount, subtotal - discount_amount + tax_amount);
+      values.push(subtotal, tax_amount, roundMoney(subtotal - discount_amount + tax_amount, decimals));
     }
 
     if (updates.length) {
