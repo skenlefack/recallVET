@@ -4,7 +4,9 @@ import '../../services/refresh_bus.dart';
 import '../../config/theme.dart';
 import '../../widgets/form_widgets.dart';
 import 'animal_detail_screen.dart';
+import '../../l10n/i18n.dart';
 
+// i18n-keys
 const reminderStatusLabels = {
   'pending': 'En attente',
   'sent': 'Envoyé',
@@ -21,6 +23,7 @@ Color reminderStatusColor(String? s) => switch (s) {
       _ => AppTheme.warning,
     };
 
+// i18n-keys
 const _channelLabels = {'email': 'E-mail', 'whatsapp': 'WhatsApp', 'sms': 'SMS', 'push': 'Push'};
 
 IconData _channelIcon(String? c) => switch (c) {
@@ -91,8 +94,8 @@ class _RemindersScreenState extends State<RemindersScreen> {
           width: double.infinity,
           child: SegmentedButton<String>(
             segments: [
-              ButtonSegment(value: 'upcoming', label: Text('À envoyer · ${_upcoming.length}')),
-              const ButtonSegment(value: 'history', label: Text('Historique')),
+              ButtonSegment(value: 'upcoming', label: Text(tr('À envoyer · {n}', {'n': _upcoming.length}))),
+              ButtonSegment(value: 'history', label: Text(tr('Historique'))),
             ],
             selected: {_tab},
             showSelectedIcon: false,
@@ -128,9 +131,9 @@ class _RemindersScreenState extends State<RemindersScreen> {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(gradient: AppTheme.gradient, borderRadius: BorderRadius.circular(18)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('ENVOI AUTOMATIQUE', style: TextStyle(color: Colors.white.withValues(alpha: 0.75), fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1)),
+        Text(tr('ENVOI AUTOMATIQUE'), style: TextStyle(color: Colors.white.withValues(alpha: 0.75), fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1)),
         const SizedBox(height: 6),
-        Text('$sent rappel(s) envoyé(s) ces 30 derniers jours, ${last30['confirmed'] ?? 0} confirmé(s)',
+        Text(tr('{sent} rappel(s) envoyé(s) ces 30 derniers jours, {confirmed} confirmé(s)', {'sent': sent, 'confirmed': last30['confirmed'] ?? 0}),
             style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600)),
         const SizedBox(height: 10),
         Wrap(spacing: 6, runSpacing: 6, children: ['email', 'whatsapp', 'sms'].map((c) {
@@ -144,7 +147,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Icon(on ? Icons.check_circle : Icons.remove_circle_outline, size: 14, color: on ? AppTheme.primary : Colors.white70),
               const SizedBox(width: 4),
-              Text(_channelLabels[c]!, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: on ? AppTheme.primaryDark : Colors.white70)),
+              Text(tr(_channelLabels[c]!), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: on ? AppTheme.primaryDark : Colors.white70)),
             ]),
           );
         }).toList()),
@@ -153,13 +156,13 @@ class _RemindersScreenState extends State<RemindersScreen> {
   }
 
   List<Widget> _upcomingList() {
-    if (_upcoming.isEmpty) return [_empty(Icons.event_available, 'Aucun vaccin à rappeler dans les 30 jours')];
+    if (_upcoming.isEmpty) return [_empty(Icons.event_available, tr('Aucun vaccin à rappeler dans les 30 jours'))];
     final today = isoDate(DateTime.now());
     final overdue = _upcoming.where((v) => '${v['next_due_date']}'.substring(0, 10).compareTo(today) < 0).toList();
     final soon = _upcoming.where((v) => !overdue.contains(v)).toList();
     return [
-      if (overdue.isNotEmpty) ...[_section('EN RETARD · ${overdue.length}', AppTheme.danger), ...overdue.map((v) => _vaccineTile(v, true))],
-      if (soon.isNotEmpty) ...[_section('À VENIR · ${soon.length}', AppTheme.primary), ...soon.map((v) => _vaccineTile(v, false))],
+      if (overdue.isNotEmpty) ...[_section(tr('EN RETARD · {n}', {'n': overdue.length}), AppTheme.danger), ...overdue.map((v) => _vaccineTile(v, true))],
+      if (soon.isNotEmpty) ...[_section(tr('À VENIR · {n}', {'n': soon.length}), AppTheme.primary), ...soon.map((v) => _vaccineTile(v, false))],
     ];
   }
 
@@ -188,18 +191,18 @@ class _RemindersScreenState extends State<RemindersScreen> {
           Text('${v['animal_name'] ?? ''} · ${v['product_name'] ?? ''}',
               style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14), maxLines: 1, overflow: TextOverflow.ellipsis),
           const SizedBox(height: 2),
-          Text('$owner · ${overdue ? 'dû le' : 'prévu le'} ${frDate(v['next_due_date'])}',
+          Text('$owner · ${overdue ? tr('dû le {date}', {'date': frDate(v['next_due_date'])}) : tr('prévu le {date}', {'date': frDate(v['next_due_date'])})}',
               style: TextStyle(color: Colors.grey[600], fontSize: 12), maxLines: 1, overflow: TextOverflow.ellipsis),
           if (noEmail || bounced)
             Padding(
               padding: const EdgeInsets.only(top: 3),
-              child: Text(noEmail ? 'Pas d\'e-mail : WhatsApp ou SMS seulement' : 'E-mail non distribué : à corriger',
+              child: Text(noEmail ? tr("Pas d'e-mail : WhatsApp ou SMS seulement") : tr('E-mail non distribué : à corriger'),
                   style: TextStyle(fontSize: 11, color: noEmail ? AppTheme.warning : AppTheme.danger, fontWeight: FontWeight.w600)),
             )
           else if (v['last_reminder_at'] != null)
             Padding(
               padding: const EdgeInsets.only(top: 3),
-              child: Text(confirmed ? 'Confirmé par le client' : 'Dernier rappel le ${frDate(v['last_reminder_at'])}',
+              child: Text(confirmed ? tr('Confirmé par le client') : tr('Dernier rappel le {date}', {'date': frDate(v['last_reminder_at'])}),
                   style: TextStyle(fontSize: 11, color: confirmed ? AppTheme.success : Colors.grey[500])),
             ),
         ])),
@@ -207,7 +210,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
         sending
             ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2))
             : IconButton.filledTonal(
-                tooltip: 'Envoyer le rappel',
+                tooltip: tr('Envoyer le rappel'),
                 icon: const Icon(Icons.send_rounded, size: 18),
                 onPressed: () => _send(v),
               ),
@@ -216,7 +219,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
   }
 
   List<Widget> _historyList() {
-    if (_history.isEmpty) return [_empty(Icons.history, 'Aucun rappel envoyé')];
+    if (_history.isEmpty) return [_empty(Icons.history, tr('Aucun rappel envoyé'))];
     return _history.map((r) {
       final status = r['status'] as String?;
       final color = reminderStatusColor(status);
@@ -233,24 +236,24 @@ class _RemindersScreenState extends State<RemindersScreen> {
           ),
           const SizedBox(width: 12),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('${r['animal_name'] ?? '-'} · ${r['reminder_type'] == 'appointment' ? 'Rendez-vous' : 'Vaccin'}',
+            Text('${r['animal_name'] ?? '-'} · ${r['reminder_type'] == 'appointment' ? tr('Rendez-vous') : tr('Vaccin')}',
                 style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14), maxLines: 1, overflow: TextOverflow.ellipsis),
             const SizedBox(height: 2),
-            Text('${r['owner_name'] ?? ''} · ${_channelLabels[r['channel']] ?? r['channel'] ?? ''} · ${frDate(when)}',
+            Text('${r['owner_name'] ?? ''} · ${_channelLabels[r['channel']] != null ? tr(_channelLabels[r['channel']]!) : r['channel'] ?? ''} · ${frDate(when)}',
                 style: TextStyle(color: Colors.grey[600], fontSize: 12), maxLines: 1, overflow: TextOverflow.ellipsis),
             if (status == 'failed' && r['error'] != null)
               Text('${r['error']}', style: const TextStyle(fontSize: 11, color: AppTheme.danger), maxLines: 2, overflow: TextOverflow.ellipsis),
             if (r['reply_text'] != null)
-              Text('Réponse : « ${r['reply_text']} »', style: TextStyle(fontSize: 11, color: Colors.grey[700], fontStyle: FontStyle.italic),
+              Text(tr('Réponse : « {text} »', {'text': r['reply_text']}), style: TextStyle(fontSize: 11, color: Colors.grey[700], fontStyle: FontStyle.italic),
                   maxLines: 2, overflow: TextOverflow.ellipsis),
           ])),
           const SizedBox(width: 8),
           Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            Text(reminderStatusLabels[status] ?? status ?? '', style: TextStyle(fontSize: 11, color: color, fontWeight: FontWeight.w700)),
+            Text(reminderStatusLabels[status] != null ? tr(reminderStatusLabels[status]!) : status ?? '', style: TextStyle(fontSize: 11, color: color, fontWeight: FontWeight.w700)),
             if (r['read_at'] != null)
-              Text('Lu', style: TextStyle(fontSize: 10, color: Colors.grey[500]))
+              Text(tr('Lu'), style: TextStyle(fontSize: 10, color: Colors.grey[500]))
             else if (r['delivered_at'] != null)
-              Text('Distribué', style: TextStyle(fontSize: 10, color: Colors.grey[500])),
+              Text(tr('Distribué'), style: TextStyle(fontSize: 10, color: Colors.grey[500])),
           ]),
         ]),
       );

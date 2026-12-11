@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import '../../services/api_service.dart';
 import '../../services/refresh_bus.dart';
 import '../../widgets/form_widgets.dart';
+import '../../l10n/i18n.dart';
 import '../../widgets/app_header.dart';
 
+// i18n-keys
 const vaccinationRouteLabels = {
   'SC': 'Sous-cutanée (SC)',
   'IM': 'Intramusculaire (IM)',
@@ -49,7 +51,7 @@ class _VaccinationFormScreenState extends State<VaccinationFormScreen> {
     final res = await _api.get('/v1/reference/vaccine-types');
     if (!mounted) return;
     final types = res['success'] == true ? (res['data'] as List? ?? []) : [];
-    if (types.isEmpty) { showSnack(context, 'Aucun vaccin dans le référentiel', error: true); return; }
+    if (types.isEmpty) { showSnack(context, tr('Aucun vaccin dans le référentiel'), error: true); return; }
     final picked = await showModalBottomSheet<Map<String, dynamic>>(
       context: context,
       useSafeArea: true,
@@ -66,7 +68,7 @@ class _VaccinationFormScreenState extends State<VaccinationFormScreen> {
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     if (_nextDue != null && _date != null && !_nextDue!.isAfter(_date!)) {
-      showSnack(context, 'La date de rappel doit être postérieure à la vaccination', error: true);
+      showSnack(context, tr('La date de rappel doit être postérieure à la vaccination'), error: true);
       return;
     }
     setState(() => _busy = true);
@@ -85,7 +87,7 @@ class _VaccinationFormScreenState extends State<VaccinationFormScreen> {
     setState(() => _busy = false);
     if (res['success'] == true) {
       RefreshBus.notify();
-      showSnack(context, 'Vaccination enregistrée');
+      showSnack(context, tr('Vaccination enregistrée'));
       Navigator.pop(context, true);
     } else {
       showSnack(context, apiError(res), error: true);
@@ -95,53 +97,53 @@ class _VaccinationFormScreenState extends State<VaccinationFormScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const AppHeader(title: 'Nouvelle vaccination'),
+      appBar: AppHeader(title: tr('Nouvelle vaccination')),
       body: Form(
         key: _formKey,
         child: ListView(padding: const EdgeInsets.all(12), children: [
-          FormSection(title: 'Patient', children: [
+          FormSection(title: tr('Patient'), children: [
             ApiPickerField(
-              label: 'Animal',
+              label: tr('Animal'),
               endpoint: '/v1/clinic/animals',
               value: _animal,
               required: true,
               enabled: widget.animal == null,
               icon: Icons.pets,
-              labelOf: (a) => a['name'] ?? a['animal_code'] ?? 'Animal #${a['id']}',
+              labelOf: (a) => a['name'] ?? a['animal_code'] ?? tr('Animal #{id}', {'id': a['id']}),
               subtitleOf: (a) => [a['species_name'], a['owner_name']].where((s) => s != null && '$s'.isNotEmpty).join(' — '),
               onChanged: (a) => setState(() => _animal = a),
             ),
           ]),
-          FormSection(title: 'Vaccin', children: [
+          FormSection(title: tr('Vaccin'), children: [
             TextFormField(
               controller: _product,
-              decoration: fieldDecoration('Vaccin', required: true).copyWith(
-                suffixIcon: IconButton(icon: const Icon(Icons.list_alt), tooltip: 'Référentiel', onPressed: _pickVaccineType),
+              decoration: fieldDecoration(tr('Vaccin'), required: true).copyWith(
+                suffixIcon: IconButton(icon: const Icon(Icons.list_alt), tooltip: tr('Référentiel'), onPressed: _pickVaccineType),
               ),
-              validator: (v) => v == null || v.trim().isEmpty ? 'Obligatoire' : null,
+              validator: (v) => v == null || v.trim().isEmpty ? tr('Obligatoire') : null,
             ),
-            DateField(label: 'Date de vaccination', value: _date, required: true, lastDate: DateTime.now(),
+            DateField(label: tr('Date de vaccination'), value: _date, required: true, lastDate: DateTime.now(),
                 onChanged: (d) => setState(() => _date = d)),
             DropdownButtonFormField<String>(
               value: _route,
-              decoration: fieldDecoration('Voie'),
-              items: vaccinationRouteLabels.entries.map((e) => DropdownMenuItem(value: e.key, child: Text(e.value))).toList(),
+              decoration: fieldDecoration(tr('Voie')),
+              items: vaccinationRouteLabels.entries.map((e) => DropdownMenuItem(value: e.key, child: Text(tr(e.value)))).toList(),
               onChanged: (v) => setState(() => _route = v ?? 'SC'),
             ),
             TextFormField(
-              controller: _dose, decoration: fieldDecoration('N° de dose'), keyboardType: TextInputType.number,
-              validator: (v) => v != null && v.trim().isNotEmpty && (int.tryParse(v.trim()) ?? 0) < 1 ? 'Nombre invalide' : null,
+              controller: _dose, decoration: fieldDecoration(tr('N° de dose')), keyboardType: TextInputType.number,
+              validator: (v) => v != null && v.trim().isNotEmpty && (int.tryParse(v.trim()) ?? 0) < 1 ? tr('Nombre invalide') : null,
             ),
-            TextFormField(controller: _lot, decoration: fieldDecoration('N° de lot')),
-            DateField(label: 'Péremption du lot', value: _expiry, onChanged: (d) => setState(() => _expiry = d)),
+            TextFormField(controller: _lot, decoration: fieldDecoration(tr('N° de lot'))),
+            DateField(label: tr('Péremption du lot'), value: _expiry, onChanged: (d) => setState(() => _expiry = d)),
           ]),
-          FormSection(title: 'Rappel', children: [
-            DateField(label: 'Prochain rappel', value: _nextDue, firstDate: DateTime.now(), onChanged: (d) => setState(() => _nextDue = d)),
-            Text('Le client sera prévenu automatiquement avant cette date (e-mail, puis WhatsApp ou SMS selon la configuration).',
+          FormSection(title: tr('Rappel'), children: [
+            DateField(label: tr('Prochain rappel'), value: _nextDue, firstDate: DateTime.now(), onChanged: (d) => setState(() => _nextDue = d)),
+            Text(tr('Le client sera prévenu automatiquement avant cette date (e-mail, puis WhatsApp ou SMS selon la configuration).'),
                 style: TextStyle(fontSize: 12, color: Colors.grey[600])),
-            TextFormField(controller: _notes, decoration: fieldDecoration('Notes'), maxLines: 2),
+            TextFormField(controller: _notes, decoration: fieldDecoration(tr('Notes')), maxLines: 2),
           ]),
-          SubmitButton(label: 'Enregistrer', busy: _busy, onPressed: _save),
+          SubmitButton(label: tr('Enregistrer'), busy: _busy, onPressed: _save),
           const SizedBox(height: 24),
         ]),
       ),

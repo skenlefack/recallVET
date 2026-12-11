@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/api_service.dart';
@@ -8,9 +9,16 @@ import '../../config/app_groups.dart';
 import '../../widgets/form_widgets.dart';
 import '../clinic/appointments_screen.dart';
 import '../clinic/animal_detail_screen.dart';
+import '../../l10n/i18n.dart';
 
-const _weekdays = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
-const _months = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+/// "jeudi 11 décembre" in the app's language (date names come from intl, loaded by loadLanguage)
+String _longDate(DateTime now) {
+  try {
+    return DateFormat('EEEE d MMMM', appLanguage.value).format(now);
+  } catch (_) {
+    return DateFormat('EEEE d MMMM').format(now);
+  }
+}
 
 /// Home tab: greeting and day's figures, reminders to send, today's appointments, then every page as an app icon
 class HomeScreen extends StatefulWidget {
@@ -76,12 +84,12 @@ class _HomeScreenState extends State<HomeScreen> {
               else ...[
                 _remindersCard(),
                 const SizedBox(height: 20),
-                _sectionTitle('Rendez-vous du jour', 'Agenda', () => widget.onOpenTab(1)),
+                _sectionTitle(tr('Rendez-vous du jour'), tr('Agenda'), () => widget.onOpenTab(1)),
                 const SizedBox(height: 10),
                 _todayList(),
               ],
               const SizedBox(height: 24),
-              _sectionTitle('Applications', null, null),
+              _sectionTitle(tr('Applications'), null, null),
               const SizedBox(height: 10),
               const AppGroupsGrid(),
             ]),
@@ -93,7 +101,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _hero(Map<String, dynamic>? user) {
     final now = DateTime.now();
-    final greeting = now.hour < 18 ? 'Bonjour' : 'Bonsoir';
+    final greeting = now.hour < 18 ? tr('Bonjour {name}') : tr('Bonsoir {name}');
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 16, 16, 0),
       padding: const EdgeInsets.all(20),
@@ -102,20 +110,20 @@ class _HomeScreenState extends State<HomeScreen> {
         Row(children: [
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             // The clinic is in the header: the card shows the date
-            Text('${_weekdays[now.weekday - 1]} ${now.day} ${_months[now.month - 1]}',
+            Text(_longDate(now),
                 style: TextStyle(color: Colors.white.withValues(alpha: 0.8), fontSize: 13), maxLines: 1, overflow: TextOverflow.ellipsis),
             const SizedBox(height: 4),
-            Text('$greeting ${user?['first_name'] ?? ''}',
+            Text(greeting.replaceAll('{name}', '${user?['first_name'] ?? ''}').trim(),
                 style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w800)),
           ])),
         ]),
         const SizedBox(height: 18),
         IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          _heroStat('${_today.length}', 'Rendez-vous\naujourd\'hui'),
+          _heroStat('${_today.length}', tr("Rendez-vous\naujourd'hui")),
           const SizedBox(width: 10),
-          _heroStat('${_toRemind.length}', 'Rappels\nà envoyer'),
+          _heroStat('${_toRemind.length}', tr('Rappels\nà envoyer')),
           const SizedBox(width: 10),
-          _heroStat('$_clients', 'Clients'),
+          _heroStat('$_clients', tr('Clients')),
         ])),
       ]),
     );
@@ -152,17 +160,17 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         const SizedBox(width: 12),
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(count == 0 ? 'Aucun rappel en attente' : 'Rappels à envoyer cette semaine',
+          Text(count == 0 ? tr('Aucun rappel en attente') : tr('Rappels à envoyer cette semaine'),
               style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
           const SizedBox(height: 2),
-          Text(count == 0 ? 'Les vaccins des 7 prochains jours sont déjà rappelés' : products,
+          Text(count == 0 ? tr('Les vaccins des 7 prochains jours sont déjà rappelés') : products,
               style: TextStyle(color: Colors.grey[600], fontSize: 12), maxLines: 1, overflow: TextOverflow.ellipsis),
         ])),
         const SizedBox(width: 8),
         FilledButton(
           onPressed: () => widget.onOpenTab(2),
           style: FilledButton.styleFrom(shape: const StadiumBorder()),
-          child: Text(count == 0 ? 'Voir' : 'Envoyer'),
+          child: Text(count == 0 ? tr('Voir') : tr('Envoyer')),
         ),
       ]),
     );
@@ -180,7 +188,7 @@ class _HomeScreenState extends State<HomeScreen> {
         width: double.infinity,
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: Colors.grey.shade100)),
-        child: Text('Aucun rendez-vous aujourd\'hui', textAlign: TextAlign.center, style: TextStyle(color: Colors.grey[500])),
+        child: Text(tr("Aucun rendez-vous aujourd'hui"), textAlign: TextAlign.center, style: TextStyle(color: Colors.grey[500])),
       );
     }
     return Column(children: _today.take(6).map((a) {
@@ -202,7 +210,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             Container(width: 1, height: 34, color: Colors.grey.shade200, margin: const EdgeInsets.only(right: 12)),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(a['animal_name'] ?? 'RDV #${a['id']}', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+              Text(a['animal_name'] ?? tr('RDV #{id}', {'id': a['id']}), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
                   maxLines: 1, overflow: TextOverflow.ellipsis),
               Text([a['owner_name'], a['reason']].where((s) => s != null && '$s'.trim().isNotEmpty).join(' · '),
                   style: TextStyle(color: Colors.grey[600], fontSize: 12), maxLines: 1, overflow: TextOverflow.ellipsis),

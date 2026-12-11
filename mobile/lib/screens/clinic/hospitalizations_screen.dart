@@ -9,8 +9,10 @@ import '../../widgets/app_header.dart';
 import '../../widgets/form_widgets.dart';
 import '../../widgets/pdf_share.dart';
 import '../../config/theme.dart';
+import '../../l10n/i18n.dart';
 import 'lab_requests_screen.dart' show animalPicker;
 
+// i18n-keys
 const hospitalizationStatusLabels = {'admitted': 'Hospitalisé', 'discharged': 'Sorti', 'transferred': 'Transféré', 'deceased': 'Décédé'};
 
 Color hospitalizationStatusColor(String? s) => switch (s) {
@@ -27,10 +29,10 @@ class HospitalizationsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return ApiListScreen(
       endpoint: '/v1/clinic/hospitalizations',
-      title: 'Hospitalisations',
+      title: tr('Hospitalisations'),
       emptyIcon: Icons.local_hospital_outlined,
-      emptyText: 'Aucune hospitalisation',
-      fabLabel: 'Hospitaliser',
+      emptyText: tr('Aucune hospitalisation'),
+      fabLabel: tr('Hospitaliser'),
       onFabPressed: !context.read<AuthProvider>().can('clinicalCare')
           ? null
           : () => Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => const HospitalizationFormScreen())),
@@ -40,9 +42,10 @@ class HospitalizationsScreen extends StatelessWidget {
         return ItemCard(
           icon: Icons.local_hospital_outlined,
           color: AppTheme.danger,
-          title: item['animal_name'] ?? item['animal_code'] ?? 'Hospitalisation #${item['id']}',
-          subtitle: 'Entré le ${frDate(item['admission_date'])}${item['cage_number'] != null ? ' · Box ${item['cage_number']}' : ''} — ${item['reason'] ?? ''}',
-          trailingWidget: StatusBadge(label: hospitalizationStatusLabels[status] ?? status, color: hospitalizationStatusColor(status)),
+          title: item['animal_name'] ?? item['animal_code'] ?? tr('Hospitalisation #{id}', {'id': item['id']}),
+          subtitle: '${tr('Entré le {date}', {'date': frDate(item['admission_date'])})}'
+              '${item['cage_number'] != null ? ' · ${tr('Box {n}', {'n': item['cage_number']})}' : ''} — ${item['reason'] ?? ''}',
+          trailingWidget: StatusBadge(label: tr(hospitalizationStatusLabels[status] ?? status), color: hospitalizationStatusColor(status)),
         );
       },
     );
@@ -93,7 +96,7 @@ class _HospitalizationFormScreenState extends State<HospitalizationFormScreen> {
     setState(() => _busy = false);
     if (res['success'] == true) {
       RefreshBus.notify();
-      showSnack(context, 'Hospitalisation enregistrée');
+      showSnack(context, tr('Hospitalisation enregistrée'));
       Navigator.pop(context, true);
     } else {
       showSnack(context, apiError(res), error: true);
@@ -103,27 +106,27 @@ class _HospitalizationFormScreenState extends State<HospitalizationFormScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const AppHeader(title: 'Hospitalisation'),
+      appBar: AppHeader(title: tr('Hospitalisation')),
       body: Form(
         key: _formKey,
         child: ListView(padding: const EdgeInsets.all(12), children: [
-          FormSection(title: 'Patient', children: [animalPicker(_animal, enabled: widget.animal == null, onChanged: (a) => setState(() => _animal = a))]),
-          FormSection(title: 'Admission', children: [
-            DateField(label: 'Date d\'entrée', value: _admission, required: true, lastDate: DateTime.now(),
+          FormSection(title: tr('Patient'), children: [animalPicker(_animal, enabled: widget.animal == null, onChanged: (a) => setState(() => _animal = a))]),
+          FormSection(title: tr('Admission'), children: [
+            DateField(label: tr("Date d'entrée"), value: _admission, required: true, lastDate: DateTime.now(),
                 onChanged: (d) => setState(() => _admission = d)),
             TextFormField(
               controller: _reason,
-              decoration: fieldDecoration('Motif', required: true),
+              decoration: fieldDecoration(tr('Motif'), required: true),
               maxLines: 2,
-              validator: (v) => v == null || v.trim().isEmpty ? 'Obligatoire' : null,
+              validator: (v) => v == null || v.trim().isEmpty ? tr('Obligatoire') : null,
             ),
-            TextFormField(controller: _cage, decoration: fieldDecoration('Box / cage')),
+            TextFormField(controller: _cage, decoration: fieldDecoration(tr('Box / cage'))),
           ]),
-          FormSection(title: 'Soins', children: [
-            TextFormField(controller: _medications, decoration: fieldDecoration('Traitements'), maxLines: 3),
-            TextFormField(controller: _diet, decoration: fieldDecoration('Alimentation'), maxLines: 2),
+          FormSection(title: tr('Soins'), children: [
+            TextFormField(controller: _medications, decoration: fieldDecoration(tr('Traitements')), maxLines: 3),
+            TextFormField(controller: _diet, decoration: fieldDecoration(tr('Alimentation')), maxLines: 2),
           ]),
-          SubmitButton(label: 'Enregistrer', busy: _busy, onPressed: _save),
+          SubmitButton(label: tr('Enregistrer'), busy: _busy, onPressed: _save),
           const SizedBox(height: 24),
         ]),
       ),
@@ -169,11 +172,11 @@ class _HospitalizationDetailScreenState extends State<HospitalizationDetailScree
   Future<void> _addNote() async {
     final ctrl = TextEditingController();
     final text = await showDialog<String>(context: context, builder: (d) => AlertDialog(
-      title: const Text('Note du jour'),
-      content: TextField(controller: ctrl, autofocus: true, maxLines: 4, decoration: fieldDecoration('Observation, soins donnés…')),
+      title: Text(tr('Note du jour')),
+      content: TextField(controller: ctrl, autofocus: true, maxLines: 4, decoration: fieldDecoration(tr('Observation, soins donnés…'))),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(d), child: const Text('Annuler')),
-        TextButton(onPressed: () => Navigator.pop(d, ctrl.text.trim()), child: const Text('Ajouter')),
+        TextButton(onPressed: () => Navigator.pop(d), child: Text(tr('Annuler'))),
+        TextButton(onPressed: () => Navigator.pop(d, ctrl.text.trim()), child: Text(tr('Ajouter'))),
       ],
     ));
     ctrl.dispose();
@@ -188,11 +191,11 @@ class _HospitalizationDetailScreenState extends State<HospitalizationDetailScree
 
   Future<void> _discharge() async {
     final ok = await showDialog<bool>(context: context, builder: (d) => AlertDialog(
-      title: const Text('Donner sa sortie ?'),
-      content: const Text('La date de sortie sera celle d\'aujourd\'hui.'),
+      title: Text(tr('Donner sa sortie ?')),
+      content: Text(tr("La date de sortie sera celle d'aujourd'hui.")),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('Non')),
-        TextButton(onPressed: () => Navigator.pop(d, true), child: const Text('Oui, sortie')),
+        TextButton(onPressed: () => Navigator.pop(d, false), child: Text(tr('Non'))),
+        TextButton(onPressed: () => Navigator.pop(d, true), child: Text(tr('Oui, sortie'))),
       ],
     ));
     if (ok != true || !mounted) return;
@@ -201,7 +204,7 @@ class _HospitalizationDetailScreenState extends State<HospitalizationDetailScree
     if (res['success'] != true) { showSnack(context, apiError(res), error: true); return; }
     _changed = true;
     RefreshBus.notify();
-    showSnack(context, 'Sortie enregistrée');
+    showSnack(context, tr('Sortie enregistrée'));
     _load();
   }
 
@@ -215,32 +218,32 @@ class _HospitalizationDetailScreenState extends State<HospitalizationDetailScree
       canPop: false,
       onPopInvokedWithResult: (didPop, _) { if (!didPop) Navigator.pop(context, _changed); },
       child: Scaffold(
-        appBar: AppHeader(title: h?['animal_name'] ?? 'Hospitalisation', showBack: true, actions: [
-          if (h != null) PdfButton(endpoint: '/v1/clinic/exports/hospitalizations/${widget.hospitalizationId}/pdf', filename: 'hospitalisation-${widget.hospitalizationId}.pdf'),
+        appBar: AppHeader(title: h?['animal_name'] ?? tr('Hospitalisation'), showBack: true, actions: [
+          if (h != null) PdfButton(endpoint: '/v1/clinic/exports/hospitalizations/${widget.hospitalizationId}/pdf', filename: '${tr('hospitalisation')}-${widget.hospitalizationId}.pdf'),
         ]),
         floatingActionButton: canEdit && admitted
-            ? FloatingActionButton.extended(onPressed: _addNote, icon: const Icon(Icons.edit_note), label: const Text('Note du jour'))
+            ? FloatingActionButton.extended(onPressed: _addNote, icon: const Icon(Icons.edit_note), label: Text(tr('Note du jour')))
             : null,
         body: h == null
             ? Center(child: _error != null ? Text(_error!, style: const TextStyle(color: AppTheme.danger)) : const CircularProgressIndicator())
             : RefreshIndicator(
                 onRefresh: _load,
                 child: ListView(padding: const EdgeInsets.fromLTRB(12, 12, 12, 90), children: [
-                  FormSection(title: 'Séjour', children: [
+                  FormSection(title: tr('Séjour'), children: [
                     Column(children: [
-                      InfoRow('Animal', [h['animal_name'], h['species_name']].where((s) => s != null).join(' — ')),
-                      InfoRow('Propriétaire', [h['owner_name'], h['owner_phone']].where((s) => s != null).join(' · ')),
-                      InfoRow('Statut', hospitalizationStatusLabels[h['status']] ?? h['status']),
-                      InfoRow('Entrée', frDate(h['admission_date'])),
-                      InfoRow('Sortie', h['discharge_date'] != null ? frDate(h['discharge_date']) : null),
-                      InfoRow('Box', h['cage_number']),
-                      InfoRow('Motif', h['reason']),
-                      InfoRow('Traitements', h['medications']),
-                      InfoRow('Alimentation', h['diet_instructions']),
+                      InfoRow(tr('Animal'), [h['animal_name'], h['species_name']].where((s) => s != null).join(' — ')),
+                      InfoRow(tr('Propriétaire'), [h['owner_name'], h['owner_phone']].where((s) => s != null).join(' · ')),
+                      InfoRow(tr('Statut'), h['status'] != null ? tr(hospitalizationStatusLabels[h['status']] ?? '${h['status']}') : null),
+                      InfoRow(tr('Entrée'), frDate(h['admission_date'])),
+                      InfoRow(tr('Sortie'), h['discharge_date'] != null ? frDate(h['discharge_date']) : null),
+                      InfoRow(tr('Box'), h['cage_number']),
+                      InfoRow(tr('Motif'), h['reason']),
+                      InfoRow(tr('Traitements'), h['medications']),
+                      InfoRow(tr('Alimentation'), h['diet_instructions']),
                     ]),
                   ]),
-                  FormSection(title: 'Notes quotidiennes', children: [
-                    if (notes.isEmpty) Text('Aucune note', style: TextStyle(color: Colors.grey[500])),
+                  FormSection(title: tr('Notes quotidiennes'), children: [
+                    if (notes.isEmpty) Text(tr('Aucune note'), style: TextStyle(color: Colors.grey[500])),
                     ...notes.map((n) => ListTile(
                           contentPadding: EdgeInsets.zero,
                           leading: const Icon(Icons.notes, color: AppTheme.primary),
@@ -249,7 +252,7 @@ class _HospitalizationDetailScreenState extends State<HospitalizationDetailScree
                         )),
                   ]),
                   if (canEdit && admitted)
-                    OutlinedButton.icon(onPressed: _discharge, icon: const Icon(Icons.logout), label: const Text('Donner sa sortie')),
+                    OutlinedButton.icon(onPressed: _discharge, icon: const Icon(Icons.logout), label: Text(tr('Donner sa sortie'))),
                 ]),
               ),
       ),

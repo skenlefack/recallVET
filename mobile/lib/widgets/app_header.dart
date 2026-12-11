@@ -9,6 +9,7 @@ import '../screens/notifications/notifications_screen.dart';
 import '../screens/settings/pending_screen.dart';
 import '../services/api_service.dart';
 import 'app_logo.dart';
+import '../l10n/i18n.dart';
 
 const double _topHeight = 60;
 const double _titleHeight = 50;
@@ -52,12 +53,12 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
                     const _OfflineIndicator(),
                     const SizedBox(width: 8),
                     _RoundIcon(
-                      icon: Icons.apps_rounded, tooltip: 'Applications',
+                      icon: Icons.apps_rounded, tooltip: tr('Applications'),
                       onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ApplicationsScreen())),
                     ),
                     const SizedBox(width: 6),
                     _RoundIcon(
-                      icon: Icons.notifications_none_rounded, tooltip: 'Notifications',
+                      icon: Icons.notifications_none_rounded, tooltip: tr('Notifications'),
                       onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const NotificationsScreen())),
                     ),
                     const SizedBox(width: 8),
@@ -73,7 +74,7 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
                       IconButton(
                         icon: const Icon(Icons.arrow_back_rounded),
                         color: AppTheme.primaryDark,
-                        tooltip: 'Retour',
+                        tooltip: tr('Retour'),
                         onPressed: () => Navigator.maybePop(context),
                       )
                     else
@@ -112,7 +113,7 @@ class _OfflineIndicator extends StatelessWidget {
                 label: Text('$pending'),
                 child: _RoundIcon(
                   icon: offline ? Icons.cloud_off_rounded : Icons.cloud_upload_outlined,
-                  tooltip: offline ? 'Hors ligne' : "En attente d'envoi",
+                  tooltip: offline ? tr('Hors ligne') : tr("En attente d'envoi"),
                   onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PendingScreen())),
                 ),
               ),
@@ -208,13 +209,13 @@ void showAccountMenu(BuildContext context) {
         subtitle: Text([user?['email'], if (auth.tenants.isNotEmpty) auth.tenants.first['name']].whereType<String>().join(' · ')),
       ),
       const Divider(height: 1),
-      ListTile(leading: const Icon(Icons.manage_accounts_outlined, color: AppTheme.primary), title: const Text('Mon profil'),
+      ListTile(leading: const Icon(Icons.manage_accounts_outlined, color: AppTheme.primary), title: Text(tr('Mon profil')),
           onTap: () => open(sheet, const ProfileScreen())),
-      ListTile(leading: const Icon(Icons.notifications_outlined, color: AppTheme.primary), title: const Text('Notifications'),
+      ListTile(leading: const Icon(Icons.notifications_outlined, color: AppTheme.primary), title: Text(tr('Notifications')),
           onTap: () => open(sheet, const NotificationsScreen())),
       ListTile(
         leading: const Icon(Icons.logout, color: AppTheme.danger),
-        title: const Text('Déconnexion', style: TextStyle(color: AppTheme.danger)),
+        title: Text(tr('Déconnexion'), style: const TextStyle(color: AppTheme.danger)),
         onTap: () {
           Navigator.pop(sheet);
           // Close the pages opened over the shell, or they would stay above the login screen
@@ -234,7 +235,7 @@ class ApplicationsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const AppHeader(title: 'Applications'),
+      appBar: AppHeader(title: tr('Applications')),
       body: ListView(padding: const EdgeInsets.all(16), children: const [AppGroupsGrid()]),
     );
   }

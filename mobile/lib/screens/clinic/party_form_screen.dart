@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import '../../services/api_service.dart';
 import '../../services/refresh_bus.dart';
 import '../../widgets/form_widgets.dart';
+import '../../l10n/i18n.dart';
 import '../../config/theme.dart';
 import '../../widgets/app_header.dart';
 
+// i18n-keys
 const partyTypeLabels = {
   'individual': 'Particulier',
   'organization': 'Entreprise / ferme',
@@ -90,7 +92,7 @@ class _PartyFormScreenState extends State<PartyFormScreen> {
     setState(() => _busy = false);
     if (res['success'] == true) {
       RefreshBus.notify();
-      showSnack(context, _editing ? 'Client modifié' : 'Client créé');
+      showSnack(context, _editing ? tr('Client modifié') : tr('Client créé'));
       final saved = res['data'] is Map<String, dynamic> ? res['data'] as Map<String, dynamic> : <String, dynamic>{};
       Navigator.pop(context, {...?widget.party, ...body, ...saved});
     } else {
@@ -101,69 +103,70 @@ class _PartyFormScreenState extends State<PartyFormScreen> {
   @override
   Widget build(BuildContext context) {
     final individual = _type == 'individual';
-    String? requiredText(String? v) => (v == null || v.trim().isEmpty) ? 'Obligatoire' : null;
+    String? requiredText(String? v) => (v == null || v.trim().isEmpty) ? tr('Obligatoire') : null;
     return Scaffold(
-      appBar: AppHeader(title: _editing ? 'Modifier le client' : 'Nouveau client'),
+      appBar: AppHeader(title: _editing ? tr('Modifier le client') : tr('Nouveau client')),
       body: Form(
         key: _formKey,
         child: ListView(padding: const EdgeInsets.all(12), children: [
-          FormSection(title: 'Identité', children: [
+          FormSection(title: tr('Identité'), children: [
             DropdownButtonFormField<String>(
               value: _type,
-              decoration: fieldDecoration('Type de client', required: true),
-              items: partyTypeLabels.entries.map((e) => DropdownMenuItem(value: e.key, child: Text(e.value))).toList(),
+              decoration: fieldDecoration(tr('Type de client'), required: true),
+              items: partyTypeLabels.entries.map((e) => DropdownMenuItem(value: e.key, child: Text(tr(e.value)))).toList(),
               onChanged: (v) => setState(() => _type = v ?? 'individual'),
             ),
             if (individual) ...[
-              TextFormField(controller: _first, decoration: fieldDecoration('Prénom'), textCapitalization: TextCapitalization.words),
-              TextFormField(controller: _last, decoration: fieldDecoration('Nom', required: true), textCapitalization: TextCapitalization.words,
-                  validator: (v) => _displayName.isEmpty ? 'Obligatoire' : null),
+              TextFormField(controller: _first, decoration: fieldDecoration(tr('Prénom')), textCapitalization: TextCapitalization.words),
+              TextFormField(controller: _last, decoration: fieldDecoration(tr('Nom de famille'), required: true), textCapitalization: TextCapitalization.words,
+                  validator: (v) => _displayName.isEmpty ? tr('Obligatoire') : null),
             ] else
-              TextFormField(controller: _name, decoration: fieldDecoration('Raison sociale', required: true), validator: requiredText),
+              TextFormField(controller: _name, decoration: fieldDecoration(tr('Raison sociale'), required: true), validator: requiredText),
           ]),
-          FormSection(title: 'Contact', children: [
+          FormSection(title: tr('Contact'), children: [
             // E-mail first: it is the main reminder channel
             TextFormField(
-              controller: _email, decoration: fieldDecoration('E-mail', icon: Icons.email_outlined), keyboardType: TextInputType.emailAddress,
-              validator: (v) => v != null && v.trim().isNotEmpty && !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(v.trim()) ? 'E-mail invalide' : null,
+              controller: _email, decoration: fieldDecoration(tr('E-mail'), icon: Icons.email_outlined), keyboardType: TextInputType.emailAddress,
+              validator: (v) => v != null && v.trim().isNotEmpty && !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(v.trim()) ? tr('E-mail invalide') : null,
             ),
             if (_email.text.trim().isEmpty)
-              const _Notice(
+              _Notice(
                 color: AppTheme.warning, icon: Icons.warning_amber_rounded,
-                text: 'Sans e-mail, ce client ne recevra pas les rappels par e-mail, le canal principal : '
-                    'il ne les recevra que par WhatsApp ou SMS, si ces canaux sont actifs.',
+                text: tr('Sans e-mail, ce client ne recevra pas les rappels par e-mail, le canal principal : '
+                    'il ne les recevra que par WhatsApp ou SMS, si ces canaux sont actifs.'),
               )
             else if (widget.party?['email_bounced_at'] != null && _email.text.trim() == (_savedEmail ?? '').trim())
               _Notice(
                 color: AppTheme.danger, icon: Icons.cancel_outlined,
-                text: 'Les e-mails envoyés à cette adresse ne sont pas distribués (depuis le ${frDate(widget.party!['email_bounced_at'])} : '
-                    "${widget.party!['email_bounce_reason'] ?? '-'}). Corrigez l'adresse : les rappels ne l'utilisent plus d'ici là.",
+                text: tr("Les e-mails envoyés à cette adresse ne sont pas distribués (depuis le {date} : {reason}). "
+                    "Corrigez l'adresse : les rappels ne l'utilisent plus d'ici là.",
+                    {'date': frDate(widget.party!['email_bounced_at']), 'reason': widget.party!['email_bounce_reason'] ?? '-'}),
               ),
-            TextFormField(controller: _phone, decoration: fieldDecoration('Téléphone', icon: Icons.phone), keyboardType: TextInputType.phone),
-            TextFormField(controller: _whatsapp, decoration: fieldDecoration('WhatsApp', icon: Icons.chat), keyboardType: TextInputType.phone),
-            TextFormField(controller: _city, decoration: fieldDecoration('Ville', icon: Icons.location_city)),
+            TextFormField(controller: _phone, decoration: fieldDecoration(tr('Téléphone'), icon: Icons.phone), keyboardType: TextInputType.phone),
+            TextFormField(controller: _whatsapp, decoration: fieldDecoration(tr('WhatsApp'), icon: Icons.chat), keyboardType: TextInputType.phone),
+            TextFormField(controller: _city, decoration: fieldDecoration(tr('Ville'), icon: Icons.location_city)),
             DropdownButtonFormField<String>(
               value: _channel,
-              decoration: fieldDecoration('Canal des rappels'),
-              items: const [
-                DropdownMenuItem(value: 'email', child: Text('E-mail')),
-                DropdownMenuItem(value: 'whatsapp', child: Text('WhatsApp')),
-                DropdownMenuItem(value: 'sms', child: Text('SMS')),
-                DropdownMenuItem(value: 'phone', child: Text('Appel')),
+              decoration: fieldDecoration(tr('Canal des rappels')),
+              items: [
+                DropdownMenuItem(value: 'email', child: Text(tr('E-mail'))),
+                DropdownMenuItem(value: 'whatsapp', child: Text(tr('WhatsApp'))),
+                DropdownMenuItem(value: 'sms', child: Text(tr('SMS'))),
+                DropdownMenuItem(value: 'phone', child: Text(tr('Appel'))),
               ],
               onChanged: (v) => setState(() => _channel = v ?? 'email'),
             ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Accepte de recevoir des rappels'),
+              title: Text(tr('Accepte de recevoir des rappels')),
               value: _consent,
               onChanged: (v) => setState(() => _consent = v),
             ),
           ]),
-          FormSection(title: 'Notes', children: [
-            TextFormField(controller: _notes, decoration: fieldDecoration('Notes'), maxLines: 3),
+          FormSection(title: tr('Notes'), children: [
+            TextFormField(controller: _notes, decoration: fieldDecoration(tr('Notes')), maxLines: 3),
           ]),
-          SubmitButton(label: 'Enregistrer', busy: _busy, onPressed: _save),
+          SubmitButton(label: tr('Enregistrer'), busy: _busy, onPressed: _save),
           const SizedBox(height: 24),
         ]),
       ),

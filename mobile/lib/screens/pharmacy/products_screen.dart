@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../services/api_service.dart';
 import '../../config/theme.dart';
+import '../../l10n/i18n.dart';
 
 class ProductsScreen extends StatefulWidget {
   const ProductsScreen({super.key});
@@ -34,7 +35,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
       return Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
         Icon(Icons.medication, size: 64, color: Colors.grey[300]),
         const SizedBox(height: 12),
-        Text('Aucun produit', style: TextStyle(color: Colors.grey[500])),
+        Text(tr('Aucun produit'), style: TextStyle(color: Colors.grey[500])),
       ]));
     }
 

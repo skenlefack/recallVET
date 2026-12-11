@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../config/theme.dart';
 import '../../widgets/app_logo.dart';
+import '../../l10n/i18n.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -52,7 +53,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
     if (!mounted) return;
     setState(() {
       _submitting = false;
-      if (!success) _error = auth.error ?? 'Connexion impossible. Réessayez.';
+      if (!success) _error = auth.error ?? tr('Connexion impossible. Réessayez.');
     });
   }
 
@@ -122,7 +123,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                           ],
                         )),
                         const SizedBox(height: 6),
-                        Text('Gestion vétérinaire', style: TextStyle(fontSize: 14, color: Colors.white.withValues(alpha: 0.7))),
+                        Text(tr('Gestion vétérinaire'), style: TextStyle(fontSize: 14, color: Colors.white.withValues(alpha: 0.7))),
                         const SizedBox(height: 40),
 
                         // Login card
@@ -138,19 +139,19 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                const Text('Connexion', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700), textAlign: TextAlign.center),
+                                Text(tr('Connexion'), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700), textAlign: TextAlign.center),
                                 const SizedBox(height: 6),
-                                Text('Accédez à votre espace', style: TextStyle(color: Colors.grey[500], fontSize: 14), textAlign: TextAlign.center),
+                                Text(tr('Accédez à votre espace'), style: TextStyle(color: Colors.grey[500], fontSize: 14), textAlign: TextAlign.center),
                                 const SizedBox(height: 28),
-                                _buildField(_emailController, 'Email', Icons.email_outlined, TextInputType.emailAddress,
-                                    validator: (v) { if (v == null || v.isEmpty) return 'Email requis'; if (!v.contains('@')) return 'Email invalide'; return null; }),
+                                _buildField(_emailController, tr('Email'), Icons.email_outlined, TextInputType.emailAddress,
+                                    validator: (v) { if (v == null || v.isEmpty) return tr('Email requis'); if (!v.contains('@')) return tr('Email invalide'); return null; }),
                                 const SizedBox(height: 16),
-                                _buildField(_passwordController, 'Mot de passe', Icons.lock_outlined, TextInputType.text, obscure: _obscurePassword,
+                                _buildField(_passwordController, tr('Mot de passe'), Icons.lock_outlined, TextInputType.text, obscure: _obscurePassword,
                                     suffixIcon: IconButton(
                                       icon: Icon(_obscurePassword ? Icons.visibility_off_outlined : Icons.visibility_outlined, color: Colors.grey),
                                       onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
                                     ),
-                                    validator: (v) => v == null || v.isEmpty ? 'Mot de passe requis' : null,
+                                    validator: (v) => v == null || v.isEmpty ? tr('Mot de passe requis') : null,
                                     onSubmit: (_) => _handleLogin()),
                                 if (_error != null) ...[
                                   const SizedBox(height: 16),
@@ -169,12 +170,12 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                                     ),
                                     child: _submitting
                                         ? const SizedBox(height: 22, width: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
-                                        : const Row(
+                                        : Row(
                                             mainAxisAlignment: MainAxisAlignment.center,
                                             children: [
-                                              Text('Se connecter', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-                                              SizedBox(width: 8),
-                                              Icon(Icons.arrow_forward_rounded, size: 20),
+                                              Text(tr('Se connecter'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                                              const SizedBox(width: 8),
+                                              const Icon(Icons.arrow_forward_rounded, size: 20),
                                             ],
                                           ),
                                   ),
@@ -188,6 +189,29 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                       ],
                     ),
                   ),
+                ),
+              ),
+            ),
+          ),
+
+          // Language, chosen before signing in
+          SafeArea(
+            child: Align(
+              alignment: AlignmentDirectional.topEnd,
+              child: PopupMenuButton<String>(
+                tooltip: tr('Langue'),
+                initialValue: appLanguage.value,
+                onSelected: setLanguage,
+                itemBuilder: (_) => [
+                  for (final e in appLanguages.entries) PopupMenuItem(value: e.key, child: Text(e.value)),
+                ],
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    Icon(Icons.language, size: 20, color: Colors.white.withValues(alpha: 0.85)),
+                    const SizedBox(width: 6),
+                    Text(appLanguages[appLanguage.value] ?? '', style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 13)),
+                  ]),
                 ),
               ),
             ),

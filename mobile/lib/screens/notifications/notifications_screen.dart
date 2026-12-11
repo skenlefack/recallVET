@@ -3,6 +3,7 @@ import '../../widgets/api_list_screen.dart';
 import '../../config/theme.dart';
 import '../../services/api_service.dart';
 import '../../widgets/form_widgets.dart';
+import '../../l10n/i18n.dart';
 
 class NotificationsScreen extends StatelessWidget {
   const NotificationsScreen({super.key});
@@ -13,13 +14,13 @@ class NotificationsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return ApiListScreen(
       endpoint: '/v1/notifications',
-      title: 'Notifications',
+      title: tr('Notifications'),
       emptyIcon: Icons.notifications_none,
-      emptyText: 'Aucune notification',
+      emptyText: tr('Aucune notification'),
       actions: (reload) => [
         IconButton(
           icon: const Icon(Icons.done_all),
-          tooltip: 'Tout marquer comme lu',
+          tooltip: tr('Tout marquer comme lu'),
           onPressed: () async {
             final res = await ApiService().put('/v1/notifications/read-all', {});
             if (!context.mounted) return;

@@ -10,6 +10,7 @@ import 'animal_form_screen.dart';
 import 'animal_detail_screen.dart';
 import 'appointment_form_screen.dart';
 import '../../widgets/app_header.dart';
+import '../../l10n/i18n.dart';
 
 /// Client file: contact details, animals and shortcuts. Pops with true when something changed.
 class PartyDetailScreen extends StatefulWidget {
@@ -51,10 +52,10 @@ class _PartyDetailScreenState extends State<PartyDetailScreen> {
       onPopInvokedWithResult: (didPop, _) { if (!didPop) Navigator.pop(context, _changed); },
       child: Scaffold(
         appBar: AppHeader(
-          title: p?['display_name'] ?? 'Client',
+          title: p?['display_name'] ?? tr('Client'),
           showBack: true,
           actions: [
-            if (p != null) IconButton(icon: const Icon(Icons.edit_outlined), tooltip: 'Modifier', onPressed: () => _open(PartyFormScreen(party: p))),
+            if (p != null) IconButton(icon: const Icon(Icons.edit_outlined), tooltip: tr('Modifier'), onPressed: () => _open(PartyFormScreen(party: p))),
           ],
         ),
         body: p == null
@@ -62,30 +63,30 @@ class _PartyDetailScreenState extends State<PartyDetailScreen> {
             : RefreshIndicator(
                 onRefresh: _load,
                 child: ListView(padding: const EdgeInsets.all(12), children: [
-                  FormSection(title: 'Coordonnées', children: [
+                  FormSection(title: tr('Coordonnées'), children: [
                     Column(children: [
-                      InfoRow('Code client', p['client_code']),
-                      InfoRow('Type', partyTypeLabels[p['party_type']] ?? p['party_type']),
-                      InfoRow('Téléphone', p['phone_primary']),
+                      InfoRow(tr('Code client'), p['client_code']),
+                      InfoRow(tr('Type'), tr(partyTypeLabels[p['party_type']] ?? '${p['party_type'] ?? ''}')),
+                      InfoRow(tr('Téléphone'), p['phone_primary']),
                       InfoRow('WhatsApp', p['whatsapp_number']),
-                      InfoRow('E-mail', p['email']),
-                      InfoRow('Ville', p['city']),
-                      InfoRow('Notes', p['notes']),
+                      InfoRow(tr('E-mail'), p['email']),
+                      InfoRow(tr('Ville'), p['city']),
+                      InfoRow(tr('Notes'), p['notes']),
                     ]),
                   ]),
                   if (context.watch<AuthProvider>().can('frontDesk')) Row(children: [
                     Expanded(child: OutlinedButton.icon(
-                      icon: const Icon(Icons.pets), label: const Text('Ajouter un animal'),
+                      icon: const Icon(Icons.pets), label: Text(tr('Ajouter un animal')),
                       onPressed: () => _open(AnimalFormScreen(owner: p)),
                     )),
                     const SizedBox(width: 8),
                     Expanded(child: OutlinedButton.icon(
-                      icon: const Icon(Icons.event), label: const Text('Rendez-vous'),
+                      icon: const Icon(Icons.event), label: Text(tr('Rendez-vous')),
                       onPressed: () => _open(AppointmentFormScreen(party: p)),
                     )),
                   ]),
                   const SizedBox(height: 16),
-                  Text('Animaux (${(p['animals'] as List?)?.length ?? 0})', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                  Text(tr('Animaux ({n})', {'n': (p['animals'] as List?)?.length ?? 0}), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
                   const SizedBox(height: 8),
                   ...((p['animals'] as List?) ?? []).map((a) => ItemCard(
                         icon: Icons.pets,

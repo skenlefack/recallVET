@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
 import '../services/api_service.dart';
 import '../services/push_service.dart';
+import '../l10n/i18n.dart';
 
 class AuthProvider extends ChangeNotifier {
   final AuthService _authService = AuthService();
@@ -60,7 +61,7 @@ class AuthProvider extends ChangeNotifier {
       return true;
     }
 
-    _error = res['message'] ?? 'Connexion impossible. Réessayez.';
+    _error = res['message'] ?? tr('Connexion impossible. Réessayez.');
     return false;
   }
 

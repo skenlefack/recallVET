@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../config/api_config.dart';
+import '../l10n/i18n.dart';
 import 'offline_store.dart';
 
 class ApiService {
@@ -75,7 +76,7 @@ class ApiService {
           await offline.remove(w.id);
           sent++;
         } else {
-          await offline.markFailed(w.id, (res['message'] ?? 'Refusé par le serveur').toString());
+          await offline.markFailed(w.id, (res['message'] ?? tr('Refusé par le serveur')).toString());
         }
       }
     } catch (_) {
@@ -168,7 +169,7 @@ class ApiService {
     final queued = await _safe(() => offline.enqueue(method, endpoint, data).then((_) => true));
     if (queued != true) return res;
     await refreshPending();
-    const message = 'Pas de réseau : enregistré sur le téléphone, envoi automatique au retour de la connexion.';
+    final message = tr('Pas de réseau : enregistré sur le téléphone, envoi automatique au retour de la connexion.');
     onQueued?.call(message);
     return {'success': true, 'queued': true, 'data': <String, dynamic>{}, 'message': message};
   }
@@ -184,9 +185,9 @@ class ApiService {
         res = await http.get(_uri(endpoint), headers: _headers).timeout(ApiConfig.timeout);
       }
       if (res.statusCode == 200) return res.bodyBytes;
-      onError?.call((_parseResponse(res)['message'] ?? 'Erreur ${res.statusCode}').toString());
+      onError?.call((_parseResponse(res)['message'] ?? tr('Erreur {code}', {'code': res.statusCode})).toString());
     } catch (e) {
-      onError?.call('Connexion impossible');
+      onError?.call(tr('Connexion impossible'));
     }
     return null;
   }
@@ -203,12 +204,12 @@ class ApiService {
       }
       return _parseResponse(res);
     } on SocketException {
-      return {'success': false, 'message': 'Pas de connexion internet', '_offline': true};
+      return {'success': false, 'message': tr('Pas de connexion internet'), '_offline': true};
     } on http.ClientException {
-      return {'success': false, 'message': 'Pas de connexion internet', '_offline': true};
+      return {'success': false, 'message': tr('Pas de connexion internet'), '_offline': true};
     } on TimeoutException {
       // The server may have received it: a write is not queued (it could be recorded twice)
-      return {'success': false, 'message': 'Le serveur ne répond pas. Réessayez.'};
+      return {'success': false, 'message': tr('Le serveur ne répond pas. Réessayez.')};
     } catch (e) {
       return {'success': false, 'message': e.toString()};
     }

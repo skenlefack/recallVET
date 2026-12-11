@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../services/api_service.dart';
 import '../../services/refresh_bus.dart';
 import '../../config/theme.dart';
+import '../../l10n/i18n.dart';
 import '../../widgets/form_widgets.dart';
 import '../../widgets/pdf_share.dart';
 import '../../widgets/api_list_screen.dart';
@@ -61,13 +62,13 @@ class _AnimalDetailScreenState extends State<AnimalDetailScreen> {
   /// Archive (or restore) the animal: it leaves the lists and the reminders, its history stays.
   Future<void> _toggleArchive() async {
     final archived = _animal?['archived_at'] != null;
-    final name = _animal?['name'] ?? _animal?['animal_code'] ?? 'Cet animal';
+    final name = _animal?['name'] ?? _animal?['animal_code'] ?? tr('Cet animal');
     final ok = await showDialog<bool>(context: context, builder: (d) => AlertDialog(
-      title: Text(archived ? 'Restaurer $name ?' : 'Archiver $name ?'),
-      content: archived ? null : const Text("L'animal disparaîtra des listes et ne recevra plus de rappels. Son dossier médical est conservé."),
+      title: Text(archived ? tr('Restaurer {name} ?', {'name': name}) : tr('Archiver {name} ?', {'name': name})),
+      content: archived ? null : Text(tr("L'animal disparaîtra des listes et ne recevra plus de rappels. Son dossier médical est conservé.")),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('Non')),
-        TextButton(onPressed: () => Navigator.pop(d, true), child: Text(archived ? 'Restaurer' : 'Archiver')),
+        TextButton(onPressed: () => Navigator.pop(d, false), child: Text(tr('Non'))),
+        TextButton(onPressed: () => Navigator.pop(d, true), child: Text(archived ? tr('Restaurer') : tr('Archiver'))),
       ],
     ));
     if (ok != true || !mounted) return;
@@ -78,7 +79,7 @@ class _AnimalDetailScreenState extends State<AnimalDetailScreen> {
     if (!mounted) return;
     if (res['success'] != true) { showSnack(context, apiError(res), error: true); return; }
     RefreshBus.notify();
-    showSnack(context, archived ? 'Animal restauré' : 'Animal archivé');
+    showSnack(context, archived ? tr('Animal restauré') : tr('Animal archivé'));
     if (archived) { _changed = true; _load(); } else { Navigator.pop(context, true); }
   }
 
@@ -86,7 +87,7 @@ class _AnimalDetailScreenState extends State<AnimalDetailScreen> {
     final d = birth != null ? DateTime.tryParse(birth) : null;
     if (d == null) return null;
     final months = (DateTime.now().difference(d).inDays / 30.44).floor();
-    return months < 24 ? '$months mois' : '${months ~/ 12} ans';
+    return months < 24 ? tr('{n} mois', {'n': months}) : tr('{n} ans', {'n': months ~/ 12});
   }
 
   Widget _title(String text) => Padding(
@@ -104,15 +105,15 @@ class _AnimalDetailScreenState extends State<AnimalDetailScreen> {
       onPopInvokedWithResult: (didPop, _) { if (!didPop) Navigator.pop(context, _changed); },
       child: Scaffold(
         appBar: AppHeader(
-          title: a?['name'] ?? a?['animal_code'] ?? 'Animal',
+          title: a?['name'] ?? a?['animal_code'] ?? tr('Animal'),
           // PopScope blocks the pop to return whether the animal changed: keep the back button
           showBack: true,
           actions: [
-            if (a != null) IconButton(icon: const Icon(Icons.edit_outlined), tooltip: 'Modifier', onPressed: () => _open(AnimalFormScreen(animal: a))),
+            if (a != null) IconButton(icon: const Icon(Icons.edit_outlined), tooltip: tr('Modifier'), onPressed: () => _open(AnimalFormScreen(animal: a))),
             if (a != null && auth.can('deleteRecords'))
               IconButton(
                 icon: Icon(a['archived_at'] != null ? Icons.unarchive_outlined : Icons.archive_outlined),
-                tooltip: a['archived_at'] != null ? 'Restaurer' : 'Archiver',
+                tooltip: a['archived_at'] != null ? tr('Restaurer') : tr('Archiver'),
                 onPressed: _toggleArchive,
               ),
           ],
@@ -125,30 +126,30 @@ class _AnimalDetailScreenState extends State<AnimalDetailScreen> {
                   if (a['archived_at'] != null)
                     Card(
                       color: Colors.grey[200],
-                      child: const ListTile(
-                        leading: Icon(Icons.archive_outlined),
-                        title: Text("Animal archivé : il n'apparaît plus dans les listes et ne reçoit plus de rappels."),
+                      child: ListTile(
+                        leading: const Icon(Icons.archive_outlined),
+                        title: Text(tr("Animal archivé : il n'apparaît plus dans les listes et ne reçoit plus de rappels.")),
                       ),
                     ),
-                  FormSection(title: 'Identité', children: [
+                  FormSection(title: tr('Identité'), children: [
                     Column(children: [
-                      InfoRow('Code', a['animal_code']),
-                      InfoRow('Espèce', a['species_name']),
-                      InfoRow('Race', a['breed_name']),
-                      InfoRow('Sexe', animalSexLabels[a['sex']]),
-                      InfoRow('Naissance', a['date_of_birth'] != null ? '${frDate(a['date_of_birth'])} (${_age(a['date_of_birth'])})' : null),
-                      InfoRow('Poids', a['weight_kg'] != null ? '${a['weight_kg']} kg' : null),
-                      InfoRow('Robe', a['color_markings']),
-                      InfoRow('N° de puce', a['microchip_number']),
-                      InfoRow('Allergies', a['allergies']),
-                      InfoRow('Propriétaire', [a['owner_name'], a['owner_phone']].where((s) => s != null && '$s'.isNotEmpty).join(' — ')),
+                      InfoRow(tr('Code'), a['animal_code']),
+                      InfoRow(tr('Espèce'), a['species_name']),
+                      InfoRow(tr('Race'), a['breed_name']),
+                      InfoRow(tr('Sexe'), a['sex'] == null ? null : tr(animalSexLabels[a['sex']] ?? '${a['sex']}')),
+                      InfoRow(tr('Naissance'), a['date_of_birth'] != null ? '${frDate(a['date_of_birth'])} (${_age(a['date_of_birth'])})' : null),
+                      InfoRow(tr('Poids'), a['weight_kg'] != null ? '${a['weight_kg']} kg' : null),
+                      InfoRow(tr('Robe'), a['color_markings']),
+                      InfoRow(tr('N° de puce'), a['microchip_number']),
+                      InfoRow(tr('Allergies'), a['allergies']),
+                      InfoRow(tr('Propriétaire'), [a['owner_name'], a['owner_phone']].where((s) => s != null && '$s'.isNotEmpty).join(' — ')),
                     ]),
                   ]),
                   if (auth.can('clinicalCare')) ...[
                     SizedBox(
                       width: double.infinity,
                       child: FilledButton.icon(
-                        icon: const Icon(Icons.medical_services_outlined), label: const Text('Nouvelle consultation'),
+                        icon: const Icon(Icons.medical_services_outlined), label: Text(tr('Nouvelle consultation')),
                         onPressed: () => _open(EncounterFormScreen(animal: a)),
                       ),
                     ),
@@ -157,13 +158,13 @@ class _AnimalDetailScreenState extends State<AnimalDetailScreen> {
                   Row(children: [
                     if (auth.can('clinicalCare'))
                       Expanded(child: OutlinedButton.icon(
-                        icon: const Icon(Icons.vaccines), label: const Text('Vaccination'),
+                        icon: const Icon(Icons.vaccines), label: Text(tr('Vaccination')),
                         onPressed: () => _open(VaccinationFormScreen(animal: a)),
                       )),
                     if (auth.can('clinicalCare') && auth.can('frontDesk')) const SizedBox(width: 8),
                     if (auth.can('frontDesk'))
                       Expanded(child: OutlinedButton.icon(
-                        icon: const Icon(Icons.event), label: const Text('Rendez-vous'),
+                        icon: const Icon(Icons.event), label: Text(tr('Rendez-vous')),
                         onPressed: () => _open(AppointmentFormScreen(animal: a, party: owner)),
                       )),
                   ]),
@@ -171,35 +172,35 @@ class _AnimalDetailScreenState extends State<AnimalDetailScreen> {
                     Padding(
                       padding: const EdgeInsets.only(top: 8),
                       child: Wrap(spacing: 8, runSpacing: 4, children: [
-                        OutlinedButton.icon(icon: const Icon(Icons.science_outlined, size: 18), label: const Text('Analyse'),
+                        OutlinedButton.icon(icon: const Icon(Icons.science_outlined, size: 18), label: Text(tr('Analyse')),
                             onPressed: () => _open(LabRequestFormScreen(animal: a))),
-                        OutlinedButton.icon(icon: const Icon(Icons.local_hospital_outlined, size: 18), label: const Text('Hospitaliser'),
+                        OutlinedButton.icon(icon: const Icon(Icons.local_hospital_outlined, size: 18), label: Text(tr('Hospitaliser')),
                             onPressed: () => _open(HospitalizationFormScreen(animal: a))),
-                        OutlinedButton.icon(icon: const Icon(Icons.content_cut, size: 18), label: const Text('Chirurgie'),
+                        OutlinedButton.icon(icon: const Icon(Icons.content_cut, size: 18), label: Text(tr('Chirurgie')),
                             onPressed: () => _open(SurgeryFormScreen(animal: a))),
                       ]),
                     ),
-                  _title('Vaccinations (${_vaccinations.length})'),
-                  if (_vaccinations.isEmpty) Text('Aucune vaccination enregistrée', style: TextStyle(color: Colors.grey[500])),
+                  _title(tr('Vaccinations ({n})', {'n': _vaccinations.length})),
+                  if (_vaccinations.isEmpty) Text(tr('Aucune vaccination enregistrée'), style: TextStyle(color: Colors.grey[500])),
                   ..._vaccinations.map((v) {
                     final due = v['next_due_date'] != null ? DateTime.tryParse(v['next_due_date']) : null;
                     final overdue = due != null && due.isBefore(DateTime.now());
                     return ItemCard(
                       icon: Icons.vaccines,
                       color: AppTheme.success,
-                      title: v['product_name'] ?? 'Vaccin',
-                      subtitle: 'Le ${frDate(v['vaccination_date'])}${due != null ? ' — rappel ${frDate(v['next_due_date'])}' : ''}',
-                      trailingWidget: due != null ? StatusBadge(label: overdue ? 'Rappel dépassé' : 'À jour', color: overdue ? AppTheme.danger : AppTheme.success) : null,
+                      title: v['product_name'] ?? tr('Vaccin'),
+                      subtitle: tr('Le {date}', {'date': frDate(v['vaccination_date'])}) + (due != null ? tr(' — rappel {date}', {'date': frDate(v['next_due_date'])}) : ''),
+                      trailingWidget: due != null ? StatusBadge(label: overdue ? tr('Rappel dépassé') : tr('À jour'), color: overdue ? AppTheme.danger : AppTheme.success) : null,
                       // Tap: the vaccination certificate, to print or send to the owner
                       onTap: () => sharePdf(context, '/v1/clinic/exports/vaccinations/${v['id']}/certificate', 'certificat-vaccination-${v['id']}.pdf'),
                     );
                   }),
-                  _title('Rendez-vous (${_appointments.length})'),
-                  if (_appointments.isEmpty) Text('Aucun rendez-vous', style: TextStyle(color: Colors.grey[500])),
+                  _title(tr('Rendez-vous ({n})', {'n': _appointments.length})),
+                  if (_appointments.isEmpty) Text(tr('Aucun rendez-vous'), style: TextStyle(color: Colors.grey[500])),
                   ..._appointments.map((ap) => ItemCard(
                         icon: Icons.event,
                         color: appointmentStatusColor(ap['status']),
-                        title: '${frDate(ap['scheduled_date'])}${ap['start_time'] != null ? ' à ${'${ap['start_time']}'.substring(0, 5)}' : ''}',
+                        title: frDate(ap['scheduled_date']) + (ap['start_time'] != null ? tr(' à {time}', {'time': '${ap['start_time']}'.substring(0, 5)}) : ''),
                         subtitle: [ap['reason'], ap['vet_name']].where((s) => s != null && '$s'.trim().isNotEmpty).join(' — '),
                         trailingWidget: StatusBadge(label: appointmentStatusLabel(ap['status']), color: appointmentStatusColor(ap['status'])),
                       )),

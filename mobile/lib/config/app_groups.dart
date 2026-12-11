@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/i18n.dart';
 import '../screens/clinic/appointments_screen.dart';
 import '../screens/clinic/animals_screen.dart';
 import '../screens/clinic/parties_screen.dart';
@@ -44,14 +45,16 @@ class AppGroup {
 /// Tab screens have no Scaffold of their own (the shell gives them one): wrap them when they are opened as a page
 Widget _page(String title, Widget body) => Scaffold(appBar: AppHeader(title: title), body: body);
 
+// Labels and hints are French keys, translated where they are shown
+// i18n-keys
 final List<AppGroup> appGroups = [
   AppGroup('Patients', 'Clients et animaux', Icons.pets_rounded, const [Color(0xFF34D399), Color(0xFF059669)], [
     AppItem('Clients', Icons.people_alt_rounded, (_) => const PartiesScreen()),
-    AppItem('Animaux', Icons.pets_rounded, (_) => _page('Animaux', const AnimalsScreen())),
+    AppItem('Animaux', Icons.pets_rounded, (_) => _page(tr('Animaux'), const AnimalsScreen())),
   ]),
   AppGroup('Agenda', 'Rendez-vous et rappels', Icons.calendar_month_rounded, const [Color(0xFFFB7185), Color(0xFFE11D48)], [
-    AppItem('Rendez-vous', Icons.event_available_rounded, (_) => _page('Rendez-vous', const AppointmentsScreen())),
-    AppItem('Rappels', Icons.notifications_active_rounded, (_) => _page('Rappels', const RemindersScreen())),
+    AppItem('Rendez-vous', Icons.event_available_rounded, (_) => _page(tr('Rendez-vous'), const AppointmentsScreen())),
+    AppItem('Rappels', Icons.notifications_active_rounded, (_) => _page(tr('Rappels'), const RemindersScreen())),
   ]),
   AppGroup('Soins', 'Consultations, vaccins, examens et interventions', Icons.medical_services_rounded,
       const [Color(0xFF22D3EE), Color(0xFF0E7490)], [
@@ -73,7 +76,7 @@ final List<AppGroup> appGroups = [
     AppItem('Événements sanitaires', Icons.warning_amber_rounded, (_) => const HealthEventsScreen()),
   ]),
   AppGroup('Pharmacie', 'Produits, ventes et stock', Icons.medication_rounded, const [Color(0xFFC084FC), Color(0xFF7C3AED)], [
-    AppItem('Produits', Icons.medication_liquid_rounded, (_) => _page('Produits', const ProductsScreen())),
+    AppItem('Produits', Icons.medication_liquid_rounded, (_) => _page(tr('Produits'), const ProductsScreen())),
     AppItem('Ventes', Icons.point_of_sale_rounded, (_) => const SalesScreen()),
     AppItem('Stock', Icons.inventory_2_rounded, (_) => const StockScreen()),
     AppItem('Mouvements', Icons.swap_horiz_rounded, (_) => const StockMovementsScreen()),
@@ -121,8 +124,8 @@ class AppGroupsGrid extends StatelessWidget {
           AppIcon(colors: g.colors, icon: g.icon, size: 30),
           const SizedBox(width: 10),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(g.label, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
-            Text(g.hint, style: TextStyle(fontSize: 11, color: Colors.grey[500]), maxLines: 1, overflow: TextOverflow.ellipsis),
+            Text(tr(g.label), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+            Text(tr(g.hint), style: TextStyle(fontSize: 11, color: Colors.grey[500]), maxLines: 1, overflow: TextOverflow.ellipsis),
           ])),
         ]),
         const SizedBox(height: 12),
@@ -138,7 +141,7 @@ class AppGroupsGrid extends StatelessWidget {
                 child: Column(children: [
                   AppIcon(colors: g.colors, icon: item.icon, size: 52),
                   const SizedBox(height: 6),
-                  Text(item.label, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w500),
+                  Text(tr(item.label), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w500),
                       textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis),
                 ]),
               ),

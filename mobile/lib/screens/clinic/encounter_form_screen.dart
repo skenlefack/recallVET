@@ -5,7 +5,9 @@ import '../../config/theme.dart';
 import '../../widgets/form_widgets.dart';
 import '../../widgets/pdf_share.dart';
 import '../../widgets/app_header.dart';
+import '../../l10n/i18n.dart';
 
+// i18n-keys
 const encounterTypeLabels = {
   'consultation': 'Consultation',
   'follow_up': 'Suivi / contrôle',
@@ -14,6 +16,7 @@ const encounterTypeLabels = {
   'surgery': 'Chirurgie',
 };
 
+// i18n-keys
 const encounterStatusLabels = {
   'draft': 'Brouillon',
   'in_progress': 'En cours',
@@ -88,7 +91,7 @@ class _EncounterFormScreenState extends State<EncounterFormScreen> {
     final t = (v ?? '').trim().replaceAll(',', '.');
     if (t.isEmpty) return null;
     final n = integer ? int.tryParse(t)?.toDouble() : double.tryParse(t);
-    if (n == null || n < min || n > max) return 'Entre ${min.toStringAsFixed(0)} et ${max.toStringAsFixed(0)}';
+    if (n == null || n < min || n > max) return tr('Entre {min} et {max}', {'min': min.toStringAsFixed(0), 'max': max.toStringAsFixed(0)});
     return null;
   }
 
@@ -101,7 +104,7 @@ class _EncounterFormScreenState extends State<EncounterFormScreen> {
     if (!_formKey.currentState!.validate()) return;
     final ownerId = _animal!['owner_party_id'];
     if (ownerId == null) {
-      showSnack(context, 'Cet animal n\'a pas de propriétaire : ajoutez-en un sur sa fiche avant la consultation', error: true);
+      showSnack(context, tr("Cet animal n'a pas de propriétaire : ajoutez-en un sur sa fiche avant la consultation"), error: true);
       return;
     }
     // The picked day at the current time (the backend stores a date and time)
@@ -133,7 +136,7 @@ class _EncounterFormScreenState extends State<EncounterFormScreen> {
     setState(() => _busy = false);
     if (res['success'] == true) {
       RefreshBus.notify();
-      showSnack(context, _editing ? 'Consultation modifiée' : 'Consultation enregistrée');
+      showSnack(context, _editing ? tr('Consultation modifiée') : tr('Consultation enregistrée'));
       Navigator.pop(context, true);
     } else {
       showSnack(context, apiError(res), error: true);
@@ -150,7 +153,7 @@ class _EncounterFormScreenState extends State<EncounterFormScreen> {
           minLines: lines > 1 ? 2 : 1,
           maxLines: lines,
           textCapitalization: TextCapitalization.sentences,
-          validator: required ? (v) => v == null || v.trim().isEmpty ? 'Obligatoire' : null : null,
+          validator: required ? (v) => v == null || v.trim().isEmpty ? tr('Obligatoire') : null : null,
         );
     Widget vital(TextEditingController c, String label, double min, double max, {bool integer = false}) => Expanded(
           child: TextFormField(
@@ -163,7 +166,7 @@ class _EncounterFormScreenState extends State<EncounterFormScreen> {
         );
 
     return Scaffold(
-      appBar: AppHeader(title: _editing ? (ro ? 'Consultation signée' : 'Modifier la consultation') : 'Nouvelle consultation', actions: [
+      appBar: AppHeader(title: _editing ? (ro ? tr('Consultation signée') : tr('Modifier la consultation')) : tr('Nouvelle consultation'), actions: [
         if (_editing) PdfButton(endpoint: '/v1/clinic/exports/encounters/${widget.encounter!['id']}/pdf', filename: 'consultation-${widget.encounter!['id']}.pdf'),
       ]),
       body: Form(
@@ -174,63 +177,63 @@ class _EncounterFormScreenState extends State<EncounterFormScreen> {
               margin: const EdgeInsets.only(bottom: 12),
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(color: AppTheme.accentVeryLight, borderRadius: BorderRadius.circular(12)),
-              child: const Text('Cette consultation est signée : elle ne peut plus être modifiée.',
-                  style: TextStyle(color: AppTheme.primaryDark, fontWeight: FontWeight.w600)),
+              child: Text(tr('Cette consultation est signée : elle ne peut plus être modifiée.'),
+                  style: const TextStyle(color: AppTheme.primaryDark, fontWeight: FontWeight.w600)),
             ),
-          FormSection(title: 'Patient', children: [
+          FormSection(title: tr('Patient'), children: [
             ApiPickerField(
-              label: 'Animal',
+              label: tr('Animal'),
               endpoint: '/v1/clinic/animals',
               value: _animal,
               required: true,
               enabled: widget.animal == null && !_editing,
               icon: Icons.pets,
-              labelOf: (a) => a['name'] ?? a['animal_code'] ?? 'Animal #${a['id']}',
+              labelOf: (a) => a['name'] ?? a['animal_code'] ?? tr('Animal #{id}', {'id': a['id']}),
               subtitleOf: (a) => [a['species_name'], a['owner_name']].where((s) => s != null && '$s'.isNotEmpty).join(' — '),
               onChanged: (a) => setState(() => _animal = a),
             ),
             DropdownButtonFormField<String>(
               initialValue: _type,
-              decoration: fieldDecoration('Type'),
-              items: encounterTypeLabels.entries.map((e) => DropdownMenuItem(value: e.key, child: Text(e.value))).toList(),
+              decoration: fieldDecoration(tr('Type')),
+              items: encounterTypeLabels.entries.map((e) => DropdownMenuItem(value: e.key, child: Text(tr(e.value)))).toList(),
               onChanged: ro ? null : (v) => setState(() => _type = v ?? 'consultation'),
             ),
-            DateField(label: 'Date', value: _date, required: true, lastDate: DateTime.now(),
+            DateField(label: tr('Date'), value: _date, required: true, lastDate: DateTime.now(),
                 onChanged: (d) => setState(() => _date = d)),
-            text(_reason, 'Motif de la visite', icon: Icons.help_outline, required: true),
-            text(_history, 'Anamnèse (ce que décrit le propriétaire)', lines: 4),
+            text(_reason, tr('Motif de la visite'), icon: Icons.help_outline, required: true),
+            text(_history, tr('Anamnèse (ce que décrit le propriétaire)'), lines: 4),
           ]),
-          FormSection(title: 'Constantes', children: [
+          FormSection(title: tr('Constantes'), children: [
             Row(children: [
-              vital(_temp, 'Temp. (°C)', 20, 50),
+              vital(_temp, tr('Temp. (°C)'), 20, 50),
               const SizedBox(width: 10),
-              vital(_weight, 'Poids (kg)', 0, 5000),
+              vital(_weight, tr('Poids (kg)'), 0, 5000),
             ]),
             Row(children: [
-              vital(_heart, 'FC (bpm)', 0, 500, integer: true),
+              vital(_heart, tr('FC (bpm)'), 0, 500, integer: true),
               const SizedBox(width: 10),
-              vital(_resp, 'FR (/min)', 0, 200, integer: true),
+              vital(_resp, tr('FR (/min)'), 0, 200, integer: true),
             ]),
           ]),
-          FormSection(title: 'Examen et diagnostic', children: [
-            text(_findings, 'Examen clinique', lines: 5),
-            text(_hypotheses, 'Hypothèses diagnostiques', lines: 3),
+          FormSection(title: tr('Examen et diagnostic'), children: [
+            text(_findings, tr('Examen clinique'), lines: 5),
+            text(_hypotheses, tr('Hypothèses diagnostiques'), lines: 3),
           ]),
-          FormSection(title: 'Traitement et suivi', children: [
-            text(_plan, 'Plan / traitement', lines: 4),
-            text(_instructions, 'Consignes au propriétaire', lines: 3),
-            DateField(label: 'Date de contrôle', value: _followUp, firstDate: DateTime.now(),
+          FormSection(title: tr('Traitement et suivi'), children: [
+            text(_plan, tr('Plan / traitement'), lines: 4),
+            text(_instructions, tr('Consignes au propriétaire'), lines: 3),
+            DateField(label: tr('Date de contrôle'), value: _followUp, firstDate: DateTime.now(),
                 onChanged: (d) => setState(() => _followUp = d)),
             DropdownButtonFormField<String>(
               initialValue: _status,
-              decoration: fieldDecoration('Statut'),
+              decoration: fieldDecoration(tr('Statut')),
               items: const ['draft', 'in_progress', 'completed']
-                  .map((s) => DropdownMenuItem(value: s, child: Text(encounterStatusLabels[s]!)))
+                  .map((s) => DropdownMenuItem(value: s, child: Text(tr(encounterStatusLabels[s]!))))
                   .toList(),
               onChanged: ro ? null : (v) => setState(() => _status = v ?? 'completed'),
             ),
           ]),
-          if (!ro) SubmitButton(label: 'Enregistrer la consultation', busy: _busy, onPressed: _save),
+          if (!ro) SubmitButton(label: tr('Enregistrer la consultation'), busy: _busy, onPressed: _save),
           const SizedBox(height: 24),
         ]),
       ),

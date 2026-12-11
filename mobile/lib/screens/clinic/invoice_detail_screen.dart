@@ -8,7 +8,9 @@ import '../../widgets/form_widgets.dart';
 import '../../widgets/pdf_share.dart';
 import '../../widgets/api_list_screen.dart';
 import '../../widgets/app_header.dart';
+import '../../l10n/i18n.dart';
 
+// i18n-keys
 const invoiceStatusLabels = {
   'draft': 'Brouillon', 'sent': 'Émise', 'paid': 'Payée', 'partially_paid': 'Partiellement payée',
   'overdue': 'En retard', 'cancelled': 'Annulée', 'refunded': 'Remboursée',
@@ -22,6 +24,7 @@ Color invoiceStatusColor(String? s) => switch (s) {
       _ => AppTheme.primary,
     };
 
+// i18n-keys
 const _paymentMethodLabels = {
   'cash': 'Espèces', 'card': 'Carte', 'mobile_money': 'Mobile Money', 'cheque': 'Chèque',
   'bank_transfer': 'Virement', 'credit': 'Crédit',
@@ -94,30 +97,30 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
       canPop: false,
       onPopInvokedWithResult: (didPop, _) { if (!didPop) Navigator.pop(context, _changed); },
       child: Scaffold(
-        appBar: AppHeader(title: inv?['invoice_number'] ?? 'Facture', actions: [
-          if (inv != null) PdfButton(endpoint: '/v1/clinic/exports/invoices/${widget.invoiceId}/pdf', filename: 'facture-${inv['invoice_number'] ?? widget.invoiceId}.pdf'),
+        appBar: AppHeader(title: inv?['invoice_number'] ?? tr('Facture'), actions: [
+          if (inv != null) PdfButton(endpoint: '/v1/clinic/exports/invoices/${widget.invoiceId}/pdf', filename: '${tr('facture')}-${inv['invoice_number'] ?? widget.invoiceId}.pdf'),
         ]),
         body: inv == null
             ? Center(child: _error != null ? Text(_error!, style: const TextStyle(color: AppTheme.danger)) : const CircularProgressIndicator())
             : RefreshIndicator(
                 onRefresh: _load,
                 child: ListView(padding: const EdgeInsets.all(12), children: [
-                  FormSection(title: 'Facture', children: [
+                  FormSection(title: tr('Facture'), children: [
                     Row(children: [
                       Expanded(child: Text(inv['party_name'] ?? '', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15))),
-                      StatusBadge(label: invoiceStatusLabels[inv['status']] ?? '${inv['status']}', color: invoiceStatusColor(inv['status'])),
+                      StatusBadge(label: tr(invoiceStatusLabels[inv['status']] ?? '${inv['status']}'), color: invoiceStatusColor(inv['status'])),
                     ]),
                     Column(children: [
-                      InfoRow('Date', frDate(inv['invoice_date'])),
-                      InfoRow('Échéance', inv['due_date'] != null ? frDate(inv['due_date']) : null),
-                      InfoRow('Total', money(inv['total_amount'], _currency)),
-                      InfoRow('Déjà payé', money(_paid, _currency)),
+                      InfoRow(tr('Date'), frDate(inv['invoice_date'])),
+                      InfoRow(tr('Échéance'), inv['due_date'] != null ? frDate(inv['due_date']) : null),
+                      InfoRow(tr('Total'), money(inv['total_amount'], _currency)),
+                      InfoRow(tr('Déjà payé'), money(_paid, _currency)),
                     ]),
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(color: AppTheme.bgLight, borderRadius: BorderRadius.circular(10)),
                       child: Row(children: [
-                        const Expanded(child: Text('Reste à payer', style: TextStyle(fontWeight: FontWeight.w600))),
+                        Expanded(child: Text(tr('Reste à payer'), style: const TextStyle(fontWeight: FontWeight.w600))),
                         Text(money(_balance, _currency), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18, color: AppTheme.primaryDark)),
                       ]),
                     ),
@@ -131,7 +134,7 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
                       )),
                       const SizedBox(width: 8),
                       Expanded(child: OutlinedButton.icon(
-                        icon: const Icon(Icons.payments_outlined), label: const Text('Autre paiement'),
+                        icon: const Icon(Icons.payments_outlined), label: Text(tr('Autre paiement')),
                         onPressed: _cashPayment,
                       )),
                     ]),
@@ -139,22 +142,22 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
                   ] else if (inv['status'] == 'draft')
                     Padding(
                       padding: const EdgeInsets.only(bottom: 12),
-                      child: Text('Facture en brouillon : validez-la depuis le poste de travail avant encaissement.',
+                      child: Text(tr('Facture en brouillon : validez-la depuis le poste de travail avant encaissement.'),
                           style: TextStyle(color: Colors.grey[600], fontSize: 13)),
                     ),
-                  FormSection(title: 'Lignes', children: [
+                  FormSection(title: tr('Lignes'), children: [
                     ...((inv['lines'] as List?) ?? []).map((l) => Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Expanded(child: Text('${l['description'] ?? l['product_name'] ?? ''}\n${l['quantity']} × ${money(l['unit_price'], _currency)}',
                               style: const TextStyle(fontSize: 13))),
                           Text(money(l['line_total'] ?? (_num(l['quantity']) * _num(l['unit_price'])), _currency),
                               style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
                         ])),
-                    if (((inv['lines'] as List?) ?? []).isEmpty) Text('Aucune ligne', style: TextStyle(color: Colors.grey[500])),
+                    if (((inv['lines'] as List?) ?? []).isEmpty) Text(tr('Aucune ligne'), style: TextStyle(color: Colors.grey[500])),
                   ]),
                   if (((inv['payments'] as List?) ?? []).isNotEmpty)
-                    FormSection(title: 'Paiements', children: [
+                    FormSection(title: tr('Paiements'), children: [
                       ...(inv['payments'] as List).map((p) => Row(children: [
-                            Expanded(child: Text('${frDate(p['payment_date'])} — ${_paymentMethodLabels[p['payment_method']] ?? p['payment_method']}'
+                            Expanded(child: Text('${frDate(p['payment_date'])} — ${tr(_paymentMethodLabels[p['payment_method']] ?? '${p['payment_method']}')}'
                                 '${p['payment_reference'] != null ? '\n${p['payment_reference']}' : ''}', style: const TextStyle(fontSize: 13))),
                             Text(money(p['amount'], _currency), style: const TextStyle(fontWeight: FontWeight.w600, color: AppTheme.success)),
                           ])),
@@ -189,8 +192,8 @@ class _CashPaymentSheetState extends State<_CashPaymentSheet> {
 
   Future<void> _save() async {
     final amount = double.tryParse(_amount.text.trim().replaceAll(',', '.').replaceAll(' ', ''));
-    if (amount == null || amount <= 0) { showSnack(context, 'Montant invalide', error: true); return; }
-    if (amount > widget.balance + 0.001) { showSnack(context, 'Le montant dépasse le reste à payer', error: true); return; }
+    if (amount == null || amount <= 0) { showSnack(context, tr('Montant invalide'), error: true); return; }
+    if (amount > widget.balance + 0.001) { showSnack(context, tr('Le montant dépasse le reste à payer'), error: true); return; }
     setState(() => _busy = true);
     // Never queued offline: a replayed payment would be recorded twice
     final res = await _api.post('/v1/clinic/invoices/${widget.invoiceId}/pay', {
@@ -199,7 +202,7 @@ class _CashPaymentSheetState extends State<_CashPaymentSheet> {
     if (!mounted) return;
     setState(() => _busy = false);
     if (res['success'] == true) {
-      showSnack(context, 'Paiement enregistré');
+      showSnack(context, tr('Paiement enregistré'));
       Navigator.pop(context, true);
     } else {
       showSnack(context, apiError(res), error: true);
@@ -211,22 +214,22 @@ class _CashPaymentSheetState extends State<_CashPaymentSheet> {
     return Padding(
       padding: EdgeInsets.fromLTRB(16, 16, 16, MediaQuery.of(context).viewInsets.bottom + 16),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text('Enregistrer un paiement', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+        Text(tr('Enregistrer un paiement'), style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
         const SizedBox(height: 12),
         DropdownButtonFormField<String>(
           value: _method,
-          decoration: fieldDecoration('Mode de paiement'),
+          decoration: fieldDecoration(tr('Mode de paiement')),
           items: _paymentMethodLabels.entries.where((e) => e.key != 'credit')
-              .map((e) => DropdownMenuItem(value: e.key, child: Text(e.value))).toList(),
+              .map((e) => DropdownMenuItem(value: e.key, child: Text(tr(e.value)))).toList(),
           onChanged: (v) => setState(() => _method = v ?? 'cash'),
         ),
         const SizedBox(height: 12),
-        TextField(controller: _amount, decoration: fieldDecoration('Montant (${widget.currency})', required: true),
+        TextField(controller: _amount, decoration: fieldDecoration(tr('Montant ({currency})', {'currency': widget.currency}), required: true),
             keyboardType: const TextInputType.numberWithOptions(decimal: true)),
         const SizedBox(height: 12),
-        TextField(controller: _reference, decoration: fieldDecoration('Référence (n° de transaction, chèque…)')),
+        TextField(controller: _reference, decoration: fieldDecoration(tr('Référence (n° de transaction, chèque…)'))),
         const SizedBox(height: 16),
-        SubmitButton(label: 'Enregistrer', busy: _busy, onPressed: _save),
+        SubmitButton(label: tr('Enregistrer'), busy: _busy, onPressed: _save),
       ]),
     );
   }
@@ -247,6 +250,7 @@ class MobileMoneySheet extends StatefulWidget {
 
 class _MobileMoneySheetState extends State<MobileMoneySheet> {
   static const _final = ['success', 'failed', 'cancelled', 'expired'];
+  // i18n-keys
   static const _statusLabels = {
     'pending': 'En attente de validation', 'success': 'Paiement reçu', 'failed': 'Échec',
     'cancelled': 'Annulé', 'expired': 'Expiré',
@@ -320,9 +324,9 @@ class _MobileMoneySheetState extends State<MobileMoneySheet> {
 
   Future<void> _submit() async {
     final amount = double.tryParse(_amount.text.trim().replaceAll(',', '.').replaceAll(' ', ''));
-    if (amount == null || amount <= 0) { setState(() => _error = 'Montant invalide'); return; }
-    if (amount > widget.balance + 0.001) { setState(() => _error = 'Le montant dépasse le reste à payer'); return; }
-    if (_provider?['flow'] == 'push' && _phone.text.trim().isEmpty) { setState(() => _error = 'Numéro Mobile Money obligatoire'); return; }
+    if (amount == null || amount <= 0) { setState(() => _error = tr('Montant invalide')); return; }
+    if (amount > widget.balance + 0.001) { setState(() => _error = tr('Le montant dépasse le reste à payer')); return; }
+    if (_provider?['flow'] == 'push' && _phone.text.trim().isEmpty) { setState(() => _error = tr('Numéro Mobile Money obligatoire')); return; }
     setState(() { _busy = true; _error = null; });
     _startedAt = null;
     final res = await _api.post('/v1/payments/mobile-money', {
@@ -364,7 +368,7 @@ class _MobileMoneySheetState extends State<MobileMoneySheet> {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Row(children: [
         if (status == 'pending') const Padding(padding: EdgeInsets.only(right: 10), child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))),
-        Expanded(child: Text(_statusLabels[status] ?? status, style: TextStyle(color: color, fontWeight: FontWeight.w700, fontSize: 16))),
+        Expanded(child: Text(tr(_statusLabels[status] ?? status), style: TextStyle(color: color, fontWeight: FontWeight.w700, fontSize: 16))),
         Text(money(tx['amount'], tx['currency'] ?? widget.currency), style: const TextStyle(fontWeight: FontWeight.w600)),
       ]),
       const SizedBox(height: 6),
@@ -372,31 +376,31 @@ class _MobileMoneySheetState extends State<MobileMoneySheet> {
       const SizedBox(height: 12),
       if (status == 'pending') ...[
         if (url != null && url.isNotEmpty) ...[
-          const Text('Envoyez ce lien de paiement au client :'),
+          Text(tr('Envoyez ce lien de paiement au client :')),
           const SizedBox(height: 6),
           Row(children: [
             Expanded(child: SelectableText(url, style: const TextStyle(fontSize: 12, fontFamily: 'monospace'))),
             IconButton(
               icon: const Icon(Icons.copy),
-              onPressed: () { Clipboard.setData(ClipboardData(text: url)); showSnack(context, 'Lien copié'); },
+              onPressed: () { Clipboard.setData(ClipboardData(text: url)); showSnack(context, tr('Lien copié')); },
             ),
           ]),
         ] else
-          Text(tx['message'] ?? 'Le client doit confirmer le paiement sur son téléphone (code PIN Mobile Money).'),
+          Text(tx['message'] ?? tr('Le client doit confirmer le paiement sur son téléphone (code PIN Mobile Money).')),
         const SizedBox(height: 8),
-        Text('Vous pouvez fermer cette fenêtre : le paiement sera enregistré dès sa confirmation.',
+        Text(tr('Vous pouvez fermer cette fenêtre : le paiement sera enregistré dès sa confirmation.'),
             style: TextStyle(fontSize: 12, color: Colors.grey[600])),
         const SizedBox(height: 12),
         OutlinedButton.icon(
           style: OutlinedButton.styleFrom(foregroundColor: AppTheme.danger),
-          icon: const Icon(Icons.block), label: const Text('Annuler la demande'),
+          icon: const Icon(Icons.block), label: Text(tr('Annuler la demande')),
           onPressed: _busy ? null : _cancel,
         ),
       ],
       if (tx['failure_reason'] != null && status != 'success')
         Text('${tx['failure_reason']}', style: const TextStyle(color: AppTheme.danger, fontSize: 13)),
       if (_final.contains(status) && status != 'success')
-        TextButton.icon(icon: const Icon(Icons.refresh), label: const Text('Nouvelle demande'),
+        TextButton.icon(icon: const Icon(Icons.refresh), label: Text(tr('Nouvelle demande')),
             onPressed: () => setState(() { _tx = null; _error = null; })),
     ]);
   }
@@ -409,7 +413,7 @@ class _MobileMoneySheetState extends State<MobileMoneySheet> {
       padding: EdgeInsets.fromLTRB(16, 8, 16, MediaQuery.of(context).viewInsets.bottom + 16),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          Expanded(child: Text('Mobile Money — reste ${money(widget.balance, widget.currency)}',
+          Expanded(child: Text(tr('Mobile Money — reste {amount}', {'amount': money(widget.balance, widget.currency)}),
               style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700))),
           IconButton(icon: const Icon(Icons.close), onPressed: () => Navigator.pop(context, done)),
         ]),
@@ -417,35 +421,35 @@ class _MobileMoneySheetState extends State<MobileMoneySheet> {
         if (_providers == null)
           const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator()))
         else if (_providers!.isEmpty && tx == null)
-          Text(_error ?? 'Aucun agrégateur de paiement n\'est actif. Configurez-le dans l\'administration (Paramètres → Intégrations).',
+          Text(_error ?? tr("Aucun agrégateur de paiement n'est actif. Configurez-le dans l'administration (Paramètres → Intégrations)."),
               style: TextStyle(color: Colors.grey[700]))
         else if (tx != null) ...[
           _statusView(tx),
           if (done) ...[
             const SizedBox(height: 12),
-            ElevatedButton.icon(icon: const Icon(Icons.check_circle), label: const Text('Terminer'), onPressed: () => Navigator.pop(context, true)),
+            ElevatedButton.icon(icon: const Icon(Icons.check_circle), label: Text(tr('Terminer')), onPressed: () => Navigator.pop(context, true)),
           ],
         ] else ...[
           if (_providers!.length > 1) ...[
             DropdownButtonFormField<int>(
               value: _providerId,
-              decoration: fieldDecoration('Agrégateur'),
+              decoration: fieldDecoration(tr('Agrégateur')),
               items: _providers!.map((p) => DropdownMenuItem<int>(value: p['id'],
-                  child: Text('${p['name']}${p['environment'] == 'sandbox' ? ' (test)' : ''}'))).toList(),
+                  child: Text('${p['name']}${p['environment'] == 'sandbox' ? ' (${tr('test')})' : ''}'))).toList(),
               onChanged: (v) => setState(() => _providerId = v),
             ),
             const SizedBox(height: 12),
           ],
           TextField(controller: _phone, keyboardType: TextInputType.phone,
-              decoration: fieldDecoration('Numéro Mobile Money', required: _provider?['flow'] == 'push', icon: Icons.phone_android)),
+              decoration: fieldDecoration(tr('Numéro Mobile Money'), required: _provider?['flow'] == 'push', icon: Icons.phone_android)),
           const SizedBox(height: 12),
           TextField(controller: _amount, keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: fieldDecoration('Montant (${widget.currency})', required: true)),
+              decoration: fieldDecoration(tr('Montant ({currency})', {'currency': widget.currency}), required: true)),
           if (_provider?['environment'] == 'sandbox')
             Padding(padding: const EdgeInsets.only(top: 8),
-                child: Text('Mode test : aucun argent réel ne sera encaissé.', style: TextStyle(fontSize: 12, color: Colors.grey[600]))),
+                child: Text(tr('Mode test : aucun argent réel ne sera encaissé.'), style: TextStyle(fontSize: 12, color: Colors.grey[600]))),
           const SizedBox(height: 16),
-          SubmitButton(label: 'Envoyer la demande', icon: Icons.send, busy: _busy, onPressed: _submit),
+          SubmitButton(label: tr('Envoyer la demande'), icon: Icons.send, busy: _busy, onPressed: _submit),
         ],
         if (_error != null && !(_providers?.isEmpty ?? false))
           Padding(padding: const EdgeInsets.only(top: 10), child: Text(_error!, style: const TextStyle(color: AppTheme.danger))),

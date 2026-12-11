@@ -4,6 +4,7 @@ import '../../services/refresh_bus.dart';
 import '../../config/theme.dart';
 import '../../widgets/form_widgets.dart';
 import '../../widgets/app_header.dart';
+import '../../l10n/i18n.dart';
 import 'invoice_detail_screen.dart';
 
 
@@ -83,7 +84,7 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
   // The clinic's currency and VAT rate (its own, or its country's), from GET /v1/tenant
   String _currency = 'XAF';
   double _taxRate = 0;
-  String _taxLabel = 'TVA';
+  String _taxLabel = tr('TVA');
   bool _busy = false;
 
   @override
@@ -100,7 +101,7 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
     setState(() {
       _currency = t['default_currency'] ?? _currency;
       _taxRate = double.tryParse('${t['effective_tax_rate']}') ?? 0;
-      _taxLabel = t['tax_label'] ?? 'TVA';
+      _taxLabel = t['tax_label'] ?? tr('TVA');
     });
   }
 
@@ -114,14 +115,14 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
   Future<void> _addFromCatalog() async {
     final item = await pickFromApi(
       context,
-      title: 'Prestation ou article',
+      title: tr('Prestation ou article'),
       endpoint: '/v1/clinic/catalog/items',
       labelOf: (i) => i['name'] ?? '',
       subtitleOf: (i) => [
-        i['item_type'] == 'product' ? 'Article' : 'Prestation',
+        i['item_type'] == 'product' ? tr('Article') : tr('Prestation'),
         money(i['unit_price'], _currency),
         '$_taxLabel ${_rate(num.tryParse('${i['tax_rate']}') ?? 0)} %',
-        if (i['item_type'] == 'product') 'stock ${num.tryParse('${i['total_stock']}')?.toInt() ?? 0}',
+        if (i['item_type'] == 'product') tr('stock {n}', {'n': num.tryParse('${i['total_stock']}')?.toInt() ?? 0}),
       ].join(' · '),
     );
     if (item != null && mounted) setState(() => _lines.add(_Line.fromCatalog(item)));
@@ -134,14 +135,14 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
   // Saves a free-text line as a catalogue service, so it can be picked next time
   Future<void> _saveToCatalog(_Line line) async {
     final name = line.description.text.trim();
-    if (name.isEmpty) { showSnack(context, 'Saisissez d\'abord la désignation', error: true); return; }
+    if (name.isEmpty) { showSnack(context, tr("Saisissez d'abord la désignation"), error: true); return; }
     final res = await _api.post('/v1/clinic/catalog', {
       'name': name, 'category': 'other', 'unit_price': parseNumber(line.price.text), 'tax_rate': parseNumber(line.taxRate.text),
     });
     if (!mounted) return;
     if (res['success'] == true) {
       setState(() { line.referenceId = res['data']?['id']; line.referenceType = 'service'; });
-      showSnack(context, '« $name » ajouté au catalogue');
+      showSnack(context, tr('« {name} » ajouté au catalogue', {'name': name}));
     } else {
       showSnack(context, apiError(res), error: true);
     }
@@ -149,7 +150,7 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
-    if (_lines.isEmpty) { showSnack(context, 'Ajoutez au moins une ligne', error: true); return; }
+    if (_lines.isEmpty) { showSnack(context, tr('Ajoutez au moins une ligne'), error: true); return; }
     setState(() => _busy = true);
     final res = await _api.post('/v1/clinic/invoices', {
       'party_id': _party!['id'],
@@ -163,7 +164,7 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
     setState(() => _busy = false);
     if (res['success'] == true) {
       RefreshBus.notify();
-      showSnack(context, 'Facture ${res['data']?['invoice_number'] ?? ''} créée');
+      showSnack(context, tr('Facture {number} créée', {'number': res['data']?['invoice_number'] ?? ''}));
       Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => InvoiceDetailScreen(invoiceId: res['data']['id'])));
     } else {
       showSnack(context, apiError(res), error: true);
@@ -182,20 +183,20 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
             Expanded(
               child: TextFormField(
                 controller: line.description,
-                decoration: fieldDecoration('Désignation', required: true),
+                decoration: fieldDecoration(tr('Désignation'), required: true),
                 textCapitalization: TextCapitalization.sentences,
-                validator: (v) => v == null || v.trim().isEmpty ? 'Obligatoire' : null,
+                validator: (v) => v == null || v.trim().isEmpty ? tr('Obligatoire') : null,
               ),
             ),
-            IconButton(icon: const Icon(Icons.delete_outline, color: AppTheme.danger), tooltip: 'Retirer', onPressed: () => _removeLine(line)),
+            IconButton(icon: const Icon(Icons.delete_outline, color: AppTheme.danger), tooltip: tr('Retirer'), onPressed: () => _removeLine(line)),
           ]),
           const SizedBox(height: 8),
           Padding(
             padding: const EdgeInsets.only(right: 8),
             child: Row(children: [
-              Expanded(flex: 2, child: _number(line.quantity, 'Qté', min: 0.01)),
+              Expanded(flex: 2, child: _number(line.quantity, tr('Qté'), min: 0.01)),
               const SizedBox(width: 8),
-              Expanded(flex: 3, child: _number(line.price, 'Prix unit. HT')),
+              Expanded(flex: 3, child: _number(line.price, tr('Prix unit. HT'))),
               const SizedBox(width: 8),
               Expanded(flex: 2, child: _number(line.taxRate, '$_taxLabel %', max: 100)),
             ]),
@@ -206,12 +207,12 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: fromCatalog
-                    ? Text(line.referenceType == 'product' ? 'Article de la pharmacie' : 'Prestation du catalogue',
+                    ? Text(line.referenceType == 'product' ? tr('Article de la pharmacie') : tr('Prestation du catalogue'),
                         style: const TextStyle(color: AppTheme.success, fontSize: 12))
                     : TextButton.icon(
                         style: TextButton.styleFrom(padding: EdgeInsets.zero, visualDensity: VisualDensity.compact),
                         icon: const Icon(Icons.bookmark_add_outlined, size: 18),
-                        label: const Text('Ajouter au catalogue', style: TextStyle(fontSize: 12), overflow: TextOverflow.ellipsis),
+                        label: Text(tr('Ajouter au catalogue'), style: const TextStyle(fontSize: 12), overflow: TextOverflow.ellipsis),
                         onPressed: () => _saveToCatalog(line),
                       ),
               ),
@@ -233,7 +234,7 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
         onChanged: (_) => setState(() {}),
         validator: (v) {
           final n = double.tryParse((v ?? '').trim().replaceAll(',', '.'));
-          if (n == null || n < min || (max != null && n > max)) return 'Invalide';
+          if (n == null || n < min || (max != null && n > max)) return tr('Invalide');
           return null;
         },
       );
@@ -249,61 +250,61 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
     final ownerFilter = _party != null ? '?owner_id=${_party!['id']}' : '';
 
     return Scaffold(
-      appBar: const AppHeader(title: 'Nouvelle facture'),
+      appBar: AppHeader(title: tr('Nouvelle facture')),
       body: Form(
         key: _formKey,
         child: ListView(padding: const EdgeInsets.all(12), children: [
-          FormSection(title: 'Client', children: [
+          FormSection(title: tr('Client'), children: [
             ApiPickerField(
-              label: 'Client',
+              label: tr('Client'),
               endpoint: '/v1/clinic/parties',
               value: _party,
               required: true,
               enabled: widget.party == null,
               icon: Icons.person_outline,
-              labelOf: (p) => p['display_name'] ?? 'Client #${p['id']}',
+              labelOf: (p) => p['display_name'] ?? tr('Client #{id}', {'id': p['id']}),
               subtitleOf: (p) => p['phone_primary'] ?? '',
               onChanged: (p) => setState(() { _party = p; _animal = null; }),
             ),
             if (_party != null)
               ApiPickerField(
                 key: ValueKey('animal-${_party!['id']}'),
-                label: 'Animal (facultatif)',
+                label: tr('Animal (facultatif)'),
                 endpoint: '/v1/clinic/animals$ownerFilter',
                 value: _animal,
                 icon: Icons.pets,
-                labelOf: (a) => a['name'] ?? a['animal_code'] ?? 'Animal #${a['id']}',
+                labelOf: (a) => a['name'] ?? a['animal_code'] ?? tr('Animal #{id}', {'id': a['id']}),
                 subtitleOf: (a) => a['species_name'] ?? '',
                 onChanged: (a) => setState(() => _animal = a),
               ),
           ]),
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 8, 4, 8),
-            child: Text('Lignes (${_lines.length})', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+            child: Text(tr('Lignes ({n})', {'n': _lines.length}), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
           ),
           ..._lines.map(_lineCard),
           if (_lines.isEmpty)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
-              child: Text('Choisissez une prestation ou un article du catalogue, ou saisissez une ligne libre.',
+              child: Text(tr('Choisissez une prestation ou un article du catalogue, ou saisissez une ligne libre.'),
                   style: TextStyle(color: Colors.grey[600])),
             ),
           Row(children: [
-            Expanded(child: FilledButton.icon(icon: const Icon(Icons.sell_outlined), label: const Text('Catalogue'), onPressed: _addFromCatalog)),
+            Expanded(child: FilledButton.icon(icon: const Icon(Icons.sell_outlined), label: Text(tr('Catalogue')), onPressed: _addFromCatalog)),
             const SizedBox(width: 8),
-            Expanded(child: OutlinedButton.icon(icon: const Icon(Icons.edit_note), label: const Text('Ligne libre'), onPressed: _addFreeLine)),
+            Expanded(child: OutlinedButton.icon(icon: const Icon(Icons.edit_note), label: Text(tr('Ligne libre')), onPressed: _addFreeLine)),
           ]),
           const SizedBox(height: 12),
-          FormSection(title: 'Total', children: [
-            InfoRow('Total HT', money(subtotal, _currency)),
+          FormSection(title: tr('Total'), children: [
+            InfoRow(tr('Total HT'), money(subtotal, _currency)),
             InfoRow(_taxLabel, money(tax, _currency)),
             Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-              const Text('Total TTC', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+              Text(tr('Total TTC'), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
               Text(money(subtotal + tax, _currency), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18, color: AppTheme.primary)),
             ]),
-            TextFormField(controller: _notes, decoration: fieldDecoration('Notes'), maxLines: 2, textCapitalization: TextCapitalization.sentences),
+            TextFormField(controller: _notes, decoration: fieldDecoration(tr('Notes')), maxLines: 2, textCapitalization: TextCapitalization.sentences),
           ]),
-          SubmitButton(label: 'Créer la facture', busy: _busy, onPressed: _save),
+          SubmitButton(label: tr('Créer la facture'), busy: _busy, onPressed: _save),
           const SizedBox(height: 24),
         ]),
       ),

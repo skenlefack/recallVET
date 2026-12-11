@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/api_service.dart';
 import '../config/theme.dart';
+import '../l10n/i18n.dart';
 
 /// Shared building blocks for the create / edit screens.
 
@@ -38,7 +39,7 @@ String apiError(Map<String, dynamic> res) {
   if (errors is List && errors.isNotEmpty) {
     return errors.map((e) => e is Map ? (e['msg'] ?? e['message'] ?? '') : '$e').where((m) => '$m'.isNotEmpty).join('\n');
   }
-  return (res['message'] ?? 'Erreur').toString();
+  return (res['message'] ?? tr('Erreur')).toString();
 }
 
 class FormSection extends StatelessWidget {
@@ -84,7 +85,7 @@ class DateField extends StatelessWidget {
   Widget build(BuildContext context) {
     return FormField<DateTime>(
       initialValue: value,
-      validator: (_) => required && value == null ? 'Obligatoire' : null,
+      validator: (_) => required && value == null ? tr('Obligatoire') : null,
       builder: (state) => InkWell(
         onTap: () async {
           final picked = await showDatePicker(
@@ -131,7 +132,7 @@ class ApiPickerField extends StatelessWidget {
   Widget build(BuildContext context) {
     return FormField<Map<String, dynamic>>(
       initialValue: value,
-      validator: (_) => required && value == null ? 'Obligatoire' : null,
+      validator: (_) => required && value == null ? tr('Obligatoire') : null,
       builder: (state) => InkWell(
         onTap: !enabled ? null : () async {
           final picked = await pickFromApi(context, title: label, endpoint: endpoint, labelOf: labelOf, subtitleOf: subtitleOf, searchable: searchable);
@@ -219,7 +220,7 @@ class _PickerSheetState extends State<_PickerSheet> {
               child: TextField(
                 controller: _search,
                 autofocus: true,
-                decoration: fieldDecoration('Rechercher', icon: Icons.search),
+                decoration: fieldDecoration(tr('Rechercher'), icon: Icons.search),
                 onChanged: (_) => _load(),
               ),
             ),
@@ -228,7 +229,7 @@ class _PickerSheetState extends State<_PickerSheet> {
             child: _loading
                 ? const Center(child: CircularProgressIndicator())
                 : _items.isEmpty
-                    ? Center(child: Text('Aucun résultat', style: TextStyle(color: Colors.grey[500])))
+                    ? Center(child: Text(tr('Aucun résultat'), style: TextStyle(color: Colors.grey[500])))
                     : ListView.separated(
                         itemCount: _items.length,
                         separatorBuilder: (_, _) => const Divider(height: 1),

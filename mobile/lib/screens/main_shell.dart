@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/i18n.dart';
 import '../providers/auth_provider.dart';
 import 'package:provider/provider.dart';
 import '../config/theme.dart';
@@ -40,6 +41,7 @@ class _MainShellState extends State<MainShell> {
   void dispose() { _offlineSync.stop(); super.dispose(); }
 
   // Title line of each tab's header (the stock screen has its own Scaffold)
+  // i18n-keys
   static const _titles = [null, 'Agenda', 'Rappels', null, 'Patients'];
 
   late final List<Widget> _screens = [
@@ -55,7 +57,7 @@ class _MainShellState extends State<MainShell> {
     final title = _titles[_currentIndex];
     return Scaffold(
       // Stock draws its own header; the home tab has no title line
-      appBar: _currentIndex == 3 ? null : AppHeader(title: title, showBack: false),
+      appBar: _currentIndex == 3 ? null : AppHeader(title: title == null ? null : tr(title), showBack: false),
       body: IndexedStack(index: _currentIndex, children: _screens),
       bottomNavigationBar: DecoratedBox(
         decoration: BoxDecoration(
@@ -64,19 +66,19 @@ class _MainShellState extends State<MainShell> {
         child: NavigationBar(
           selectedIndex: _currentIndex,
           onDestinationSelected: (i) => setState(() => _currentIndex = i),
-          destinations: const [
-            NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home_rounded), label: 'Accueil'),
-            NavigationDestination(icon: Icon(Icons.calendar_today_outlined), selectedIcon: Icon(Icons.calendar_today_rounded), label: 'Agenda'),
-            NavigationDestination(icon: Icon(Icons.notifications_none_rounded), selectedIcon: Icon(Icons.notifications_active_rounded), label: 'Rappels'),
-            NavigationDestination(icon: Icon(Icons.inventory_2_outlined), selectedIcon: Icon(Icons.inventory_2_rounded), label: 'Stock'),
-            NavigationDestination(icon: Icon(Icons.pets_outlined), selectedIcon: Icon(Icons.pets_rounded), label: 'Patients'),
+          destinations: [
+            NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home_rounded), label: tr('Accueil')),
+            NavigationDestination(icon: Icon(Icons.calendar_today_outlined), selectedIcon: Icon(Icons.calendar_today_rounded), label: tr('Agenda')),
+            NavigationDestination(icon: Icon(Icons.notifications_none_rounded), selectedIcon: Icon(Icons.notifications_active_rounded), label: tr('Rappels')),
+            NavigationDestination(icon: Icon(Icons.inventory_2_outlined), selectedIcon: Icon(Icons.inventory_2_rounded), label: tr('Stock')),
+            NavigationDestination(icon: Icon(Icons.pets_outlined), selectedIcon: Icon(Icons.pets_rounded), label: tr('Patients')),
           ],
         ),
       ),
       floatingActionButton: _currentIndex == 0
           ? FloatingActionButton(
               onPressed: () => _quickActions(context),
-              tooltip: 'Nouveau',
+              tooltip: tr('Nouveau'),
               child: const Icon(Icons.add_rounded),
             )
           : null,
@@ -99,32 +101,32 @@ class _MainShellState extends State<MainShell> {
       useSafeArea: true,
       isScrollControlled: true,
       builder: (sheet) => SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
-        const Padding(
-          padding: EdgeInsets.all(16),
-          child: Align(alignment: Alignment.centerLeft, child: Text('Nouveau', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700))),
+        Padding(
+          padding: const EdgeInsets.all(16),
+          child: Align(alignment: Alignment.centerLeft, child: Text(tr('Nouveau'), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700))),
         ),
         if (auth.can('frontDesk')) ...[
-          ListTile(leading: const Icon(Icons.event, color: AppTheme.primary), title: const Text('Rendez-vous'),
+          ListTile(leading: const Icon(Icons.event, color: AppTheme.primary), title: Text(tr('Rendez-vous')),
               onTap: () => open(sheet, const AppointmentFormScreen())),
-          ListTile(leading: const Icon(Icons.person_add_alt_1_outlined, color: AppTheme.primary), title: const Text('Client'),
+          ListTile(leading: const Icon(Icons.person_add_alt_1_outlined, color: AppTheme.primary), title: Text(tr('Client')),
               onTap: () => open(sheet, const PartyFormScreen())),
-          ListTile(leading: const Icon(Icons.pets, color: AppTheme.primary), title: const Text('Animal'),
+          ListTile(leading: const Icon(Icons.pets, color: AppTheme.primary), title: Text(tr('Animal')),
               onTap: () => open(sheet, const AnimalFormScreen())),
         ],
         if (auth.can('clinicalCare')) ...[
-          ListTile(leading: const Icon(Icons.vaccines, color: AppTheme.success), title: const Text('Vaccination'),
+          ListTile(leading: const Icon(Icons.vaccines, color: AppTheme.success), title: Text(tr('Vaccination')),
               onTap: () => open(sheet, const VaccinationFormScreen())),
-          ListTile(leading: const Icon(Icons.medical_services_outlined, color: AppTheme.primary), title: const Text('Consultation'),
+          ListTile(leading: const Icon(Icons.medical_services_outlined, color: AppTheme.primary), title: Text(tr('Consultation')),
               onTap: () => open(sheet, const EncounterFormScreen())),
-          ListTile(leading: const Icon(Icons.science_outlined, color: AppTheme.accent), title: const Text('Analyse de laboratoire'),
+          ListTile(leading: const Icon(Icons.science_outlined, color: AppTheme.accent), title: Text(tr('Analyse de laboratoire')),
               onTap: () => open(sheet, const LabRequestFormScreen())),
-          ListTile(leading: const Icon(Icons.local_hospital_outlined, color: AppTheme.danger), title: const Text('Hospitalisation'),
+          ListTile(leading: const Icon(Icons.local_hospital_outlined, color: AppTheme.danger), title: Text(tr('Hospitalisation')),
               onTap: () => open(sheet, const HospitalizationFormScreen())),
-          ListTile(leading: const Icon(Icons.content_cut, color: AppTheme.primaryDark), title: const Text('Chirurgie'),
+          ListTile(leading: const Icon(Icons.content_cut, color: AppTheme.primaryDark), title: Text(tr('Chirurgie')),
               onTap: () => open(sheet, const SurgeryFormScreen())),
         ],
         if (auth.can('billing'))
-          ListTile(leading: const Icon(Icons.receipt_long_outlined, color: AppTheme.warning), title: const Text('Facture'),
+          ListTile(leading: const Icon(Icons.receipt_long_outlined, color: AppTheme.warning), title: Text(tr('Facture')),
               onTap: () => open(sheet, const InvoiceFormScreen())),
         const SizedBox(height: 8),
       ])),

@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
+import '../l10n/i18n.dart';
 
 /// A write saved while offline, sent again when the network is back.
 class PendingWrite {
@@ -18,11 +19,12 @@ class PendingWrite {
   /// What it is, for the "pending" screen ("Vaccination", "Consultation"...).
   String get label {
     for (final e in _labels.entries) {
-      if (endpoint.startsWith(e.key)) return e.value;
+      if (endpoint.startsWith(e.key)) return tr(e.value);
     }
     return endpoint;
   }
 
+  // i18n-keys
   static const _labels = {
     '/v1/clinic/vaccinations': 'Vaccination',
     '/v1/clinic/encounters': 'Consultation',

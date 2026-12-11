@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../services/api_service.dart';
 import '../../services/refresh_bus.dart';
 import '../../config/theme.dart';
+import '../../l10n/i18n.dart';
 import '../../widgets/form_widgets.dart';
 import 'animal_detail_screen.dart';
 
@@ -14,13 +15,13 @@ Color appointmentStatusColor(String? s) => switch (s) {
     };
 
 String appointmentStatusLabel(String? s) => switch (s) {
-      'scheduled' => 'Programmé',
-      'confirmed' => 'Confirmé',
-      'checked_in' => 'Arrivé',
-      'in_progress' => 'En cours',
-      'completed' => 'Terminé',
-      'cancelled' => 'Annulé',
-      'no_show' => 'Absent',
+      'scheduled' => tr('Programmé'),
+      'confirmed' => tr('Confirmé'),
+      'checked_in' => tr('Arrivé'),
+      'in_progress' => tr('En cours'),
+      'completed' => tr('Terminé'),
+      'cancelled' => tr('Annulé'),
+      'no_show' => tr('Absent'),
       _ => s ?? '',
     };
 
@@ -79,35 +80,35 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
       useSafeArea: true,
       builder: (ctx) => Column(mainAxisSize: MainAxisSize.min, children: [
         ListTile(
-          title: Text(apt['animal_name'] ?? 'RDV #${apt['id']}', style: const TextStyle(fontWeight: FontWeight.w700)),
+          title: Text(apt['animal_name'] ?? tr('RDV #{id}', {'id': apt['id']}), style: const TextStyle(fontWeight: FontWeight.w700)),
           subtitle: Text([apt['owner_name'], apt['reason']].where((s) => s != null && '$s'.trim().isNotEmpty).join(' — ')),
         ),
         const Divider(height: 1),
         if (apt['animal_id'] != null)
-          ListTile(leading: const Icon(Icons.pets), title: const Text('Fiche de l\'animal'), onTap: () {
+          ListTile(leading: const Icon(Icons.pets), title: Text(tr("Fiche de l'animal")), onTap: () {
             Navigator.pop(ctx);
             Navigator.push(context, MaterialPageRoute(builder: (_) => AnimalDetailScreen(animalId: apt['animal_id'])));
           }),
         if (status == 'scheduled' || status == 'confirmed')
-          ListTile(leading: const Icon(Icons.how_to_reg, color: AppTheme.success), title: const Text('Patient arrivé'), onTap: () {
+          ListTile(leading: const Icon(Icons.how_to_reg, color: AppTheme.success), title: Text(tr('Patient arrivé')), onTap: () {
             Navigator.pop(ctx);
-            _action(apt, 'check-in', 'Arrivée enregistrée');
+            _action(apt, 'check-in', tr('Arrivée enregistrée'));
           }),
         if (active) ...[
-          ListTile(leading: const Icon(Icons.person_off_outlined), title: const Text('Absent'), onTap: () {
+          ListTile(leading: const Icon(Icons.person_off_outlined), title: Text(tr('Absent')), onTap: () {
             Navigator.pop(ctx);
-            _action(apt, 'no-show', 'Marqué absent');
+            _action(apt, 'no-show', tr('Marqué absent'));
           }),
-          ListTile(leading: const Icon(Icons.cancel_outlined, color: AppTheme.danger), title: const Text('Annuler le rendez-vous'), onTap: () async {
+          ListTile(leading: const Icon(Icons.cancel_outlined, color: AppTheme.danger), title: Text(tr('Annuler le rendez-vous')), onTap: () async {
             Navigator.pop(ctx);
             final ok = await showDialog<bool>(context: context, builder: (d) => AlertDialog(
-              title: const Text('Annuler le rendez-vous ?'),
+              title: Text(tr('Annuler le rendez-vous ?')),
               actions: [
-                TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('Non')),
-                TextButton(onPressed: () => Navigator.pop(d, true), child: const Text('Oui, annuler')),
+                TextButton(onPressed: () => Navigator.pop(d, false), child: Text(tr('Non'))),
+                TextButton(onPressed: () => Navigator.pop(d, true), child: Text(tr('Oui, annuler'))),
               ],
             ));
-            if (ok == true) _action(apt, 'cancel', 'Rendez-vous annulé');
+            if (ok == true) _action(apt, 'cancel', tr('Rendez-vous annulé'));
           }),
         ],
         const SizedBox(height: 8),
@@ -121,10 +122,10 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
       Padding(
         padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
         child: SegmentedButton<String>(
-          segments: const [
-            ButtonSegment(value: 'upcoming', label: Text('À venir')),
-            ButtonSegment(value: 'today', label: Text('Aujourd\'hui')),
-            ButtonSegment(value: 'past', label: Text('Historique')),
+          segments: [
+            ButtonSegment(value: 'upcoming', label: Text(tr('À venir'))),
+            ButtonSegment(value: 'today', label: Text(tr("Aujourd'hui"))),
+            ButtonSegment(value: 'past', label: Text(tr('Historique'))),
           ],
           selected: {_period},
           onSelectionChanged: (s) { setState(() => _period = s.first); _load(); },
@@ -141,7 +142,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
                         const SizedBox(height: 120),
                         Icon(Icons.calendar_today, size: 64, color: Colors.grey[300]),
                         const SizedBox(height: 12),
-                        Center(child: Text('Aucun rendez-vous', style: TextStyle(color: Colors.grey[500], fontSize: 16))),
+                        Center(child: Text(tr('Aucun rendez-vous'), style: TextStyle(color: Colors.grey[500], fontSize: 16))),
                       ])
                     : ListView.builder(
                         physics: const AlwaysScrollableScrollPhysics(),
@@ -150,7 +151,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
                         itemBuilder: (ctx, i) {
                           final apt = _appointments[i] as Map<String, dynamic>;
                           final color = appointmentStatusColor(apt['status']);
-                          final time = apt['start_time'] != null ? ' à ${'${apt['start_time']}'.substring(0, 5)}' : '';
+                          final time = apt['start_time'] != null ? tr(' à {time}', {'time': '${apt['start_time']}'.substring(0, 5)}) : '';
                           return GestureDetector(
                             onTap: () => _openActions(apt),
                             child: Container(
@@ -168,7 +169,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
                                 ),
                                 const SizedBox(width: 14),
                                 Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                  Text(apt['animal_name'] ?? apt['owner_name'] ?? 'RDV #${apt['id']}',
+                                  Text(apt['animal_name'] ?? apt['owner_name'] ?? tr('RDV #{id}', {'id': apt['id']}),
                                       style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
                                   const SizedBox(height: 4),
                                   Text('${frDate(apt['scheduled_date'])}$time${apt['owner_name'] != null ? ' — ${apt['owner_name']}' : ''}',

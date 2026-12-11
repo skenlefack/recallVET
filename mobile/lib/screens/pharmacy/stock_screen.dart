@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../services/api_service.dart';
 import '../../config/theme.dart';
 import '../../widgets/app_header.dart';
+import '../../l10n/i18n.dart';
 
 class StockScreen extends StatefulWidget {
   const StockScreen({super.key});
@@ -35,7 +36,7 @@ class _StockScreenState extends State<StockScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const AppHeader(title: 'Stock'),
+      appBar: AppHeader(title: tr('Stock')),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : RefreshIndicator(
@@ -53,8 +54,10 @@ class _StockScreenState extends State<StockScreen> {
                         const Icon(Icons.warning_amber, color: AppTheme.danger),
                         const SizedBox(width: 12),
                         Expanded(child: Text(
-                          '${(_alerts!['below_reorder'] as List?)?.length ?? 0} produit(s) sous le seuil, '
-                          '${(_alerts!['expiring_soon'] as List?)?.length ?? 0} lot(s) bientôt périmé(s)',
+                          tr('{products} produit(s) sous le seuil, {lots} lot(s) bientôt périmé(s)', {
+                            'products': (_alerts!['below_reorder'] as List?)?.length ?? 0,
+                            'lots': (_alerts!['expiring_soon'] as List?)?.length ?? 0,
+                          }),
                           style: const TextStyle(fontSize: 13, color: AppTheme.danger),
                         )),
                       ]),
@@ -89,7 +92,7 @@ class _StockScreenState extends State<StockScreen> {
                           Text('$onHand ${p['unit'] ?? ''}', style: TextStyle(
                             fontWeight: FontWeight.w700, fontSize: 15, color: isLow ? AppTheme.danger : AppTheme.primary)),
                           if (reorder > 0)
-                            Text('seuil: $reorder', style: TextStyle(fontSize: 11, color: Colors.grey[400])),
+                            Text(tr('seuil : {n}', {'n': reorder}), style: TextStyle(fontSize: 11, color: Colors.grey[400])),
                         ]),
                       ]),
                     );

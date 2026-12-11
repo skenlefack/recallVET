@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../services/api_service.dart';
 import '../../config/theme.dart';
+import '../../l10n/i18n.dart';
 import '../../services/refresh_bus.dart';
 import 'animal_detail_screen.dart';
 
@@ -49,7 +50,7 @@ class _AnimalsScreenState extends State<AnimalsScreen> {
         child: TextField(
           controller: _searchCtrl,
           decoration: InputDecoration(
-            hintText: 'Rechercher un animal...', hintStyle: TextStyle(color: Colors.grey[400]),
+            hintText: tr('Rechercher un animal...'), hintStyle: TextStyle(color: Colors.grey[400]),
             prefixIcon: const Icon(Icons.search, color: AppTheme.primary),
             border: InputBorder.none, contentPadding: const EdgeInsets.symmetric(vertical: 14),
             suffixIcon: _searchCtrl.text.isNotEmpty ? IconButton(
@@ -69,7 +70,7 @@ class _AnimalsScreenState extends State<AnimalsScreen> {
                 ? Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                     Icon(Icons.pets, size: 64, color: Colors.grey[300]),
                     const SizedBox(height: 12),
-                    Text('Aucun animal trouvé', style: TextStyle(color: Colors.grey[500])),
+                    Text(tr('Aucun animal trouvé'), style: TextStyle(color: Colors.grey[500])),
                   ]))
                 : RefreshIndicator(
                     onRefresh: () => _load(_searchCtrl.text), color: AppTheme.primary,

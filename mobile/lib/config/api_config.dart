@@ -1,3 +1,5 @@
+import '../l10n/i18n.dart';
+
 class ApiConfig {
   // Change this to your production URL
   static const String baseUrl = 'https://api.recallvet.com/api';
@@ -8,10 +10,10 @@ class ApiConfig {
 
   static const Duration timeout = Duration(seconds: 15);
 
-  static const Map<String, String> defaultHeaders = {
+  // Server messages in the app's language (backend/utils/messages.js; English for languages it lacks)
+  static Map<String, String> get defaultHeaders => {
     'Content-Type': 'application/json',
     'Accept': 'application/json',
-    // Server messages in French (backend/utils/messages.js)
-    'Accept-Language': 'fr',
+    'Accept-Language': appLanguage.value,
   };
 }

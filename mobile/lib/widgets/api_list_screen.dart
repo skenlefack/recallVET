@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../services/api_service.dart';
 import '../config/theme.dart';
 import 'app_header.dart';
+import '../l10n/i18n.dart';
 
 /// Generic list screen that fetches data from an API endpoint.
 /// Supports pull-to-refresh, search, empty state, custom item builder, and loads the next page
@@ -10,7 +11,7 @@ class ApiListScreen extends StatefulWidget {
   final String endpoint;
   final String title;
   final IconData emptyIcon;
-  final String emptyText;
+  final String? emptyText;
   final bool searchable;
   final Widget Function(Map<String, dynamic> item) itemBuilder;
   /// Opens the create screen; the list reloads when it returns true.
@@ -27,7 +28,7 @@ class ApiListScreen extends StatefulWidget {
     required this.title,
     required this.itemBuilder,
     this.emptyIcon = Icons.inbox_outlined,
-    this.emptyText = 'Aucun élément',
+    this.emptyText,
     this.searchable = false,
     this.onFabPressed,
     this.fabLabel,
@@ -108,7 +109,7 @@ class _ApiListScreenState extends State<ApiListScreen> {
   String _stamp(DateTime d) {
     final l = d.toLocal();
     String two(int n) => n.toString().padLeft(2, '0');
-    return '${two(l.day)}/${two(l.month)} à ${two(l.hour)}:${two(l.minute)}';
+    return tr('{date} à {time}', {'date': '${two(l.day)}/${two(l.month)}', 'time': '${two(l.hour)}:${two(l.minute)}'});
   }
 
   @override
@@ -138,7 +139,7 @@ class _ApiListScreenState extends State<ApiListScreen> {
             child: Row(children: [
               const Icon(Icons.cloud_off, size: 18, color: AppTheme.warning),
               const SizedBox(width: 8),
-              Expanded(child: Text('Hors ligne : données du ${_stamp(_offlineSince!)}', style: const TextStyle(fontSize: 12))),
+              Expanded(child: Text(tr('Hors ligne : données du {date}', {'date': _stamp(_offlineSince!)}), style: const TextStyle(fontSize: 12))),
             ]),
           ),
         if (widget.searchable)
@@ -149,7 +150,7 @@ class _ApiListScreenState extends State<ApiListScreen> {
             child: TextField(
               controller: _searchCtrl,
               decoration: InputDecoration(
-                hintText: 'Rechercher...', hintStyle: TextStyle(color: Colors.grey[400]),
+                hintText: tr('Rechercher...'), hintStyle: TextStyle(color: Colors.grey[400]),
                 prefixIcon: const Icon(Icons.search, color: AppTheme.primary),
                 border: InputBorder.none, contentPadding: const EdgeInsets.symmetric(vertical: 14),
                 suffixIcon: _searchCtrl.text.isNotEmpty
@@ -167,7 +168,7 @@ class _ApiListScreenState extends State<ApiListScreen> {
                   ? Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                       Icon(widget.emptyIcon, size: 64, color: Colors.grey[300]),
                       const SizedBox(height: 12),
-                      Text(widget.emptyText, style: TextStyle(color: Colors.grey[500], fontSize: 16)),
+                      Text(widget.emptyText ?? tr('Aucun élément'), style: TextStyle(color: Colors.grey[500], fontSize: 16)),
                     ]))
                   : RefreshIndicator(
                       onRefresh: () => _load(), color: AppTheme.primary,
@@ -183,7 +184,7 @@ class _ApiListScreenState extends State<ApiListScreen> {
                               child: Center(
                                 child: _loadingMore
                                     ? const CircularProgressIndicator()
-                                    : TextButton(onPressed: _loadMore, child: Text('Charger plus (${_total - _items.length} restants)')),
+                                    : TextButton(onPressed: _loadMore, child: Text(tr('Charger plus ({n} restants)', {'n': _total - _items.length}))),
                               ),
                             );
                           }
@@ -204,7 +205,7 @@ class _ApiListScreenState extends State<ApiListScreen> {
           ? FloatingActionButton.extended(
               onPressed: () async { if (await widget.onFabPressed!() == true) _load(); },
               icon: const Icon(Icons.add),
-              label: Text(widget.fabLabel ?? 'Ajouter'),
+              label: Text(widget.fabLabel ?? tr('Ajouter')),
             )
           : null,
     );
