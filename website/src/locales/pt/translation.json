@@ -396,7 +396,7 @@
       },
       {
         "question": "O RecallVET funciona sem ligacao a internet?",
-        "answer": "O RecallVET e uma aplicacao na nuvem. Precisa de uma ligacao a internet. No entanto, estamos a trabalhar num modo offline para a versao movel."
+        "answer": "Sim. Se a ligacao cair, continua a trabalhar, no computador e na aplicacao movel: os ultimos dados continuam disponiveis e os seus registos ficam guardados no dispositivo, sendo enviados automaticamente assim que a rede voltar. E necessaria uma ligacao para iniciar sessao pela primeira vez e para receber um pagamento Mobile Money."
       },
       {
         "question": "Posso importar os meus dados existentes?",

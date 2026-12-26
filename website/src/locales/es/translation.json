@@ -396,7 +396,7 @@
       },
       {
         "question": "RecallVET funciona sin conexion?",
-        "answer": "RecallVET es una aplicacion en la nube. Necesita conexion a internet. Sin embargo, estamos trabajando en un modo offline para la version movil."
+        "answer": "Si. Si la conexion se cae, puede seguir trabajando, en el ordenador y en la aplicacion movil: los ultimos datos siguen disponibles y sus registros se guardan en el dispositivo, y se envian automaticamente en cuanto vuelve la red. Se necesita conexion para iniciar sesion la primera vez y para cobrar un pago Mobile Money."
       },
       {
         "question": "Puedo importar mis datos existentes?",

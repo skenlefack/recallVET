@@ -396,7 +396,7 @@
       },
       {
         "question": "Does RecallVET work offline?",
-        "answer": "RecallVET is a cloud application. You need an internet connection. However, we are working on an offline mode for the mobile version."
+        "answer": "Yes. If the connection drops, you keep working, on a computer as well as in the mobile app: the latest data stays available and your entries are kept on the device, then sent automatically as soon as the network is back. A connection is still needed to sign in the first time and to take a Mobile Money payment."
       },
       {
         "question": "Can I import my existing data?",

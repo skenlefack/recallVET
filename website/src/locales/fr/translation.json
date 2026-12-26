@@ -396,7 +396,7 @@
       },
       {
         "question": "Est-ce que RecallVET fonctionne hors connexion ?",
-        "answer": "RecallVET est une application cloud. Vous avez besoin d'une connexion internet. Cependant, nous travaillons sur un mode hors-ligne pour la version mobile."
+        "answer": "Oui. Si la connexion tombe, vous continuez à travailler, sur ordinateur comme sur l'application mobile : les dernières données restent consultables et vos saisies sont gardées sur l'appareil, puis envoyées automatiquement dès que le réseau revient. Une connexion reste nécessaire pour vous connecter la première fois et pour encaisser un paiement Mobile Money."
       },
       {
         "question": "Puis-je importer mes données existantes ?",
