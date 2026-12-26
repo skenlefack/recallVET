@@ -12,6 +12,7 @@ const logger = require('./logger');
 const { hydrate } = require('./integrations/integrationStore');
 const { initiatePayment, PaymentError, loadTransaction, refreshTransaction, toView } = require('./paymentService');
 const { sendEmail } = require('./emailService');
+const { sendAlert } = require('./alertService');
 
 const METHODS = { mobile_money: 'push', card: 'redirect' };
 const GRACE_DAYS = () => parseInt(process.env.SUBSCRIPTION_GRACE_DAYS, 10) || 7;
@@ -29,6 +30,28 @@ async function platformIntegrations() {
     if (method && !byMethod[method]) byMethod[method] = integration;
   }
   return byMethod;
+}
+
+const UNAVAILABLE = 'Le paiement en ligne est momentanément indisponible. Notre équipe a été prévenue : réessayez plus tard ou contactez-nous.';
+const ALERT_INTERVAL_MS = 60 * 60 * 1000;
+const lastAlertAt = new Map();
+
+/**
+ * The aggregator refused or could not be reached: the clinic cannot act on its message
+ * (e.g. NOKASH "clé non existante"), so the platform is alerted instead, at most once an hour per connector.
+ */
+function alertPlatformPaymentFailure(integration, tenantId, reason) {
+  const now = Date.now();
+  if (now - (lastAlertAt.get(integration.id) || 0) < ALERT_INTERVAL_MS) return;
+  lastAlertAt.set(integration.id, now);
+  sendAlert({
+    subject: `RecallVET - Paiement des abonnements en échec (${integration.name})`,
+    lines: [
+      `Un paiement d'abonnement de la clinique n° ${tenantId} a échoué au lancement : ${reason}`,
+      `Vérifiez le connecteur « ${integration.name} » dans la console superadmin › Intégrations, et les clés chez l'agrégateur. La clinique a vu un message lui demandant de réessayer plus tard. Cette alerte n'est renvoyée qu'une fois par heure.`,
+      `A subscription payment failed to start on the "${integration.name}" connector: check the connector and its keys.`
+    ]
+  });
 }
 
 async function availableMethods() {
@@ -129,6 +152,11 @@ async function startSubscriptionPayment({ tenantId, userId, planCode, billingCyc
   } catch (err) {
     // The request never reached the aggregator or was refused: the invoice will not be paid
     await db.query("UPDATE rv_saas_invoice SET status = 'cancelled' WHERE id = ? AND status <> 'paid'", [inv.insertId]);
+    if (err instanceof PaymentError && err.statusCode === 502) {
+      logger.warn(`[billing] subscription payment of tenant ${tenantId} failed: ${err.message}`);
+      alertPlatformPaymentFailure(integration, tenantId, err.message);
+      throw new PaymentError(UNAVAILABLE, 503, err.data);
+    }
     throw err;
   }
   return { transaction, invoice: { id: inv.insertId, invoice_number: invoiceNumber, amount, currency, period_start: period.start, period_end: period.end } };
