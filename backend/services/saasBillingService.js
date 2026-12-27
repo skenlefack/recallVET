@@ -10,7 +10,7 @@ const crypto = require('crypto');
 const db = require('../config/db');
 const logger = require('./logger');
 const { hydrate } = require('./integrations/integrationStore');
-const { initiatePayment, PaymentError, loadTransaction, refreshTransaction, toView } = require('./paymentService');
+const { initiatePayment, PaymentError, loadTransaction, refreshIfDue, toView } = require('./paymentService');
 const { sendEmail } = require('./emailService');
 const { sendAlert } = require('./alertService');
 
@@ -190,10 +190,7 @@ async function settleSaasInvoice(conn, tx, status, providerReference) {
 async function getSubscriptionPayment(id, tenantId, { refresh = false } = {}) {
   let tx = await loadTransaction(id, tenantId);
   if (!tx || !tx.saas_invoice_id) return null;
-  if (refresh && tx.status === 'pending') {
-    const last = tx.last_checked_at ? new Date(tx.last_checked_at).getTime() : 0;
-    if (Date.now() - last > 4000) tx = await refreshTransaction(tx);
-  }
+  if (refresh) tx = await refreshIfDue(tx);
   return toView(tx);
 }
 

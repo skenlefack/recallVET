@@ -359,7 +359,7 @@ async function refreshTransaction(txOrId, { tenantId = null } = {}) {
   } catch (err) {
     logger.warn(`[payments] status check of ${tx.reference} failed: ${err.message}`);
     await db.query('UPDATE rv_payment_transaction SET check_count = check_count + 1, last_checked_at = NOW() WHERE id = ?', [tx.id]);
-    return tx;
+    return { ...tx, unreachable: true };
   }
 
   const { outputs } = result;
@@ -376,7 +376,21 @@ async function refreshTransaction(txOrId, { tenantId = null } = {}) {
       providerReference: outputs.provider_reference, providerAmount: outputs.amount
     });
   }
-  return loadTransaction(tx.id);
+  // Rate limited or down: the aggregator did not say anything about the payment
+  const unreachable = !outputs.status && (result.httpStatus === 429 || result.httpStatus >= 500);
+  const after = await loadTransaction(tx.id);
+  return unreachable ? { ...after, unreachable: true } : after;
+}
+
+/**
+ * Screens poll a pending payment every few seconds; the aggregator is asked at most every 15 s,
+ * then every minute (NOKASH blocks the server IP when called too often).
+ */
+async function refreshIfDue(tx) {
+  if (!tx || tx.status !== 'pending') return tx;
+  const last = tx.last_checked_at ? new Date(tx.last_checked_at).getTime() : 0;
+  const interval = (tx.check_count || 0) < 8 ? 15000 : 60000;
+  return Date.now() - last > interval ? refreshTransaction(tx) : tx;
 }
 
 /** Mark a pending transaction as cancelled on our side (the client never validated it). */
@@ -454,6 +468,8 @@ async function reconcilePendingTransactions({ limit = 50 } = {}) {
       stats.checked++;
       const after = await refreshTransaction(tx);
       if (after && after.status !== 'pending') { stats.finalized++; continue; }
+      // Never expire a payment the client may have validated while we could not reach the aggregator
+      if (after?.unreachable) continue;
       const ageMinutes = (Date.now() - new Date(tx.created_at).getTime()) / 60000;
       if (ageMinutes >= EXPIRE_MINUTES()) {
         await finalizeTransaction(tx.id, 'expired', { reason: 'Aucune confirmation de l\'agrégateur dans le délai imparti' });
@@ -470,6 +486,7 @@ module.exports = {
   PaymentError,
   initiatePayment,
   refreshTransaction,
+  refreshIfDue,
   cancelTransaction,
   finalizeTransaction,
   handleWebhook,

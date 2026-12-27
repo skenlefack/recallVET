@@ -19,7 +19,7 @@ const store = require('../../../services/integrations/integrationStore');
 const { runOperation } = require('../../../services/integrations/httpConnector');
 const { getPreset } = require('../../../services/integrations/presets');
 const {
-  initiatePayment, finalizeTransaction, handleWebhook, PaymentError
+  initiatePayment, finalizeTransaction, handleWebhook, PaymentError, refreshIfDue, reconcilePendingTransactions
 } = require('../../../services/paymentService');
 
 const integration = {
@@ -135,5 +135,41 @@ describe('paymentService.handleWebhook', () => {
     store.hydrate.mockReturnValue({ id: 9, connector, settings: {}, secrets: { webhook_secret: 's3' } });
     const res = await handleWebhook('c'.repeat(48), { body: { reference: 'RV1', status: 'PAID' }, query: {}, headers: { 'x-secret': 'nope' } });
     expect(res.status).toBe(401);
+  });
+});
+
+describe('paymentService status checks', () => {
+  const pending = (extra = {}) => ({ id: 9, integration_id: 3, status: 'pending', reference: 'RV8TX', provider_reference: 'nk-1', amount: '15000.00', check_count: 0, ...extra });
+  const nokash = { id: 3, flow: 'push', connector: getPreset('nokash').connector, settings: {}, secrets: {} };
+
+  it('asks the aggregator at most every 15 s, then every minute', async () => {
+    const recent = new Date(Date.now() - 10000);
+    expect(await refreshIfDue(pending({ last_checked_at: recent }))).toEqual(pending({ last_checked_at: recent }));
+    const older = new Date(Date.now() - 30000);
+    expect(await refreshIfDue(pending({ last_checked_at: older, check_count: 8 }))).toEqual(pending({ last_checked_at: older, check_count: 8 }));
+    expect(runOperation).not.toHaveBeenCalled();
+  });
+
+  it('does not expire a payment while the aggregator cannot be reached', async () => {
+    const old = pending({ created_at: new Date(Date.now() - 2 * 3600 * 1000) });
+    db.query.mockImplementation(async (sql) => {
+      if (sql.includes("WHERE status = 'pending'")) return [[old]];
+      if (sql.includes('FROM rv_integration')) return [[{ id: 3 }]];
+      return [{ affectedRows: 1 }];
+    });
+    store.hydrate.mockReturnValue(nokash);
+
+    runOperation.mockRejectedValue(new Error('Appel à api.nokash.app impossible : ECONNREFUSED'));
+    expect(await reconcilePendingTransactions()).toEqual({ checked: 1, finalized: 0, expired: 0 });
+
+    runOperation.mockResolvedValue({ ok: false, httpStatus: 429, response: 'Too Many Requests', outputs: {} });
+    db.query.mockImplementation(async (sql) => {
+      if (sql.includes("WHERE status = 'pending'")) return [[old]];
+      if (sql.includes('FROM rv_integration')) return [[{ id: 3 }]];
+      if (sql.includes('FROM rv_payment_transaction t')) return [[old]];
+      return [{ affectedRows: 1 }];
+    });
+    expect(await reconcilePendingTransactions()).toEqual({ checked: 1, finalized: 0, expired: 0 });
+    expect(db.getConnection).not.toHaveBeenCalled(); // finalizeTransaction never ran
   });
 });

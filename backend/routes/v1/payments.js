@@ -8,7 +8,7 @@ const { can } = require('../../middleware/permissions');
 const { logAudit } = require('../../services/auditService');
 const { getPreset } = require('../../services/integrations/presets');
 const {
-  initiatePayment, refreshTransaction, cancelTransaction, loadTransaction, toView, PaymentError
+  initiatePayment, refreshIfDue, cancelTransaction, loadTransaction, toView, PaymentError
 } = require('../../services/paymentService');
 
 const sendPaymentError = (res, err) => res.status(err.statusCode).json({ success: false, message: err.message, data: err.data });
@@ -78,11 +78,7 @@ router.get('/transactions', [
 router.get('/transactions/:id', [param('id').isInt({ min: 1 }), validate], asyncHandler(async (req, res) => {
   let tx = await loadTransaction(req.params.id, req.tenant.id);
   if (!tx) return res.status(404).json({ success: false, message: 'Not found' });
-  if (req.query.refresh && tx.status === 'pending') {
-    // Throttle provider calls when several screens poll the same transaction
-    const last = tx.last_checked_at ? new Date(tx.last_checked_at).getTime() : 0;
-    if (Date.now() - last > 4000) tx = await refreshTransaction(tx);
-  }
+  if (req.query.refresh) tx = await refreshIfDue(tx);
   res.json({ success: true, data: toView(tx) });
 }));
 
