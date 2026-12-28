@@ -19,7 +19,7 @@ const store = require('../../../services/integrations/integrationStore');
 const { runOperation } = require('../../../services/integrations/httpConnector');
 const { getPreset } = require('../../../services/integrations/presets');
 const {
-  initiatePayment, finalizeTransaction, handleWebhook, PaymentError, refreshIfDue, reconcilePendingTransactions
+  initiatePayment, finalizeTransaction, handleWebhook, PaymentError, refreshIfDue, refreshTransaction, reconcilePendingTransactions
 } = require('../../../services/paymentService');
 
 const integration = {
@@ -142,11 +142,11 @@ describe('paymentService status checks', () => {
   const pending = (extra = {}) => ({ id: 9, integration_id: 3, status: 'pending', reference: 'RV8TX', provider_reference: 'nk-1', amount: '15000.00', check_count: 0, ...extra });
   const nokash = { id: 3, flow: 'push', connector: getPreset('nokash').connector, settings: {}, secrets: {} };
 
-  it('asks the aggregator at most every 15 s, then every minute', async () => {
-    const recent = new Date(Date.now() - 10000);
-    expect(await refreshIfDue(pending({ last_checked_at: recent }))).toEqual(pending({ last_checked_at: recent }));
-    const older = new Date(Date.now() - 30000);
-    expect(await refreshIfDue(pending({ last_checked_at: older, check_count: 8 }))).toEqual(pending({ last_checked_at: older, check_count: 8 }));
+  it('asks the aggregator 30 s after the request, then at most once a minute', async () => {
+    const young = pending({ created_at: new Date(Date.now() - 20000), last_checked_at: null });
+    expect(await refreshIfDue(young)).toBe(young);
+    const recent = pending({ created_at: new Date(Date.now() - 120000), last_checked_at: new Date(Date.now() - 45000) });
+    expect(await refreshIfDue(recent)).toBe(recent);
     expect(runOperation).not.toHaveBeenCalled();
   });
 
@@ -171,5 +171,18 @@ describe('paymentService status checks', () => {
     });
     expect(await reconcilePendingTransactions()).toEqual({ checked: 1, finalized: 0, expired: 0 });
     expect(db.getConnection).not.toHaveBeenCalled(); // finalizeTransaction never ran
+  });
+
+  it('stops asking a rate limiting aggregator for every payment for a few minutes', async () => {
+    store.hydrate.mockReturnValue({ ...nokash, id: 31 });
+    db.query.mockImplementation(async (sql) => {
+      if (sql.includes('FROM rv_integration')) return [[{ id: 31 }]];
+      if (sql.includes('FROM rv_payment_transaction t')) return [[pending({ integration_id: 31 })]];
+      return [{ affectedRows: 1 }];
+    });
+    runOperation.mockResolvedValue({ ok: false, httpStatus: 429, response: 'Too Many Requests', outputs: {} });
+    expect((await refreshTransaction(pending({ integration_id: 31 }))).unreachable).toBe(true);
+    expect((await refreshTransaction(pending({ id: 10, integration_id: 31 }))).unreachable).toBe(true);
+    expect(runOperation).toHaveBeenCalledTimes(1);
   });
 });

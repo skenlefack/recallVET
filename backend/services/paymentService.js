@@ -347,17 +347,25 @@ async function initiatePayment({
  * Ask the aggregator for the current status of a pending transaction (no-op when final or when the
  * connector has no status operation). Returns the transaction row.
  */
+// NOKASH blocks the server IP for every payment when called too often: once an aggregator rate limits
+// us or stops answering, no status call goes to it for a few minutes
+const PAUSE_MS = 5 * 60 * 1000;
+const pausedUntil = new Map();
+const pauseIntegration = (id) => pausedUntil.set(id, Date.now() + PAUSE_MS);
+
 async function refreshTransaction(txOrId, { tenantId = null } = {}) {
   const tx = typeof txOrId === 'object' ? txOrId : await loadTransaction(txOrId, tenantId);
   if (!tx || tx.status !== 'pending') return tx;
   const integration = await loadIntegrationById(tx.integration_id);
   if (!integration || !integration.connector.operations?.status) return tx;
+  if ((pausedUntil.get(integration.id) || 0) > Date.now()) return { ...tx, unreachable: true };
 
   let result;
   try {
     result = await runOperation(integration, 'status', buildVars(tx));
   } catch (err) {
     logger.warn(`[payments] status check of ${tx.reference} failed: ${err.message}`);
+    pauseIntegration(integration.id);
     await db.query('UPDATE rv_payment_transaction SET check_count = check_count + 1, last_checked_at = NOW() WHERE id = ?', [tx.id]);
     return { ...tx, unreachable: true };
   }
@@ -378,18 +386,22 @@ async function refreshTransaction(txOrId, { tenantId = null } = {}) {
   }
   // Rate limited or down: the aggregator did not say anything about the payment
   const unreachable = !outputs.status && (result.httpStatus === 429 || result.httpStatus >= 500);
+  if (unreachable) {
+    logger.warn(`[payments] status check of ${tx.reference}: HTTP ${result.httpStatus}, connector #${integration.id} paused`);
+    pauseIntegration(integration.id);
+  }
   const after = await loadTransaction(tx.id);
   return unreachable ? { ...after, unreachable: true } : after;
 }
 
 /**
- * Screens poll a pending payment every few seconds; the aggregator is asked at most every 15 s,
- * then every minute (NOKASH blocks the server IP when called too often).
+ * Screens poll a pending payment every few seconds; the aggregator is asked 30 s after the request,
+ * then at most once a minute. The webhook usually confirms sooner.
  */
 async function refreshIfDue(tx) {
   if (!tx || tx.status !== 'pending') return tx;
-  const last = tx.last_checked_at ? new Date(tx.last_checked_at).getTime() : 0;
-  const interval = (tx.check_count || 0) < 8 ? 15000 : 60000;
+  const last = new Date(tx.last_checked_at || tx.created_at || 0).getTime();
+  const interval = tx.last_checked_at ? 60000 : 30000;
   return Date.now() - last > interval ? refreshTransaction(tx) : tx;
 }
 
